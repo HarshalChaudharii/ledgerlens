@@ -6,13 +6,30 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. Next comes M2 step 2: a seeded synthetic generator v0 (digital PDFs + scorer-only ground truth). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 step 2 (the seeded generator) is done on `feat/m2-extraction`. Next comes M2 step 3: the extraction metrics (tuple F1, line alignment, strict line-item F1). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
 - **Blockers:** none.
 - **File ownership / active branches:** `feat/m2-extraction` (one branch per milestone; M2 steps land here as commits). `main` was fast-forwarded to M2 step 1 on 2026-12-13 and the old per-step branches were deleted.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-13 M2 step 2: seeded synthetic invoice generator (Claude Code)
+
+- **Objective:** a minimal, reproducible prototype dataset (EVALUATION §11) to inspect before building extraction.
+- **Changes:**
+  - `ledgerlens/synthetic/`: a seeded generator with fictional suppliers and items, and two PDF templates (T1 with Indian grouping and per-line tax; T2 with western grouping and invoice-level totals only).
+  - Two-sided output: neutral `documents/doc-NNNN.pdf` for the system under test, scorer-only `ground_truth/doc-NNNN.json`, and a manifest with per-file and dataset SHA-256 hashes.
+  - The generator's arithmetic is independent of the validator, and tests check that the two agree.
+  - Guaranteed rounding cases: half-paisa line taxes, and supplier invoice-level tax rounding (`rounding_warning`).
+  - Added `fpdf2` 2.9.0 in a new uv `eval` group, so the API doesn't depend on it.
+  - The sample dataset `evaluations/datasets/synthetic-invoices/v0-prototype` (seed 20260313, 8 documents) is committed with a DATASHEET.
+- **Verification:**
+  - ruff, mypy (strict) and pytest (74 passed, `-W error`) are clean, and `pnpm run check` exits 0.
+  - Regenerating the sample gives byte-identical output.
+  - One rounding-warning document was checked by hand.
+  - Both templates were inspected visually.
+- **Branch:** `feat/m2-extraction`.
 
 ### 2026-12-13 M2 step 1: invoice schema + arithmetic validation (Claude Code)
 

@@ -56,3 +56,10 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+eval = [
+    "fpdf2>=2.9.0",
+]
+
+[tool.uv]
+# eval: offline evaluation tooling (synthetic data generation), never imported by the API.
+default-groups = ["dev", "eval"]

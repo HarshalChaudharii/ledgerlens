@@ -26,7 +26,8 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (4 tests) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (74 tests) |
+| Synthetic PDFs | fpdf2 (LGPL-3.0; pulls Pillow, fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
 | Frontend runtime | Node.js | 22.13.1 (engines: `^22.13.0 \|\| >=24`) | Verified |
 | JS package manager | pnpm | 10.26.0 | Verified |
 | Frontend framework | Next.js (App Router, Turbopack) | 16.5.1 | Implemented · Verified |
@@ -97,6 +98,12 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Where:** `backend/src/ledgerlens/core/logging.py`. `LEDGERLENS_LOG_JSON=false` switches to human-readable output.
 - **Node analogy:** a minimal `pino`.
 - **Status:** Implemented · Verified (regression test `tests/test_logging.py`).
+
+### fpdf2 (uv dependency group `eval`)
+- **What:** a pure-Python PDF writer. It renders the synthetic invoices as digital PDFs with a real text layer. It pulls in Pillow (needed later for scanned-image renders) and fonttools.
+- **Where:** `backend/src/ledgerlens/synthetic/render.py`. It lives in the `eval` dependency group (installed by default through `[tool.uv] default-groups`), so the API never depends on it.
+- **Why this one:** small and pure Python, with type hints, and output that is byte-reproducible with a fixed creation date. LGPL-3.0 is fine for an unmodified library dependency.
+- **Status:** Implemented · Verified (`tests/synthetic/`).
 
 ### Ruff
 - **What:** a linter and formatter in one tool, written in Rust.

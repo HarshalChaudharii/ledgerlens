@@ -1,0 +1,34 @@
+{
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "151394.75",
+    "tax_method": "per_line",
+    "tax_total": "27251.06",
+    "total": "178645.81",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-10-08",
+    "invoice_number": "NEC/2026/6238",
+    "lines": [
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "151394.75",
+        "qty": 37,
+        "tax_rate": "0.18",
+        "unit_price": "4091.75"
+      }
+    ],
+    "notes": "Payment due within 30 days of the invoice date.",
+    "po_ref": "PO-1800",
+    "service_period": "February 2026",
+    "subtotal": "151394.75",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "27251.06",
+    "total": "178645.81"
+  }
+}
