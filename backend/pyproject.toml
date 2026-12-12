@@ -4,8 +4,9 @@ version = "0.1.0"
 description = "LedgerLens backend: accounts payable intelligence and exception resolution API"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "fastapi[standard]>=0.168.0",
+    "fastapi>=0.168.0",
     "pydantic-settings>=2.16.4",
+    "uvicorn[standard]>=0.56.0",
 ]
 
 [build-system]
@@ -50,6 +51,7 @@ addopts = "-ra --strict-markers --strict-config"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.7",

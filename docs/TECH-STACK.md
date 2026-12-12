@@ -26,7 +26,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx 0.29.0) | 9.2.0 | Verified (4 tests) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (4 tests) |
 | Frontend runtime | Node.js | 22.13.1 (engines: `^22.13.0 \|\| >=24`) | Verified |
 | JS package manager | pnpm | 10.26.0 | Verified |
 | Frontend framework | Next.js (App Router, Turbopack) | 16.5.1 | Implemented · Verified |
@@ -70,11 +70,11 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Verify:** `pnpm run dev:backend`, then open http://localhost:8000/api/health and http://localhost:8000/docs.
 - **Node analogy:** **NestJS without the DI container.** `APIRouter` ≈ a controller, a route function ≈ a controller method, Pydantic models ≈ DTOs with `class-validator`, `Depends()` ≈ providers. The built-in Swagger is like `@nestjs/swagger`. Starlette, the layer underneath, ≈ Express/Fastify.
 - **Status:** Implemented (health endpoint only) · Verified.
-- **Note:** we install `fastapi[standard]`, which also pulls in fastapi-cli, Jinja2, email-validator, python-multipart and OpenTelemetry. Most of these are unused today (see *Inconsistencies* below).
+- **Note:** we install plain `fastapi`, not `fastapi[standard]`, whose extras (fastapi-cli, Jinja2, OpenTelemetry, …) we don't use. Add individual extras only when a feature needs them (for example `python-multipart` for invoice file uploads).
 
 ### Uvicorn
 - **What:** the ASGI server that actually listens on a port and runs the FastAPI app.
-- **Where:** the root `package.json` script `dev:backend`, which runs `uvicorn ledgerlens.main:app --reload --port 8000`.
+- **Where:** the root `package.json` script `dev:backend`, which runs `uvicorn ledgerlens.main:app --reload --port 8000`. It is installed as `uvicorn[standard]`, which adds WatchFiles (fast `--reload`), httptools and websockets.
 - **Verify:** the startup log shows `Uvicorn running on http://127.0.0.1:8000`.
 - **Node analogy:** the `http.createServer().listen()` part. `--reload` ≈ `nodemon` or `tsx watch`.
 - **Status:** Verified.
@@ -116,14 +116,14 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **What:** the test runner. Tests are plain `test_*` functions using `assert`. The FastAPI `TestClient` (built on httpx) calls the app in-process, with no real server.
 - **Where:** `backend/tests/` and `[tool.pytest.ini_options]` in `pyproject.toml`.
 - **Verify:** `pnpm run test` (4 tests: health, CORS allow/deny, log levels).
-- **Node analogy:** Jest/Vitest, with `TestClient` ≈ **supertest**.
+- **Node analogy:** Jest/Vitest, with `TestClient` ≈ **supertest**. `TestClient` needs the dev dependency `httpx2`: Starlette 1.10 deprecates using the older `httpx` for this.
 - **Status:** Verified.
 
 ## Frontend
 
 ### Node.js and pnpm
 - **What:** the JS runtime and a disk-efficient package manager with strict dependency isolation.
-- **Where:** `engines` and `packageManager: pnpm@10.26.0` in `frontend/package.json` and in the root `package.json`. `frontend/pnpm-workspace.yaml` exists only to list `ignoredBuiltDependencies` (sharp, unrs-resolver: their install scripts are skipped). The frontend is **not** part of a workspace.
+- **Where:** `engines` and `packageManager: pnpm@10.26.0` in `frontend/package.json` and in the root `package.json`. `@types/node` is `^22` (22.20.8 locked), matching the Node 22 runtime. `frontend/pnpm-workspace.yaml` exists only to list `ignoredBuiltDependencies` (sharp, unrs-resolver: their install scripts are skipped). The frontend is **not** part of a workspace.
 - **Verify:** `pnpm run doctor` and `pnpm --dir frontend install --frozen-lockfile`.
 - **Status:** Verified.
 
@@ -212,10 +212,10 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 
 ## Inconsistencies found (2026-12-12)
 
-Recorded here for the user to decide on. None has been changed.
+Open items are listed for the user to decide on.
 
-1. **`fastapi[standard]` is broader than needed.** It pulls in OpenTelemetry, Jinja2, fastapi-cli, email-validator and python-multipart, which conflicts with AGENTS.md's "no unnecessary dependencies". The option is to switch to `fastapi` + `uvicorn[standard]` and add the others when needed.
-2. **`@types/node` is `^20`** (20.19.43), but the engines require Node `^22.13.0 || >=24`. The type definitions lag the runtime.
+1. ~~**`fastapi[standard]` is broader than needed.**~~ **Fixed 2026-12-12:** replaced by `fastapi` + `uvicorn[standard]`, with `httpx2` as a dev dependency. The backend lock went from 72 to 37 packages.
+2. ~~**`@types/node` was `^20`** while the engines require Node 22.~~ **Fixed 2026-12-12:** now `^22` (22.20.8).
 3. **CI runs on Node `22`** (latest 22.x), while local is 22.13.1. That's compatible, but not the identical patch version.
 4. **The config default for `database_url` contains the local Docker password** (also in `infra/compose.yaml` and `.env.example`). It's local-only and documented, but production must always set `LEDGERLENS_DATABASE_URL`, and there is no guard for that yet (planned with the database layer in M2).
 5. **The bootstrap log entry in [STATUS.md](STATUS.md) says "Docker: not installed".** That was true at the time; it's historical, and the newer entry supersedes it.

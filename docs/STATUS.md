@@ -13,6 +13,20 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-12 Dependency cleanup (Claude Code)
+
+- **Objective:** fix the TECH-STACK inconsistencies the user approved (items 1 and 2).
+- **Summary:**
+  - Backend: `fastapi[standard]` → `fastapi` + `uvicorn[standard]`, with dev dependency `httpx2`. Using `httpx` with Starlette 1.10's `TestClient` raised a `StarletteDeprecationWarning`. The backend lock went from 72 to 37 packages.
+  - Frontend: `@types/node` `^20` → `^22` (22.20.8).
+- **Key files:** `backend/pyproject.toml`, `backend/uv.lock`, `frontend/package.json`, `frontend/pnpm-lock.yaml`, `docs/TECH-STACK.md`.
+- **Commands run and actual results:**
+  - `uv sync --locked` ✔ and `pnpm install --frozen-lockfile` ✔.
+  - `pnpm run check` exit 0. pytest: 4 passed, also with `-W error::DeprecationWarning`.
+  - `pnpm run dev:backend`: `/api/health` returns 200, and the reloader uses WatchFiles.
+- **Next recommended task:** ROADMAP M1.
+- **Branch:** `docs/tech-stack-visual-guide` (uncommitted).
+
 ### 2026-12-12 Living visual documentation (Claude Code)
 
 - **Objective:** document every technology in use and diagram the system, with explicit status, for a Node.js developer learning Python.
