@@ -3,15 +3,63 @@
 ## Current state
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
-- **Milestone:** M0 is accepted on local verification. M1 (product specification and evaluation plan) has not started.
+- **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
+- **Milestone:** M1 drafts are written and **awaiting user approval**: `docs/PRODUCT-SPEC.md` and `docs/EVALUATION.md`. Next milestone after approval: **M2, multimodal extraction + extraction evaluation**.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** draft the product specification and evaluation plan (ROADMAP M1) for user approval. Do not write product code before M1 is approved.
+- **Next actions:** (1) the user reviews and approves the M1 documents; (2) at the start of M2, decide the live-model budget per evaluation run and the OCR engine for the baseline. Do not write product code before M1 is approved.
 - **Blockers:** none for M1.
 - **File ownership / active branches:** none.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-12 M1 drafts: scope recalibration, product spec, evaluation plan (Claude Code)
+
+- **Objective:** recalibrate around applied-AI objectives and write the lean M1 deliverables.
+- **Summary:**
+  - `docs/PRODUCT-SPEC.md` (which replaces `docs/PROJECT.md`): scope and deferrals, pipeline and ER diagrams, a minimal domain model, arithmetic rules, five exception scenarios with worked INR examples, 7 closed recommendation labels, the evidence and citation contract, abstention, agent tool boundaries, simulated review.
+  - `docs/EVALUATION.md`: a target-claim → metric → experiment map, datasets and splits, the ground-truth procedure (Codex-authored held-out set), metric definitions, the adversarial set, baselines, the run manifest, and the budget cap.
+  - `docs/ROADMAP.md` reordered: M2 extraction → M3 matching → M4 retrieval → M5 agent → M6 evaluation → M7 demo.
+  - ADR-0004.
+  - Consistency edits in AGENTS, ARCHITECTURE, TECH-STACK, VISUAL-GUIDE, AGENT-WORKFLOW and the README.
+- **Decisions:**
+  - The planned label `apply_current_contract_price` became `request_po_amendment` (the invoice matches the current contract and the PO is stale).
+  - FATURA (CC BY 4.0) is the external extraction check, downloaded by script and not committed. CORD (Indonesian) and SROIE (licence not stated) are excluded.
+  - Quality thresholds are set after the baselines are measured.
+- **Verification:**
+  - All 11 Mermaid diagrams (3 in the spec, 8 in the visual guide) render with mermaid-cli 11.17.1.
+  - The JSON examples parse, relative links resolve, and the secret scan is clean.
+  - The worked-example arithmetic was recomputed with Python `Decimal`.
+  - `pnpm run check` exit 0.
+- **Independent review** (Codex CLI 0.177.3, read-only `codex exec`), two rounds, which is the maximum:
+  - **Round 1:** 12 findings, 6 × P1, 5 × P2 and 1 × P3. All were valid and fixed. Codex confirmed all the worked arithmetic was correct. The fixes:
+    - a price decision table over P, I and C, with a documented limitation;
+    - an evidence validator that checks the applicable contract version and requires item-bound claims;
+    - an as-of date and processing order for quantities;
+    - mutually exclusive validation outcomes, with the offsetting-error case;
+    - a qualifying authorization becomes a detector negative;
+    - scorer-only answer files, a label-perturbation test and a runtime-only baseline;
+    - evidence-based receipt labels;
+    - a supplier-scoped similar-invoices tool;
+    - paired injection metrics;
+    - citation validity scored on raw proposals;
+    - tuple-based micro-F1;
+    - the reranker made optional.
+  - **Round 2** (targeted): 7 resolved, 5 partial, and 5 new issues (1 × P1, 4 × P2). All were fixed:
+    - the limitation covers the whole ≤ 1% band;
+    - same-date versions need a citation from each version;
+    - billed quantities count only prior invoices with stored disposition `approved`;
+    - validation outcomes are exhaustive (a per-line tax ₹0.01 rule);
+    - the M6 reranker is optional;
+    - quantity claims cite prior billed lines;
+    - empty lookups return a citable `#empty` result;
+    - duplicate rows have an explicit precedence;
+    - the perturbation test uses the deterministic provider;
+    - injection pairs declare a target type, with denominators reported.
+
+    No third round, per AGENT-WORKFLOW.
+- **Branch:** `docs/m1-scope` (from `docs/tech-stack-visual-guide` @ `2a21e22`), uncommitted.
 
 ### 2026-12-12 Dependency cleanup (Claude Code)
 

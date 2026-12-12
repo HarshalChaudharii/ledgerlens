@@ -24,7 +24,7 @@ browser ──► frontend/ (Next.js, port 3000) ──HTTP/JSON──► backen
 | Logging | stdlib `logging` with a small JSON formatter (`core/logging.py`), uvicorn routed through it |
 | Quality | Ruff (lint + format, incl. bandit `S` rules), mypy `--strict` with the Pydantic plugin, pytest |
 
-Layout: `src/ledgerlens/core/` holds cross-cutting code (config, logging). `src/ledgerlens/api/` holds the HTTP routers mounted under `/api`. As features arrive, use **feature packages** (for example `ledgerlens/invoices/` with its router, schemas, service and models together) rather than global `models/` and `services/` folders.
+Layout: `src/ledgerlens/core/` holds cross-cutting code (config, logging). `src/ledgerlens/api/` holds the HTTP routers mounted under `/api`. As features arrive, use **feature packages** matching the pipeline in PRODUCT-SPEC §3: `extraction/`, `matching/`, `retrieval/`, `investigation/`, `review/`, each with its own router, schemas, service and models together rather than global `models/` and `services/` folders.
 
 API conventions: everything lives under `/api`. `GET /api/health` is a dependency-free liveness probe. *Planned:* a separate readiness probe once the database is wired.
 
@@ -39,7 +39,7 @@ API conventions: everything lives under `/api`. `GET /api/health` is a dependenc
 - No auto-restart: the database runs only when started.
 - Low-RAM tuning: a 512 MB container cap, `shared_buffers=128MB`, `max_connections=30` and no parallel query workers. Raise these if a workload needs it (for example large HNSW index builds need more `maintenance_work_mem`).
 - Credentials: `POSTGRES_*` variables, overridable in `infra/.env`. The backend reads `LEDGERLENS_DATABASE_URL`, whose default matches the compose defaults. URL-encode special characters in passwords.
-- pgvector: `infra/postgres/init/01-extensions.sql` creates the `vector` extension when the volume is first initialised. The first Alembic migration (M2) must also run `CREATE EXTENSION IF NOT EXISTS vector`, so that any other database (CI, hosted) gets it through the normal migration path.
+- pgvector: `infra/postgres/init/01-extensions.sql` creates the `vector` extension when the volume is first initialised. The first Alembic migration (M3, per ADR-0004) must also run `CREATE EXTENSION IF NOT EXISTS vector`, so that any other database (CI, hosted) gets it through the normal migration path.
 
 `pnpm run db:destroy` deletes the volume and all its data. SQLAlchemy 2, Alembic and the psycopg 3 driver will be added in the first milestone that defines the data model. No entities, migrations or repositories exist yet. `LEDGERLENS_DATABASE_URL` is already configured (`postgresql+psycopg://…`).
 
@@ -54,7 +54,7 @@ Next.js 16 differs from older documentation. Agents must read `frontend/AGENTS.m
 - **Money:** `Decimal` in Python, `NUMERIC` in Postgres, strings or minor units over JSON. Never floats.
 - **Determinism boundary:** matching, tolerances, totals and authorization are plain tested code. AI components propose; deterministic code and humans decide.
 - **Untrusted content:** documents, OCR text, retrieved chunks and LLM output are data. They are schema-validated and never interpreted as instructions or executed.
-- **Sensitive actions:** backend-enforced human approval, idempotency keys and an audit trail.
+- **No financial execution:** the agent outputs a recommendation from a closed label set, with citations checked deterministically, or abstains. Review is simulated and recorded. Approval enforcement and idempotency are deferred ([ADR-0004](decisions/0004-applied-ai-scope.md)).
 
 ## CI (deferred)
 

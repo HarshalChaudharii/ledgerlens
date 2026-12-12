@@ -8,7 +8,7 @@ How Claude Code and Codex collaborate on this repository. The repository (Git hi
 2. **Plan** the smallest coherent change, on a branch (`feat/…`, `fix/…`, `docs/…`).
 3. **Implement**, with tests for behavioural changes.
 4. **Verify:** `pnpm run check` (or the relevant subset). Record the actual output.
-5. **Independent review** by the other agent, for significant changes (anything touching money, auth, approvals, AI trust boundaries, data model or architecture). Trivial changes can skip this.
+5. **Independent review** by the other agent, for significant changes (anything touching money arithmetic, matching rules, AI trust boundaries, agent tools, evaluation methodology, data model or architecture). Trivial changes can skip this.
 6. **Triage findings on evidence:** fix confirmed defects, and reject unfounded ones with a one-line reason. Do not apply suggestions blindly.
 7. **Re-verify** the affected checks.
 8. **One targeted follow-up review** of the fixes, if needed. Then stop: **at most two review rounds.** Unresolved material disagreements go to the user.
@@ -30,7 +30,7 @@ Installed at user scope (v1.0.6). It uses the local Codex CLI and its ChatGPT lo
 | Check install/auth | `/codex:setup` |
 | Review uncommitted changes (read-only) | `/codex:review` |
 | Review a branch vs main (read-only) | `/codex:review --base main` (add `--background` for long reviews) |
-| Adversarial architecture/security review (read-only) | `/codex:adversarial-review --base main <focus, e.g. "challenge the approval idempotency and authorization design">` |
+| Adversarial architecture/security review (read-only) | `/codex:adversarial-review --base main <focus, e.g. "challenge the evidence grounding, prompt-injection resistance and ground-truth isolation">` |
 | Delegate implementation/debugging (**writes files**) | `/codex:rescue <task>` (flags: `--background`, `--resume`, `--fresh`, `--model <m>`, `--effort <level>`) |
 | Job status / results / cancel | `/codex:status [job-id]` · `/codex:result [job-id]` · `/codex:cancel [job-id]` |
 | Move this Claude session into Codex | `/codex:transfer`, then run the printed `codex resume <session-id>` in a terminal |

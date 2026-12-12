@@ -1,34 +1,62 @@
 # Roadmap
 
-Milestones are sequential unless noted otherwise. Each one ends with green CI, an updated `docs/STATUS.md` and an independent review. Milestones after M1 are indicative and get refined when M1 is done.
+Ordered around the applied-AI objective ([ADR-0004](decisions/0004-applied-ai-scope.md)). **Every AI component ships together with its evaluation harness and a baseline comparison**; evaluation is never left to the end. Each milestone ends with `pnpm run check` passing, an updated `docs/STATUS.md`, `TECH-STACK.md`/`VISUAL-GUIDE.md` updated if affected, and one independent review. Scope: [PRODUCT-SPEC.md](PRODUCT-SPEC.md). Metrics: [EVALUATION.md](EVALUATION.md).
 
-## M0: Repository foundation ✅ (local)
+## M0: Repository foundation ✅
 
-Monorepo, FastAPI health endpoint, Next.js landing page, shared agent instructions and handoff docs. Docker Compose PostgreSQL 18 + pgvector is running and verified. The CI workflow exists but is deferred (see `docs/STATUS.md`).
-**Accepted when:** `pnpm run check` passes locally and a fresh agent session can resume from the docs alone.
+Monorepo, FastAPI health endpoint, Next.js landing page, Docker PostgreSQL 18 + pgvector, agent instructions and handoff docs.
 
-## M1: Product specification and evaluation plan (next)
+## M1: Product spec and evaluation plan (current)
 
-Write the detailed requirements: users and roles, invoice, PO and goods-receipt data model, exception taxonomy, matching rules and tolerances, approval policy, audit requirements. Turn `docs/EVALUATION.md` into a concrete plan: dataset sources and licences, ground-truth procedure, metrics and target thresholds.
-**Accepted when:** the user approves both documents. No product code is written in this milestone.
+`docs/PRODUCT-SPEC.md` and `docs/EVALUATION.md`.
+**Accepted when:** the user approves both. No product code is written in this milestone.
 
-## M2: Data model and deterministic core
+## M2: Multimodal extraction + extraction evaluation
 
-SQLAlchemy 2 + Alembic + psycopg, the first migrations, a synthetic data generator (seeded), and deterministic validation and three-way matching with exhaustive unit tests (`Decimal`, tolerances, duplicates).
-**Accepted when:** matching is fully tested against hand-authored cases, migrations apply cleanly on an empty DB, and DB integration tests pass against the local PostgreSQL. Integration tests skip cleanly when no database is configured, so CI can be enabled later.
+- A seeded synthetic generator for suppliers, POs and invoices. It renders digital PDFs and noisy scanned images across templates T1–T8 and writes a separate ground-truth JSON.
+- A Pydantic invoice schema, plus the arithmetic validation from PRODUCT-SPEC §5 (`Decimal`, unit-tested).
+- **Baseline:** text layer/OCR + rules. **Main:** a multimodal LLM behind one small provider function, with a mocked implementation for tests.
+- An evaluation harness: metrics, run manifests, the budget cap and the leakage checks (scorer-only paths, label-perturbation invariance).
+- The database is **not** needed yet: inputs and outputs are files.
 
-## M3: Extraction and baseline evaluation
+**Accepted when:** dev-split results are recorded for the baseline and at least one model; one held-out run is reported with confidence intervals and cost; the metric functions are unit-tested.
 
-An OCR/rule-based baseline plus multimodal extraction behind a provider interface with a mocked provider for tests. An extraction evaluation harness measuring field-level and line-item accuracy.
+## M3: Minimal domain + deterministic matching
 
-## M4: Retrieval
+- SQLAlchemy 2 + Alembic + psycopg. This includes the first migration with `CREATE EXTENSION IF NOT EXISTS vector`. It is the database work [ADR-0003](decisions/0003-defer-database-layer.md) assigned to the former M2.
+- The generator gains GRNs, PO authorizations and scenario specs for §6.1–6.4.
+- Three-way matching and detection of the four record-based scenarios.
 
-Document ingestion, BM25 vs semantic vs hybrid retrieval (pgvector), optional reranking experiments, and a retrieval evaluation (recall@k, MRR or nDCG).
+**Accepted when:**
+- detection of rules 6.1–6.4 (including detector negatives) is 100% correct on frozen clean-input cases, with a test per rule, per decision-table row and per worked example;
+- the end-to-end detection metrics on M2 output are recorded.
 
-## M5: Investigation agent and human approval
+Scenario 6.5 is completed in M4 and M5.
 
-A fixed investigation workflow as the baseline, then an agentic investigation with read-only tools and cited evidence. Backend-enforced approval with idempotency and an audit log. Evaluated against the baseline and against adversarial and prompt-injection scenarios.
+## M4: Hybrid retrieval
 
-## M6: Application UI and operational metrics
+- A contract and amendment corpus, including superseded and conflicting amendments (scenario §6.5).
+- Chunking, BM25, dense embeddings in pgvector, and RRF.
+- A labelled query set.
 
-Exception queue, investigation view and approval UI. Latency (P50/P95), throughput, error-rate and cost reporting.
+**Accepted when:** Recall@k, MRR, nDCG and applicable-version@1 are reported for BM25, dense and hybrid RRF, with latency. A cross-encoder reranker is an optional M6 experiment, done only if the dev results justify its cost.
+
+## M5: Bounded agent investigation
+
+- Scoped read-only tools (PRODUCT-SPEC §8), the recommendation schema, the evidence validator and abstention.
+- The fixed-workflow baseline.
+- The Codex-authored held-out scenarios, and the paired injection and robustness sets.
+
+**Accepted when:** final accuracy, macro-F1, raw citation validity, abstention and coverage, and the injection metrics (EVALUATION §5) are reported against the baseline on the held-out and adversarial sets, with cost and latency per investigation. The leakage checks must pass.
+
+## M6: Evaluation consolidation and experiments
+
+Model, configuration and retrieval sweeps (including the optional reranker); accuracy vs P95 latency vs cost; a consolidated results report. Target claims are filled in from results only, and quality thresholds are recorded in EVALUATION §10.
+
+## M7: Demo application
+
+A minimal Next.js UI: pick or upload an invoice, see the extracted fields and validation, the exceptions, the investigation trace with cited evidence, and simulated accept/override review. No authentication.
+
+## Later (only if justified by results)
+
+More exception types, CI enablement, deployment, and anything from the deferred list in PRODUCT-SPEC §2.

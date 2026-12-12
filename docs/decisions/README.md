@@ -6,4 +6,5 @@ Write an ADR when a decision is significant, hard to reverse, or likely to be qu
 |---|---|---|
 | [0001](0001-monorepo-modular-monolith.md) | Single repository, modular monolith, no monorepo tooling | Accepted |
 | [0002](0002-shared-agent-instructions.md) | AGENTS.md as canonical agent instructions; repo-based handoff | Accepted |
-| [0003](0003-defer-database-layer.md) | Provision Postgres/pgvector now, defer ORM and migrations | Accepted |
+| [0003](0003-defer-database-layer.md) | Provision Postgres/pgvector now, defer ORM and migrations | Accepted (milestone renumbered by 0004) |
+| [0004](0004-applied-ai-scope.md) | Recalibrate scope around applied-AI objectives | Accepted |

@@ -12,12 +12,12 @@ flowchart LR
 
     subgraph FE["frontend/ - Next.js 16"]
         page["Landing page<br/>BackendStatus component"]
-        futureUI["Exception queue, investigation<br/>and approval UI"]
+        futureUI["Demo UI: extraction, exceptions,<br/>investigation trace, simulated review"]
     end
 
     subgraph BE["backend/ - FastAPI modular monolith"]
         health["GET /api/health"]
-        features["Feature packages:<br/>invoices, matching, retrieval,<br/>investigation, approvals"]
+        features["Feature packages:<br/>extraction, matching, retrieval,<br/>investigation, review"]
     end
 
     subgraph DATA["Data"]
@@ -40,7 +40,7 @@ flowchart LR
     class futureUI,features,llm planned
 ```
 
-Only the health check path exists. Dashed boxes and arrows are planned for roadmap M2–M6. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*).
+Only the health check path exists. Dashed boxes and arrows are planned for roadmap M2–M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
 
 ## 2. Local development environment
 
@@ -154,7 +154,7 @@ flowchart LR
 
     init["infra/postgres/init/01-extensions.sql<br/>CREATE EXTENSION vector<br/>runs on FIRST volume init only"]
     vol[["ledgerlens_pgdata<br/>/var/lib/postgresql"]]
-    mig["Alembic migration (M2)<br/>CREATE EXTENSION IF NOT EXISTS vector"]
+    mig["Alembic migration (M3)<br/>CREATE EXTENSION IF NOT EXISTS vector"]
     host["127.0.0.1:5434 (host)"]
 
     cmd --> compose
@@ -257,7 +257,7 @@ flowchart LR
         end
     end
 
-    pgsvc[("Postgres service container<br/>for integration tests (M2)")]
+    pgsvc[("Postgres service container<br/>for integration tests (M3)")]
     evalwf["Manual model-evaluation workflow"]
     deploy["Deployment / CD"]
 

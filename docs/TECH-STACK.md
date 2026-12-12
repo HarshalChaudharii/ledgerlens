@@ -39,9 +39,9 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Containers | Docker Engine / Compose | 29.10.1 / v5.8.1 | Verified (database only) |
 | CI | GitHub Actions | `ci.yml` | Configured · **Deferred** (no run observed) |
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
-| ORM, migrations, driver | SQLAlchemy 2, Alembic, psycopg 3 | none | **Planned** (M2, [ADR-0003](decisions/0003-defer-database-layer.md)) |
+| ORM, migrations, driver | SQLAlchemy 2, Alembic, psycopg 3 | none | **Planned** (M3, [ADR-0003](decisions/0003-defer-database-layer.md) / [ADR-0004](decisions/0004-applied-ai-scope.md)) |
 | Frontend data and UI | TanStack Query, shadcn/ui, OpenAPI-generated types | none | **Planned** (when the first real endpoints exist) |
-| AI stack | LLM providers, embeddings, RAG, agent framework | none | **Planned** (M3–M5, not chosen yet) |
+| AI stack | Multimodal LLM, OCR baseline, embeddings, BM25, reranker, agent loop | none | **Planned** (M2 extraction, M4 retrieval, M5 agent; providers chosen by measurement) |
 
 ---
 
@@ -170,7 +170,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 
 ### pgvector
 - **What:** a Postgres extension that adds a `vector` column type and similarity operators and indexes, for semantic search (RAG).
-- **Where:** created by `infra/postgres/init/01-extensions.sql` on the **first** initialisation of the volume. M2 adds the same statement to the first Alembic migration.
+- **Where:** created by `infra/postgres/init/01-extensions.sql` on the **first** initialisation of the volume. M3 adds the same statement to the first Alembic migration.
 - **Verify:** in psql, `\dx` lists `vector 0.8.7`, and `SELECT '[1,2,3]'::vector <-> '[1,2,4]'::vector;` returns `1`.
 - **Status:** Configured · Verified. Use is planned for M4 (retrieval).
 
@@ -201,7 +201,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 ### GitHub Actions CI
 - **Where:** `.github/workflows/ci.yml`. Two parallel jobs (backend: locked install, Ruff, mypy, pytest; frontend: frozen install, lint, typecheck, build). Actions are pinned to commit SHAs, permissions are `contents: read`, and there are no secrets or LLM calls.
 - **Triggers:** pull requests and pushes to `main`.
-- **Status:** Configured · **Deferred**. No run has been observed or checked from this machine (the `gh` CLI is not installed). The workflow does **not** start a Postgres service yet; it doesn't need one until M2.
+- **Status:** Configured · **Deferred**. No run has been observed or checked from this machine (the `gh` CLI is not installed). The workflow does **not** start a Postgres service yet; it doesn't need one until M3.
 
 ### Coding agents
 - **Claude Code 2.1.346:** reads `CLAUDE.md` → `@AGENTS.md`.
@@ -217,5 +217,5 @@ Open items are listed for the user to decide on.
 1. ~~**`fastapi[standard]` is broader than needed.**~~ **Fixed 2026-12-12:** replaced by `fastapi` + `uvicorn[standard]`, with `httpx2` as a dev dependency. The backend lock went from 72 to 37 packages.
 2. ~~**`@types/node` was `^20`** while the engines require Node 22.~~ **Fixed 2026-12-12:** now `^22` (22.20.8).
 3. **CI runs on Node `22`** (latest 22.x), while local is 22.13.1. That's compatible, but not the identical patch version.
-4. **The config default for `database_url` contains the local Docker password** (also in `infra/compose.yaml` and `.env.example`). It's local-only and documented, but production must always set `LEDGERLENS_DATABASE_URL`, and there is no guard for that yet (planned with the database layer in M2).
+4. **The config default for `database_url` contains the local Docker password** (also in `infra/compose.yaml` and `.env.example`). It's local-only and documented, but production must always set `LEDGERLENS_DATABASE_URL`, and there is no guard for that yet (planned with the database layer in M3).
 5. **The bootstrap log entry in [STATUS.md](STATUS.md) says "Docker: not installed".** That was true at the time; it's historical, and the newer entry supersedes it.

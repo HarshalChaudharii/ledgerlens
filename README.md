@@ -1,8 +1,8 @@
 # LedgerLens
 
-Agentic accounts payable intelligence and exception resolution platform: AI-assisted invoice extraction, deterministic three-way matching, evidence retrieval, agentic exception investigation and human-approved resolution, with reproducible evaluation.
+An applied-AI project on accounts payable. It does multimodal invoice extraction with deterministic validation, hybrid retrieval (BM25 + embeddings + RRF) over contracts, and runs a bounded tool-using agent that investigates exceptions. The agent gives evidence-cited recommendations or abstains. Accuracy, latency, cost and prompt-injection resistance are all measured reproducibly.
 
-> **Status:** repository foundation only (milestone M0). No product features are implemented yet. See [`docs/STATUS.md`](docs/STATUS.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status:** foundation done (M0). The specification and evaluation plan (M1) are in review: [`docs/PRODUCT-SPEC.md`](docs/PRODUCT-SPEC.md) and [`docs/EVALUATION.md`](docs/EVALUATION.md). No product features are implemented yet. See [`docs/STATUS.md`](docs/STATUS.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Repository layout
 
@@ -11,7 +11,7 @@ Agentic accounts payable intelligence and exception resolution platform: AI-assi
 | `backend/` | Python 3.13 · FastAPI · Pydantic · uv |
 | `frontend/` | Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · pnpm |
 | `evaluations/` | Benchmarks, datasets, experiment configs and results (empty for now) |
-| `docs/` | Project, architecture, [tech stack](docs/TECH-STACK.md), [visual guide](docs/VISUAL-GUIDE.md), roadmap, status, evaluation, agent workflow, ADRs |
+| `docs/` | Product spec, architecture, [tech stack](docs/TECH-STACK.md), [visual guide](docs/VISUAL-GUIDE.md), roadmap, status, evaluation, agent workflow, ADRs |
 | `infra/` | Local Docker Compose (PostgreSQL 18 + pgvector) |
 | `scripts/` | Dev utilities (`doctor.mjs`) |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for coding agents |
