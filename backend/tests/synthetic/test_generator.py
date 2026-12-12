@@ -2,7 +2,7 @@
 
 import json
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_FLOOR, Decimal, localcontext
 from pathlib import Path
 
 import pytest
@@ -55,6 +55,20 @@ def test_generation_is_deterministic_per_seed() -> None:
 
     assert first == again
     assert first != other
+
+
+def test_generation_ignores_the_callers_decimal_context(tmp_path: Path) -> None:
+    # Regression (GPT review of M2 step 2): seed 7 differed under precision 9 vs 28, because
+    # half-paisa detection changed how many random draws were consumed.
+    baseline = generate(seed=7, count=8)
+    with localcontext() as ctx:
+        ctx.prec = 9
+        ctx.rounding = ROUND_FLOOR
+        altered = generate(seed=7, count=8)
+        manifest = write_dataset(tmp_path / "altered", seed=7, count=8)
+
+    assert altered == baseline
+    assert manifest == write_dataset(tmp_path / "default", seed=7, count=8)
 
 
 def test_generator_expectations_agree_with_the_independent_validator() -> None:

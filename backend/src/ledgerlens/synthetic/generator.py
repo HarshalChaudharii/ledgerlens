@@ -8,7 +8,7 @@ the two implementations agree on every generated invoice.
 import random
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 from typing import Literal
 
 from ledgerlens.extraction.schema import Invoice
@@ -16,6 +16,7 @@ from ledgerlens.extraction.schema import Invoice
 TEMPLATES = ("T1", "T2")
 """T1 prints a per-line tax column; T2 prints only invoice-level tax."""
 
+_CONTEXT = Context(prec=40, rounding=ROUND_HALF_UP)
 _PAISA = Decimal("0.01")
 _HALF_RATES = (Decimal("0.18"), Decimal("0.05"))
 
@@ -200,9 +201,18 @@ def _one(rng: random.Random, template: str) -> tuple[Invoice, Expected]:
 
 
 def generate(seed: int, count: int) -> list[GeneratedInvoice]:
-    """Deterministic for a given (seed, count); templates alternate so both are balanced."""
+    """Deterministic for a given (seed, count); templates alternate so both are balanced.
+
+    Runs in a fixed Decimal context: half-paisa detection decides how many random draws are
+    consumed, so the caller's precision must never be able to change the data.
+    """
     if not 1 <= count <= 1000:
         raise ValueError("count must be between 1 and 1000")
+    with localcontext(_CONTEXT):
+        return _generate(seed, count)
+
+
+def _generate(seed: int, count: int) -> list[GeneratedInvoice]:
     rng = random.Random(seed)  # noqa: S311 - synthetic test data, not security-sensitive
     result = []
     for index in range(count):

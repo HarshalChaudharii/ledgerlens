@@ -10,7 +10,7 @@
 
 | Path | Who may read it |
 |---|---|
-| `documents/doc-NNNN.pdf` | The system under test (runtime input). The file names are neutral and reveal no content. |
+| `documents/doc-NNNN.pdf` | The system under test (runtime input). The file names reveal no field values. **But in this prototype the number's parity reveals the template** (odd numbers are T1), because templates alternate. Development-scale data must use a seeded shuffled assignment (see STATUS). |
 | `ground_truth/doc-NNNN.json` | **The scorer only.** `invoice` holds exactly what the PDF prints (normalised). `expected` holds the arithmetic the generator established. |
 | `manifest.json` | Seed, versions, template per document, and per-file and dataset SHA-256 hashes. |
 

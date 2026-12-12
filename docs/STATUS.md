@@ -7,6 +7,11 @@
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 step 2 (the seeded generator) is done on `feat/m2-extraction`. Next comes M2 step 3: the extraction metrics (tuple F1, line alignment, strict line-item F1). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
+  - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
+  - Filenames and template metadata stay out of model-visible inputs.
+  - The leakage checks of EVALUATION §4 are implemented in the harness.
+  - Diversity is broadened later: column orders, number formats, multi-line descriptions, repeated codes, scans, unseen layouts.
 - **Blockers:** none.
 - **File ownership / active branches:** `feat/m2-extraction` (one branch per milestone; M2 steps land here as commits). `main` was fast-forwarded to M2 step 1 on 2026-12-13 and the old per-step branches were deleted.
 
