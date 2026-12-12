@@ -6,7 +6,7 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 step 2 (the seeded generator) is done on `feat/m2-extraction`. Next comes M2 step 3: the extraction metrics (tuple F1, line alignment, strict line-item F1). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2 (the seeded generator; GPT-reviewed and accepted) and 3 (the extraction metrics) are done on `feat/m2-extraction`. Next comes M2 step 4: the text-layer + rules baseline extractor. Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
   - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
   - Filenames and template metadata stay out of model-visible inputs.
@@ -18,6 +18,25 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-13 M2 step 3: extraction metrics (Claude Code)
+
+- **Objective:** implement the EVALUATION §5 extraction metrics, independent of any extraction provider.
+- **Changes:**
+  - `evaluation/extraction_metrics.py`:
+    - header tuple P/R/F1, overall and per field;
+    - line alignment: same-code assignment, then description fallback at similarity ≥ 0.8;
+    - strict line-item F1 and per-field accuracy;
+    - total and document exact-match rates, schema-failure rate, and the validation-outcome distribution.
+  - Gold is the printed `invoice` only, never `expected`.
+  - `evaluation/assignment.py`: a hand-written Hungarian solver on integer costs (no SciPy).
+  - Also fixed the GPT-review finding: generation now runs in a fixed Decimal context, with a regression test. The prototype dataset hash is unchanged.
+- **Verification:**
+  - Hand-authored metric cases cover wrong, missing, duplicate and hallucinated fields and lines, repeated codes and the description threshold.
+  - The assignment solver is checked against brute force on 40 random matrices.
+  - The prototype's own ground truth scores perfectly (26 lines).
+  - pytest: 141 passed (`-W error`). ruff and mypy are clean, and `pnpm run check` exits 0.
+- **Branch:** `feat/m2-extraction`.
 
 ### 2026-12-13 M2 step 2: seeded synthetic invoice generator (Claude Code)
 
