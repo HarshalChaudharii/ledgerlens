@@ -16,4 +16,5 @@ The planned stack is PostgreSQL + pgvector with SQLAlchemy 2 and Alembic. The da
 ## Consequences
 
 - No unused dependencies and no throw-away migrations.
-- M2 must add: the dependencies, the Alembic environment, a session/engine module, a readiness probe, and a Postgres service container in CI for integration tests.
+- The local container is bound to `127.0.0.1:5434` (5432 and 5433 are used by native servers on the primary dev machine) and tuned for low RAM. See `docs/ARCHITECTURE.md`.
+- M2 must add: the dependencies, the Alembic environment, a first migration that runs `CREATE EXTENSION IF NOT EXISTS vector` (the init script only covers fresh Docker volumes), a session/engine module, a readiness probe, and a Postgres service container in CI for integration tests.

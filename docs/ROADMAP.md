@@ -4,7 +4,7 @@ Milestones are sequential unless noted otherwise. Each one ends with green CI, a
 
 ## M0: Repository foundation ✅ (local)
 
-Monorepo, FastAPI health endpoint, Next.js landing page, shared agent instructions and handoff docs. CI and Docker scaffolding exist but are deferred (see `docs/STATUS.md`).
+Monorepo, FastAPI health endpoint, Next.js landing page, shared agent instructions and handoff docs. Docker Compose PostgreSQL 18 + pgvector is running and verified. The CI workflow exists but is deferred (see `docs/STATUS.md`).
 **Accepted when:** `pnpm run check` passes locally and a fresh agent session can resume from the docs alone.
 
 ## M1: Product specification and evaluation plan (next)

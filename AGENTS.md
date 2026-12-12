@@ -39,7 +39,7 @@ pnpm run dev:frontend # http://localhost:3000
 pnpm run check        # lint + typecheck + test + build: run before handing off
 ```
 
-Database: a local PostgreSQL 18 server configured through `LEDGERLENS_DATABASE_URL` in `backend/.env` (see `docs/ARCHITECTURE.md`). CI/CD, Docker and deployment are deferred: don't work on them unless asked.
+Database: `pnpm run db:up` starts PostgreSQL 18 + pgvector in Docker on `127.0.0.1:5434`, and `pnpm run db:down` stops it. Never run `db:destroy` (it deletes data) unless the user asks. CI/CD and deployment are deferred: don't work on them unless asked.
 
 Backend only: `cd backend && uv run pytest | uv run ruff check . | uv run mypy`. Frontend only: `cd frontend && pnpm lint | pnpm typecheck | pnpm build`.
 

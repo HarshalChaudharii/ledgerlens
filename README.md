@@ -20,7 +20,7 @@ Agentic accounts payable intelligence and exception resolution platform: AI-assi
 
 - [uv](https://docs.astral.sh/uv/) 0.13+ (installs Python 3.13 automatically)
 - Node.js 22.13+ or 24+ (required by the locked ESLint 10) and pnpm 10 (`corepack enable` or a standalone install)
-- PostgreSQL 18 (a native install is fine; pgAdmin is optional). Create a login role and database `ledgerlens`. Docker is optional: `infra/compose.yaml` is an alternative that is not used for now.
+- Docker Desktop (Compose v2), for the development database only. The apps run natively.
 
 Run `pnpm run doctor` to check your toolchain.
 
@@ -28,7 +28,8 @@ Run `pnpm run doctor` to check your toolchain.
 
 ```bash
 pnpm run setup                      # locked installs: uv sync --locked + pnpm install --frozen-lockfile
-cp backend/.env.example backend/.env           # then set LEDGERLENS_DATABASE_URL for your local Postgres
+pnpm run db:up                      # PostgreSQL 18 + pgvector on 127.0.0.1:5434 (waits until healthy)
+cp backend/.env.example backend/.env           # optional: the defaults already match the Docker database
 cp frontend/.env.example frontend/.env.local   # optional
 
 # two terminals:
@@ -45,7 +46,8 @@ pnpm run dev:frontend               # http://localhost:3000 shows backend connec
 | `pnpm run typecheck` | mypy (strict) + `tsc --noEmit` |
 | `pnpm run test` | pytest |
 | `pnpm run build` | Next.js production build |
-| `pnpm run db:up` / `db:down` / `db:logs` / `db:psql` / `db:destroy` | Optional Docker database (deferred; `db:destroy` deletes its volume) |
+| `pnpm run db:up` / `db:down` / `db:logs` / `db:psql` | Start (and wait for healthy), stop, view logs, open psql |
+| `pnpm run db:destroy` | Stop the database **and delete all its data** |
 
 Backend and frontend are independent projects. You can also work inside each one directly (`cd backend && uv run pytest`, `cd frontend && pnpm dev`).
 

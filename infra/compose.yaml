@@ -1,11 +1,14 @@
 # Local development infrastructure only. Not a production deployment definition.
+# Usage (from the repo root): pnpm run db:up | db:down | db:psql | db:logs
+# Optional overrides: copy infra/.env.example to infra/.env.
 name: ledgerlens
 
 services:
   postgres:
     # Pinned: pgvector 0.8.7 on PostgreSQL 18. Upgrade deliberately (see docs/ARCHITECTURE.md).
     image: pgvector/pgvector:0.8.7-pg18-trixie
-    restart: unless-stopped
+    # Start only on demand (pnpm run db:up), so it uses no RAM when you're not working.
+    restart: "no"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ledgerlens}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ledgerlens} # local-only default
@@ -14,18 +17,38 @@ services:
       PGUSER: ${POSTGRES_USER:-ledgerlens}
       PGDATABASE: ${POSTGRES_DB:-ledgerlens}
     ports:
-      # Bound to loopback so the dev database is not exposed on the network.
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      # Loopback only (not exposed on the network). 5434 avoids native PostgreSQL on 5432/5433.
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
     volumes:
       # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/docker.
       - pgdata:/var/lib/postgresql
+      # Runs only when the volume is first initialised (creates the vector extension).
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    # Lightweight settings for a low-RAM development machine (the defaults assume more memory).
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - effective_cache_size=256MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=30
+      - -c
+      - max_parallel_workers_per_gather=0
+    mem_limit: 512m
+    shm_size: 128m
     healthcheck:
-      test: ["CMD", "pg_isready"]
-      interval: 5s
+      # TCP check: the image's temporary init server is socket-only, so this passes only once
+      # init scripts have finished and the real server is accepting connections.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1"]
+      interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 10s
+      start_period: 20s
 
 volumes:
   pgdata:

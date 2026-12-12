@@ -27,7 +27,8 @@ class Settings(BaseSettings):
     # Planned database stack: PostgreSQL + pgvector via SQLAlchemy 2 (not wired up yet).
     # SecretStr keeps the password out of repr() and logs.
     database_url: SecretStr = SecretStr(
-        "postgresql+psycopg://ledgerlens:ledgerlens@localhost:5432/ledgerlens"
+        # Local-only default matching infra/compose.yaml; override via LEDGERLENS_DATABASE_URL.
+        "postgresql+psycopg://ledgerlens:ledgerlens@localhost:5434/ledgerlens"
     )
 
     def database_dsn(self) -> PostgresDsn:

@@ -2,16 +2,41 @@
 
 ## Current state
 
-- **Focus (user decision, 2026-12-12):** core implementation first. CI/CD, Docker and deployment are **deferred**. `.github/workflows/ci.yml` and `infra/compose.yaml` stay as dormant scaffolding and are not acceptance gates for now. Keep the code portable (env-based config) so they can be enabled later.
+- **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Milestone:** M0 is accepted on local verification. M1 (product specification and evaluation plan) has not started.
-- **Local database:** native PostgreSQL 18 on Windows at `localhost:5433`, with role and database `ledgerlens` (created in pgAdmin). The connection URL lives only in the git-ignored `backend/.env`. pgvector is **not** installed yet; it is needed from M4, and on Windows it must be built from source (see `docs/ARCHITECTURE.md`).
-- **Next actions:** (1) the user enables LOGIN on the `ledgerlens` role and creates `backend/.env`; (2) draft the product specification and evaluation plan (ROADMAP M1) for user approval. Do not write product code before M1 is approved.
+- **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
+- **Next actions:** draft the product specification and evaluation plan (ROADMAP M1) for user approval. Do not write product code before M1 is approved.
 - **Blockers:** none for M1.
 - **File ownership / active branches:** none.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-12 Docker PostgreSQL + pgvector setup (Claude Code)
+
+- **Objective:** a lightweight local Postgres + pgvector in Docker, without conflicting with the native PostgreSQL servers on 5432 and 5433.
+- **Summary:**
+  - `infra/compose.yaml` now defaults to `127.0.0.1:5434`, has no auto-restart, and is tuned for low RAM: a 512 MB cap, `shared_buffers=128MB`, `max_connections=30`, no parallel workers.
+  - The health check now uses TCP, so it cannot report healthy before the init scripts finish.
+  - The backend default `LEDGERLENS_DATABASE_URL` and both `.env.example` files now point at 5434.
+- **Key files:** `infra/compose.yaml`, `infra/.env.example`, `backend/.env.example`, `backend/src/ledgerlens/core/config.py`, `docs/ARCHITECTURE.md`, `README.md`, `AGENTS.md`.
+- **Environment:** Docker 29.10.1, Compose v5.8.1, Docker Desktop on WSL 2 (VM: about 2 GB RAM, 2 CPUs).
+- **Commands run and actual results:**
+  - `docker compose -f infra/compose.yaml config`: valid (loopback 5434, `restart: "no"`, 512 MB limit).
+  - `pnpm run db:up`: the volume `ledgerlens_pgdata` was created and the container became healthy in about 60 s (first run, including the image pull).
+  - Inside the container: PostgreSQL 18.7. The init log shows `01-extensions.sql` ran and printed `CREATE EXTENSION`. `pg_extension` lists `vector 0.8.7`, and `'[1,2,3]'::vector <-> '[1,2,4]'::vector` returned `1`. `shared_buffers` is 128MB and `max_connections` is 30.
+  - From the host, `psql -h 127.0.0.1 -p 5434` connected as `ledgerlens@ledgerlens`.
+  - Through the backend's own `get_settings().database_url`, using a throwaway `uv run --with psycopg[binary]` (no project dependency added), the connection succeeded and pgvector 0.8.7 was visible.
+  - Idle memory: about 33 MiB of the 512 MiB cap.
+  - Backend pytest: 4 passed. Ruff and mypy: clean.
+- **Decisions:**
+  - Port 5434 avoids the native servers.
+  - Extension creation lives in the init script for now. The first Alembic migration (M2) must also run `CREATE EXTENSION IF NOT EXISTS vector`.
+  - The database layer itself is still deferred (ADR-0003).
+- **Outstanding issues:** none.
+- **Next recommended task:** ROADMAP M1.
+- **Branch / commit:** `main`, uncommitted (base `6e8b3db`).
 
 ### 2026-12-12 Repository bootstrap (Claude Code)
 

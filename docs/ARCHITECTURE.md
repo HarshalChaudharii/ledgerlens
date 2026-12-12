@@ -30,9 +30,18 @@ API conventions: everything lives under `/api`. `GET /api/health` is a dependenc
 
 ### Database (*planned*, [ADR-0003](decisions/0003-defer-database-layer.md))
 
-**Local development uses a native PostgreSQL 18 server** (on the primary Windows machine: `localhost:5433`, role and database `ledgerlens`), configured through `LEDGERLENS_DATABASE_URL` in `backend/.env`. URL-encode special characters in the password (for example `@` → `%40`). `infra/compose.yaml` (PostgreSQL 18 + pgvector 0.8.7) is an optional, currently unused alternative; Docker is deferred.
+**Local development database: Docker Compose** (`infra/compose.yaml`, run with `pnpm run db:up`):
 
-pgvector is needed from M4. On native Windows it is built from source in an **x64 Native Tools Command Prompt** (administrator, with the VS C++ Build Tools installed). Run `set "PGROOT=C:\Program Files\PostgreSQL\18"`, `git clone --branch v0.8.7 https://github.com/pgvector/pgvector.git`, then `cd pgvector`, `nmake /F Makefile.win` and `nmake /F Makefile.win install`. Finally, run `CREATE EXTENSION vector;` in the database. SQLAlchemy 2, Alembic and the psycopg 3 driver will be added in the first milestone that defines the data model. No entities, migrations or repositories exist yet. `LEDGERLENS_DATABASE_URL` is already configured (`postgresql+psycopg://…`).
+- Image: `pgvector/pgvector:0.8.7-pg18-trixie` (PostgreSQL 18.7 + pgvector 0.8.7).
+- Address: `127.0.0.1:5434`, loopback only. Port 5434 avoids native PostgreSQL servers on 5432 and 5433.
+- Storage: the named volume `ledgerlens_pgdata`.
+- Health check: `pg_isready` over TCP, which passes only after the init scripts have finished.
+- No auto-restart: the database runs only when started.
+- Low-RAM tuning: a 512 MB container cap, `shared_buffers=128MB`, `max_connections=30` and no parallel query workers. Raise these if a workload needs it (for example large HNSW index builds need more `maintenance_work_mem`).
+- Credentials: `POSTGRES_*` variables, overridable in `infra/.env`. The backend reads `LEDGERLENS_DATABASE_URL`, whose default matches the compose defaults. URL-encode special characters in passwords.
+- pgvector: `infra/postgres/init/01-extensions.sql` creates the `vector` extension when the volume is first initialised. The first Alembic migration (M2) must also run `CREATE EXTENSION IF NOT EXISTS vector`, so that any other database (CI, hosted) gets it through the normal migration path.
+
+`pnpm run db:destroy` deletes the volume and all its data. SQLAlchemy 2, Alembic and the psycopg 3 driver will be added in the first milestone that defines the data model. No entities, migrations or repositories exist yet. `LEDGERLENS_DATABASE_URL` is already configured (`postgresql+psycopg://…`).
 
 ## Frontend (`frontend/`)
 
