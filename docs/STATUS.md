@@ -6,7 +6,7 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2 (the seeded generator; GPT-reviewed and accepted) and 3 (the extraction metrics) are done on `feat/m2-extraction`. Next comes M2 step 4: the text-layer + rules baseline extractor. Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2 (the seeded generator; GPT-reviewed and accepted) 3 (the extraction metrics; GPT review pending) and 4 (the rule-based baseline) are done on `feat/m2-extraction`. Next comes M2 step 5: the evaluation harness (manifest, leakage checks, mock provider, budget cap). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
   - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
   - Filenames and template metadata stay out of model-visible inputs.
@@ -18,6 +18,21 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-13 M2 step 4: rule-based PDF extraction baseline (Claude Code)
+
+- **Objective:** the no-model baseline from EVALUATION §7: the PDF text layer plus rules.
+- **Changes:**
+  - `extraction/rules_baseline.py`: pypdfium2 text extraction plus a label lexicon for the dev templates T1–T2 and one regex for line items. It handles Indian and western grouping, `DD-MM-YYYY` and `DD Mon YYYY` dates, and `%` rates.
+  - The output is an untrusted raw dict parsed by `validate_raw`. Required fields the rules can't find are left out, so the document fails the schema rather than receiving a guessed value.
+  - The end-to-end test found a real layout effect: two-column text on one baseline is merged by the text layer. Fixed by splitting lines at punctuated labels.
+  - Added `pypdfium2` 5.15.2 as a main dependency.
+- **Results (inspection only, not a benchmark):**
+  - Prototype, 8 documents: header 61/61, lines 26/26, document exact match 1.0.
+  - Stress run of 1,000 generated documents (seed 777): no errors.
+  - This is expected for digital PDFs of the templates the rules were written for. The informative comparisons come with scans and unseen templates.
+- **Verification:** pytest 158 passed (`-W error`); ruff and mypy are clean; `pnpm run check` exits 0.
+- **Branch:** `feat/m2-extraction`.
 
 ### 2026-12-13 M2 step 3: extraction metrics (Claude Code)
 

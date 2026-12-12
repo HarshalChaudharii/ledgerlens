@@ -26,7 +26,8 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (74 tests) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (158 tests) |
+| PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | Synthetic PDFs | fpdf2 (LGPL-3.0; pulls Pillow, fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
 | Frontend runtime | Node.js | 22.13.1 (engines: `^22.13.0 \|\| >=24`) | Verified |
 | JS package manager | pnpm | 10.26.0 | Verified |
@@ -104,6 +105,11 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Where:** `backend/src/ledgerlens/synthetic/render.py`. It lives in the `eval` dependency group (installed by default through `[tool.uv] default-groups`), so the API never depends on it.
 - **Why this one:** small and pure Python, with type hints, and output that is byte-reproducible with a fixed creation date. LGPL-3.0 is fine for an unmodified library dependency.
 - **Status:** Implemented · Verified (`tests/synthetic/`).
+
+### pypdfium2
+- **What:** Python bindings for PDFium, Chrome's PDF engine, shipped as prebuilt wheels. It reads the text layer of digital PDFs for the rule-based extraction baseline. Later steps can also use it to rasterise pages, for the multimodal model and the scanned variants.
+- **Where:** `backend/src/ledgerlens/extraction/rules_baseline.py`. It's a main dependency, because extraction is product code. It ships no type information, so mypy ignores missing imports for it (`[[tool.mypy.overrides]]`).
+- **Status:** Implemented · Verified (`tests/extraction/test_rules_baseline.py`).
 
 ### Ruff
 - **What:** a linter and formatter in one tool, written in Rust.
