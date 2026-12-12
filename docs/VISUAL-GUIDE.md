@@ -1,0 +1,279 @@
+# Visual guide
+
+Diagrams of how LedgerLens fits together **today**. Each box is colour-coded by status. Versions and details are in [TECH-STACK.md](TECH-STACK.md), and design rationale is in [ARCHITECTURE.md](ARCHITECTURE.md). The diagrams are Mermaid, which GitHub renders natively.
+
+**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-12.
+
+## 1. Overall system architecture
+
+```mermaid
+flowchart LR
+    user(["AP user<br/>browser"])
+
+    subgraph FE["frontend/ - Next.js 16"]
+        page["Landing page<br/>BackendStatus component"]
+        futureUI["Exception queue, investigation<br/>and approval UI"]
+    end
+
+    subgraph BE["backend/ - FastAPI modular monolith"]
+        health["GET /api/health"]
+        features["Feature packages:<br/>invoices, matching, retrieval,<br/>investigation, approvals"]
+    end
+
+    subgraph DATA["Data"]
+        pg[("PostgreSQL 18<br/>+ pgvector")]
+    end
+
+    llm["LLM / embedding providers"]
+
+    user --> page
+    page -- "fetch JSON" --> health
+    futureUI -.-> features
+    features -.-> pg
+    features -.-> llm
+
+    classDef done fill:#d4edda,stroke:#28a745,color:#000
+    classDef ready fill:#d6e9f8,stroke:#1f6feb,color:#000
+    classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
+    class page,health done
+    class pg ready
+    class futureUI,features,llm planned
+```
+
+Only the health check path exists. Dashed boxes and arrows are planned for roadmap M2–M6. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*).
+
+## 2. Local development environment
+
+```mermaid
+flowchart TB
+    subgraph HOST["Windows 11 host - apps run natively"]
+        browser["Browser"]
+        next["Next.js dev server<br/>localhost:3000<br/>pnpm run dev:frontend"]
+        uvi["Uvicorn + FastAPI<br/>localhost:8000<br/>pnpm run dev:backend"]
+        native[("Native PostgreSQL 17 :5432<br/>and 18 :5433<br/>NOT used by LedgerLens")]
+        pgadmin["pgAdmin<br/>optional"]
+    end
+
+    subgraph DOCKER["Docker Desktop - WSL 2 VM, about 2 GB RAM"]
+        ctr[("ledgerlens-postgres-1<br/>container port 5432")]
+        vol[["volume<br/>ledgerlens_pgdata"]]
+    end
+
+    browser --> next
+    browser -- "CORS: localhost:3000 allowed" --> uvi
+    uvi -. "configured, not yet used" .-> ctr
+    pgadmin -- "127.0.0.1:5434" --> ctr
+    ctr --- vol
+
+    classDef done fill:#d4edda,stroke:#28a745,color:#000
+    classDef ready fill:#d6e9f8,stroke:#1f6feb,color:#000
+    classDef outside fill:#fff,stroke:#bbb,color:#888
+    class next,uvi,browser done
+    class ctr,vol ready
+    class native,pgadmin outside
+```
+
+| Service | Address | Start | Stop |
+|---|---|---|---|
+| Frontend | http://localhost:3000 | `pnpm run dev:frontend` | Ctrl+C |
+| Backend API / docs | http://localhost:8000/api, `/docs` | `pnpm run dev:backend` | Ctrl+C |
+| PostgreSQL + pgvector | 127.0.0.1:5434 (loopback only) | `pnpm run db:up` | `pnpm run db:down` |
+
+## 3. Frontend and backend communication
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant N as Next.js (:3000)
+    participant A as FastAPI (:8000)
+
+    B->>N: GET /
+    N-->>B: Prerendered HTML + JS bundle
+    Note over B: BackendStatus (client component) mounts
+    B->>A: GET /api/health  (Origin: http://localhost:3000)
+    A->>A: CORSMiddleware checks Origin against LEDGERLENS_CORS_ORIGINS
+    A-->>B: 200 {"status":"ok","version":"0.1.0"} + Access-Control-Allow-Origin
+    B->>B: Validate shape (status == "ok", version is a string)
+    alt valid
+        B->>B: Green: "Backend reachable"
+    else network error / non-200 / wrong shape
+        B->>B: Red: "Backend unreachable: ..."
+    end
+```
+
+The browser calls the API directly, using `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8000`). Next.js does not proxy API calls. *Planned:* TypeScript types generated from `/openapi.json`, and TanStack Query for data fetching.
+
+## 4. Backend internal structure
+
+```mermaid
+flowchart TB
+    entry["uvicorn ledgerlens.main:app"]
+    main["main.py<br/>create_app(settings)"]
+    cfg["core/config.py<br/>Settings via pydantic-settings<br/>LEDGERLENS_* env vars + backend/.env"]
+    log["core/logging.py<br/>JSON formatter, uvicorn routed through it"]
+    cors["CORSMiddleware"]
+    router["api/router.py<br/>APIRouter prefix /api"]
+    health["api/health.py<br/>GET /health -> HealthResponse"]
+    feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
+    db["db session / SQLAlchemy engine"]
+    tests["tests/<br/>test_health.py, test_logging.py<br/>TestClient, in-process"]
+
+    entry --> main
+    main --> cfg
+    main --> log
+    main --> cors
+    main --> router
+    router --> health
+    router -.-> feat
+    feat -.-> db
+    tests --> main
+
+    classDef done fill:#d4edda,stroke:#28a745,color:#000
+    classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
+    class entry,main,cfg,log,cors,router,health,tests done
+    class feat,db planned
+```
+
+NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders.
+
+## 5. Docker, PostgreSQL and pgvector
+
+```mermaid
+flowchart LR
+    cmd["pnpm run db:up<br/>docker compose -f infra/compose.yaml up -d --wait"]
+    envf["infra/.env (optional, git-ignored)<br/>POSTGRES_USER / PASSWORD / DB / PORT"]
+    compose["infra/compose.yaml"]
+    img["image<br/>pgvector/pgvector:0.8.7-pg18-trixie"]
+
+    subgraph C["container ledgerlens-postgres-1 (mem_limit 512m)"]
+        pgsrv[("PostgreSQL 18.7<br/>shared_buffers 128MB<br/>max_connections 30")]
+        ext["extension vector 0.8.7"]
+        hc{{"healthcheck<br/>pg_isready -h 127.0.0.1"}}
+    end
+
+    init["infra/postgres/init/01-extensions.sql<br/>CREATE EXTENSION vector<br/>runs on FIRST volume init only"]
+    vol[["ledgerlens_pgdata<br/>/var/lib/postgresql"]]
+    mig["Alembic migration (M2)<br/>CREATE EXTENSION IF NOT EXISTS vector"]
+    host["127.0.0.1:5434 (host)"]
+
+    cmd --> compose
+    envf -.-> compose
+    compose --> img --> pgsrv
+    init --> ext
+    pgsrv --- ext
+    pgsrv --- vol
+    hc --> pgsrv
+    host -- "port map to 5432" --> pgsrv
+    mig -.-> ext
+
+    classDef ready fill:#d6e9f8,stroke:#1f6feb,color:#000
+    classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
+    class cmd,compose,img,pgsrv,ext,hc,init,vol,host ready
+    class mig,envf planned
+```
+
+`infra/.env` is drawn as planned because it doesn't exist yet: the defaults are in use. Data survives `db:down`, and **`db:destroy` deletes the volume and all data.**
+
+## 6. Dependency and package management
+
+```mermaid
+flowchart TB
+    root["package.json (root)<br/>scripts only, no dependencies"]
+
+    subgraph PY["backend/ (Python)"]
+        pyproj["pyproject.toml<br/>deps + dev group + tool config"]
+        uvlock["uv.lock"]
+        venv[".venv/ (git-ignored)"]
+        pyver[".python-version = 3.13"]
+    end
+
+    subgraph JS["frontend/ (Node)"]
+        pkg["package.json"]
+        plock["pnpm-lock.yaml"]
+        nm["node_modules/ (git-ignored)"]
+        pws["pnpm-workspace.yaml<br/>ignoredBuiltDependencies only"]
+    end
+
+    root -- "uv --directory backend" --> pyproj
+    root -- "pnpm --dir frontend" --> pkg
+    pyver --> pyproj
+    pyproj -- "uv lock" --> uvlock
+    uvlock -- "uv sync --locked" --> venv
+    pkg -- "pnpm install" --> plock
+    plock -- "pnpm install --frozen-lockfile" --> nm
+    pws -.-> pkg
+
+    classDef done fill:#d4edda,stroke:#28a745,color:#000
+    class root,pyproj,uvlock,venv,pyver,pkg,plock,nm,pws done
+```
+
+The two projects are fully independent: separate manifests and lockfiles, and no workspace linking them ([ADR-0001](decisions/0001-monorepo-modular-monolith.md)). To add a backend dependency, run `cd backend && uv add <pkg>` (or `uv add --dev <pkg>`). To add a frontend one, run `cd frontend && pnpm add <pkg>`. Commit the updated lockfile.
+
+## 7. Development, testing and quality workflow
+
+```mermaid
+flowchart LR
+    start(["Task from docs/STATUS.md"]) --> branch["git switch -c feat/..."]
+    branch --> code["Implement + tests"]
+    code --> check{"pnpm run check"}
+
+    subgraph CHECK["pnpm run check"]
+        direction TB
+        l["lint<br/>ruff check + format --check, eslint"]
+        t["typecheck<br/>mypy --strict, next typegen + tsc"]
+        p["test<br/>pytest"]
+        b["build<br/>next build"]
+        l --> t --> p --> b
+    end
+
+    check --- CHECK
+    check -- "fail" --> code
+    check -- "pass" --> review["Independent review<br/>/codex:review or Claude review"]
+    review --> triage{"Findings valid?"}
+    triage -- "fix" --> code
+    triage -- "done (max 2 rounds)" --> status["Update docs/STATUS.md<br/>+ TECH-STACK / VISUAL-GUIDE if affected"]
+    status --> commit["Commit, push branch, PR<br/>(with user approval)"]
+
+    classDef done fill:#d4edda,stroke:#28a745,color:#000
+    class start,branch,code,check,l,t,p,b,review,triage,status,commit done
+```
+
+Full procedure: [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md). Normal tests never call paid LLM APIs.
+
+## 8. CI/CD configuration and status
+
+```mermaid
+flowchart LR
+    trig["Trigger:<br/>pull_request, push to main"]
+
+    subgraph WF[".github/workflows/ci.yml (ubuntu-latest, contents: read)"]
+        direction TB
+        subgraph BJ["job: backend"]
+            b1["checkout"] --> b2["setup-uv 0.13.10"] --> b3["uv sync --locked"] --> b4["ruff check + format --check"] --> b5["mypy"] --> b6["pytest"]
+        end
+        subgraph FJ["job: frontend"]
+            f1["checkout"] --> f2["pnpm + Node 22"] --> f3["pnpm install --frozen-lockfile"] --> f4["lint"] --> f5["typecheck"] --> f6["build"]
+        end
+    end
+
+    pgsvc[("Postgres service container<br/>for integration tests (M2)")]
+    evalwf["Manual model-evaluation workflow"]
+    deploy["Deployment / CD"]
+
+    trig --> WF
+    BJ -.-> pgsvc
+
+    classDef deferred fill:#fff3cd,stroke:#d39e00,color:#000
+    classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
+    class trig,b1,b2,b3,b4,b5,b6,f1,f2,f3,f4,f5,f6 deferred
+    class pgsvc,evalwf,deploy planned
+```
+
+**Status: deferred.** The workflow is committed and its steps mirror `pnpm run check`, but no GitHub Actions run has been observed or checked from the dev machine. It is not an acceptance gate for now (user decision: core implementation first). There is no deployment, and none is configured.
+
+---
+
+## Keeping this file accurate
+
+Update the affected diagram, and the status colours, in the same change that alters architecture, infrastructure, ports, tooling or workflow (see AGENTS.md). When unsure whether something is *verified*, mark it *configured*.

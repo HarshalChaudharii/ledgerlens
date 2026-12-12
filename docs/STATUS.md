@@ -13,6 +13,27 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-12 Living visual documentation (Claude Code)
+
+- **Objective:** document every technology in use and diagram the system, with explicit status, for a Node.js developer learning Python.
+- **Summary:**
+  - Added `docs/TECH-STACK.md`: per technology, what it is, why we use it, where it is configured, how to verify it, its Node analogy and its status. It is now the single source for versions.
+  - Added `docs/VISUAL-GUIDE.md`: 8 Mermaid diagrams, colour-coded by status.
+  - `AGENTS.md` now requires updating both documents whenever technology, architecture, infrastructure or workflow changes.
+  - The version list in `ARCHITECTURE.md` was replaced with a link.
+- **Key files:** `docs/TECH-STACK.md`, `docs/VISUAL-GUIDE.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `README.md`.
+- **Commands run and actual results:**
+  - Versions read from `uv tree --frozen`, the installed `node_modules`, the CLI `--version` outputs and `docker compose ps` (container healthy on 127.0.0.1:5434).
+  - All 8 Mermaid blocks rendered without errors using `@mermaid-js/mermaid-cli` 11.17.1. It ran via `pnpm dlx` in a scratch folder, so no project dependency was added. Diagrams 5 and 7 were also inspected visually.
+  - Not verified: GitHub's own Mermaid renderer.
+- **Inconsistencies found, not changed (awaiting user decision):** listed in `docs/TECH-STACK.md` § *Inconsistencies found*.
+  - `fastapi[standard]` pulls in unused packages.
+  - `@types/node ^20` lags the Node `^22.13` engines.
+  - CI uses Node 22 (latest patch) while local is 22.13.1.
+  - The local DB password is used as the config default, with no production guard yet.
+- **Next recommended task:** ROADMAP M1 (product specification and evaluation plan).
+- **Branch / commit:** `docs/tech-stack-visual-guide`, stacked on the unmerged `chore/docker-postgres`.
+
 ### 2026-12-12 Docker PostgreSQL + pgvector setup (Claude Code)
 
 - **Objective:** a lightweight local Postgres + pgvector in Docker, without conflicting with the native PostgreSQL servers on 5432 and 5433.

@@ -1,0 +1,221 @@
+# Tech stack
+
+Every significant technology in the repository: what it is, why we use it, where it lives, how to check it, and its closest Node.js/TypeScript equivalent. **This file is the single source for versions.** The lockfiles (`backend/uv.lock`, `frontend/pnpm-lock.yaml`) are authoritative, and this file mirrors them. Design rationale lives in [ARCHITECTURE.md](ARCHITECTURE.md) and [decisions/](decisions/). Diagrams are in [VISUAL-GUIDE.md](VISUAL-GUIDE.md).
+
+Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker Desktop on WSL 2).
+
+## Status legend
+
+| Status | Meaning |
+|---|---|
+| **Implemented** | We wrote code or config for it, and it is in the repo |
+| **Configured** | Config exists, but it has not been run in this environment |
+| **Verified** | Run, with the result observed (date above) |
+| **Deferred** | Exists or is decided, but intentionally parked (user decision: CI/CD and deployment come later) |
+| **Planned** | Not in the repo yet. Arrives at the roadmap milestone shown |
+
+## Summary
+
+| Area | Technology | Version | Status |
+|---|---|---|---|
+| Backend language | Python | 3.13.18 | Verified |
+| Python toolchain | uv | 0.13.10 | Verified |
+| Web framework | FastAPI (on Starlette) | 0.168.0 (Starlette 1.10.0) | Implemented · Verified |
+| ASGI server | Uvicorn | 0.56.0 | Verified |
+| Validation | Pydantic | 2.14.4 | Implemented · Verified |
+| Config | pydantic-settings | 2.16.4 | Implemented · Verified |
+| Lint/format | Ruff | 0.17.7 | Verified |
+| Type check | mypy (strict) | 2.4.1 | Verified |
+| Tests | pytest (+ FastAPI `TestClient` / httpx 0.29.0) | 9.2.0 | Verified (4 tests) |
+| Frontend runtime | Node.js | 22.13.1 (engines: `^22.13.0 \|\| >=24`) | Verified |
+| JS package manager | pnpm | 10.26.0 | Verified |
+| Frontend framework | Next.js (App Router, Turbopack) | 16.5.1 | Implemented · Verified |
+| UI library | React | 19.3.1 | Implemented · Verified |
+| Language | TypeScript (strict) | 5.9.3 | Verified |
+| Styling | Tailwind CSS | 4.3.3 | Implemented · Verified |
+| Lint | ESLint (+ eslint-config-next) | 10.17.0 | Verified |
+| Database | PostgreSQL (Docker) | 18.7 | Configured · Verified |
+| Vector search | pgvector | 0.8.7 | Configured · Verified (extension present, not used by code) |
+| Containers | Docker Engine / Compose | 29.10.1 / v5.8.1 | Verified (database only) |
+| CI | GitHub Actions | `ci.yml` | Configured · **Deferred** (no run observed) |
+| Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
+| ORM, migrations, driver | SQLAlchemy 2, Alembic, psycopg 3 | none | **Planned** (M2, [ADR-0003](decisions/0003-defer-database-layer.md)) |
+| Frontend data and UI | TanStack Query, shadcn/ui, OpenAPI-generated types | none | **Planned** (when the first real endpoints exist) |
+| AI stack | LLM providers, embeddings, RAG, agent framework | none | **Planned** (M3–M5, not chosen yet) |
+
+---
+
+## Backend
+
+### Python 3.13
+- **What:** the backend language. Most AI and ML libraries are Python-first, which is the main reason the backend isn't Node.
+- **Why here:** 3.13 has the broadest wheel support across the AI ecosystem. 3.14 and 3.15 exist but are newer than many ML packages support.
+- **Where:** `backend/.python-version` (`3.13`) and `requires-python = ">=3.13,<3.14"` in `backend/pyproject.toml`.
+- **Verify:** `cd backend && uv run python --version`
+- **Node analogy:** the Node.js runtime version pinned by `.nvmrc` plus `engines.node`.
+- **Status:** Verified.
+
+### uv
+- **What:** an all-in-one Python tool. It installs Python itself, creates the virtual environment (`backend/.venv`), resolves and locks dependencies, and runs commands inside the environment.
+- **Why here:** one fast tool instead of pyenv + pip + venv + pip-tools. The lockfile makes installs reproducible.
+- **Where:** `backend/pyproject.toml` (dependencies; the `[dependency-groups] dev` group holds tooling) and `backend/uv.lock`.
+- **Verify:** `uv sync --locked` (fails if the lock is stale) and `uv tree --depth 1`.
+- **Node analogy:** pnpm + nvm combined. `pyproject.toml` ≈ `package.json`, `uv.lock` ≈ `pnpm-lock.yaml`, `.venv/` ≈ `node_modules/`, `uv run X` ≈ `pnpm exec X`, the dev group ≈ `devDependencies`.
+- **Status:** Verified.
+
+### FastAPI (on Starlette)
+- **What:** an async web framework. Routes are plain functions with type hints. FastAPI validates requests and responses from those types and generates OpenAPI docs.
+- **Why here:** typed contracts with little code, plus automatic `/openapi.json` for generating frontend types later.
+- **Where:** `backend/src/ledgerlens/main.py` (the `create_app()` factory, CORS, docs toggle) and `api/router.py` (`/api` prefix) / `api/health.py`.
+- **Verify:** `pnpm run dev:backend`, then open http://localhost:8000/api/health and http://localhost:8000/docs.
+- **Node analogy:** **NestJS without the DI container.** `APIRouter` ≈ a controller, a route function ≈ a controller method, Pydantic models ≈ DTOs with `class-validator`, `Depends()` ≈ providers. The built-in Swagger is like `@nestjs/swagger`. Starlette, the layer underneath, ≈ Express/Fastify.
+- **Status:** Implemented (health endpoint only) · Verified.
+- **Note:** we install `fastapi[standard]`, which also pulls in fastapi-cli, Jinja2, email-validator, python-multipart and OpenTelemetry. Most of these are unused today (see *Inconsistencies* below).
+
+### Uvicorn
+- **What:** the ASGI server that actually listens on a port and runs the FastAPI app.
+- **Where:** the root `package.json` script `dev:backend`, which runs `uvicorn ledgerlens.main:app --reload --port 8000`.
+- **Verify:** the startup log shows `Uvicorn running on http://127.0.0.1:8000`.
+- **Node analogy:** the `http.createServer().listen()` part. `--reload` ≈ `nodemon` or `tsx watch`.
+- **Status:** Verified.
+
+### Pydantic v2
+- **What:** data validation and serialisation driven by type hints, with a Rust core.
+- **Where:** response models (`HealthResponse` in `api/health.py`), and the base class of `Settings`.
+- **Node analogy:** **Zod** (or class-validator DTOs). `BaseModel` ≈ `z.object()`, and validation errors become 422 responses automatically.
+- **Status:** Implemented · Verified.
+
+### pydantic-settings
+- **What:** typed configuration loaded from environment variables and an optional `.env` file, validated at startup.
+- **Where:** `backend/src/ledgerlens/core/config.py`. Variables use the `LEDGERLENS_` prefix, and the template is `backend/.env.example`. `database_url` is a `SecretStr`, so it never shows up in logs or reprs.
+- **Verify:** `uv run python -c "from ledgerlens.core.config import get_settings; print(get_settings().environment)"`
+- **Node analogy:** `@nestjs/config` with a Zod or Joi schema, plus `dotenv`.
+- **Status:** Implemented · Verified.
+
+### Logging (stdlib + small JSON formatter)
+- **What:** Python's built-in `logging` module, with our ~40-line JSON formatter. Uvicorn's loggers are routed through it.
+- **Where:** `backend/src/ledgerlens/core/logging.py`. `LEDGERLENS_LOG_JSON=false` switches to human-readable output.
+- **Node analogy:** a minimal `pino`.
+- **Status:** Implemented · Verified (regression test `tests/test_logging.py`).
+
+### Ruff
+- **What:** a linter and formatter in one tool, written in Rust.
+- **Where:** `[tool.ruff]` in `backend/pyproject.toml`. Rules include bugbear, pyupgrade, bandit security (`S`) and timezone-aware datetimes (`DTZ`).
+- **Verify:** `pnpm run lint:backend`, or `pnpm run format` to fix formatting.
+- **Node analogy:** ESLint + Prettier in one binary.
+- **Status:** Verified.
+
+### mypy (strict, with the Pydantic plugin)
+- **What:** a static type checker. Python type hints are not enforced at runtime, and mypy is what makes them count.
+- **Where:** `[tool.mypy]` in `backend/pyproject.toml` (`strict = true`).
+- **Verify:** `pnpm run typecheck:backend`
+- **Node analogy:** `tsc --noEmit` with `strict: true`.
+- **Status:** Verified.
+
+### pytest
+- **What:** the test runner. Tests are plain `test_*` functions using `assert`. The FastAPI `TestClient` (built on httpx) calls the app in-process, with no real server.
+- **Where:** `backend/tests/` and `[tool.pytest.ini_options]` in `pyproject.toml`.
+- **Verify:** `pnpm run test` (4 tests: health, CORS allow/deny, log levels).
+- **Node analogy:** Jest/Vitest, with `TestClient` ≈ **supertest**.
+- **Status:** Verified.
+
+## Frontend
+
+### Node.js and pnpm
+- **What:** the JS runtime and a disk-efficient package manager with strict dependency isolation.
+- **Where:** `engines` and `packageManager: pnpm@10.26.0` in `frontend/package.json` and in the root `package.json`. `frontend/pnpm-workspace.yaml` exists only to list `ignoredBuiltDependencies` (sharp, unrs-resolver: their install scripts are skipped). The frontend is **not** part of a workspace.
+- **Verify:** `pnpm run doctor` and `pnpm --dir frontend install --frozen-lockfile`.
+- **Status:** Verified.
+
+### Next.js 16 (App Router, Turbopack)
+- **What:** the React framework: routing, server and client components, bundling (Turbopack) and production builds.
+- **Where:** `frontend/src/app/` (`layout.tsx`, `page.tsx`) and `frontend/next.config.ts` (`cacheComponents`, `partialPrefetching`, the Tailwind Turbopack loader).
+- **Verify:** `pnpm run dev:frontend` serves http://localhost:3000, and `pnpm run build` produces a statically prerendered `/`.
+- **Important:** Next 16 APIs differ from older docs. Read `frontend/AGENTS.md` and the version-matched docs in `frontend/node_modules/next/dist/docs/`.
+- **Status:** Implemented (landing page only) · Verified.
+
+### React 19
+- **Where:** `frontend/src/components/backend-status.tsx`, a client component (`"use client"`) that calls `GET /api/health` from the browser and validates the response shape.
+- **Status:** Implemented · Verified (the browser-side fetch itself has not been exercised by automation).
+
+### TypeScript (strict)
+- **Where:** `frontend/tsconfig.json` (`strict: true`, the `@/*` → `src/*` alias). The `typecheck` script runs `next typegen && tsc --noEmit`, because `typegen` generates the route types (for example `LayoutProps`).
+- **Verify:** `pnpm run typecheck:frontend`
+- **Status:** Verified.
+
+### Tailwind CSS 4
+- **What:** utility-first CSS. v4 is configured from CSS (`@import "tailwindcss"` in `src/app/globals.css`), so there is no `tailwind.config.js`.
+- **Where:** `globals.css`, plus the `@tailwindcss/turbopack` loader in `next.config.ts`. There is no PostCSS config.
+- **Status:** Implemented · Verified (via the build).
+
+### ESLint 10
+- **Where:** `frontend/eslint.config.mjs` (flat config: `core-web-vitals` plus TypeScript rules from `eslint-config-next`).
+- **Verify:** `pnpm run lint:frontend`
+- **Status:** Verified.
+
+## Data and infrastructure
+
+### PostgreSQL 18 in Docker Compose
+- **What:** the relational database, run in a container only for local development. The apps themselves run natively.
+- **Where:** `infra/compose.yaml`, with optional overrides in `infra/.env` (template `infra/.env.example`).
+  - Bound to **127.0.0.1:5434** (loopback only; 5432 and 5433 are native servers on the dev machine).
+  - Named volume `ledgerlens_pgdata`.
+  - TCP `pg_isready` health check.
+  - Low-RAM tuning: a 512 MB cap, `shared_buffers=128MB`, `max_connections=30`.
+  - `restart: "no"`.
+- **Credentials:** local-only defaults in `infra/compose.yaml`, overridable through `POSTGRES_*` variables. The backend reads `LEDGERLENS_DATABASE_URL`, whose default matches. Never commit real credentials.
+- **Verify:** `pnpm run db:up` (waits until healthy), `pnpm run db:psql`, or `docker compose -f infra/compose.yaml ps`. pgAdmin can connect to 127.0.0.1:5434.
+- **Node analogy:** the usual `docker-compose.yml` with a `postgres` service, next to a NestJS app.
+- **Status:** Configured · Verified (PostgreSQL 18.7, healthy, about 33 MiB idle). **No application code uses the database yet.**
+
+### pgvector
+- **What:** a Postgres extension that adds a `vector` column type and similarity operators and indexes, for semantic search (RAG).
+- **Where:** created by `infra/postgres/init/01-extensions.sql` on the **first** initialisation of the volume. M2 adds the same statement to the first Alembic migration.
+- **Verify:** in psql, `\dx` lists `vector 0.8.7`, and `SELECT '[1,2,3]'::vector <-> '[1,2,4]'::vector;` returns `1`.
+- **Status:** Configured · Verified. Use is planned for M4 (retrieval).
+
+### Docker Desktop
+- **Where:** used only for PostgreSQL. The Docker VM on the dev machine has about 2 GB RAM and 2 CPUs, so keep added services lightweight.
+- **Status:** Verified.
+
+## Repository tooling
+
+### Root task runner (`package.json` scripts)
+- **What:** the root `package.json` has **no dependencies**. Its scripts delegate to `uv --directory backend …` and `pnpm --dir frontend …`.
+- **Commands:** `setup`, `dev:*`, `db:*`, `lint`, `format`, `typecheck`, `test`, `build`, `check`, `doctor`.
+- **Node analogy:** exactly what it looks like: npm scripts as a cross-platform Makefile ([ADR-0001](decisions/0001-monorepo-modular-monolith.md)).
+- **Status:** Verified (`pnpm run check` exits 0).
+
+### `scripts/doctor.mjs`
+- **What:** a read-only toolchain check (node, pnpm, uv, Python 3.13, git, docker, claude, codex).
+- **Verify:** `pnpm run doctor`
+- **Status:** Verified.
+
+### Git hygiene
+- `.gitignore`: secrets, `.venv`, `node_modules`, build output, agent-local files, restricted evaluation data.
+- `.gitattributes`: LF line endings everywhere except `.cmd`, `.bat` and `.ps1`.
+- `.editorconfig`: basic formatting defaults.
+- `.claude/settings.json`: denies agent **reads** of `.env`, key and restricted-data files. In practice Claude Code also refuses to **write** `backend/.env`, so developers create it themselves.
+- **Status:** Implemented · Verified (`git check-ignore`, `git check-attr`).
+
+### GitHub Actions CI
+- **Where:** `.github/workflows/ci.yml`. Two parallel jobs (backend: locked install, Ruff, mypy, pytest; frontend: frozen install, lint, typecheck, build). Actions are pinned to commit SHAs, permissions are `contents: read`, and there are no secrets or LLM calls.
+- **Triggers:** pull requests and pushes to `main`.
+- **Status:** Configured · **Deferred**. No run has been observed or checked from this machine (the `gh` CLI is not installed). The workflow does **not** start a Postgres service yet; it doesn't need one until M2.
+
+### Coding agents
+- **Claude Code 2.1.346:** reads `CLAUDE.md` → `@AGENTS.md`.
+- **Codex CLI 0.177.3:** reads `AGENTS.md` natively. Logged in with ChatGPT.
+- **The `codex@openai-codex` plugin 1.0.6:** lets Claude Code request Codex reviews, delegate tasks and transfer sessions.
+- **Where:** `AGENTS.md`, `CLAUDE.md`, `frontend/AGENTS.md`, [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md).
+- **Status:** Verified (both agents quoted the loaded instructions; a Codex review ran on the bootstrap).
+
+## Inconsistencies found (2026-12-12)
+
+Recorded here for the user to decide on. None has been changed.
+
+1. **`fastapi[standard]` is broader than needed.** It pulls in OpenTelemetry, Jinja2, fastapi-cli, email-validator and python-multipart, which conflicts with AGENTS.md's "no unnecessary dependencies". The option is to switch to `fastapi` + `uvicorn[standard]` and add the others when needed.
+2. **`@types/node` is `^20`** (20.19.43), but the engines require Node `^22.13.0 || >=24`. The type definitions lag the runtime.
+3. **CI runs on Node `22`** (latest 22.x), while local is 22.13.1. That's compatible, but not the identical patch version.
+4. **The config default for `database_url` contains the local Docker password** (also in `infra/compose.yaml` and `.env.example`). It's local-only and documented, but production must always set `LEDGERLENS_DATABASE_URL`, and there is no guard for that yet (planned with the database layer in M2).
+5. **The bootstrap log entry in [STATUS.md](STATUS.md) says "Docker: not installed".** That was true at the time; it's historical, and the newer entry supersedes it.

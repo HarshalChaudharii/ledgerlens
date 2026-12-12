@@ -14,6 +14,7 @@ Canonical instructions for every coding agent (Codex, Claude Code, others). `CLA
 - No speculative abstractions, layers, or dependencies. Add a dependency only when the current task needs it, and say why.
 - Modular monolith: `backend/` (FastAPI) and `frontend/` (Next.js) are independently buildable. No microservices, no monorepo build tools.
 - Record significant or hard-to-reverse decisions as an ADR in `docs/decisions/`.
+- When a change adds, removes or upgrades a significant technology, or alters architecture, infrastructure, ports or the dev/CI workflow, update `docs/TECH-STACK.md` and the affected `docs/VISUAL-GUIDE.md` diagram (including its status) in the same change.
 - Do not implement product features ahead of `docs/ROADMAP.md`.
 
 ## Financial and AI safety rules (non-negotiable)

@@ -11,7 +11,7 @@ Agentic accounts payable intelligence and exception resolution platform: AI-assi
 | `backend/` | Python 3.13 · FastAPI · Pydantic · uv |
 | `frontend/` | Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · pnpm |
 | `evaluations/` | Benchmarks, datasets, experiment configs and results (empty for now) |
-| `docs/` | Project, architecture, roadmap, status, evaluation, agent workflow, ADRs |
+| `docs/` | Project, architecture, [tech stack](docs/TECH-STACK.md), [visual guide](docs/VISUAL-GUIDE.md), roadmap, status, evaluation, agent workflow, ADRs |
 | `infra/` | Local Docker Compose (PostgreSQL 18 + pgvector) |
 | `scripts/` | Dev utilities (`doctor.mjs`) |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for coding agents |

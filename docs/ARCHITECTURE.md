@@ -60,6 +60,6 @@ Next.js 16 differs from older documentation. Agents must read `frontend/AGENTS.m
 
 Dormant scaffolding, not maintained as a gate for now. When enabled, `.github/workflows/ci.yml` runs two parallel jobs on PRs and pushes to `main`: backend (`uv sync --locked`, ruff check and format, mypy, pytest) and frontend (`pnpm install --frozen-lockfile`, lint, typecheck, build). Actions are pinned to commit SHAs, permissions are `contents: read`, and no secrets or LLM calls are involved.
 
-## Toolchain versions (bootstrap, 2026-12-12)
+## Toolchain versions
 
-Python 3.13.18 · uv 0.13.10 · FastAPI 0.168.0 · pydantic-settings 2.16.4 · uvicorn 0.56.0 · Ruff 0.17.7 · mypy 2.4.1 · pytest 9.2.0 · Node 22 · pnpm 10.26.0 · Next.js 16.5.1 · React 19.3.1 · Tailwind 4.3.3 · TypeScript 5 · ESLint 10 · Postgres image `pgvector/pgvector:0.8.7-pg18-trixie`. Lockfiles are the source of truth.
+See [TECH-STACK.md](TECH-STACK.md), the single source for versions. For diagrams, see [VISUAL-GUIDE.md](VISUAL-GUIDE.md).
