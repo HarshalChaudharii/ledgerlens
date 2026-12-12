@@ -1,0 +1,32 @@
+{
+  "name": "ledgerlens",
+  "private": true,
+  "description": "Task runner for the LedgerLens monorepo. Holds no dependencies; backend/ and frontend/ are independent projects.",
+  "packageManager": "pnpm@10.26.0",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "setup": "pnpm run setup:backend && pnpm run setup:frontend",
+    "setup:backend": "uv --directory backend sync --locked",
+    "setup:frontend": "pnpm --dir frontend install --frozen-lockfile",
+    "dev:backend": "uv --directory backend run uvicorn ledgerlens.main:app --reload --port 8000",
+    "dev:frontend": "pnpm --dir frontend dev",
+    "db:up": "docker compose -f infra/compose.yaml up -d --wait",
+    "db:down": "docker compose -f infra/compose.yaml down",
+    "db:logs": "docker compose -f infra/compose.yaml logs -f postgres",
+    "db:psql": "docker compose -f infra/compose.yaml exec postgres psql",
+    "db:destroy": "docker compose -f infra/compose.yaml down --volumes",
+    "format": "uv --directory backend run ruff format .",
+    "lint": "pnpm run lint:backend && pnpm run lint:frontend",
+    "lint:backend": "uv --directory backend run ruff check . && uv --directory backend run ruff format --check .",
+    "lint:frontend": "pnpm --dir frontend lint",
+    "typecheck": "pnpm run typecheck:backend && pnpm run typecheck:frontend",
+    "typecheck:backend": "uv --directory backend run mypy",
+    "typecheck:frontend": "pnpm --dir frontend typecheck",
+    "test": "uv --directory backend run pytest",
+    "build": "pnpm --dir frontend build",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
+  }
+}

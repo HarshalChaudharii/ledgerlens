@@ -1,2 +1,54 @@
-# ledgerlens
-AI-powered accounts payable intelligence and exception resolution platform
+# LedgerLens
+
+Agentic accounts payable intelligence and exception resolution platform: AI-assisted invoice extraction, deterministic three-way matching, evidence retrieval, agentic exception investigation and human-approved resolution, with reproducible evaluation.
+
+> **Status:** repository foundation only (milestone M0). No product features are implemented yet. See [`docs/STATUS.md`](docs/STATUS.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `backend/` | Python 3.13 · FastAPI · Pydantic · uv |
+| `frontend/` | Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · pnpm |
+| `evaluations/` | Benchmarks, datasets, experiment configs and results (empty for now) |
+| `docs/` | Project, architecture, roadmap, status, evaluation, agent workflow, ADRs |
+| `infra/` | Local Docker Compose (PostgreSQL 18 + pgvector) |
+| `scripts/` | Dev utilities (`doctor.mjs`) |
+| `AGENTS.md`, `CLAUDE.md` | Instructions for coding agents |
+
+## Prerequisites
+
+- [uv](https://docs.astral.sh/uv/) 0.13+ (installs Python 3.13 automatically)
+- Node.js 22.13+ or 24+ (required by the locked ESLint 10) and pnpm 10 (`corepack enable` or a standalone install)
+- PostgreSQL 18 (a native install is fine; pgAdmin is optional). Create a login role and database `ledgerlens`. Docker is optional: `infra/compose.yaml` is an alternative that is not used for now.
+
+Run `pnpm run doctor` to check your toolchain.
+
+## Quick start
+
+```bash
+pnpm run setup                      # locked installs: uv sync --locked + pnpm install --frozen-lockfile
+cp backend/.env.example backend/.env           # then set LEDGERLENS_DATABASE_URL for your local Postgres
+cp frontend/.env.example frontend/.env.local   # optional
+
+# two terminals:
+pnpm run dev:backend                # http://localhost:8000/api/health  ·  docs at /docs
+pnpm run dev:frontend               # http://localhost:3000 shows backend connectivity
+```
+
+## Commands (repo root)
+
+| Command | Does |
+|---|---|
+| `pnpm run check` | Everything CI does: lint, typecheck, test, build |
+| `pnpm run lint` / `format` | Ruff + ESLint / Ruff formatter |
+| `pnpm run typecheck` | mypy (strict) + `tsc --noEmit` |
+| `pnpm run test` | pytest |
+| `pnpm run build` | Next.js production build |
+| `pnpm run db:up` / `db:down` / `db:logs` / `db:psql` / `db:destroy` | Optional Docker database (deferred; `db:destroy` deletes its volume) |
+
+Backend and frontend are independent projects. You can also work inside each one directly (`cd backend && uv run pytest`, `cd frontend && pnpm dev`).
+
+## Working with AI coding agents
+
+Claude Code and Codex share instructions through `AGENTS.md` and project state through `docs/STATUS.md`. The review, delegation and handoff procedure is in [`docs/AGENT-WORKFLOW.md`](docs/AGENT-WORKFLOW.md).

@@ -1,0 +1,31 @@
+# Local development infrastructure only. Not a production deployment definition.
+name: ledgerlens
+
+services:
+  postgres:
+    # Pinned: pgvector 0.8.7 on PostgreSQL 18. Upgrade deliberately (see docs/ARCHITECTURE.md).
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ledgerlens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ledgerlens} # local-only default
+      POSTGRES_DB: ${POSTGRES_DB:-ledgerlens}
+      # Defaults for psql/pg_isready inside the container (used by db:psql and the health check).
+      PGUSER: ${POSTGRES_USER:-ledgerlens}
+      PGDATABASE: ${POSTGRES_DB:-ledgerlens}
+    ports:
+      # Bound to loopback so the dev database is not exposed on the network.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/docker.
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:

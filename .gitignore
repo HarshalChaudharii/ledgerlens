@@ -1,0 +1,61 @@
+# --- Secrets and local environment -------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+secrets/
+
+# --- Python ------------------------------------------------------------------
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+dist/
+
+# --- Node / Next.js ----------------------------------------------------------
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.pnpm-debug.log*
+npm-debug.log*
+
+# --- Local databases ---------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+infra/data/
+
+# --- Coding agents: local settings and session artifacts ---------------------
+# Shared and committed: AGENTS.md, CLAUDE.md, .claude/settings.json
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.local.md
+AGENTS.override.md
+.codex/
+transcripts/
+
+# --- Evaluation artifacts ----------------------------------------------------
+# Only curated, publishable results are committed (see evaluations/README.md).
+evaluations/datasets/restricted/
+evaluations/runs/
+evaluations/**/scratch/
+
+# --- Editors / OS / temp -----------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+tmp/
+*.tmp

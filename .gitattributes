@@ -1,0 +1,13 @@
+# Normalise line endings so Windows checkouts and Linux CI agree.
+# Git does not expand {a,b} brace patterns here: use one pattern per line.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
