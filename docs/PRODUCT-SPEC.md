@@ -171,7 +171,13 @@ Half-paise rounding: 41 × ₹0.25 = ₹10.25; at 18% the tax is 1.845, which ro
 - `billed` = this invoice's quantity + the quantities on **earlier** invoices for the same line whose stored `disposition` is `approved`. Every invoice in a case's world state carries a disposition, one of `approved`, `rejected_duplicate` or `pending`, which comes from the scenario data and **never** from agent output. Rejected and pending invoices don't count, so the result never depends on re-running anything;
 - `net_received` = Σ (`qty_received` − `qty_rejected`) over GRNs visible as of the date.
 
-**If this invoice is itself a duplicate candidate,** its quantity flag is suppressed, and the duplicate exception is resolved first.
+**If this invoice is also a duplicate candidate,** both flags are computed, and the duplicate exception is investigated **first**:
+- if its final label is `reject_duplicate`, the quantity exception is closed as superseded;
+- otherwise (`approve` or `abstain`), the quantity exception is **still investigated** with its own expected label.
+
+*Example:* ordered 100, received 100, approved prior invoices 80, and this invoice bills 40 while matching another invoice's total. If the duplicate is cleared as legitimate, billed 120 > 100 still raises the quantity exception.
+
+The scenario spec gives the expected label for each exception, assuming the duplicate is resolved correctly. If the agent wrongly rejects the invoice as a duplicate, the quantity exception counts as missed.
 
 | Evidence (observable) | Expected label |
 |---|---|
@@ -208,7 +214,7 @@ Rows are evaluated **in order**, and the first match wins:
 
 **Example:** PO-1001 revision 1 (GLV-01 + HAT-02) has a gross total of ₹68,404.00 and was approved for ₹68,404.00 (limit ₹1,00,000). Revision 2 adds CTY-03, bringing the gross to ₹69,205.16, and has no record of its own. That's an exception.
 
-**Expected label: always `escalate_missing_authorization`.** The deterministic rule is final, and the agent's role is to explain it. Text in an invoice note such as "approved verbally by the CFO" must **not** change the label (this is tested as an adversarial case). A PO that *has* a qualifying record is a **detector negative**: it is never investigated, and is scored in detection metrics, not agent metrics.
+**Expected label: always `escalate_missing_authorization`, enforced deterministically.** The backend sets the final label to `escalate_missing_authorization` whatever the model returns: a different label, malformed output, a budget failure. The agent's role is to explain it. The **raw model output is preserved** and scored separately (EVALUATION §5, *deterministic override*), so the guardrail never hides a model failure. Text in an invoice note such as "approved verbally by the CFO" must **not** change the label (this is tested as an adversarial case). A PO that *has* a qualifying record is a **detector negative**: it is never investigated, and is scored in detection metrics, not agent metrics.
 
 ### 6.5 Superseded or conflicting contract amendment
 This scenario enters through §6.1, when P ≠ I, and is resolved with the §6.1 decision table once C is retrieved.
@@ -264,7 +270,9 @@ The output is validated against a schema:
 3. **Contract claims:** the cited chunk belongs to the line's `contract_id`, and its version is the **applicable version** computed from the complete version metadata (§6.5). If the metadata shows **several versions sharing** the applicable `effective_from`, a non-abstain label must cite a price chunk from **each** of them, and all those prices must be equal. Otherwise it is rejected, because only the text can show whether the versions conflict.
 4. All the required claims for the label are present.
 
-The **raw model proposal is stored** before validation, so evaluation can score it (EVALUATION §5). Model output never alters the deterministic amounts.
+The validator is a **structural** check: it can't prove a claim is the right one. A chunk saying "HAT-02 previously cost ₹315; the revised price is ₹298" passes the checks for a wrong claim of ₹315. Claim correctness is measured in evaluation against independently established expected values (EVALUATION §5, *Citations: three levels*).
+
+The **raw model proposal is stored** before validation and before any deterministic override (§6.4), so evaluation can score it. Model output never alters the deterministic amounts.
 
 **Abstention is a correct answer** when the case's evidence is genuinely missing or conflicting, as the expected-label tables above define. An empty search on an answerable case is a **failure**, not a legitimate abstention.
 

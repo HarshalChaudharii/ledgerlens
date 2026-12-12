@@ -4,15 +4,32 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** M1 drafts are written and **awaiting user approval**: `docs/PRODUCT-SPEC.md` and `docs/EVALUATION.md`. Next milestone after approval: **M2, multimodal extraction + extraction evaluation**.
+- **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** (1) the user reviews and approves the M1 documents; (2) at the start of M2, decide the live-model budget per evaluation run and the OCR engine for the baseline. Do not write product code before M1 is approved.
-- **Blockers:** none for M1.
+- **Next actions:** the user approves the M2 increment plan (proposed in the session that finalised M1). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Blockers:** none.
 - **File ownership / active branches:** none.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-12 M1 finalised: targeted corrections (Claude Code)
+
+- **Objective:** apply the user-approved targeted corrections (from an external GPT review) and finalise M1. No scope expansion and no new review cycle.
+- **Changes:**
+  - **Extraction:** strict line-item F1 defined, with an aligned-but-wrong line scored as 1 FP + 1 FN. Repeated item codes are aligned by Hungarian assignment, leftovers by description similarity ≥ 0.8, and the strict versus optional fields are spelled out.
+  - **Investigation comparison:** A (deterministic), B (fixed hybrid-RAG + the same LLM) and C (agent), with comparable budgets. This separates the orchestration gain from the retrieval and LLM gains.
+  - **Duplicate and quantity:** both flags are computed and the duplicate is investigated first. The quantity exception is still investigated unless the invoice is rejected as a duplicate.
+  - **Citations:** three levels (existence, structural validity, claim correctness against independent expected values), plus a manual sample of 20 per run. No LLM judge.
+  - **Outcome categories:** successful investigation, investigation failure, operational failure, guardrail intervention, and deterministic override. Final accuracy and successful-investigation accuracy are reported separately.
+  - **Missing authorization:** escalation is enforced deterministically whatever the model outputs, and the raw output is preserved and scored.
+  - **FATURA v2** (record 10371464, verified via the Zenodo API: CC BY 4.0, 690.7 MB): an independent synthetic dataset. Background variants never count as independent samples.
+  - **Targets:** frozen after the dev baselines, before the held-out run.
+  - **Progressive evaluation** (EVALUATION §11). The full benchmark moves to M6; the M2 and M5 gates use the dev and preliminary stages.
+- **Files:** `docs/EVALUATION.md`, `docs/PRODUCT-SPEC.md`, `docs/ROADMAP.md`, `docs/STATUS.md`.
+- **Verification:** see the commit; checks were re-run.
+- **Branch:** `docs/m1-scope`.
 
 ### 2026-12-12 M1 drafts: scope recalibration, product spec, evaluation plan (Claude Code)
 

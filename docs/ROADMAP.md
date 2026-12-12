@@ -6,10 +6,9 @@ Ordered around the applied-AI objective ([ADR-0004](decisions/0004-applied-ai-sc
 
 Monorepo, FastAPI health endpoint, Next.js landing page, Docker PostgreSQL 18 + pgvector, agent instructions and handoff docs.
 
-## M1: Product spec and evaluation plan (current)
+## M1: Product spec and evaluation plan ✅
 
-`docs/PRODUCT-SPEC.md` and `docs/EVALUATION.md`.
-**Accepted when:** the user approves both. No product code is written in this milestone.
+`docs/PRODUCT-SPEC.md` and `docs/EVALUATION.md`, approved by the user on 2026-12-12 after two Codex reviews and one round of targeted corrections.
 
 ## M2: Multimodal extraction + extraction evaluation
 
@@ -19,7 +18,13 @@ Monorepo, FastAPI health endpoint, Next.js landing page, Docker PostgreSQL 18 + 
 - An evaluation harness: metrics, run manifests, the budget cap and the leakage checks (scorer-only paths, label-perturbation invariance).
 - The database is **not** needed yet: inputs and outputs are files.
 
-**Accepted when:** dev-split results are recorded for the baseline and at least one model; one held-out run is reported with confidence intervals and cost; the metric functions are unit-tested.
+Built progressively (EVALUATION §11): prototype on 5–10 documents with the mock provider, then the development and preliminary stages. The full benchmark runs only once the pipeline is stable.
+
+**Accepted when:**
+- the metric functions are unit-tested, including the strict line-item cases;
+- dev-split results are recorded for the baseline and at least one model;
+- the FATURA v2 field mapping is verified;
+- the final held-out benchmark can come later, at M6, once targets are frozen.
 
 ## M3: Minimal domain + deterministic matching
 
@@ -44,14 +49,14 @@ Scenario 6.5 is completed in M4 and M5.
 ## M5: Bounded agent investigation
 
 - Scoped read-only tools (PRODUCT-SPEC §8), the recommendation schema, the evidence validator and abstention.
-- The fixed-workflow baseline.
+- Comparison configurations (EVALUATION §7): **A**, the deterministic baseline; **B**, a fixed hybrid-RAG + LLM workflow; **C**, the agent. B and C use the same LLM and comparable budgets.
 - The Codex-authored held-out scenarios, and the paired injection and robustness sets.
 
-**Accepted when:** final accuracy, macro-F1, raw citation validity, abstention and coverage, and the injection metrics (EVALUATION §5) are reported against the baseline on the held-out and adversarial sets, with cost and latency per investigation. The leakage checks must pass.
+**Accepted when:** successful-investigation and final accuracy, macro-F1, the three citation levels, abstention and coverage, and the injection metrics (EVALUATION §5) are reported for A, B and C on the dev and preliminary sets, with cost and latency per investigation. The leakage checks must pass. The held-out and adversarial final runs happen in M6.
 
 ## M6: Evaluation consolidation and experiments
 
-Model, configuration and retrieval sweeps (including the optional reranker); accuracy vs P95 latency vs cost; a consolidated results report. Target claims are filled in from results only, and quality thresholds are recorded in EVALUATION §10.
+The final benchmark (EVALUATION §11) on the held-out and adversarial splits, using the targets frozen beforehand. Model, configuration and retrieval sweeps (including the optional reranker); accuracy vs P95 latency vs cost; a consolidated results report. Target claims are filled in from results only, and quality thresholds are recorded in EVALUATION §10.
 
 ## M7: Demo application
 

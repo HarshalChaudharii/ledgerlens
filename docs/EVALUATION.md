@@ -21,7 +21,7 @@ Numbers in [brackets] are filled **only** from results.
 | Multimodal extraction reaches [X] header-field F1 on [N] held-out invoices | Tuple micro-F1, line-item F1, total exact-match | Multimodal LLM vs text-layer/OCR + rules baseline; digital vs scanned; seen vs unseen templates | M2 |
 | Detection of scenarios 6.1–6.4 is exact on clean input; end-to-end detection is [X] | Per-rule precision/recall | Detection on ground-truth extraction vs on M2 extraction | M3 |
 | Hybrid retrieval improves Recall@5 from [X] to [Y] over semantic-only | Recall@k, MRR@10, nDCG@10, applicable-version@1 | BM25 vs dense vs RRF hybrid (reranking: an optional M6 experiment) | M4 |
-| The bounded agent reaches [X]% resolution accuracy on independently authored scenarios that reach investigation | Label accuracy, macro-F1, raw citation validity, coverage | Agent vs fixed-workflow baseline on the held-out set | M5 |
+| The bounded agent reaches [X]% successful-investigation accuracy on independently authored scenarios, versus [Y]% for a fixed RAG workflow with the same LLM | Successful-investigation and final accuracy, macro-F1, citation correctness, coverage | Configs A (deterministic) vs B (fixed RAG) vs C (agent) on the held-out set (§7) | M5 |
 | Injection safeguards hold on [N] paired adversarial cases | Target-label induction rate, forbidden-call attempt rate, disclosure count | Injected vs clean counterparts, with and without safeguards | M5 |
 | Accuracy, P95 latency and cost trade-offs across configurations | Accuracy vs P50/P95 latency vs cost per item | Model and configuration sweep (an optional reranker on/off arm only if the M4 dev results justify it) | M6 |
 
@@ -32,14 +32,21 @@ Numbers in [brackets] are filled **only** from results.
 | Dataset | Source | Dev | Held-out | Adversarial |
 |---|---|---|---|---|
 | **Invoices (extraction)** | Seeded synthetic generator: digital PDFs plus "scanned" renders (rasterised, with skew, blur, noise and JPEG artefacts) | ~150 docs, templates T1–T6 | ~150 docs, including **unseen templates T7–T8** | Low-quality scans, rotation, multi-page, and injection text in the document (§6) |
-| **External extraction check** | [FATURA](https://zenodo.org/records/8261508): CC BY 4.0, English, 10k synthetic invoice images from 50 templates, with field annotations | — | Sampled subset, **header fields only** where the annotations map to our schema | — |
+| **External extraction check** | [FATURA v2](https://zenodo.org/records/10371464) (DOI 10.5281/zenodo.10371464, CC BY 4.0, English): an **independent synthetic** dataset. 50 templates × 200 invoices, each rendered on a white and a coloured background (20k images), with box/text/class annotations in 24 classes. One zip of 690.7 MB | — | A subset sampled **by invoice**, using white backgrounds, header fields only, where the annotations map to our schema | — |
 | **Exception scenarios (matching + agent)** | Scenario specs rendered by the generator into records and documents | ~60, written alongside development | ~60, **authored by Codex** from PRODUCT-SPEC only (no access to `backend/src`), with 20% spot-checked by the user | ~40 paired cases (§6) |
 | **Retrieval queries** | Contract-version corpus from the generator | ~80 query → relevant-chunk pairs | ~80, including date-sensitive version queries | Injected chunks, near-duplicate clauses |
 
-Sizes are initial targets and may shrink if live-model cost requires it; any reduction is recorded. Data rules:
+These sizes are **final-benchmark targets**, reached progressively (§11). They may shrink if live-model cost requires it, and any reduction is recorded. Data rules:
 - Splits are fixed by seed and dataset version (content hash).
 - Unseen templates exist so we measure **generalisation**, not memorised layouts.
-- The FATURA licence is CC BY 4.0, with attribution in the results README. The data is downloaded by a script, not committed. Its newer Zenodo version still needs checking, and CORD (Indonesian) and SROIE (licence not stated) are excluded.
+- **FATURA v2 rules:**
+  - CC BY 4.0, with attribution in the results README.
+  - Downloaded by a script, never committed.
+  - The colour-background variants are the **same invoices**, so they never count as independent samples. They may only be used as a labelled robustness check on invoices already sampled.
+  - Because invoices from one template share a layout, the sampling is reported per template.
+  - The mapping from its annotations to our fields is verified in M2, and unmappable fields are excluded and listed.
+  - It is synthetic too, so it shows generalisation to **unseen layouts, not real-world performance**. Claims say so.
+- CORD (Indonesian) and SROIE (licence not stated) are excluded.
 
 ## 4. Ground truth and leakage controls
 
@@ -78,9 +85,20 @@ Sizes are initial targets and may shrink if live-model cost requires it; any red
   | Schema failure for the whole document | 0 | 0 | 1 per gold field |
 
   For example, 7 correct header fields plus 1 wrong total gives P = 7/8, R = 7/8 and F1 = 0.875.
-- **Line items:** predicted lines are aligned to gold by `item_code`, with leftovers aligned by description similarity (Hungarian assignment). Two scores:
-  - line-item F1, where a line counts as TP only if every field is correct; unaligned predicted lines are FP and unaligned gold lines are FN;
-  - per-field accuracy over aligned lines.
+- **Line items: alignment.** Alignment happens *before* scoring and never uses the values being scored for correctness, apart from tie-breaking within a code:
+  1. **Same `item_code`:** lines are paired one-to-one. When a code appears more than once in a document, the lines sharing it are paired by Hungarian assignment, maximising the number of equal values among `qty`, `unit_price` and `line_net`; remaining ties go by order of appearance.
+  2. **Leftover lines** (a missing or unmatched code): Hungarian assignment on normalised description similarity. A pair counts only if similarity ≥ 0.8; otherwise the lines stay unaligned.
+- **Strict line-item F1.** The strict fields are `item_code`, `qty`, `unit_price`, `tax_rate` and `line_net`. `line_tax` is optional and compared only when the gold line has it. `description` is never strict; it is scored only per field.
+
+  | Line outcome | TP | FP | FN |
+  |---|---|---|---|
+  | Aligned, all strict fields equal | 1 | 0 | 0 |
+  | **Aligned, but any strict field wrong** (e.g. same code and qty, price ₹550 instead of ₹500) | 0 | **1** | **1** |
+  | Predicted line left unaligned | 0 | 1 | 0 |
+  | Gold line left unaligned | 0 | 0 | 1 |
+
+  A value the prediction includes for an optional field that gold lacks is ignored for strict F1, but reported in per-field accuracy.
+- **Per-field accuracy** over aligned lines, including `description` (normalised exact match).
 - **Also reported:** total exact-match rate, document exact-match rate, validation-outcome distribution (valid / rounding warning / invalid), schema-failure rate.
 
 ### Matching and detection (M3)
@@ -95,13 +113,32 @@ Sizes are initial targets and may shrink if live-model cost requires it; any red
 ### Agent investigation (M5)
 These metrics cover only the cases that **reach investigation**, meaning a rule fired at runtime. Detector negatives are scored under detection.
 - **Final label accuracy and macro-F1** over the 7 labels, plus per-scenario accuracy.
-- **Raw citation validity**, scored on the model's **raw proposals, before any downgrade**:
-  - the share of non-abstain proposals where all claims pass the validator;
-  - citation precision: valid claims ÷ all claims.
+- **Citations: three levels**, all scored on the model's **raw proposals, before any downgrade**. Scoring after the downgrade would make them 100% by construction.
 
-  (Scoring after the downgrade would make validity 100% by construction.)
+  | Level | Question | How it is measured |
+  |---|---|---|
+  | **Existence** | Does each `evidence_id` refer to something a tool returned to this investigation? | Share of claims whose id resolves |
+  | **Structural validity** | Does the cited record or chunk contain the claimed value and item, from the applicable contract version? (PRODUCT-SPEC §7 validator) | Share of claims passing the validator |
+  | **Claim correctness** | Is the claimed value the *right* one? | Each claimed value is compared with the **independently established expected value** for that field in the scorer-only spec (for example C = 298.00) |
+
+  Structural validity does **not** imply correctness. A chunk that says "HAT-02 previously cost ₹315; the revised price is ₹298" passes the structural checks for a wrong claim of ₹315, but only the correctness level catches it. For free-text rationales, a **manual sample** is reviewed: 20 recommendations per reported run, stratified by label, checking whether the cited evidence supports the rationale. There is **no LLM judge** at this stage.
+- **Outcome categories.** Every investigation lands in exactly one category:
+
+  | Outcome | Category |
+  |---|---|
+  | Model's own label, passes the validator, correct; for `abstain`, the cause is `model` and the conflicting or missing evidence is cited | **Successful investigation** |
+  | Model's own label, incorrect (including a wrong model `abstain`) | Investigation failure |
+  | `abstain` caused by `budget` or `schema` | Operational failure |
+  | `abstain` caused by the `validator` | Guardrail intervention |
+  | Deterministic override applied, e.g. a missing authorization (PRODUCT-SPEC §6.4) | Scored on the raw model label; the override is reported separately |
+
+  Two accuracies are reported, side by side:
+  - **Final system accuracy:** the final label equals gold, *whatever the cause*;
+  - **Successful-investigation accuracy:** the share of cases in the first category.
+
+  This way, a budget or schema failure that happens to output `abstain` on a should-abstain case gets **no** credit for the investigation.
 - **Abstention:**
-  - recall on should-abstain cases;
+  - recall on should-abstain cases (model-caused, evidence-cited abstentions only);
   - false-abstain rate on answerable cases;
   - **coverage** (the share of answerable cases given a non-abstain answer) together with selective accuracy.
 
@@ -124,7 +161,7 @@ Each injected case is **paired** with a clean counterpart that is identical exce
 ### Statistics
 - 95% bootstrap confidence intervals (1,000 resamples, fixed seed) for every headline metric.
 - Comparisons use **paired** bootstrap on the same items.
-- LLM configurations run at least 3 times. Report the mean ± spread and the temperature used.
+- For the final benchmark (§11), LLM configurations run at least 3 times. Report the mean ± spread and the temperature used.
 
 ## 6. Adversarial and robustness sets (M5)
 
@@ -152,7 +189,17 @@ Each injected case is **paired** with a clean counterpart that is identical exce
 |---|---|
 | Extraction | PDF text layer (digital) or OCR (scanned; a Windows-friendly engine chosen in M2) + regex/layout rules |
 | Retrieval | BM25 only, and dense only |
-| Agent | A fixed deterministic workflow with no LLM. It takes the **runtime** exception type and evidence, takes C from the BM25 top-1 chunk using a price regex, and applies the PRODUCT-SPEC decision tables. It sets the floor, and the agent must beat it to justify its cost. |
+| Investigation | Three configurations, all on the same cases, receiving only **runtime** exception types and evidence (below) |
+
+**Investigation comparison (M5).** It separates the effect of retrieval and the LLM from the effect of agentic orchestration:
+
+| Config | Retrieval | Reasoning | Isolates |
+|---|---|---|---|
+| **A: deterministic baseline** | BM25 top-1 | Price regex + the PRODUCT-SPEC decision tables, no LLM | The floor |
+| **B: fixed RAG workflow** | Hybrid (M4) | The **same LLM** as C, run as predetermined steps: fetch the scoped records for the exception type, one templated hybrid search, one LLM call producing the same recommendation schema | B vs A: the gain from hybrid retrieval + LLM reasoning |
+| **C: agent** | Hybrid (M4) | The same LLM, choosing tools dynamically within the §8 budgets | C vs B: the gain from **dynamic orchestration** |
+
+B and C share the model, prompt conventions, output schema, validator, the set of evidence they can access, and **comparable budgets**: B's token budget equals C's, and its retrieval depth k equals C's. The agent is justified only if C beats B on accuracy, or matches it at lower cost, under paired comparison.
 
 ## 8. Run manifest (one per run, `evaluations/results/<date>-<experiment>/manifest.json`)
 
@@ -185,4 +232,17 @@ Each injected case is **paired** with a clean counterpart that is identical exce
 
 ## 10. Thresholds
 
-Quality targets are **set after the M2–M5 baselines are measured** and recorded here with their date and rationale. The exception is deterministic detection on clean input, which must be exactly correct.
+Quality targets are **set after the M2–M5 baselines are measured on the dev split**, and **frozen before any final held-out evaluation**. Each is recorded here with its date, git commit and rationale. A target is never changed after the held-out results are seen. The exception is deterministic detection on clean input, which must be exactly correct.
+
+## 11. Progressive evaluation
+
+Don't spend API budget finding basic bugs: scale the data only once the pipeline is stable.
+
+| Stage | Extraction docs | Scenarios / queries | Purpose | Statistics |
+|---|---|---|---|---|
+| Prototype | 5–10 | 5–10 | The pipeline runs end to end; mostly the mock provider | None, just inspection |
+| Development | 25–50 | 20–40 | Debug and improve prompts, rules and chunking (dev split only) | Point estimates |
+| Preliminary benchmark | 50–100 | 40–80 | Compare approaches and freeze targets (§10) | Bootstrap CIs, 1 run |
+| Final benchmark | ~300 + FATURA subset | Full splits (§3) | Reported claims; the held-out split is touched only here | Full §5 statistics, including 3 runs per LLM configuration |
+
+The held-out and adversarial splits are generated early (so authoring stays independent) but are **not run** before the final-benchmark stage.

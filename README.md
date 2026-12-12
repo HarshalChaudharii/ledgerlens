@@ -2,7 +2,7 @@
 
 An applied-AI project on accounts payable. It does multimodal invoice extraction with deterministic validation, hybrid retrieval (BM25 + embeddings + RRF) over contracts, and runs a bounded tool-using agent that investigates exceptions. The agent gives evidence-cited recommendations or abstains. Accuracy, latency, cost and prompt-injection resistance are all measured reproducibly.
 
-> **Status:** foundation done (M0). The specification and evaluation plan (M1) are in review: [`docs/PRODUCT-SPEC.md`](docs/PRODUCT-SPEC.md) and [`docs/EVALUATION.md`](docs/EVALUATION.md). No product features are implemented yet. See [`docs/STATUS.md`](docs/STATUS.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status:** foundation (M0) and the specification and evaluation plan (M1) are complete: [`docs/PRODUCT-SPEC.md`](docs/PRODUCT-SPEC.md) and [`docs/EVALUATION.md`](docs/EVALUATION.md). No product features are implemented yet. See [`docs/STATUS.md`](docs/STATUS.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Repository layout
 
