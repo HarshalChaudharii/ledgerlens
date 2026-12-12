@@ -105,6 +105,8 @@ erDiagram
 - Money is parsed from **strings** into `Decimal` with 2 decimal places, INR. Floats are never used.
 - Tax rates are `Decimal` fractions (for example `"0.18"`).
 - Quantities are integers, and dates are ISO 8601.
+- Extraction-schema bounds (`backend/src/ledgerlens/extraction/schema.py`): money is a plain string (at most 13 integer digits and 2 decimals, with no sign or exponent), tax rates have at most 4 decimals, quantities run from 1 to 1,000,000, and an invoice has 1–200 lines. These bounds keep all Decimal arithmetic exact. Nothing is coerced: a JSON number given for money, or a string given for a quantity, is a schema failure.
+- The extractor returns `supplier_name` (and `supplier_tax_id` when printed). It is resolved to a Supplier in M3. `source_document_id` is assigned at ingestion and is never accepted from the extractor.
 
 Free-text fields (notes, remarks, contract text) are **untrusted**.
 

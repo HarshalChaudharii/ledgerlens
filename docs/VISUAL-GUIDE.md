@@ -115,9 +115,10 @@ flowchart TB
     cors["CORSMiddleware"]
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
+    extr["extraction/schema.py + validation.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
     db["db session / SQLAlchemy engine"]
-    tests["tests/<br/>test_health.py, test_logging.py<br/>TestClient, in-process"]
+    tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/test_validation.py"]
 
     entry --> main
     main --> cfg
@@ -128,14 +129,15 @@ flowchart TB
     router -.-> feat
     feat -.-> db
     tests --> main
+    tests --> extr
 
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
-    class entry,main,cfg,log,cors,router,health,tests done
+    class entry,main,cfg,log,cors,router,health,tests,extr done
     class feat,db planned
 ```
 
-NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders.
+NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders. `extraction/` (M2 step 1) is pure domain code so far, with no router and no database.
 
 ## 5. Docker, PostgreSQL and pgvector
 

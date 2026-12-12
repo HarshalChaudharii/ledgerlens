@@ -6,13 +6,33 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** the user approves the M2 increment plan (proposed in the session that finalised M1). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Next actions:** M2 step 1 (schema + validation) is done on `feat/m2-invoice-schema`. Next comes M2 step 2: a seeded synthetic generator v0 (digital PDFs + scorer-only ground truth). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
 - **Blockers:** none.
 - **File ownership / active branches:** none.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-13 M2 step 1: invoice schema + arithmetic validation (Claude Code)
+
+- **Objective:** implement the PRODUCT-SPEC §4 extraction schema and the §5 arithmetic validation as pure domain code. No API, no database, no model calls.
+- **Changes:**
+  - `extraction/schema.py`: strict Pydantic `Invoice`/`InvoiceLine` models for untrusted extractor output. Money must be a plain bounded decimal string parsed to `Decimal`. Quantities are strict integers, dates strict ISO strings, unknown keys are rejected, and the models are frozen with lines held as a tuple.
+  - `extraction/validation.py`: `recompute` (ROUND_HALF_UP per step) and `validate_invoice`/`validate_raw`, which return exhaustive `valid` / `rounding_warning` / `invalid` outcomes with issue codes. Recomputed values are authoritative. Validation runs in a fixed 40-digit Decimal context.
+  - PRODUCT-SPEC §4 now records the schema bounds, and notes that `source_document_id` is assigned at ingestion rather than by the extractor.
+  - VISUAL-GUIDE diagram 4 shows `extraction/` as implemented.
+- **Review:** one read-only Codex adversarial review, with 10 findings, all addressed:
+  - precision loss and `InvalidOperation` with huge exponents → bounded formats plus a fixed context;
+  - int money, string quantity and timestamp dates were coerced → now rejected;
+  - mutable `lines` → now a tuple;
+  - `po_ref` and `item_code` were optional → now required;
+  - a missing 2-paise line-tax boundary test → added.
+
+  Two findings are kept by design and now documented in the spec: the 4-decimal rate cap, and rejecting `source_document_id`.
+- **Files:** `backend/src/ledgerlens/extraction/{__init__,schema,validation}.py`, `backend/tests/extraction/{__init__,test_validation}.py`, `docs/PRODUCT-SPEC.md`, `docs/VISUAL-GUIDE.md`, `docs/STATUS.md`.
+- **Verification:** ruff, ruff format, mypy (strict) and pytest (52 passed, `-W error`) are clean. `pnpm run check` exits 0. Diagram 4 renders with mermaid-cli.
+- **Branch:** `feat/m2-invoice-schema` (not committed yet).
 
 ### 2026-12-12 M1 finalised: targeted corrections (Claude Code)
 
