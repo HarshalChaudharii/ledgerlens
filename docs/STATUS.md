@@ -6,9 +6,9 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done on `feat/m2-invoice-schema`. Next comes M2 step 2: a seeded synthetic generator v0 (digital PDFs + scorer-only ground truth). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. Next comes M2 step 2: a seeded synthetic generator v0 (digital PDFs + scorer-only ground truth). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
 - **Blockers:** none.
-- **File ownership / active branches:** none.
+- **File ownership / active branches:** `feat/m2-extraction` (one branch per milestone; M2 steps land here as commits). `main` was fast-forwarded to M2 step 1 on 2026-12-13 and the old per-step branches were deleted.
 
 ## Log
 
@@ -32,7 +32,7 @@ Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
   Two findings are kept by design and now documented in the spec: the 4-decimal rate cap, and rejecting `source_document_id`.
 - **Files:** `backend/src/ledgerlens/extraction/{__init__,schema,validation}.py`, `backend/tests/extraction/{__init__,test_validation}.py`, `docs/PRODUCT-SPEC.md`, `docs/VISUAL-GUIDE.md`, `docs/STATUS.md`.
 - **Verification:** ruff, ruff format, mypy (strict) and pytest (52 passed, `-W error`) are clean. `pnpm run check` exits 0. Diagram 4 renders with mermaid-cli.
-- **Branch:** `feat/m2-invoice-schema` (not committed yet).
+- **Branch:** `feat/m2-extraction`, commit `8894848`, fast-forwarded to `main`.
 
 ### 2026-12-12 M1 finalised: targeted corrections (Claude Code)
 
