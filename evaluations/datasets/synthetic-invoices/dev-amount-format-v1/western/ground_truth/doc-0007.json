@@ -1,0 +1,105 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "297730.91",
+    "tax_method": "invoice_level",
+    "tax_total": "18381.04",
+    "total": "316111.95",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-02-12",
+    "invoice_number": "DOS/2026/3334",
+    "lines": [
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "4963.56",
+        "qty": 114,
+        "tax_rate": "0.05",
+        "unit_price": "43.54"
+      },
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "26880.74",
+        "qty": 457,
+        "tax_rate": "0.18",
+        "unit_price": "58.82"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "265886.61",
+        "qty": 363,
+        "tax_rate": "0.05",
+        "unit_price": "732.47"
+      }
+    ],
+    "notes": "Payment due within 30 days of the invoice date.",
+    "po_ref": "PO-1208",
+    "subtotal": "297730.91",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "18381.04",
+    "total": "316111.95"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "43.54",
+      "text": "43.54",
+      "value": "43.54"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "4,963.56",
+      "text": "4,963.56",
+      "value": "4963.56"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "58.82",
+      "text": "58.82",
+      "value": "58.82"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "26,880.74",
+      "text": "26,880.74",
+      "value": "26880.74"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "732.47",
+      "text": "732.47",
+      "value": "732.47"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "265,886.61",
+      "text": "265,886.61",
+      "value": "265886.61"
+    },
+    {
+      "field": "subtotal",
+      "number": "297,730.91",
+      "text": "Rs. 297,730.91",
+      "value": "297730.91"
+    },
+    {
+      "field": "tax_total",
+      "number": "18,381.04",
+      "text": "Rs. 18,381.04",
+      "value": "18381.04"
+    },
+    {
+      "field": "total",
+      "number": "316,111.95",
+      "text": "Rs. 316,111.95",
+      "value": "316111.95"
+    }
+  ],
+  "template": "T2"
+}

@@ -9,7 +9,9 @@ the one recorded in **both** run manifests. Runs that are not ``completed`` are 
 
 Field differences use the primary scorer's line alignment and normalisation (via
 ``diagnostics.diagnose``), so they agree with the metrics; lines are identified by their gold
-index. The report also lists which experimental configuration variables differ between the runs.
+index. A run whose prompt returned amounts as printed (Pipeline B) is parsed through the same
+deterministic normalisation as in the harness, so a rejected amount is a schema failure here too.
+The report also lists which experimental configuration variables differ between the runs.
 Writes ``comparison.json`` and ``comparison.md``.
 """
 
@@ -30,9 +32,9 @@ from ledgerlens.evaluation.diagnostics import (
     diagnose,
 )
 from ledgerlens.evaluation.diagnostics import report_to_dict as diagnostics_to_dict
-from ledgerlens.evaluation.harness import load_dataset, load_verified_gold
+from ledgerlens.evaluation.harness import load_dataset, load_verified_gold, parse_output
+from ledgerlens.evaluation.openai_provider import amount_mode
 from ledgerlens.extraction.schema import Invoice
-from ledgerlens.extraction.validation import validate_raw
 
 # Manifest entries that define an experiment's configuration (dotted paths).
 CONFIG_KEYS = (
@@ -45,6 +47,7 @@ CONFIG_KEYS = (
     "model.served_models",
     "model.temperature",
     "prompt_version",
+    "amount_mode",
     "provider_settings.prompt_sha256",
     "provider_settings.schema_sha256",
     "provider_settings.max_output_tokens",
@@ -110,12 +113,15 @@ def configuration(a: Run, b: Run) -> dict[str, Any]:
     }
 
 
-def _parsed(prediction: dict[str, Any]) -> Invoice | None:
-    return None if prediction.get("error") else validate_raw(prediction["raw"])[0]
+def parsed(run: Run, doc_id: str) -> Invoice | None:
+    """A saved prediction parsed exactly as the harness parsed it for scoring."""
+    prediction = run.predictions[doc_id]
+    mode = amount_mode(run.manifest["prompt_version"])
+    return parse_output(prediction["raw"], prediction.get("error"), mode)
 
 
 def diagnose_run(run: Run, gold: dict[str, Invoice]) -> list[DocumentDiagnostics]:
-    return [diagnose(d, gold[d], _parsed(run.predictions[d])) for d in sorted(gold)]
+    return [diagnose(d, gold[d], parsed(run, d)) for d in sorted(gold)]
 
 
 def _by_field(documents: list[DocumentDiagnostics]) -> dict[tuple[str, str], Difference]:

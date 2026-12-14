@@ -32,9 +32,16 @@ from ledgerlens.evaluation.openai_provider import (
     EXTRACTION_SCHEMA,
     NEUTRAL_FILENAME,
     PROMPT,
+    PROMPT_VERSION,
+    RAW_EXTRACTION_SCHEMA,
+    RAW_PROMPT,
+    RAW_PROMPT_VERSION,
     OpenAIProvider,
     OpenAISettings,
+    estimate_usage,
     make_client,
+    prompt_sha256,
+    schema_sha256,
 )
 from ledgerlens.evaluation.providers import ProviderError
 from ledgerlens.extraction.schema import Invoice, InvoiceLine
@@ -455,3 +462,84 @@ def test_openai_options_are_rejected_for_other_providers(tmp_path: Path) -> None
 
     with pytest.raises(ValueError, match="openai"):
         run_experiment(path)
+
+
+# --- Pipeline B: raw amounts (M2 step 7) ----------------------------------------------------
+
+# Recorded in the committed prototype run manifests: Pipeline A must stay byte-identical.
+PIPELINE_A_PROMPT_SHA256 = "8124375aa6056855923c91d8f6688ea16bd5df7d00b84d3921e233e3b6bc658e"
+PIPELINE_A_SCHEMA_SHA256 = "f1d3ab4bd196d87cd3d0a89d373b69564465263b4ff6aefac2ef6e05797014e5"
+
+
+def test_pipeline_a_prompt_and_schema_are_unchanged() -> None:
+    assert prompt_sha256(PROMPT_VERSION) == PIPELINE_A_PROMPT_SHA256
+    assert schema_sha256(PROMPT_VERSION) == PIPELINE_A_SCHEMA_SHA256
+
+
+def test_raw_prompt_differs_only_in_the_money_rule() -> None:
+    a, b = PROMPT.splitlines(), RAW_PROMPT.splitlines()
+    assert len(a) == len(b)
+    changed = [(x, y) for x, y in zip(a, b, strict=True) if x != y]
+    assert len(changed) == 1
+    assert changed[0][0].startswith("- Money:") and changed[0][1].startswith("- Money:")
+    assert "as printed" in changed[0][1]
+
+
+def _paths(schema: Any, prefix: str = "") -> dict[str, Any]:
+    """Leaf property schemas by dotted path."""
+    result = {}
+    for name, sub in schema["properties"].items():
+        if sub.get("type") == "object":
+            result.update(_paths(sub, f"{prefix}{name}."))
+        elif sub.get("type") == "array":
+            result.update(_paths(sub["items"], f"{prefix}{name}[]."))
+        else:
+            result[f"{prefix}{name}"] = sub
+    return result
+
+
+def test_raw_schema_differs_only_in_the_money_fields() -> None:
+    a, b = _paths(EXTRACTION_SCHEMA), _paths(RAW_EXTRACTION_SCHEMA)
+    assert a.keys() == b.keys()
+    differing = {path for path in a if a[path] != b[path]}
+    assert differing == {
+        "lines[].unit_price",
+        "lines[].line_net",
+        "lines[].line_tax",
+        "subtotal",
+        "tax_total",
+        "total",
+    }
+    assert b["subtotal"] == {"type": "string", "minLength": 1, "maxLength": 40}
+    assert b["lines[].line_tax"]["type"] == ["string", "null"]
+    assert "pattern" not in b["total"]
+
+
+def test_raw_provider_sends_the_raw_prompt_and_schema(dataset: Dataset) -> None:
+    recorder = Recorder()
+    provider = _provider(recorder, prompt_version=RAW_PROMPT_VERSION)
+    document = dataset.documents[0].path.read_bytes()
+    provider.extract(document)
+    body = recorder.bodies[0]
+    assert body["instructions"] == RAW_PROMPT
+    assert body["text"]["format"]["schema"] == RAW_EXTRACTION_SCHEMA
+    assert provider.amount_mode == "raw"
+    # Pipeline A's request for the same document is unchanged by the new option.
+    a = _provider(recorder)
+    assert a.request_body(document)["instructions"] == PROMPT
+    assert a.amount_mode == "normalised"
+    assert provider.request_sha256(document) != a.request_sha256(document)
+
+
+def test_unknown_prompt_version_is_refused() -> None:
+    with pytest.raises(ValueError, match="unknown prompt version"):
+        _provider(Recorder(), prompt_version="openai-extract-v9")
+
+
+def test_estimate_needs_no_client_and_matches_the_provider(dataset: Dataset) -> None:
+    document = dataset.documents[0].path.read_bytes()
+    for version in (PROMPT_VERSION, RAW_PROMPT_VERSION):
+        provider = _provider(Recorder(), prompt_version=version)
+        assert provider.estimate(document) == estimate_usage(
+            document, version, max_output_tokens=4000, image_tokens_per_page=4000
+        )

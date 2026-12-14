@@ -33,7 +33,7 @@ def dataset_fingerprint(file_hashes: Mapping[str, str]) -> str:
     return sha256_hex(listing.encode())
 
 
-def _json_bytes(value: Any) -> bytes:
+def json_bytes(value: Any) -> bytes:
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode()
 
 
@@ -48,7 +48,7 @@ def write_dataset(out_dir: Path, *, seed: int, count: int) -> dict[str, Any]:
         document = f"{DOCUMENTS_DIR}/{item.doc_id}.pdf"
         truth = f"{GROUND_TRUTH_DIR}/{item.doc_id}.json"
         files[document] = render_pdf(item.invoice, item.template)
-        files[truth] = _json_bytes(
+        files[truth] = json_bytes(
             {
                 "invoice": item.invoice.model_dump(mode="json", exclude_none=True),
                 "expected": item.expected.to_json(),
@@ -79,5 +79,5 @@ def write_dataset(out_dir: Path, *, seed: int, count: int) -> dict[str, Any]:
         target = out_dir / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    (out_dir / "manifest.json").write_bytes(_json_bytes(manifest))
+    (out_dir / "manifest.json").write_bytes(json_bytes(manifest))
     return manifest

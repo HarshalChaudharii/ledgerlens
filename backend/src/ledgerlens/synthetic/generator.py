@@ -200,6 +200,12 @@ def _one(rng: random.Random, template: str) -> tuple[Invoice, Expected]:
     return invoice, expected
 
 
+def draw_invoice(rng: random.Random, template: str) -> tuple[Invoice, Expected]:
+    """One invoice from ``rng``, in the fixed Decimal context (for other dataset builders)."""
+    with localcontext(_CONTEXT):
+        return _one(rng, template)
+
+
 def generate(seed: int, count: int) -> list[GeneratedInvoice]:
     """Deterministic for a given (seed, count); templates alternate so both are balanced.
 

@@ -1,0 +1,32 @@
+# M2 step 7: controlled amount-formatting experiment (docs/experiments/M2-07-AMOUNT-FORMATTING.md).
+# A 2 x 3 paired factorial: pipeline (A normalised, B raw + Python normalisation) x amount format
+# (Indian, Western, ungrouped), on the same 12 development invoices. PAID when run live: each
+# phase needs the user's explicit approval. Dry run (no call, no key):
+#   cd backend && uv run python -m ledgerlens.evaluation.series --config ../evaluations/configs/m2-07-amount-format-series.toml --phase pilot --dry-run
+experiment = "m2-07-amount-format"
+dataset = "../datasets/synthetic-invoices/dev-amount-format-v1"
+formats = ["indian", "western", "ungrouped"]  # conditions 1, 2, 3
+split = "development"
+pricing = "pricing.toml"
+order_seed = 20261215  # run and invoice order only; the dataset seed is 20261214
+series_limit_usd = "1.00"  # whole series, checked before every call (not a provider ceiling)
+output_dir = "../runs/m2-07-amount-format"  # git-ignored; results are copied to results/ later
+max_output_tokens = 4000
+reasoning_effort = "none"
+detail = "high"
+
+[pipelines]
+A = "openai-extract-v1"  # unchanged from the prototype runs (prompt and schema hashes recorded)
+B = "openai-extract-raw-v1"  # money copied as printed, normalised by ledgerlens.extraction.amounts
+
+[[models]]
+label = "mini"
+model = "gpt-5.4-mini"
+repeats = 3
+run_cap_usd = "0.35"
+
+[[models]]
+label = "luna"
+model = "gpt-6-luna"
+repeats = 1
+run_cap_usd = "0.05"

@@ -1,0 +1,172 @@
+# 04 · Controlled experiments on LLM extraction
+
+These notes cover M2 step 7, the amount-formatting experiment (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`).
+
+**Status at the time of writing:** the design and code are **Implemented** and tested with mocked providers. **No live run has been made**, so nothing here is **Measured** yet. When results exist, the measured parts will be added with their scope. Results are never invented in advance.
+
+The compact outline per concept is: what it is → why → LedgerLens example → where it is implemented → limitations → interview question → self-check.
+
+---
+
+## 1. Controlled experiments
+
+**Status:** Implemented (design + runner); not yet measured.
+
+- **What:** you change one thing on purpose, hold everything else fixed, and measure the effect. Any difference is then attributable to the change, not to something that varied along with it.
+- **Why:** in the prototype, mini's amount errors could be due to the number format, the template, the layout, or the model rewriting amounts. All of these changed together, so the prototype cannot tell which one mattered.
+- **LedgerLens example:** the same 12 invoices are rendered three times, and only the money strings differ. A check proves it: the PDF text, with the known amounts masked, is identical across variants.
+- **Where:**
+  - `synthetic/amount_variants.py` (`verify_variants`);
+  - `evaluation/series.py`.
+- **Limitations:**
+  - Control is only as good as the list of what you held fixed: for example, the models also receive the PDF's extracted text, and that cannot be removed.
+  - Synthetic control is cleaner than reality.
+- **Interview question:** *"How do you know a prompt change, and not something else, improved accuracy?"*
+- **Self-check:** name three things held fixed across the variants and how each is verified.
+
+## 2. Independent, dependent and controlled variables
+
+**Status:** Implemented.
+
+| Kind | Meaning | In this experiment |
+|---|---|---|
+| **Independent** | what you vary | amount format (Indian, Western, ungrouped), pipeline (A, B) and model |
+| **Dependent** | what you measure | monetary accuracy, raw transcription match, consistency, cost |
+| **Controlled** | what you hold fixed | invoice content, template, layout, fonts, model settings, code commit |
+
+- **Why:** writing all three down forces you to notice uncontrolled ones, such as the difference in prompt length between A and B. That is recorded as an unavoidable difference.
+- **Where:** design doc §5–6; the manifest records every configuration value.
+- **Interview question:** *"In your extraction experiment, what were the independent and dependent variables?"*
+- **Self-check:** which controlled variable differs between pipelines, and why is it acceptable?
+
+## 3. Hypothesis-driven error analysis
+
+**Status:** Implemented (hypotheses fixed before data).
+
+- **What:** you state what you expect, and how you will measure it, **before** seeing results.
+- **Why:** after the fact, any pattern can be "explained". Fixing H1–H5 in advance, with a descriptive criterion (direction of the pp difference plus the per-invoice majority), keeps the analysis honest.
+- **LedgerLens example:** H1 says grouped amounts produce more errors than ungrouped ones. It is measured by the paired *Indian vs ungrouped* and *Western vs ungrouped* comparisons.
+- **Where:** design doc §3, committed before any live call.
+- **Limitations:** pre-registration constrains the interpretation, not the truth. The predictions can simply turn out wrong, and that is a valid result.
+- **Interview question:** *"How did you avoid p-hacking or story-telling in your error analysis?"*
+
+## 4. Factorial design
+
+**Status:** Implemented.
+
+- **What:** every level of one factor is crossed with every level of another. Here 2 pipelines × 3 formats give 6 conditions.
+- **Why:** it shows whether the factors interact. For example, Pipeline B might help only for Indian grouping. One-factor-at-a-time designs miss that.
+- **Where:** `evaluation/series.py` (`plan`: every round contains all six conditions).
+- **Limitations:** the number of conditions multiplies with each factor, and so does the cost. That is why only one Luna repeat was planned.
+- **Self-check:** why is "A vs B within each format" more informative than one A-vs-B comparison pooled over formats?
+
+## 5. Paired evaluation
+
+**Status:** Implemented.
+
+- **What:** each condition is compared on the **same items**, value by value: the same invoice and field in Indian and in ungrouped form.
+- **Why:** invoice difficulty varies a lot. Pairing removes that variation from the comparison, so a small dataset says more.
+- **LedgerLens example:**
+  - Each comparison reports these categories: both correct, both wrong, first wrong / second right, first right / second wrong, and missing.
+  - It also reports the pp difference and the per-invoice signs.
+  - Fields are identified by a gold-anchored id (`lines[2:WIRE-11].unit_price`), never by the position a model returned them in.
+- **Where:** `evaluation/amount_analysis.py` (`paired_rows`, `summarise_pairs`).
+- **Interview question:** *"Why report discordant pairs, not just two accuracies?"* The two accuracies can be equal while different items fail.
+
+## 6. Deterministic post-processing
+
+**Status:** Implemented.
+
+- **What:** the model only copies; code does the transformation.
+- **Why:**
+  - Rewriting `1,15,967.18` to `115967.18` is a string operation with one right answer. Code does it identically every time, can be tested exhaustively, and never invents digits.
+  - It is the project rule: money is deterministic code.
+- **LedgerLens example:**
+  - `normalise_amount` validates the grouping *before* removing commas, so `1,2345.00` is rejected rather than "repaired".
+  - It accepts only ASCII digits, and it is independent of the caller's Decimal context.
+- **Where:** `extraction/amounts.py`; `tests/extraction/test_amounts.py`.
+- **Limitations:** a strict normaliser rejects some valid-but-unusual forms. Rejections count as failures end to end, so strictness has a measurable cost.
+- **Self-check:** why must `1.15` stay `1.15`?
+
+## 7. Limits of LLM numerical extraction
+
+**Status:** Planned (to be measured by this experiment).
+
+- **What:** an LLM handles numbers as tokens, not as quantities. Long digit strings and separators are split into tokens in irregular ways. A model can therefore drop or move a digit group, swap grouping conventions, or "fix" an amount.
+- **LedgerLens evidence so far:** the prototype run had 40 wrong amounts from mini. Their cause is exactly what this experiment tests; it has not been established yet.
+- **Interview question:** *"Why might a model that reads text perfectly still get amounts wrong?"*
+
+## 8. Raw vs semantic correctness
+
+**Status:** Implemented (both are measured for Pipeline B).
+
+- **What:**
+  - *Raw* correctness: the exact printed string was copied.
+  - *Semantic* correctness: the value is right.
+- **Why:** they fail differently. A model may copy `Rs. 1,000.00` as `1,000.00`. That is raw-different, semantically right, and harmless after normalisation.
+- **LedgerLens example:**
+  - `raw_status` takes the values `exact`, `number_exact` (equal once an INR prefix is ignored), `mismatch`, `missing` or `unavailable`.
+  - Pipeline A is never scored on raw transcription.
+- **Where:** `amount_analysis._raw_status`.
+
+## 9. Inference variability
+
+**Status:** Implemented (consistency measurement); planned measurement.
+
+- **What:** the same request can give different outputs. Sampling, server-side batching and model updates behind an alias all contribute, even with reasoning effort "none".
+- **Why it matters:** one run is one sample. A difference between conditions smaller than the run-to-run variation is not a finding.
+- **Where:** 3 rounds of Mini per condition; `amount_analysis.consistency`. The manifest records the served model, to detect alias changes.
+
+## 10. Consistency vs accuracy
+
+**Status:** Implemented.
+
+- **What:**
+  - *Consistency:* the same answer each time.
+  - *Accuracy:* the right answer.
+- **Why it matters:** a model can be consistently wrong, which is the same wrong value every round. That calls for a different fix than one that is inconsistent.
+- **LedgerLens example:** each value is categorised as identical and correct, identical and wrong, varies, or missing. Per-round accuracy is reported with its mean, minimum and maximum.
+- **Self-check:** which category suggests a systematic input problem rather than randomness?
+
+## 11. Development vs held-out data
+
+**Status:** Implemented for this experiment (development only); the held-out split is planned.
+
+- **What:**
+  - *Development data* is for investigating and choosing designs.
+  - *Held-out data* is touched only to report final numbers.
+- **Why:** choosing a pipeline on the same data you report on overstates the result.
+- **LedgerLens example:** this experiment uses `dev-amount-format-v1`, which has a new seed and is labelled `development`. If Pipeline B is adopted, its benefit must be confirmed later on held-out data (EVALUATION §3).
+
+## 12. Confounding
+
+**Status:** Implemented (the design removes the prototype's confound).
+
+- **What:** a confound is a third variable that changes along with the one you study, so its effect is mistaken for the effect you are studying.
+- **LedgerLens example:**
+  - In the prototype, the number format was tied to the template (T1 Indian, T2 Western). Any format effect was therefore also a template, layout and label effect.
+  - Now every format is printed on both templates, and templates are shuffled so that ids reveal nothing.
+- **Remaining confound, recorded:** B's effect combines its prompt, its schema and Python post-processing. It cannot be split further without more conditions.
+
+## 13. Cost–quality trade-offs
+
+**Status:** Implemented (metrics); planned measurement.
+
+- **What:** report what quality costs: cost per invoice, per primary-exact document and per fully transcribed document. The last two are undefined when there are zero such documents, rather than infinite or zero.
+- **Budget engineering:**
+  - Upper-bound estimates gate each run.
+  - A series ledger checks *confirmed + unconfirmed + next estimate ≤ limit* before every call, survives restarts and never repeats a call.
+  - It is not a provider-side ceiling.
+- **Where:** `evaluation/series_budget.py`; `amount_analysis.cost_quality`.
+
+## 14. Sample size and pseudoreplication
+
+**Status:** Implemented (the analysis rules); applies to every result.
+
+- **What:** *pseudoreplication* is treating non-independent measurements as independent.
+- **LedgerLens example:**
+  - There are 151 money values, but they come from **12 invoices**. Values of one invoice share a layout and difficulty.
+  - The three rounds repeat the same 12 invoices.
+  - Pooled counts are therefore shown together with per-invoice signs, and no p-values or confidence intervals are claimed.
+- **Interview question:** *"You had 151 values per condition; why not run a significance test?"* Because the independent units number 12. A test on 151 would greatly overstate certainty.
+- **Self-check:** what is the unit of independence in this experiment, and what would make a later study confirmatory?

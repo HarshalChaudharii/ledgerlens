@@ -3,12 +3,18 @@
 Rendering is byte-reproducible: the creation date is fixed and no other varying metadata is
 written. Core PDF fonts are Latin-1 only, so amounts are labelled "INR" / "Rs." rather than with
 the rupee sign.
+
+``amount_format`` (M2 step 7) overrides how *money* is printed (Indian, Western or no digit
+grouping) and nothing else; the default, ``"template"``, keeps each template's own style and the
+exact bytes rendered before the override existed. ``printed_amounts`` is the single source of the
+printed money strings: the renderer prints exactly what it returns.
 """
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, get_args
 
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
@@ -19,12 +25,66 @@ from ledgerlens.synthetic.formatting import (
     format_date_long,
     format_indian,
     format_rate,
+    format_ungrouped,
     format_western,
 )
 
 _FIXED_DATE = datetime(2026, 1, 1, tzinfo=UTC)
 _ROW = 6.0
 Border = Literal[0, 1]
+
+AmountFormat = Literal["template", "indian", "western", "ungrouped"]
+AMOUNT_FORMATS: tuple[AmountFormat, ...] = get_args(AmountFormat)
+
+_GROUPING: dict[str, Callable[[Decimal], str]] = {
+    "indian": format_indian,
+    "western": format_western,
+    "ungrouped": format_ungrouped,
+}
+_TEMPLATE_GROUPING = {"T1": "indian", "T2": "western"}
+# Printed before the totals' figures; part of the template, never varied by amount_format.
+_TOTALS_PREFIX = {"T1": "", "T2": "Rs. "}
+
+
+@dataclass(frozen=True)
+class PrintedAmount:
+    field: str  # stable path, e.g. "subtotal" or "lines[2].unit_price" (printed line order)
+    value: Decimal  # the ground-truth amount
+    number: str  # the figure as printed, e.g. "1,15,967.18"
+    text: str  # the whole printed string, with any currency prefix, e.g. "Rs. 1,15,967.18"
+
+
+def _grouping(template: str, amount_format: AmountFormat) -> Callable[[Decimal], str]:
+    if template not in _RENDERERS:
+        raise ValueError(f"unknown template {template!r}")
+    if amount_format not in AMOUNT_FORMATS:
+        raise ValueError(f"unknown amount format {amount_format!r}")
+    name = _TEMPLATE_GROUPING[template] if amount_format == "template" else amount_format
+    return _GROUPING[name]
+
+
+def printed_amounts(
+    invoice: Invoice, template: str, amount_format: AmountFormat = "template"
+) -> tuple[PrintedAmount, ...]:
+    """Every money value the rendered document prints, in printing order.
+
+    T2 prints no per-line tax, so a line's ``line_tax`` appears only on T1 (when present).
+    """
+    fmt = _grouping(template, amount_format)
+    prefix = _TOTALS_PREFIX[template]
+    result = []
+    for index, line in enumerate(invoice.lines):
+        values = [("unit_price", line.unit_price), ("line_net", line.line_net)]
+        if template == "T1" and line.line_tax is not None:
+            values.append(("line_tax", line.line_tax))
+        for name, value in values:
+            number = fmt(value)
+            result.append(PrintedAmount(f"lines[{index}].{name}", value, number, number))
+    for name in ("subtotal", "tax_total", "total"):
+        value = getattr(invoice, name)
+        number = fmt(value)
+        result.append(PrintedAmount(name, value, number, prefix + number))
+    return tuple(result)
 
 
 def _new_pdf(compress: bool) -> FPDF:
@@ -62,7 +122,7 @@ def _label_value(pdf: FPDF, x: float, label: str, value: str) -> None:
     pdf.ln(_ROW)
 
 
-def _render_t1(pdf: FPDF, inv: Invoice) -> None:
+def _render_t1(pdf: FPDF, inv: Invoice, money: dict[str, str]) -> None:
     """Classic layout: Indian digit grouping, DD-MM-YYYY dates, a per-line tax column."""
     pdf.set_font("Helvetica", "B", 16)
     pdf.cell(0, 10, "TAX INVOICE", align="C", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
@@ -96,26 +156,25 @@ def _render_t1(pdf: FPDF, inv: Invoice) -> None:
         1,
     )
     pdf.set_font("Helvetica", "", 8)
-    for number, line in enumerate(inv.lines, start=1):
-        tax = format_indian(line.line_tax) if line.line_tax is not None else ""
+    for index, line in enumerate(inv.lines):
         cells = (
-            str(number),
+            str(index + 1),
             line.item_code,
             line.description,
             str(line.qty),
-            format_indian(line.unit_price),
+            money[f"lines[{index}].unit_price"],
             format_rate(line.tax_rate),
-            format_indian(line.line_net),
-            tax,
+            money[f"lines[{index}].line_net"],
+            money.get(f"lines[{index}].line_tax", ""),
         )
         _row(pdf, widths, cells, aligns, 1)
 
     pdf.ln(3)
-    _totals(pdf, inv, ("Subtotal", "Tax", "Total (INR)"), format_indian)
+    _totals(pdf, ("Subtotal", "Tax", "Total (INR)"), money)
     _notes(pdf, inv)
 
 
-def _render_t2(pdf: FPDF, inv: Invoice) -> None:
+def _render_t2(pdf: FPDF, inv: Invoice, money: dict[str, str]) -> None:
     """Modern layout: western grouping with "Rs.", long dates, no per-line tax."""
     pdf.set_font("Helvetica", "B", 14)
     _cell(pdf, 120, inv.supplier_name)
@@ -141,41 +200,31 @@ def _render_t2(pdf: FPDF, inv: Invoice) -> None:
     _row(pdf, widths, ("Code", "Item", "Quantity", "Unit Price", "Tax", "Amount"), aligns, 0)
     pdf.line(15, pdf.get_y(), 195, pdf.get_y())
     pdf.set_font("Helvetica", "", 8)
-    for line in inv.lines:
+    for index, line in enumerate(inv.lines):
         cells = (
             line.item_code,
             line.description,
             str(line.qty),
-            format_western(line.unit_price),
+            money[f"lines[{index}].unit_price"],
             format_rate(line.tax_rate),
-            format_western(line.line_net),
+            money[f"lines[{index}].line_net"],
         )
         _row(pdf, widths, cells, aligns, 0)
     pdf.line(15, pdf.get_y(), 195, pdf.get_y())
 
     pdf.ln(3)
-    _totals(
-        pdf,
-        inv,
-        ("Taxable value", "Tax amount", "Amount payable"),
-        lambda amount: f"Rs. {format_western(amount)}",
-    )
+    _totals(pdf, ("Taxable value", "Tax amount", "Amount payable"), money)
     _notes(pdf, inv)
 
 
-def _totals(
-    pdf: FPDF,
-    inv: Invoice,
-    labels: tuple[str, str, str],
-    fmt: Callable[[Decimal], str],
-) -> None:
-    for label, amount, bold in zip(
-        labels, (inv.subtotal, inv.tax_total, inv.total), (False, False, True), strict=True
+def _totals(pdf: FPDF, labels: tuple[str, str, str], money: dict[str, str]) -> None:
+    for label, name, bold in zip(
+        labels, ("subtotal", "tax_total", "total"), (False, False, True), strict=True
     ):
         pdf.set_x(120)
         pdf.set_font("Helvetica", "B" if bold else "", 9)
         _cell(pdf, 40, label)
-        _cell(pdf, 35, fmt(amount), align="R")
+        _cell(pdf, 35, money[name], align="R")
         pdf.ln(_ROW)
 
 
@@ -187,15 +236,21 @@ def _notes(pdf: FPDF, inv: Invoice) -> None:
         pdf.ln(_ROW)
 
 
-_RENDERERS = {"T1": _render_t1, "T2": _render_t2}
+_RENDERERS: dict[str, Callable[[FPDF, Invoice, dict[str, str]], None]] = {
+    "T1": _render_t1,
+    "T2": _render_t2,
+}
 
 
-def render_pdf(invoice: Invoice, template: str, *, compress: bool = True) -> bytes:
+def render_pdf(
+    invoice: Invoice,
+    template: str,
+    *,
+    compress: bool = True,
+    amount_format: AmountFormat = "template",
+) -> bytes:
     """Render to PDF bytes. ``compress=False`` keeps content streams readable for tests."""
-    try:
-        renderer = _RENDERERS[template]
-    except KeyError:
-        raise ValueError(f"unknown template {template!r}") from None
+    money = {a.field: a.text for a in printed_amounts(invoice, template, amount_format)}
     pdf = _new_pdf(compress)
-    renderer(pdf, invoice)
+    _RENDERERS[template](pdf, invoice, money)
     return bytes(pdf.output())

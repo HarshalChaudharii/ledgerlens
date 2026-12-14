@@ -6,7 +6,7 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **Next:** the user decides the next M2 work; the candidates are development-scale data (shuffled templates, scans, unseen layouts), the OCR baseline, and repeat runs before any model claim. No further paid runs without approval. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **M2 step 7 (controlled amount-formatting experiment), Phase 1 done 2026-12-14:** design (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`, hypotheses fixed), development dataset `dev-amount-format-v1`, Pipeline B with its normaliser, series runner and ledger, and the offline analysis are implemented and tested with mocks. **No live call made.** **Next:** GPT review of Phase 1; then Phase 2 (pilot: 72 Mini + 72 Luna calls) only with the user's approval; then Phase 3 (Mini rounds 2–3, 144 calls) only with approval. No other paid runs. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
   - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
   - Filenames and template metadata stay out of model-visible inputs.
@@ -18,6 +18,28 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-14 M2 step 7 Phase 1: amount-formatting experiment, implemented (Claude Code)
+
+- **Design, committed before any live call:** `docs/experiments/M2-07-AMOUNT-FORMATTING.md` covers RQ1–RQ5 and H1–H5, a 2 × 3 paired factorial, the controls, the budget, the stopping rules and the limitations.
+- **Dataset** `evaluations/datasets/synthetic-invoices/dev-amount-format-v1/` (development split):
+  - generated with seed 20261214 by `synthetic/amount_variants.py`;
+  - 12 base invoices (6 T1 and 6 T2, shuffled) × 3 variants (Indian, Western, ungrouped), giving 36 PDFs and 151 printed money values per variant;
+  - checked at generation time: the text with amounts masked is identical across variants, each PDF has one page, and no cell overflows.
+  - The renderer gained `amount_format`. The default output is byte-identical: the prototype hash `2c96cc65…` is unchanged and now pinned by a test.
+- **Pipeline B:**
+  - Prompt `openai-extract-raw-v1` changes only the money rule, and its schema only the six money fields; tests assert both.
+  - `extraction/amounts.py` does the strict normalisation; any rejection is a schema failure, recorded in `normalisation.jsonl`.
+  - Pipeline A's prompt and schema hashes are unchanged and pinned.
+- **Harness:** a per-run invoice order, a timestamp per call, a series ledger hook, and raw-mode parsing that `compare.py` shares.
+- **Series** (`evaluation/series.py`, `series_budget.py`, config `m2-07-amount-format-series.toml`):
+  - a seeded plan, with the pilot (12 runs) before the repeats (12 runs);
+  - an fsynced ledger that checks confirmed + unconfirmed + the next estimate ≤ $1.00 before each call;
+  - no repeats on restart, and `--dry-run` with no call and no key.
+- **Dry-run upper bounds:** Mini $0.296 per run and Luna $0.035 per run, within the caps of $0.35 and $0.05. The projection from prototype token use is about $0.16 for the pilot and $0.29 for the repeats.
+- **Analysis:** `evaluation/amount_analysis.py` produces end-to-end monetary statuses, raw transcription results, paired comparisons, consistency, and cost and latency, with the CSV outputs. Its tests use hand-derived expectations.
+- **Docs:** learning note `04-controlled-experiments.md` (14 concepts, none marked Measured) with tracker rows 21–34; EVALUATION §9; TECH-STACK; VISUAL-GUIDE diagram 4. OpenAI prices and capabilities were re-verified on the official pages on 2026-12-14.
+- **Verification:** pytest 355 passed (`-W error`); ruff and mypy are clean. **No paid call made.**
 
 ### 2026-12-14 Review corrections: baseline note and diagnostic tie-break (Claude Code)
 

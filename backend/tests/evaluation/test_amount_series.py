@@ -1,0 +1,441 @@
+"""The amount-formatting series and its analysis, end to end with a mocked OpenAI endpoint.
+
+No network and no key: the real SDK client talks to an ``httpx2.MockTransport`` that answers
+from the dataset's own ground truth (as a perfect model would), with specific faults injected.
+Expected numbers below are derived by hand from the ground-truth files, not by the code under
+test.
+"""
+
+import base64
+import csv
+import hashlib
+import json
+import shutil
+from collections import Counter
+from collections.abc import Callable
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import httpx2
+import openai
+import pytest
+
+from ledgerlens.evaluation.amount_analysis import (
+    analyse,
+    pair_category,
+    write_outputs,
+)
+from ledgerlens.evaluation.harness import LiveCallsNotAllowed
+from ledgerlens.evaluation.openai_provider import RAW_PROMPT
+from ledgerlens.evaluation.series import (
+    PhaseNotReady,
+    load_series_config,
+    main,
+    plan,
+    run_phase,
+)
+from ledgerlens.evaluation.series_budget import SeriesLedger
+from ledgerlens.synthetic.amount_variants import VARIANTS, write_variant_datasets
+from tests.evaluation.test_openai_provider import _response
+
+REPO = Path(__file__).resolve().parents[3]
+CONFIGS = REPO / "evaluations" / "configs"
+SERIES_TOML = """\
+experiment = "t-series"
+dataset = "../datasets/dev"
+formats = ["indian", "western", "ungrouped"]
+split = "development"
+pricing = "pricing.toml"
+order_seed = 5
+series_limit_usd = "{limit}"
+output_dir = "../runs/series"
+max_output_tokens = 4000
+reasoning_effort = "none"
+detail = "high"
+
+[pipelines]
+A = "openai-extract-v1"
+B = "openai-extract-raw-v1"
+
+[[models]]
+label = "mini"
+model = "gpt-5.4-mini"
+repeats = 3
+run_cap_usd = "0.35"
+
+[[models]]
+label = "luna"
+model = "gpt-6-luna"
+repeats = 1
+run_cap_usd = "0.05"
+"""
+HEADER = ("invoice_number", "invoice_date", "supplier_name", "supplier_tax_id", "po_ref")
+OPTIONAL = ("service_period", "notes")
+LINE = ("item_code", "description", "qty", "unit_price", "tax_rate", "line_net", "line_tax")
+
+# (model, pipeline, format, doc_id) -> edit of the perfect response; applied in every round.
+Fault = Callable[[dict[str, Any]], None]
+
+
+@pytest.fixture(scope="module")
+def dataset_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    root = tmp_path_factory.mktemp("series") / "datasets" / "dev"
+    write_variant_datasets(root, seed=11, count=2)
+    return root
+
+
+def _truths(dataset_dir: Path) -> dict[str, tuple[str, str, dict[str, Any]]]:
+    """Document SHA-256 -> (format, base id, ground truth)."""
+    result: dict[str, tuple[str, str, dict[str, Any]]] = {}
+    for variant in VARIANTS:
+        manifest = json.loads((dataset_dir / variant / "manifest.json").read_text("utf-8"))
+        for entry in manifest["documents"]:
+            truth = json.loads((dataset_dir / variant / entry["ground_truth"]).read_text("utf-8"))
+            result[entry["document_sha256"]] = (variant, entry["id"], truth)
+    return result
+
+
+def _perfect(truth: dict[str, Any], raw: bool) -> dict[str, Any]:
+    invoice = truth["invoice"]
+    printed = {a["field"]: a["text"] for a in truth["printed_amounts"]}
+    lines = []
+    for index, line in enumerate(invoice["lines"]):
+        out = {k: line.get(k) for k in LINE}
+        if raw:
+            for name in ("unit_price", "line_net", "line_tax"):
+                out[name] = printed.get(f"lines[{index}].{name}")
+        lines.append(out)
+    response = {k: invoice.get(k) for k in (*HEADER, *OPTIONAL)}
+    response["lines"] = lines
+    for name in ("subtotal", "tax_total", "total"):
+        response[name] = printed[name] if raw else invoice[name]
+    return response
+
+
+class Endpoint:
+    def __init__(self, dataset_dir: Path, faults: dict[tuple[str, str, str, str], Fault]) -> None:
+        self.truths = _truths(dataset_dir)
+        self.faults = faults
+        self.requests = 0
+
+    def __call__(self, request: httpx2.Request) -> httpx2.Response:
+        self.requests += 1
+        body = json.loads(request.content)
+        data_url = body["input"][0]["content"][0]["file_data"]
+        document = base64.b64decode(data_url.split(",", 1)[1])
+        variant, doc_id, truth = self.truths[hashlib.sha256(document).hexdigest()]
+        raw = body["instructions"] == RAW_PROMPT
+        answer = _perfect(truth, raw)
+        key = (body["model"], "B" if raw else "A", variant, doc_id)
+        if key in self.faults:
+            self.faults[key](answer)
+        return httpx2.Response(200, json=_response(text=json.dumps(answer), usage=(1000, 200)))
+
+
+def _setup(tmp_path: Path, dataset_dir: Path, limit: str = "1.00") -> Path:
+    configs = tmp_path / "configs"
+    configs.mkdir()
+    shutil.copytree(dataset_dir, tmp_path / "datasets" / "dev")
+    (configs / "pricing.toml").write_bytes((CONFIGS / "pricing.toml").read_bytes())
+    path = configs / "series.toml"
+    path.write_text(SERIES_TOML.format(limit=limit), encoding="utf-8")
+    return path
+
+
+def _client_factory(endpoint: Endpoint) -> Callable[[], openai.OpenAI]:
+    def make() -> openai.OpenAI:
+        return openai.OpenAI(
+            api_key="sk-test-not-a-key",
+            http_client=httpx2.Client(transport=httpx2.MockTransport(endpoint)),
+            max_retries=0,
+        )
+
+    return make
+
+
+@pytest.fixture
+def setup(tmp_path: Path, dataset_dir: Path) -> Callable[..., tuple[Path, Endpoint]]:
+    """A series config in tmp_path and a mocked endpoint."""
+
+    def make(
+        faults: dict[tuple[str, str, str, str], Fault] | None = None, limit: str = "1.00"
+    ) -> tuple[Path, Endpoint]:
+        return _setup(tmp_path, dataset_dir, limit), Endpoint(dataset_dir, faults or {})
+
+    return make
+
+
+def _gold_counts(dataset_dir: Path) -> dict[str, int]:
+    """Printed money values per base invoice, read straight from the ground truth."""
+    counts = {}
+    for path in sorted((dataset_dir / "indian" / "ground_truth").glob("*.json")):
+        counts[path.stem] = len(json.loads(path.read_text("utf-8"))["printed_amounts"])
+    return counts
+
+
+# --- the plan -------------------------------------------------------------------------------
+
+
+def test_the_committed_plan_is_deterministic_and_balanced() -> None:
+    config = load_series_config(CONFIGS / "m2-07-amount-format-series.toml")
+    manifest = json.loads(
+        (
+            REPO / "evaluations/datasets/synthetic-invoices/dev-amount-format-v1/manifest.json"
+        ).read_text("utf-8")
+    )
+    ids = manifest["base_ids"]
+    planned = plan(config, ids)
+    assert planned == plan(config, ids)
+    assert len(planned) == 24
+    assert sum(len(p.document_order) for p in planned) == 288
+    assert [p.position for p in planned] == list(range(1, 25))
+    conditions = {f"{p}{i}" for p in "AB" for i in (1, 2, 3)}
+    pilot = [p for p in planned if p.phase == "pilot"]
+    assert [p.position for p in pilot] == list(range(1, 13))  # the pilot runs first
+    for label, rounds in (("mini", 3), ("luna", 1)):
+        for round_ in range(1, rounds + 1):
+            runs = [p for p in planned if p.model_label == label and p.round == round_]
+            assert {p.condition for p in runs} == conditions  # every round has all six
+        assert not [p for p in planned if p.model_label == label and p.round > rounds]
+    # Round 2 completes before round 3 starts.
+    assert max(p.position for p in planned if p.round == 2) < min(
+        p.position for p in planned if p.round == 3
+    )
+    for p in planned:
+        assert sorted(p.document_order) == sorted(ids)
+    assert len({p.document_order for p in planned}) > 1  # orders are shuffled per run
+    assert {p.prompt_version for p in planned if p.pipeline == "A"} == {"openai-extract-v1"}
+    assert {p.prompt_version for p in planned if p.pipeline == "B"} == {"openai-extract-raw-v1"}
+
+
+def test_dry_run_makes_no_call_and_needs_no_key(capsys: pytest.CaptureFixture[str]) -> None:
+    config = CONFIGS / "m2-07-amount-format-series.toml"
+    assert main(["--config", str(config), "--phase", "pilot", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "phase pilot: 144 calls" in out
+    assert "phase repeats: 144 calls" in out
+    assert "> run cap!" not in out  # every run's upper bound fits its cap
+
+
+def test_live_series_needs_allow_live(setup: Any) -> None:
+    config, endpoint = setup()
+    with pytest.raises(LiveCallsNotAllowed):
+        run_phase(config, "pilot", client_factory=_client_factory(endpoint))
+    assert endpoint.requests == 0
+
+
+def test_repeats_refused_before_the_pilot(setup: Any) -> None:
+    config, endpoint = setup()
+    with pytest.raises(PhaseNotReady):
+        run_phase(config, "repeats", allow_live=True, client_factory=_client_factory(endpoint))
+    assert endpoint.requests == 0
+
+
+# --- execution ------------------------------------------------------------------------------
+
+
+def test_series_runs_every_planned_call_once_and_never_repeats(setup: Any) -> None:
+    config, endpoint = setup()
+    factory = _client_factory(endpoint)
+    result = run_phase(config, "pilot", allow_live=True, client_factory=factory)
+    assert result.stopped is None and len(result.executed) == 12
+    assert endpoint.requests == 24  # 12 runs x 2 invoices
+    again = run_phase(config, "pilot", allow_live=True, client_factory=factory)
+    assert again.executed == () and len(again.skipped) == 12
+    assert endpoint.requests == 24  # a restart repeats nothing
+    result = run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    assert len(result.executed) == 12 and endpoint.requests == 48
+
+    series = config.parent.parent / "runs" / "series"
+    events = [json.loads(x) for x in (series / "runs.jsonl").read_text("utf-8").splitlines()]
+    assert Counter(e["event"] for e in events) == {"start": 24, "end": 24}
+    ledger = SeriesLedger.open(series / "ledger.jsonl", Decimal("1.00"))
+    assert ledger.calls == 48 and ledger.unsettled == ()
+    total = sum(Decimal(e["cost_usd"]) for e in events if "cost_usd" in e)
+    assert ledger.total_usd == total
+    manifest = json.loads((series / "runs" / "mini-r2-b1" / "manifest.json").read_text("utf-8"))
+    assert manifest["series"]["round"] == 2 and manifest["amount_mode"] == "raw"
+    planned = json.loads((series / "plan.json").read_text("utf-8"))
+    entry = next(p for p in planned if p["run_id"] == "mini-r2-b1")
+    assert manifest["document_order"] == entry["document_order"]  # executed in planned order
+    predictions = (series / "runs" / "mini-r2-b1" / "predictions.jsonl").read_text("utf-8")
+    assert all(json.loads(x)["started_at"] for x in predictions.splitlines())
+    # Pipeline B keeps the raw transcription and traces every normalisation.
+    assert "Rs. " in predictions or "," in predictions
+    assert (series / "runs" / "mini-r2-b1" / "normalisation.jsonl").exists()
+    assert not (series / "runs" / "mini-r2-a1" / "normalisation.jsonl").exists()
+
+
+def test_series_limit_stops_before_any_call_it_cannot_afford(setup: Any) -> None:
+    config, endpoint = setup(limit="0.001")
+    result = run_phase(config, "pilot", allow_live=True, client_factory=_client_factory(endpoint))
+    assert endpoint.requests == 0
+    assert result.stopped is not None and "aborted_budget" in result.stopped
+    assert len(result.executed) == 1  # the first run started, made no call, and stopped all
+    assert result.ledger["calls"] == 0
+
+
+def test_series_stops_when_every_call_fails(setup: Any, tmp_path: Path) -> None:
+    config, _ = setup()
+
+    def unauthorised(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(401, json={"error": {"message": "bad key"}})
+
+    def factory() -> openai.OpenAI:
+        return openai.OpenAI(
+            api_key="sk-test-not-a-key",
+            http_client=httpx2.Client(transport=httpx2.MockTransport(unauthorised)),
+            max_retries=0,
+        )
+
+    result = run_phase(config, "pilot", allow_live=True, client_factory=factory)
+    assert result.stopped is not None and "every call failed" in result.stopped
+    assert len(result.executed) == 1
+    assert Decimal(result.ledger["total_usd"]) == 0  # 401: not billed
+
+
+# --- analysis -------------------------------------------------------------------------------
+
+
+def _set_line(index: int, name: str, value: Any) -> Fault:
+    def edit(answer: dict[str, Any]) -> None:
+        answer["lines"][index][name] = value
+
+    return edit
+
+
+def _set(name: str, value: Any) -> Fault:
+    def edit(answer: dict[str, Any]) -> None:
+        answer[name] = value
+
+    return edit
+
+
+def test_analysis_counts_match_hand_derived_expectations(
+    setup: Any, dataset_dir: Path, tmp_path: Path
+) -> None:
+    templates = json.loads((dataset_dir / "manifest.json").read_text("utf-8"))["templates"]
+    t2 = next(d for d, t in templates.items() if t == "T2")
+    t1 = next(d for d, t in templates.items() if t == "T1")
+    faults = {
+        # Mini, B, Indian: an impossible grouping -> rejected; that invoice is a schema failure.
+        ("gpt-5.4-mini", "B", "indian", t1): _set_line(0, "unit_price", "1,2345.00"),
+        # Mini, A, Western: a wrong total -> one incorrect value.
+        ("gpt-5.4-mini", "A", "western", t2): _set("total", "1.00"),
+        # Luna, A, Indian: a line tax that T2 does not print -> one unsupported value.
+        ("gpt-6-luna", "A", "indian", t2): _set_line(0, "line_tax", "1.00"),
+        # Luna, B, ungrouped: "Rs. " added to a line amount -> correct, but not an exact copy.
+        ("gpt-6-luna", "B", "ungrouped", t1): lambda a: a["lines"][0].update(
+            line_net="Rs. " + a["lines"][0]["line_net"]
+        ),
+    }
+    config, endpoint = setup(faults)
+    factory = _client_factory(endpoint)
+    assert run_phase(config, "pilot", allow_live=True, client_factory=factory).stopped is None
+    series = config.parent.parent / "runs" / "series"
+    result = analyse(series, config.parent.parent / "datasets" / "dev")
+
+    counts = _gold_counts(dataset_dir)
+    n = sum(counts.values())
+    assert result["runs_analysed"] == 12 and len(result["runs_not_run"]) == 12
+    acc = result["monetary_accuracy"]
+    assert acc["mini|B|indian"] == {
+        "total": n,
+        "correct": counts[t2],
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 1,
+        "unavailable": counts[t1] - 1,
+        "accuracy": counts[t2] / n,
+    }
+    assert acc["mini|A|western"]["incorrect"] == 1
+    assert acc["mini|A|western"]["correct"] == n - 1
+    for key in ("mini|A|indian", "mini|A|ungrouped", "luna|A|indian", "luna|B|ungrouped"):
+        assert acc[key]["correct"] == n, key  # unsupported and prefixed values are not errors
+
+    assert result["unsupported_values"] == {"luna|A|indian": 1}
+    raw = result["raw_transcription"]
+    assert raw["luna|ungrouped"]["number_exact"] == 1
+    assert raw["luna|ungrouped"]["exact"] == n - 1
+    assert raw["mini|indian"]["mismatch"] == 1  # the rejected string is not what was printed
+    norm = result["normalisation"]
+    assert norm["rejected"] == 1 and norm["reasons"] == {"invalid_grouping": 1}
+    assert norm["documents"] == [f"mini-r1-b1/{t1}"]
+
+    pairs = result["paired"]
+    b_iu = pairs["B: indian vs ungrouped"]["mini"]["pooled_over_rounds"]
+    assert b_iu["pairs"] == n
+    assert b_iu["missing"] == counts[t1]  # every value of the failed invoice
+    assert b_iu["both_correct"] == counts[t2]
+    assert b_iu["pp_difference"] == pytest.approx(counts[t1] * 100 / n)
+    assert b_iu["invoices"] == {"second_better": 1, "first_better": 0, "equal": 1}
+    ab_w = pairs["western: A vs B"]["mini"]["pooled_over_rounds"]
+    assert ab_w["first_wrong_second_right"] == 1 and ab_w["both_correct"] == n - 1
+    assert ab_w["pp_difference"] == pytest.approx(100 / n)
+    # Indian vs Western is restricted to values whose printed figures differ (>= 1 lakh).
+    differing = pairs["A: indian vs western (strings differ)"]["mini"]["pooled_over_rounds"]
+    assert 0 < differing["pairs"] < n
+
+    cq = result["cost_quality"]["mini|B|indian"]
+    assert cq["normalisation_failures"] == 1 and cq["schema_failures"] == 1
+    assert cq["provider_errors"] == 0 and cq["attempted"] == 2
+    assert cq["input_tokens"] == 2000 and cq["output_tokens"] == 400
+    assert cq["primary_exact_documents"] == 1  # only the untouched invoice
+    assert result["consistency"] == {}  # one round only so far
+
+    out = tmp_path / "out"
+    write_outputs(result, out)
+    rows = list(csv.DictReader((out / "monetary-errors.csv").read_text("utf-8").splitlines()))
+    statuses = Counter(r["status"] for r in rows)
+    assert statuses["rejected"] == 1 and statuses["incorrect"] == 1
+    assert statuses["unsupported"] == 1
+    rejected = next(r for r in rows if r["status"] == "rejected")
+    assert (rejected["raw"], rejected["reason"]) == ("1,2345.00", "invalid_grouping")
+    assert rejected["field_id"].startswith("lines[0:")
+    paired_rows = list(csv.DictReader((out / "paired-results.csv").read_text("utf-8").splitlines()))
+    assert paired_rows and all(r["field_id"] for r in paired_rows)
+    assert "| mini | B | indian |" in (out / "comparison.md").read_text("utf-8")
+    assert "_outcomes" not in json.loads((out / "comparison.json").read_text("utf-8"))
+
+
+def test_consistency_across_rounds(setup: Any, dataset_dir: Path) -> None:
+    calls: Counter[str] = Counter()
+    templates = json.loads((dataset_dir / "manifest.json").read_text("utf-8"))["templates"]
+    t1 = next(d for d, t in templates.items() if t == "T1")
+
+    def flaky(answer: dict[str, Any]) -> None:  # wrong in one round of three only
+        calls["n"] += 1
+        if calls["n"] == 2:
+            answer["subtotal"] = "2.00"
+
+    config, endpoint = setup({("gpt-5.4-mini", "A", "ungrouped", t1): flaky})
+    factory = _client_factory(endpoint)
+    run_phase(config, "pilot", allow_live=True, client_factory=factory)
+    run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    result = analyse(
+        config.parent.parent / "runs" / "series", config.parent.parent / "datasets" / "dev"
+    )
+    n = sum(_gold_counts(dataset_dir).values())
+    c = result["consistency"]["mini|A|ungrouped"]
+    assert c["values"] == n and c["varies"] == 1 and c["identical_correct"] == n - 1
+    assert c["identical_wrong"] == 0 and c["missing"] == 0
+    assert c["accuracy_min"] == pytest.approx((n - 1) / n) and c["accuracy_max"] == 1.0
+    assert sorted(c["accuracy_per_round"]) == pytest.approx([(n - 1) / n, 1.0, 1.0])
+    assert "luna|A|indian" not in result["consistency"]  # one round only
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "category"),
+    [
+        ("correct", "correct", "both_correct"),
+        ("incorrect", "incorrect", "both_wrong"),
+        ("incorrect", "correct", "first_wrong_second_right"),
+        ("correct", "incorrect", "first_right_second_wrong"),
+        ("correct", "unavailable", "missing"),
+        ("rejected", "correct", "missing"),
+        ("missing", "missing", "missing"),
+    ],
+)
+def test_pair_categories(first: str, second: str, category: str) -> None:
+    assert pair_category(first, second) == category

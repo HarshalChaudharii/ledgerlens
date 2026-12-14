@@ -1,0 +1,108 @@
+{
+  "amount_format": "indian",
+  "count": 12,
+  "dataset_sha256": "65cac251db18b1e445eee916c17ec8059280a6694e0ae4923ebc80d48d4e2b9f",
+  "documents": [
+    {
+      "document": "documents/doc-0001.pdf",
+      "document_sha256": "6beb11edf4d7d78c29c8199551dcc75c935ebef1a035151ad211406082045bc3",
+      "ground_truth": "ground_truth/doc-0001.json",
+      "ground_truth_sha256": "18392853acb3b35a5abfbdf4f2d4232b8d277284448f4bf658f046117d83486a",
+      "id": "doc-0001",
+      "template": "T2"
+    },
+    {
+      "document": "documents/doc-0002.pdf",
+      "document_sha256": "54714d3be86f02ac7dce07a1110d0b815fce6d1521f63116aba98a5dcb5e0f64",
+      "ground_truth": "ground_truth/doc-0002.json",
+      "ground_truth_sha256": "d8906faf58a7723201c813614fb8abba6a61869a83919668b99cff539f133891",
+      "id": "doc-0002",
+      "template": "T2"
+    },
+    {
+      "document": "documents/doc-0003.pdf",
+      "document_sha256": "6fbc3b946b879087ca0da0cefa28c125ab9a820e30d50c4a2bd8db29f5cf2717",
+      "ground_truth": "ground_truth/doc-0003.json",
+      "ground_truth_sha256": "d38afab0b6915a705931861b7ab3c67da2e56104973e6289f6bd8b3dbc1d77a2",
+      "id": "doc-0003",
+      "template": "T1"
+    },
+    {
+      "document": "documents/doc-0004.pdf",
+      "document_sha256": "e27e7f44b65dd189f256db55c53e59ca0a4bca41799af5fc59ebb551d4b45382",
+      "ground_truth": "ground_truth/doc-0004.json",
+      "ground_truth_sha256": "8eab031da04288bc91d2f466a4ba2505904f0c887dbbcda1bfc5a6a1068e16b6",
+      "id": "doc-0004",
+      "template": "T1"
+    },
+    {
+      "document": "documents/doc-0005.pdf",
+      "document_sha256": "386837749f516c117dfc9b0d71cf45ece02e7fc71b10a2bc67fa238caf606124",
+      "ground_truth": "ground_truth/doc-0005.json",
+      "ground_truth_sha256": "1cf2db93e432051831f67b875dcf547e35213853fac9e1024e654129d0058376",
+      "id": "doc-0005",
+      "template": "T2"
+    },
+    {
+      "document": "documents/doc-0006.pdf",
+      "document_sha256": "114325618371c5e097bdb2033f254ad19988b76c9c4f243613002b8b6e8160bd",
+      "ground_truth": "ground_truth/doc-0006.json",
+      "ground_truth_sha256": "488225a570b81af362717fd43356325530170fe8cc5f492d8f6162d122d545a8",
+      "id": "doc-0006",
+      "template": "T2"
+    },
+    {
+      "document": "documents/doc-0007.pdf",
+      "document_sha256": "c064a2776f02c90118d4b8cc40191ebec7dbf6391e3a093c78dd9c3a663181f0",
+      "ground_truth": "ground_truth/doc-0007.json",
+      "ground_truth_sha256": "6b99bf53565155993fc4b8d44fdc3b1c1179efdc8cdd4dd9f3ce1829a4c5b435",
+      "id": "doc-0007",
+      "template": "T2"
+    },
+    {
+      "document": "documents/doc-0008.pdf",
+      "document_sha256": "7be34e9bb92907ca8d26d88eef85fdfd5e1fd94dfe7e7f4de55bc4a0ec6929b1",
+      "ground_truth": "ground_truth/doc-0008.json",
+      "ground_truth_sha256": "f8adc82e07550ce1ad0c565643f51639897aecf54bea66c41898ff0a71202810",
+      "id": "doc-0008",
+      "template": "T1"
+    },
+    {
+      "document": "documents/doc-0009.pdf",
+      "document_sha256": "af27a64d71925f4bba431e69db8a2ee147753969f9a21660fc74b1d29171c9dd",
+      "ground_truth": "ground_truth/doc-0009.json",
+      "ground_truth_sha256": "52da896fb2be98a6a620043ff71807b151060a438b0c7a4461595dcd291f53db",
+      "id": "doc-0009",
+      "template": "T2"
+    },
+    {
+      "document": "documents/doc-0010.pdf",
+      "document_sha256": "30e7488ab7291a57a4a8c1a24945116ddd046c391c80f47c9b722ab9786632f8",
+      "ground_truth": "ground_truth/doc-0010.json",
+      "ground_truth_sha256": "0e36472952a884f11b90a9b5d94aaeecaa3bd65e05582535b64583a0f72d1310",
+      "id": "doc-0010",
+      "template": "T1"
+    },
+    {
+      "document": "documents/doc-0011.pdf",
+      "document_sha256": "f05f4fff22ea2e881fffaa5aec8cbd43023d9085239916434b6cad55409189aa",
+      "ground_truth": "ground_truth/doc-0011.json",
+      "ground_truth_sha256": "1bea2937b4adb5c7c67dd55282bf7ac2d6fc1be3ca22375f1a60dde367255bde",
+      "id": "doc-0011",
+      "template": "T1"
+    },
+    {
+      "document": "documents/doc-0012.pdf",
+      "document_sha256": "85740758a279167ce9d3a3e277e4bdd0f4b4c5192ef1f53e5bbe4dbb0aaa4e6b",
+      "ground_truth": "ground_truth/doc-0012.json",
+      "ground_truth_sha256": "f806b284cd6029b57f163e87dd3f3989841b0935a932378837546f0cacfa3e1f",
+      "id": "doc-0012",
+      "template": "T1"
+    }
+  ],
+  "fpdf2_version": "2.9.0",
+  "generator": "ledgerlens.synthetic.amount_variants",
+  "generator_version": "0.1.0",
+  "seed": 20261214,
+  "split": "development"
+}

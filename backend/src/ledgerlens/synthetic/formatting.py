@@ -29,6 +29,12 @@ def format_western(amount: Decimal) -> str:
     return f"{int(whole):,}.{paise}"
 
 
+def format_ungrouped(amount: Decimal) -> str:
+    """No digit grouping: 12345678.90 -> "12345678.90"."""
+    whole, paise = _split(amount)
+    return f"{whole}.{paise}"
+
+
 def format_rate(rate: Decimal) -> str:
     """A fraction as a percentage without trailing zeros: 0.18 -> "18%", 0.1825 -> "18.25%"."""
     with localcontext(prec=28, rounding=ROUND_HALF_UP):  # never the caller's precision

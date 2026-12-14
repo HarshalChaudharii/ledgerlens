@@ -119,11 +119,11 @@ flowchart TB
     cors["CORSMiddleware"]
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
-    extr["extraction/schema.py + validation.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid"]
+    extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
     db["db session / SQLAlchemy engine"]
-    evalh["evaluation/<br/>harness + providers: rules, replay mock, openai<br/>budget cap, leakage checks, run manifest"]
-    openai["OpenAI API<br/>(live runs need --allow-live)"]
+    evalh["evaluation/<br/>harness + providers: rules, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis"]
+    openai["OpenAI API<br/>(live runs need --allow-live;<br/>2 approved prototype runs)"]
     tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/, evaluation/ (mocked HTTP)"]
 
     entry --> main
@@ -143,8 +143,7 @@ flowchart TB
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
     classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
-    class entry,main,cfg,log,cors,router,health,tests,extr,evalh done
-    class openai deferred
+    class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai done
     class feat,db planned
 ```
 

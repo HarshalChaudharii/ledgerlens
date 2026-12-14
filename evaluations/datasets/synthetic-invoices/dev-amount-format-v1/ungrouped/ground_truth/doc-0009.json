@@ -1,0 +1,85 @@
+{
+  "amount_format": "ungrouped",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "410150.01",
+    "tax_method": "per_line",
+    "tax_total": "73827.00",
+    "total": "483977.01",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-10-04",
+    "invoice_number": "KSE/2026/1060",
+    "lines": [
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "170925.36",
+        "qty": 472,
+        "tax_rate": "0.18",
+        "unit_price": "362.13"
+      },
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "239224.65",
+        "qty": 219,
+        "tax_rate": "0.18",
+        "unit_price": "1092.35"
+      }
+    ],
+    "po_ref": "PO-1417",
+    "service_period": "March 2026",
+    "subtotal": "410150.01",
+    "supplier_name": "Konkan Safety Equipment Co",
+    "supplier_tax_id": "SYN-TX-51983",
+    "tax_total": "73827.00",
+    "total": "483977.01"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "362.13",
+      "text": "362.13",
+      "value": "362.13"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "170925.36",
+      "text": "170925.36",
+      "value": "170925.36"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1092.35",
+      "text": "1092.35",
+      "value": "1092.35"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "239224.65",
+      "text": "239224.65",
+      "value": "239224.65"
+    },
+    {
+      "field": "subtotal",
+      "number": "410150.01",
+      "text": "Rs. 410150.01",
+      "value": "410150.01"
+    },
+    {
+      "field": "tax_total",
+      "number": "73827.00",
+      "text": "Rs. 73827.00",
+      "value": "73827.00"
+    },
+    {
+      "field": "total",
+      "number": "483977.01",
+      "text": "Rs. 483977.01",
+      "value": "483977.01"
+    }
+  ],
+  "template": "T2"
+}

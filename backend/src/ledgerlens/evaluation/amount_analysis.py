@@ -1,0 +1,1030 @@
+"""Offline analysis of the amount-formatting series (M2 step 7). Makes no model call.
+
+    uv run python -m ledgerlens.evaluation.amount_analysis --series SERIES_DIR \
+        --dataset DATASET_ROOT --out OUT_DIR
+
+Reads each finished run of the series (``runs.jsonl`` -> ``runs/<run_id>/``) and the dataset's
+three variants, verifies every variant's documents, ground truth and fingerprint and that each
+run used the variant it claims, then writes ``comparison.json``, ``comparison.md``,
+``paired-results.csv`` and ``monetary-errors.csv``.
+
+**Unit of analysis: one printed money value** of one base invoice, identified by the invoice id
+and a gold-anchored field id (``subtotal`` or ``lines[2:WIRE-11].unit_price``: the gold line's
+index and item code), never by a predicted position. Predicted lines are matched to gold lines
+by the primary scorer's alignment. For every run, every printed money value gets exactly one
+status, so the end-to-end denominator never shrinks:
+
+- ``correct`` / ``incorrect``: a usable prediction with the right / a wrong value;
+- ``missing``: a usable prediction without this value (line unaligned, or no line_tax);
+- ``rejected``: Pipeline B only, Python rejected this value's printed form (the document is then
+  a schema failure, so its other values are ``unavailable``);
+- ``unavailable``: no usable prediction (provider error, schema failure, or not attempted).
+
+A value the document does not print but the prediction supplies (a line tax on T2, or any
+amount on an unaligned predicted line) is counted separately as *unsupported*.
+
+Raw transcription (Pipeline B only): the model's string against the printed string, exactly
+(``exact``), or after removing an INR prefix on either side (``number_exact``).
+
+Statistics are descriptive. Twelve base invoices are the independent units; repeated runs and
+the several values of one invoice are not independent, so no significance is claimed.
+"""
+
+import argparse
+import csv
+import io
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import asdict, dataclass
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from ledgerlens.evaluation.diagnostics import diagnose
+from ledgerlens.evaluation.extraction_metrics import score_document
+from ledgerlens.evaluation.harness import (
+    load_dataset,
+    load_verified_gold,
+    normalise_output,
+    percentile,
+    read_verified,
+)
+from ledgerlens.evaluation.openai_provider import amount_mode
+from ledgerlens.extraction.schema import Invoice, InvoiceLine
+from ledgerlens.extraction.validation import validate_raw
+from ledgerlens.synthetic.amount_variants import amount_range, field_type
+
+STATUSES = ("correct", "incorrect", "missing", "rejected", "unavailable")
+RAW_STATUSES = ("exact", "number_exact", "mismatch", "missing", "unavailable")
+_INR_PREFIX = re.compile(r"^(?:₹|Rs\.?|INR) ?")
+
+
+# --- gold -----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class GoldAmount:
+    doc_id: str
+    field_id: str  # gold-anchored, e.g. "lines[2:WIRE-11].unit_price"
+    path: str  # printed path, e.g. "lines[2].unit_price"
+    field_type: str
+    value: Decimal
+    range: str
+    template: str
+    printed: dict[str, tuple[str, str]]  # amount format -> (number, text)
+
+
+@dataclass(frozen=True)
+class Variant:
+    name: str
+    sha256: str
+    golds: dict[str, Invoice]
+
+
+def _field_id(path: str, gold: Invoice) -> str:
+    if not path.startswith("lines["):
+        return path
+    index = int(path[len("lines[") : path.index("]")])
+    return f"lines[{index}:{gold.lines[index].item_code}]{path[path.index(']') + 1 :]}"
+
+
+def load_gold(root: Path) -> tuple[dict[str, Variant], list[GoldAmount]]:
+    """Verify every variant and return its gold, plus the printed money values (one per base
+    invoice and field, with each variant's printed strings)."""
+    top = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    variants: dict[str, Variant] = {}
+    printed: dict[tuple[str, str], dict[str, tuple[str, str]]] = defaultdict(dict)
+    meta: dict[tuple[str, str], tuple[Decimal, str]] = {}
+    for name, sha in top["variants"].items():
+        dataset = load_dataset(root / name)
+        if dataset.sha256 != sha:
+            raise ValueError(f"variant {name}: fingerprint differs from the top manifest")
+        golds = load_verified_gold(dataset, verify_documents=True)
+        variants[name] = Variant(name, sha, golds)
+        for doc_id, truth_path, expected in dataset.ground_truth:
+            truth = json.loads(read_verified(truth_path, expected))
+            for amount in truth["printed_amounts"]:
+                key = (doc_id, amount["field"])
+                printed[key][name] = (amount["number"], amount["text"])
+                meta[key] = (Decimal(amount["value"]), truth["template"])
+    first = next(iter(variants.values())).golds
+    amounts = []
+    for (doc_id, path), strings in sorted(printed.items()):
+        if set(strings) != set(variants):
+            raise ValueError(f"{doc_id} {path}: not printed in every variant")
+        value, template = meta[(doc_id, path)]
+        amounts.append(
+            GoldAmount(
+                doc_id,
+                _field_id(path, first[doc_id]),
+                path,
+                field_type(path),
+                value,
+                amount_range(value),
+                template,
+                dict(strings),
+            )
+        )
+    return variants, amounts
+
+
+# --- runs -----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RunData:
+    run_id: str
+    manifest: dict[str, Any]
+    predictions: dict[str, dict[str, Any]]
+
+    @property
+    def series(self) -> dict[str, Any]:
+        info: dict[str, Any] = self.manifest["series"]
+        return info
+
+
+def load_runs(series_dir: Path) -> tuple[list[RunData], list[str]]:
+    """Every run with an end event and a run directory, and the planned runs without one."""
+    plan = json.loads((series_dir / "plan.json").read_text(encoding="utf-8"))
+    events_file = series_dir / "runs.jsonl"
+    events = (
+        [json.loads(line) for line in events_file.read_text(encoding="utf-8").splitlines() if line]
+        if events_file.exists()
+        else []
+    )
+    ended = {e["run_id"]: e for e in events if e["event"] == "end" and e.get("run_dir")}
+    runs = []
+    for planned in plan:
+        event = ended.get(planned["run_id"])
+        if event is None:
+            continue
+        directory = series_dir / event["run_dir"]
+        manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        if manifest["status"] == "invalid_leakage":
+            raise ValueError(f"{planned['run_id']}: invalid_leakage runs cannot be analysed")
+        rows = [
+            json.loads(line)
+            for line in (directory / "predictions.jsonl").read_text(encoding="utf-8").splitlines()
+            if line
+        ]
+        runs.append(RunData(planned["run_id"], manifest, {r["doc_id"]: r for r in rows}))
+    missing = [p["run_id"] for p in plan if p["run_id"] not in ended]
+    return runs, missing
+
+
+# --- per-run outcomes -----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Outcome:
+    run_id: str
+    model: str  # the series model label
+    pipeline: str
+    amount_format: str
+    round: int
+    condition: str
+    doc_id: str
+    field_id: str
+    field_type: str
+    range: str
+    template: str
+    gold: str
+    printed: str
+    status: str
+    predicted: str | None
+    raw: str | None
+    raw_status: str | None  # Pipeline B only
+    reason: str | None  # rejection reason
+
+
+@dataclass(frozen=True)
+class Unsupported:
+    run_id: str
+    doc_id: str
+    field: str  # predicted path
+    value: str
+
+
+@dataclass(frozen=True)
+class Document:
+    run_id: str
+    doc_id: str
+    attempted: bool
+    provider_error: bool
+    schema_failure: bool  # includes normalisation rejections
+    normalisation_failure: bool
+    amounts_normalised: int  # Pipeline B: money values the normaliser saw (accepted or not)
+    exact_match: bool
+    full_transcription: bool
+    latency_s: float | None
+
+
+def _raw_value(raw: Any, path: str) -> Any:
+    if not isinstance(raw, dict):
+        return None
+    if not path.startswith("lines["):
+        return raw.get(path)
+    index, name = int(path[6 : path.index("]")]), path.rsplit(".", 1)[1]
+    lines = raw.get("lines")
+    if not isinstance(lines, list) or index >= len(lines) or not isinstance(lines[index], dict):
+        return None
+    return lines[index].get(name)
+
+
+def _raw_status(value: Any, number: str, text: str) -> str:
+    if not isinstance(value, str):
+        return "missing"
+    stripped = value.strip(" \t\u00a0")
+    if stripped == text:
+        return "exact"
+    if _INR_PREFIX.sub("", stripped) == number:
+        return "number_exact"
+    return "mismatch"
+
+
+def _code_match(gold: Invoice, raw: Any) -> dict[int, int]:
+    """Gold line -> raw line by a unique, exactly equal item code (for unparsable output)."""
+    lines = raw.get("lines") if isinstance(raw, dict) else None
+    if not isinstance(lines, list):
+        return {}
+    codes = [line.get("item_code") if isinstance(line, dict) else None for line in lines]
+    result = {}
+    for i, line in enumerate(gold.lines):
+        matches = [j for j, code in enumerate(codes) if code == line.item_code]
+        if len(matches) == 1:
+            result[i] = matches[0]
+    return result
+
+
+def analyse_run(
+    run: RunData, variant: Variant, amounts: Sequence[GoldAmount]
+) -> tuple[list[Outcome], list[Unsupported], list[Document]]:
+    info = run.series
+    mode = amount_mode(run.manifest["prompt_version"])
+    fmt = info["amount_format"]
+    outcomes, unsupported, documents = [], [], []
+    by_doc: dict[str, list[GoldAmount]] = defaultdict(list)
+    for amount in amounts:
+        by_doc[amount.doc_id].append(amount)
+
+    for doc_id, gold in sorted(variant.golds.items()):
+        prediction = run.predictions.get(doc_id)
+        raw = prediction["raw"] if prediction else None
+        error = prediction is None or bool(prediction.get("error"))
+        records = normalise_output(raw, mode)[1] if not error else ()
+        rejected = {r.field: r.reason for r in records if r.status == "rejected"}
+        parsed = None
+        normalised = None
+        if not error and not rejected:
+            normalised = normalise_output(raw, mode)[0]
+            parsed = validate_raw(normalised)[0]
+        score = score_document(doc_id, gold, parsed)
+        mapping = (
+            {pair.gold: pair.predicted for pair in score.alignment}
+            if parsed is not None
+            else _code_match(gold, raw)
+        )
+        documents.append(
+            Document(
+                run.run_id,
+                doc_id,
+                prediction is not None,
+                prediction is not None and bool(prediction.get("error")),
+                prediction is not None and not error and parsed is None,
+                bool(rejected),
+                len(records),
+                score.exact_match,
+                diagnose(doc_id, gold, parsed).full_transcription_match,
+                prediction["latency_s"] if prediction else None,
+            )
+        )
+
+        for amount in by_doc[doc_id]:
+            j: int | None = None
+            if amount.path.startswith("lines["):
+                j = mapping.get(int(amount.path[6 : amount.path.index("]")]))
+                path = None if j is None else f"lines[{j}].{amount.field_type}"
+            else:
+                path = amount.path
+            predicted: Decimal | None = None
+            if error:
+                status = "unavailable"
+            elif rejected:
+                status = "rejected" if path in rejected else "unavailable"
+            elif parsed is None:
+                status = "unavailable"
+            elif path is None:
+                status = "missing"
+            else:
+                source: Invoice | InvoiceLine = (
+                    parsed if j is None else parsed.lines[j]  # j is set for line fields
+                )
+                predicted = getattr(source, amount.field_type)
+                if predicted is None:
+                    status = "missing"
+                else:
+                    status = "correct" if predicted == amount.value else "incorrect"
+            raw_value = None if error or path is None else _raw_value(raw, path)
+            number, text = amount.printed[fmt]
+            raw_status = None
+            if mode == "raw":
+                raw_status = (
+                    "unavailable"
+                    if error
+                    else "missing"
+                    if path is None
+                    else _raw_status(raw_value, number, text)
+                )
+            outcomes.append(
+                Outcome(
+                    run.run_id,
+                    info["model_label"],
+                    info["pipeline"],
+                    fmt,
+                    info["round"],
+                    info["condition"],
+                    doc_id,
+                    amount.field_id,
+                    amount.field_type,
+                    amount.range,
+                    amount.template,
+                    str(amount.value),
+                    text,
+                    status,
+                    None if predicted is None else str(predicted),
+                    raw_value if isinstance(raw_value, str) else None,
+                    raw_status,
+                    rejected.get(path or ""),
+                )
+            )
+
+        if parsed is not None:
+            paired = {pair.predicted: pair.gold for pair in score.alignment}
+            for j, line in enumerate(parsed.lines):
+                names: tuple[str, ...] = ("unit_price", "line_net", "line_tax")  # unaligned line
+                if j in paired:  # an aligned line: only a tax the gold line lacks
+                    names = ("line_tax",) if gold.lines[paired[j]].line_tax is None else ()
+                for name in names:
+                    value = getattr(line, name)
+                    if value is not None:
+                        unsupported.append(
+                            Unsupported(run.run_id, doc_id, f"lines[{j}].{name}", str(value))
+                        )
+    return outcomes, unsupported, documents
+
+
+# --- aggregation ----------------------------------------------------------------------------
+
+
+def tally(outcomes: Iterable[Outcome]) -> dict[str, Any]:
+    counts = Counter(o.status for o in outcomes)
+    total = sum(counts.values())
+    result: dict[str, Any] = {"total": total, **{s: counts.get(s, 0) for s in STATUSES}}
+    result["accuracy"] = counts.get("correct", 0) / total if total else None
+    return result
+
+
+def raw_tally(outcomes: Iterable[Outcome]) -> dict[str, Any]:
+    counts = Counter(o.raw_status for o in outcomes if o.raw_status is not None)
+    total = sum(counts.values())
+    result: dict[str, Any] = {"total": total, **{s: counts.get(s, 0) for s in RAW_STATUSES}}
+    result["exact_rate"] = counts.get("exact", 0) / total if total else None
+    result["number_exact_or_better_rate"] = (
+        (counts.get("exact", 0) + counts.get("number_exact", 0)) / total if total else None
+    )
+    return result
+
+
+def _group(outcomes: Sequence[Outcome], *keys: str) -> dict[tuple[Any, ...], list[Outcome]]:
+    groups: dict[tuple[Any, ...], list[Outcome]] = defaultdict(list)
+    for o in outcomes:
+        groups[tuple(getattr(o, k) for k in keys)].append(o)
+    return dict(sorted(groups.items()))
+
+
+def _key(values: tuple[Any, ...]) -> str:
+    return "|".join(str(v) for v in values)
+
+
+def breakdown(outcomes: Sequence[Outcome], by: str) -> dict[str, dict[str, Any]]:
+    """Accuracy per model x condition x ``by`` (pooled over rounds)."""
+    return {
+        _key(k): tally(v)
+        for k, v in _group(outcomes, "model", "pipeline", "amount_format", by).items()
+    }
+
+
+# --- paired comparisons ---------------------------------------------------------------------
+
+PAIR_CATEGORIES = (
+    "both_correct",
+    "both_wrong",
+    "first_wrong_second_right",
+    "first_right_second_wrong",
+    "missing",
+)
+
+
+def pair_category(first: str, second: str) -> str:
+    valued = ("correct", "incorrect")
+    if first not in valued or second not in valued:
+        return "missing"
+    if first == second:
+        return "both_correct" if first == "correct" else "both_wrong"
+    return "first_wrong_second_right" if second == "correct" else "first_right_second_wrong"
+
+
+@dataclass(frozen=True)
+class Comparison:
+    name: str
+    key: str  # the outcome attribute that differs: "amount_format" or "pipeline"
+    first: str
+    second: str
+    within: str  # the attribute held fixed besides model and round
+    differing_only: bool  # restrict to values whose printed numbers differ
+
+
+def comparisons(formats: Sequence[str]) -> list[Comparison]:
+    result = []
+    for pipeline in ("A", "B"):
+        result += [
+            Comparison(
+                f"{pipeline}: indian vs ungrouped",
+                "amount_format",
+                "indian",
+                "ungrouped",
+                pipeline,
+                False,
+            ),
+            Comparison(
+                f"{pipeline}: western vs ungrouped",
+                "amount_format",
+                "western",
+                "ungrouped",
+                pipeline,
+                False,
+            ),
+            Comparison(
+                f"{pipeline}: indian vs western (strings differ)",
+                "amount_format",
+                "indian",
+                "western",
+                pipeline,
+                True,
+            ),
+        ]
+    result += [Comparison(f"{fmt}: A vs B", "pipeline", "A", "B", fmt, False) for fmt in formats]
+    return [c for c in result if c.key == "pipeline" or {c.first, c.second} <= set(formats)]
+
+
+def paired_rows(
+    outcomes: Sequence[Outcome], amounts: Sequence[GoldAmount], comparison: Comparison
+) -> list[dict[str, Any]]:
+    printed = {(a.doc_id, a.field_id): a.printed for a in amounts}
+    fixed = "pipeline" if comparison.key == "amount_format" else "amount_format"
+    index: dict[tuple[Any, ...], Outcome] = {}
+    for o in outcomes:
+        if getattr(o, fixed) == comparison.within:
+            index[(o.model, o.round, getattr(o, comparison.key), o.doc_id, o.field_id)] = o
+    rows = []
+    for (model, round_, side, doc_id, field_id), first in sorted(index.items()):
+        if side != comparison.first:
+            continue
+        second = index.get((model, round_, comparison.second, doc_id, field_id))
+        if second is None:
+            continue  # the other run has not been executed
+        strings = printed[(doc_id, field_id)]
+        if (
+            comparison.differing_only
+            and strings[comparison.first][0] == strings[comparison.second][0]
+        ):
+            continue
+        rows.append(
+            {
+                "comparison": comparison.name,
+                "model": model,
+                "round": round_,
+                "doc_id": doc_id,
+                "field_id": field_id,
+                "field_type": first.field_type,
+                "range": first.range,
+                "template": first.template,
+                "first": f"{first.condition}",
+                "second": f"{second.condition}",
+                "first_status": first.status,
+                "second_status": second.status,
+                "category": pair_category(first.status, second.status),
+            }
+        )
+    return rows
+
+
+def summarise_pairs(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Category counts, percentage-point difference (second - first) and per-invoice signs."""
+    n = len(rows)
+    counts = Counter(r["category"] for r in rows)
+    first_correct = sum(r["first_status"] == "correct" for r in rows)
+    second_correct = sum(r["second_status"] == "correct" for r in rows)
+    per_invoice: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for r in rows:
+        per_invoice[r["doc_id"]][0] += r["first_status"] == "correct"
+        per_invoice[r["doc_id"]][1] += r["second_status"] == "correct"
+    signs = Counter(
+        "second_better" if b > a else "first_better" if a > b else "equal"
+        for a, b in per_invoice.values()
+    )
+    return {
+        "pairs": n,
+        **{c: counts.get(c, 0) for c in PAIR_CATEGORIES},
+        "first_accuracy": first_correct / n if n else None,
+        "second_accuracy": second_correct / n if n else None,
+        "pp_difference": (second_correct - first_correct) * 100 / n if n else None,
+        "invoices": {s: signs.get(s, 0) for s in ("second_better", "first_better", "equal")},
+    }
+
+
+# --- consistency (repeated rounds) ----------------------------------------------------------
+
+
+def consistency(outcomes: Sequence[Outcome]) -> dict[str, dict[str, Any]]:
+    """Per model x condition with more than one round: how each value behaves across rounds."""
+    result = {}
+    for key, group in _group(outcomes, "model", "pipeline", "amount_format").items():
+        rounds = sorted({o.round for o in group})
+        if len(rounds) < 2:
+            continue
+        by_field: dict[tuple[str, str], dict[int, Outcome]] = defaultdict(dict)
+        for o in group:
+            by_field[(o.doc_id, o.field_id)][o.round] = o
+        categories: Counter[str] = Counter()
+        for per_round in by_field.values():
+            values = [per_round.get(r) for r in rounds]
+            if any(v is None or v.status not in ("correct", "incorrect") for v in values):
+                categories["missing"] += 1
+            elif len({v.predicted for v in values if v is not None}) == 1:
+                first = values[0]
+                status = first.status if first is not None else ""
+                categories["identical_correct" if status == "correct" else "identical_wrong"] += 1
+            else:
+                categories["varies"] += 1
+        accuracies = [tally(o for o in group if o.round == r)["accuracy"] for r in rounds]
+        valid = [a for a in accuracies if a is not None]
+        result[_key(key)] = {
+            "rounds": rounds,
+            "values": len(by_field),
+            **{
+                c: categories.get(c, 0)
+                for c in ("identical_correct", "identical_wrong", "varies", "missing")
+            },
+            "accuracy_per_round": accuracies,
+            "accuracy_mean": sum(valid) / len(valid) if valid else None,
+            "accuracy_min": min(valid) if valid else None,
+            "accuracy_max": max(valid) if valid else None,
+        }
+    return result
+
+
+# --- cost, latency, failures ----------------------------------------------------------------
+
+
+def _usd_per(cost: Decimal, count: int) -> str | None:
+    return str((cost / count).quantize(Decimal("0.000001"))) if count else None
+
+
+def cost_quality(
+    runs: Sequence[RunData], documents: Sequence[Document], keys: Callable[[RunData], str]
+) -> dict[str, dict[str, Any]]:
+    groups: dict[str, list[RunData]] = defaultdict(list)
+    for run in runs:
+        groups[keys(run)].append(run)
+    result = {}
+    for name, members in sorted(groups.items()):
+        ids = {r.run_id for r in members}
+        docs = [d for d in documents if d.run_id in ids]
+        predictions = [p for r in members for p in r.predictions.values()]
+        confirmed = sum(
+            (
+                Decimal(p["cost_usd"])
+                for p in predictions
+                if p["cost_basis"] != "estimated_upper_bound"
+            ),
+            Decimal("0"),
+        )
+        unconfirmed = sum(
+            (
+                Decimal(p["cost_usd"])
+                for p in predictions
+                if p["cost_basis"] == "estimated_upper_bound"
+            ),
+            Decimal("0"),
+        )
+        cost = confirmed + unconfirmed
+        latencies = [p["latency_s"] for p in predictions]
+        attempted = sum(d.attempted for d in docs)
+        result[name] = {
+            "runs": len(members),
+            "invoices": len(docs),
+            "attempted": attempted,
+            "input_tokens": sum(p["usage"]["input_tokens"] for p in predictions),
+            "output_tokens": sum(p["usage"]["output_tokens"] for p in predictions),
+            "cost_confirmed_usd": str(confirmed),
+            "cost_unconfirmed_usd": str(unconfirmed),
+            "cost_per_invoice_usd": _usd_per(cost, attempted),
+            "primary_exact_documents": sum(d.exact_match for d in docs),
+            "cost_per_primary_exact_document_usd": _usd_per(cost, sum(d.exact_match for d in docs)),
+            "fully_transcribed_documents": sum(d.full_transcription for d in docs),
+            "cost_per_fully_transcribed_document_usd": _usd_per(
+                cost, sum(d.full_transcription for d in docs)
+            ),
+            "latency_p50_s": percentile(latencies, 50),
+            "latency_p95_s": percentile(latencies, 95),
+            "provider_errors": sum(d.provider_error for d in docs),
+            "schema_failures": sum(d.schema_failure for d in docs),
+            "normalisation_failures": sum(d.normalisation_failure for d in docs),
+        }
+    return result
+
+
+# --- the whole analysis ---------------------------------------------------------------------
+
+
+def _condition(run: RunData) -> str:
+    s = run.series
+    return f"{s['model_label']}|{s['pipeline']}|{s['amount_format']}"
+
+
+def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
+    variants, amounts = load_gold(dataset_root)
+    runs, not_run = load_runs(series_dir)
+    outcomes: list[Outcome] = []
+    unsupported: list[Unsupported] = []
+    documents: list[Document] = []
+    run_rows = []
+    for run in runs:
+        variant = variants[run.series["amount_format"]]
+        if run.manifest["dataset"]["sha256"] != variant.sha256:
+            raise ValueError(f"{run.run_id} did not run on the {variant.name} variant")
+        o, u, d = analyse_run(run, variant, amounts)
+        outcomes += o
+        unsupported += u
+        documents += d
+        # Primary metrics: the harness's own metrics.json (written only for a completed run).
+        metrics_file = series_dir / "runs" / run.run_id / "metrics.json"
+        primary = (
+            json.loads(metrics_file.read_text(encoding="utf-8")) if metrics_file.exists() else None
+        )
+        run_rows.append(
+            {
+                "run_id": run.run_id,
+                "position": run.series["position"],
+                "status": run.manifest["status"],
+                "model": run.manifest["model"]["model"],
+                "served_models": run.manifest["model"]["served_models"],
+                "condition": run.series["condition"],
+                "round": run.series["round"],
+                "started_at": run.manifest["started_at"],
+                "documents_attempted": run.manifest["documents_attempted"],
+                "cost_usd": run.manifest["cost_usd"],
+                "monetary": tally(o),
+                "raw_transcription": raw_tally(o) if run.series["pipeline"] == "B" else None,
+                "unsupported_values": len(u),
+                "primary": None
+                if primary is None
+                else {
+                    "header_f1": primary["header"]["f1"],
+                    "line_f1": primary["lines"]["f1"],
+                    "document_exact_match_rate": primary["document_exact_match_rate"],
+                    "schema_failure_rate": primary["schema_failure_rate"],
+                },
+            }
+        )
+
+    raw_outcomes = [o for o in outcomes if o.raw_status is not None]
+    rejections = [o for o in outcomes if o.status == "rejected"]
+    b_runs = {r.run_id for r in runs if r.series["pipeline"] == "B"}
+    b_documents = [d for d in documents if d.run_id in b_runs]
+    formats = list(variants)
+    paired: dict[str, Any] = {}
+    paired_csv: list[dict[str, Any]] = []
+    for comparison in comparisons(formats):
+        rows = paired_rows(outcomes, amounts, comparison)
+        paired_csv += rows
+        by_model: dict[str, Any] = {}
+        for model in sorted({r["model"] for r in rows}):
+            mine = [r for r in rows if r["model"] == model]
+            by_model[model] = {
+                "pooled_over_rounds": summarise_pairs(mine),
+                "per_round": {
+                    str(rnd): summarise_pairs([r for r in mine if r["round"] == rnd])
+                    for rnd in sorted({r["round"] for r in mine})
+                },
+            }
+        paired[comparison.name] = by_model
+
+    return {
+        "series_dir": series_dir.name,
+        "dataset": {
+            "root": dataset_root.name,
+            "variants": {v.name: v.sha256 for v in variants.values()},
+            "base_invoices": len(next(iter(variants.values())).golds),
+            "printed_money_values": len(amounts),
+        },
+        "runs_analysed": len(runs),
+        "runs_not_run": not_run,
+        "runs": run_rows,
+        "monetary_accuracy": {
+            _key(k): tally(v)
+            for k, v in _group(outcomes, "model", "pipeline", "amount_format").items()
+        },
+        "monetary_accuracy_per_round": {
+            _key(k): tally(v)
+            for k, v in _group(outcomes, "model", "pipeline", "amount_format", "round").items()
+        },
+        "by_range": breakdown(outcomes, "range"),
+        "by_field_type": breakdown(outcomes, "field_type"),
+        "by_template": breakdown(outcomes, "template"),
+        "by_invoice": breakdown(outcomes, "doc_id"),
+        "raw_transcription": {
+            _key(k): raw_tally(v) for k, v in _group(raw_outcomes, "model", "amount_format").items()
+        },
+        "normalisation": {
+            "amounts_normalised": sum(d.amounts_normalised for d in b_documents),
+            "rejected": len(rejections),
+            "reasons": dict(sorted(Counter(o.reason or "" for o in rejections).items())),
+            "documents": sorted({f"{o.run_id}/{o.doc_id}" for o in rejections}),
+            "rejected_documents": sum(d.normalisation_failure for d in b_documents),
+            "b_documents": len(b_documents),
+        },
+        "unsupported_values": {
+            _key(k): len(v)
+            for k, v in sorted(
+                _group_unsupported(unsupported, {r.run_id: _condition(r) for r in runs}).items()
+            )
+        },
+        "paired": paired,
+        "consistency": consistency(outcomes),
+        "cost_quality": cost_quality(runs, documents, _condition),
+        "cost_quality_per_run": cost_quality(runs, documents, lambda r: r.run_id),
+        "_outcomes": outcomes,
+        "_unsupported": unsupported,
+        "_paired_rows": paired_csv,
+    }
+
+
+def _group_unsupported(
+    rows: Sequence[Unsupported], condition: dict[str, str]
+) -> dict[tuple[str], list[Unsupported]]:
+    groups: dict[tuple[str], list[Unsupported]] = defaultdict(list)
+    for row in rows:
+        groups[(condition[row.run_id],)].append(row)
+    return groups
+
+
+# --- outputs --------------------------------------------------------------------------------
+
+
+def _csv(rows: Sequence[dict[str, Any]], columns: Sequence[str]) -> bytes:
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(columns), lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({c: row.get(c) for c in columns})
+    return buffer.getvalue().encode()
+
+
+ERROR_COLUMNS = (
+    "run_id",
+    "model",
+    "pipeline",
+    "amount_format",
+    "round",
+    "condition",
+    "doc_id",
+    "template",
+    "field_id",
+    "field_type",
+    "range",
+    "gold",
+    "printed",
+    "status",
+    "predicted",
+    "raw",
+    "raw_status",
+    "reason",
+)
+PAIRED_COLUMNS = (
+    "comparison",
+    "model",
+    "round",
+    "doc_id",
+    "field_id",
+    "field_type",
+    "range",
+    "template",
+    "first",
+    "second",
+    "first_status",
+    "second_status",
+    "category",
+)
+
+
+def monetary_error_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every printed value not extracted correctly, every raw transcription that is not exact,
+    and every unsupported value."""
+    rows = [
+        asdict(o)
+        for o in result["_outcomes"]
+        if o.status != "correct" or o.raw_status not in (None, "exact")
+    ]
+    by_run = {r["run_id"]: r for r in result["runs"]}
+    for u in result["_unsupported"]:
+        rows.append(
+            {
+                "run_id": u.run_id,
+                "condition": by_run[u.run_id]["condition"],
+                "round": by_run[u.run_id]["round"],
+                "doc_id": u.doc_id,
+                "field_id": u.field,
+                "field_type": u.field.rsplit(".", 1)[-1],
+                "status": "unsupported",
+                "predicted": u.value,
+            }
+        )
+    return rows
+
+
+def _num(value: float | None) -> str:
+    return "-" if value is None else f"{value:.3f}"
+
+
+def _pct(value: float | None) -> str:
+    return "-" if value is None else f"{value * 100:.1f}%"
+
+
+def to_markdown(result: dict[str, Any]) -> str:
+    out = [
+        "# M2 step 7: amount-formatting experiment (generated)",
+        "",
+        "Generated by `ledgerlens.evaluation.amount_analysis`; exploratory and descriptive "
+        "only (12 base invoices; no significance claims). See `README.md` for interpretation.",
+        "",
+        f"- Dataset: `{result['dataset']['root']}`, {result['dataset']['base_invoices']} base "
+        f"invoices, {result['dataset']['printed_money_values']} printed money values per run.",
+        f"- Runs analysed: {result['runs_analysed']}; planned but not run: "
+        f"{', '.join(result['runs_not_run']) or 'none'}.",
+        "",
+        "## Monetary accuracy (end to end; pooled over rounds)",
+        "",
+        "| Model | Pipeline | Format | Correct | Incorrect | Missing | Rejected | Unavailable "
+        "| Total | Accuracy |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for key, t in result["monetary_accuracy"].items():
+        model, pipeline, fmt = key.split("|")
+        out.append(
+            f"| {model} | {pipeline} | {fmt} | {t['correct']} | {t['incorrect']} | "
+            f"{t['missing']} | {t['rejected']} | {t['unavailable']} | {t['total']} | "
+            f"{_pct(t['accuracy'])} |"
+        )
+    out += [
+        "",
+        "## Accuracy by amount range",
+        "",
+        "| Model | Pipeline | Format | Range | Correct / total | Accuracy |",
+        "|---|---|---|---|---|---|",
+    ]
+    for key, t in result["by_range"].items():
+        model, pipeline, fmt, rng = key.split("|")
+        out.append(
+            f"| {model} | {pipeline} | {fmt} | {rng} | {t['correct']} / {t['total']} | "
+            f"{_pct(t['accuracy'])} |"
+        )
+    out += [
+        "",
+        "## Paired comparisons (pooled over rounds; second minus first)",
+        "",
+        "| Comparison | Model | Pairs | Both correct | Both wrong | First wrong, second right "
+        "| First right, second wrong | Missing | pp difference | Invoices better / worse / equal |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for name, by_model in result["paired"].items():
+        for model, data in by_model.items():
+            s = data["pooled_over_rounds"]
+            pp = "-" if s["pp_difference"] is None else f"{s['pp_difference']:+.1f}"
+            inv = s["invoices"]
+            out.append(
+                f"| {name} | {model} | {s['pairs']} | {s['both_correct']} | {s['both_wrong']} | "
+                f"{s['first_wrong_second_right']} | {s['first_right_second_wrong']} | "
+                f"{s['missing']} | {pp} | {inv['second_better']} / {inv['first_better']} / "
+                f"{inv['equal']} |"
+            )
+    out += [
+        "",
+        "## Raw transcription (Pipeline B only)",
+        "",
+        "| Model | Format | Exact | Number exact (prefix differs) | Mismatch | Missing "
+        "| Unavailable | Exact rate |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for key, t in result["raw_transcription"].items():
+        model, fmt = key.split("|")
+        out.append(
+            f"| {model} | {fmt} | {t['exact']} | {t['number_exact']} | {t['mismatch']} | "
+            f"{t['missing']} | {t['unavailable']} | {_pct(t['exact_rate'])} |"
+        )
+    n = result["normalisation"]
+    out += [
+        "",
+        "## Normalisation (Pipeline B)",
+        "",
+        f"- Rejected values: {n['rejected']}; documents with a rejection: "
+        f"{n['rejected_documents']}.",
+        f"- Reasons: {n['reasons'] or 'none'}.",
+        f"- Affected documents: {', '.join(n['documents']) or 'none'}.",
+    ]
+    out += [
+        "",
+        "## Consistency across rounds",
+        "",
+        "| Model | Pipeline | Format | Values | Identical correct | Identical wrong | Varies "
+        "| Missing | Accuracy per round | Mean | Min | Max |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for key, c in result["consistency"].items():
+        model, pipeline, fmt = key.split("|")
+        rounds = ", ".join(_pct(a) for a in c["accuracy_per_round"])
+        out.append(
+            f"| {model} | {pipeline} | {fmt} | {c['values']} | {c['identical_correct']} | "
+            f"{c['identical_wrong']} | {c['varies']} | {c['missing']} | {rounds} | "
+            f"{_pct(c['accuracy_mean'])} | {_pct(c['accuracy_min'])} | {_pct(c['accuracy_max'])} |"
+        )
+    out += [
+        "",
+        "## Cost, latency and failures (per model x condition)",
+        "",
+        "| Condition | Runs | Invoices | Tokens in / out | Cost confirmed / unconfirmed USD "
+        "| Per invoice | Per primary-exact doc | Per fully transcribed doc | P50 / P95 s "
+        "| Provider errors | Schema failures | Normalisation failures |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for key, c in result["cost_quality"].items():
+        p50 = "-" if c["latency_p50_s"] is None else f"{c['latency_p50_s']:.2f}"
+        p95 = "-" if c["latency_p95_s"] is None else f"{c['latency_p95_s']:.2f}"
+        out.append(
+            f"| {key} | {c['runs']} | {c['attempted']} | {c['input_tokens']} / "
+            f"{c['output_tokens']} | {c['cost_confirmed_usd']} / {c['cost_unconfirmed_usd']} | "
+            f"{c['cost_per_invoice_usd'] or 'undefined'} | "
+            f"{c['cost_per_primary_exact_document_usd'] or 'undefined'} | "
+            f"{c['cost_per_fully_transcribed_document_usd'] or 'undefined'} | {p50} / {p95} | "
+            f"{c['provider_errors']} | {c['schema_failures']} | {c['normalisation_failures']} |"
+        )
+    out += [
+        "",
+        "## Runs",
+        "",
+        "| # | Run | Status | Served model | Condition | Round | Cost USD | Monetary accuracy "
+        "| Unsupported | Header F1 | Line F1 | Doc exact |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in sorted(result["runs"], key=lambda r: r["position"]):
+        p = r["primary"] or {}
+        out.append(
+            f"| {r['position']} | {r['run_id']} | {r['status']} | "
+            f"{', '.join(r['served_models']) or '-'} | {r['condition']} | {r['round']} | "
+            f"{r['cost_usd']} | {_pct(r['monetary']['accuracy'])} | {r['unsupported_values']} | "
+            f"{_num(p.get('header_f1'))} | {_num(p.get('line_f1'))} | "
+            f"{_num(p.get('document_exact_match_rate'))} |"
+        )
+    out.append("")
+    return "\n".join(out)
+
+
+def write_outputs(result: dict[str, Any], out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    public = {k: v for k, v in result.items() if not k.startswith("_")}
+    (out_dir / "comparison.json").write_bytes(
+        (json.dumps(public, indent=2, sort_keys=True) + "\n").encode()
+    )
+    (out_dir / "comparison.md").write_bytes(to_markdown(result).encode())
+    (out_dir / "paired-results.csv").write_bytes(_csv(result["_paired_rows"], PAIRED_COLUMNS))
+    (out_dir / "monetary-errors.csv").write_bytes(_csv(monetary_error_rows(result), ERROR_COLUMNS))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m ledgerlens.evaluation.amount_analysis")
+    parser.add_argument("--series", type=Path, required=True)
+    parser.add_argument("--dataset", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args(argv)
+    result = analyse(args.series, args.dataset)
+    write_outputs(result, args.out)
+    print(f"analysed {result['runs_analysed']} runs; wrote {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
