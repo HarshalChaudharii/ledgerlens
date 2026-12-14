@@ -318,3 +318,10 @@ def test_unknown_config_key_is_rejected(tmp_path: Path) -> None:
 )
 def test_percentile_nearest_rank(values: list[float], p: float, expected: float | None) -> None:
     assert percentile(values, p) == expected
+
+
+def test_run_outputs_use_lf_line_endings_on_every_platform(tmp_path: Path) -> None:
+    run_dir = run_experiment(_config(tmp_path))
+
+    for name in ("manifest.json", "metrics.json", "predictions.jsonl", "scores.jsonl"):
+        assert b"\r\n" not in (run_dir / name).read_bytes(), name

@@ -315,6 +315,11 @@ def report_to_dict(report: ExtractionReport) -> dict[str, Any]:
     }
 
 
+def _json_file(value: dict[str, Any]) -> bytes:
+    # Bytes, not write_text: write_text would emit CRLF on Windows, so outputs would differ by OS.
+    return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
+
+
 def _jsonl(rows: Sequence[dict[str, Any]]) -> bytes:
     return "".join(json.dumps(r, sort_keys=True, default=str) + "\n" for r in rows).encode()
 
@@ -382,9 +387,7 @@ def run_experiment(config_path: Path) -> Path:
     )
     if run.status == "completed":
         report, scores = score(dataset, run)
-        (run_dir / "metrics.json").write_text(
-            json.dumps(report_to_dict(report), indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+        (run_dir / "metrics.json").write_bytes(_json_file(report_to_dict(report)))
         (run_dir / "scores.jsonl").write_bytes(
             _jsonl(
                 [
@@ -401,7 +404,5 @@ def run_experiment(config_path: Path) -> Path:
                 ]
             )
         )
-    (run_dir / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    (run_dir / "manifest.json").write_bytes(_json_file(manifest))
     return run_dir

@@ -71,5 +71,5 @@ def perturbed_copy(dataset_root: Path, destination: Path, ground_truth_dir: str)
     shutil.copytree(dataset_root, target)
     for path in sorted((target / ground_truth_dir).glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
-        path.write_text(json.dumps(_perturb(data), sort_keys=True), encoding="utf-8")
+        path.write_bytes(json.dumps(_perturb(data), sort_keys=True).encode())
     return target
