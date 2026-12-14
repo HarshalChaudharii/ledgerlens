@@ -238,3 +238,67 @@ optimal: (0,1)=2 + (1,0)=2               ->   4
 **Self-check.**
 1. What would you expect the baseline's recall to be on an image-only scan, and why?
 2. Name two ways a baseline comparison can be made unfair.
+
+---
+
+## 7. Controlled model comparison and cost–quality trade-offs
+
+**What.** A **controlled experiment** changes exactly one variable (here, the model) and holds everything else fixed, so any difference in results can be attributed to that variable and not to something that changed alongside it. A **cost–quality trade-off** puts accuracy next to what it costs (USD per document, latency) instead of ranking models on accuracy alone.
+
+**Why.**
+- If the prompt, schema, data, code or settings also changed between runs, a metric difference could come from any of them. Then the comparison says nothing about the model.
+- In accounts payable, an accurate model may still be the wrong choice if it costs 10× more per invoice, and a cheap one is worthless if its errors need human rework.
+- **Cost per correctly extracted document** combines both: it is the spend divided by the documents that need no correction.
+
+**How LedgerLens controls it** (each item is in both run manifests, so it is checked rather than assumed):
+
+| Held constant | Evidence in the manifest |
+|---|---|
+| Code | the same `git_commit`, with `git_dirty: false` |
+| Dataset | the same `dataset.sha256` |
+| Prompt and output schema | the same `prompt_sha256` and `schema_sha256` (added for this comparison) |
+| Settings | the same `provider_settings`: `max_output_tokens`, `reasoning_effort`, `detail` |
+| Scoring | the same scorer and the same pricing-table version |
+
+Only `model` differs. `served_models` records the exact snapshot the API actually used. The comparison tool (`python -m ledgerlens.evaluation.compare`) refuses runs on different datasets and runs that are not `completed`.
+
+**Measured** (2026-12-14, prototype inspection only: 8 synthetic digital invoices, **one run per model**; details in [`evaluations/results/2026-12-14-m2-extraction-openai-mini-vs-luna/`](../../evaluations/results/2026-12-14-m2-extraction-openai-mini-vs-luna/README.md)):
+
+| | gpt-5.4-mini | gpt-6-luna |
+|---|---|---|
+| Header F1 | 0.852 | 1.000 |
+| Strict line F1 | 0.269 | 1.000 |
+| Document exact match | 1/8 | 8/8 |
+| Cost per invoice | $0.001984 | $0.000240 |
+| Cost per exact document | $0.015871 | $0.000240 |
+
+On this sample the cheaper model was also the more accurate one, so there was no trade-off to make. That will not always hold: often the accurate model costs more, and the decision depends on what an error costs downstream.
+
+**What the data showed, and what it can't show.**
+- Mini's errors were all in amounts of ₹1,000 or more, all of which are printed with thousands separators. 40 of its 71 such amounts were wrong (`1,15,967.18` → `1.15`), and none below ₹1,000 was wrong. One document with separated amounts was nevertheless extracted perfectly.
+- That is a **correlation in one run**. It doesn't tell us *why* the model behaved this way. Inventing a mechanism ("it can't read Indian number formats") would be an unsupported claim: one document with Western separators failed and another succeeded.
+- The validator marked every one of mini's 7 inexact documents `invalid`. In 4 of them the header totals were right, so a totals-only check would have passed them. This is concrete evidence for the deterministic arithmetic check after extraction.
+- **doc-0002** carries a planted one-paisa rounding difference. Luna copied the printed values faithfully, and the validator reported `rounding_warning`. That's the intended division of labour: the model transcribes, and deterministic code judges the arithmetic.
+
+**Why one run is not enough.**
+- Live models are nondeterministic, so a second run could differ.
+- Eight easy documents from two templates also can't represent scans or unseen layouts.
+- Before claiming one model is better: repeat runs (report the spread), a larger development set with shuffled templates, scans, FATURA v2, then the held-out split (EVALUATION §11).
+
+**Limitations.**
+- Percentiles from 8 calls are not meaningful beyond inspection.
+- The pre-run token estimate was about 8× the actual input. That is safe for the budget, but it would block large runs unnecessarily, so it should be calibrated from these measurements.
+- Prices are list prices recorded on a date and can change.
+- A strict metric can hide behaviour. Luna put the header tax into an unprinted per-line tax field on one invoice. The strict line match ignores that by design, and only per-field `line_tax` accuracy shows it (15/16).
+
+**Code.** [`compare.py`](../../backend/src/ledgerlens/evaluation/compare.py) (`compare`, `field_differences`, `summary`); manifest hashes in [`harness.py`](../../backend/src/ledgerlens/evaluation/harness.py) (`_provider_settings`); tests in [`test_compare.py`](../../backend/tests/evaluation/test_compare.py).
+
+**Interview questions.**
+- *How do you compare two LLMs fairly?* "Change only the model. Same commit, dataset hash, prompt and schema hashes, settings and scorer, all recorded in each run's manifest and checked, not assumed. Then compare quality and cost together, including cost per correct document, and repeat runs before claiming anything."
+- *The cheaper model won. Would you switch production to it?* "Not on 8 documents and one run. It's a reason to prioritise it in the next, larger experiment with scans and unseen layouts, with repeated runs to see the variance."
+- *A model's totals were right but the document was wrong. How did you catch it?* "Deterministic arithmetic validation: the line items didn't reconcile with the totals, so the document was marked invalid even though the headline numbers looked fine."
+
+**Self-check.**
+1. List four things that must be identical between two runs before a metric difference can be attributed to the model.
+2. Model A costs $0.002 per invoice with 6/8 exact; model B costs $0.0005 with 2/8 exact. Which has the lower cost per exact document? (A: $0.016 / 6 ≈ $0.0027; B: $0.004 / 2 = $0.002. B is lower, but it needs 6 of 8 documents corrected by hand. Cost per exact document ignores the cost of fixing the rest.)
+3. Why is "mini fails on Indian number formatting" not a supported conclusion from this run?

@@ -6,7 +6,7 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Next: the first paid run**, which is blocked on the user approving the model (recommended: `gpt-6-luna`) and the cap (`budget_usd = "0.10"`, against a conservative estimate of about $0.023 for the 8-document prototype). The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **Next:** the user decides the next M2 work; the candidates are development-scale data (shuffled templates, scans, unseen layouts), the OCR baseline, and repeat runs before any model claim. No further paid runs without approval. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
   - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
   - Filenames and template metadata stay out of model-visible inputs.
@@ -18,6 +18,30 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-14 M2: first live runs, gpt-5.4-mini vs gpt-6-luna (Claude Code)
+
+- **Approved by the user:** one run per model, gpt-5.4-mini first (cap $0.30), then gpt-6-luna (cap $0.10). No retries and no other paid runs.
+- **Pre-run checks:**
+  - Official model pages were checked for `reasoning.effort="none"`, image input, Structured Outputs and pricing. gpt-6-luna's page lists no PDF/file input and its image sizing is undocumented; that was noted as a risk, and the run then succeeded.
+  - The prompt and schema SHA-256 are now recorded in the manifest, and the gpt-5.4-mini price is in `pricing.toml`.
+  - Both runs were made from clean commit `b92b9e0`.
+- **Results** (prototype inspection only; 8 documents, one run each):
+
+  | | gpt-5.4-mini | gpt-6-luna |
+  |---|---|---|
+  | Header F1 | 0.852 | 1.000 |
+  | Strict line F1 | 0.269 | 1.000 |
+  | Document exact match | 1/8 | 8/8 |
+  | Cost | $0.015871 | $0.001923 |
+  | Latency P50 / P95 | 2.95 / 7.36 s | 2.52 / 6.78 s |
+
+  - Mini's errors were all in amounts ≥ ₹1,000, which are printed with thousands separators. The validator marked all 7 inexact documents `invalid`.
+  - On doc-0002, luna copied the planted one-paisa rounding difference faithfully, giving `rounding_warning`.
+  - The conservative estimate was about 8× the actual input tokens.
+- **Saved:** `evaluations/results/2026-12-14-m2-extraction-openai-mini-vs-luna/` holds both runs' manifests, metrics, predictions and scores, plus `comparison.md`/`.json` from the new `python -m ledgerlens.evaluation.compare`, and a README with observations and the doc-0002 analysis.
+- **Learning notes:** 03 §7 covers controlled model comparison and cost–quality trade-offs; tracker rows 19–20 were added.
+- **Verification:** pytest passed; ruff and mypy are clean. All figures in the README were recomputed from the run files.
 
 ### 2026-12-14 M2 step 6: OpenAI multimodal extraction provider, mocked only (Claude Code)
 

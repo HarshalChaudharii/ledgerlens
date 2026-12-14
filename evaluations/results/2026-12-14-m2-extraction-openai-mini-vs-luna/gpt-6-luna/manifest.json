@@ -1,0 +1,61 @@
+{
+  "budget_message": null,
+  "budget_usd": "0.10",
+  "config_file": "m2-extraction-openai-luna-prototype.toml",
+  "cost_unconfirmed_usd": "0.000000",
+  "cost_usd": "0.001923",
+  "dataset": {
+    "name": "synthetic-invoices",
+    "sha256": "2c96cc6541b07ecc59f73f78cc43b30ba8aeb176c2a75a4dbe3108973302df15",
+    "split": "prototype",
+    "version": "v0-prototype"
+  },
+  "documents_attempted": 8,
+  "duration_s": 28.516,
+  "estimated_tokens": {
+    "input": 70958,
+    "output": 32000
+  },
+  "experiment": "m2-extraction-openai-luna-prototype",
+  "git_commit": "b92b9e0c6491685707a00b874225ccbcdb6b08ee",
+  "git_dirty": false,
+  "latency_s": {
+    "p50": 2.5182588000025135,
+    "p95": 6.780045499996049
+  },
+  "leakage_checks": {
+    "label_perturbation_invariant": {
+      "reason": "nondeterministic live provider: model randomness would be indistinguishable from leakage; perturbation invariance is verified with deterministic replay/mock providers in tests",
+      "status": "skipped"
+    },
+    "scorer_only_paths_untouched": {
+      "reason": null,
+      "status": "passed"
+    }
+  },
+  "model": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "served_models": [
+      "gpt-6-luna"
+    ],
+    "temperature": null
+  },
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "openai-extract-v1",
+  "provider_errors": 0,
+  "provider_settings": {
+    "detail": "high",
+    "max_output_tokens": 4000,
+    "prompt_sha256": "8124375aa6056855923c91d8f6688ea16bd5df7d00b84d3921e233e3b6bc658e",
+    "reasoning_effort": "none",
+    "schema_sha256": "f1d3ab4bd196d87cd3d0a89d373b69564465263b4ff6aefac2ef6e05797014e5"
+  },
+  "seed": 20260313,
+  "started_at": "2026-12-14T10:12:16.852434+00:00",
+  "status": "completed",
+  "tokens": {
+    "input": 8577,
+    "output": 2134
+  }
+}

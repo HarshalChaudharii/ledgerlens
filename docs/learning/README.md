@@ -17,7 +17,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 2 | Dataclasses | M2 steps 1–3 | Medium | Implemented | [01 §2](01-python-foundations.md#2-dataclasses) | [ ] |
 | 3 | Pydantic and schema validation of untrusted output | M2 step 1 | **High** | Implemented | [01 §3](01-python-foundations.md#3-pydantic-and-schema-validation) | [ ] |
 | 4 | Decimal arithmetic and rounding | M2 steps 1–2 | **High** | Implemented | [01 §4](01-python-foundations.md#4-decimal-arithmetic-and-rounding) | [ ] |
-| 5 | Deterministic vs probabilistic systems | M2 (all steps) | **High** | Deterministic parts implemented; LLM extraction planned | [02 §1](02-synthetic-data.md#1-deterministic-vs-probabilistic-systems) | [ ] |
+| 5 | Deterministic vs probabilistic systems | M2 (all steps) | **High** | Deterministic parts implemented; LLM extraction implemented and measured on the prototype | [02 §1](02-synthetic-data.md#1-deterministic-vs-probabilistic-systems) | [ ] |
 | 6 | Synthetic data | M2 step 2 | **High** | Implemented | [02 §2](02-synthetic-data.md#2-synthetic-data) | [ ] |
 | 7 | Ground truth | M2 step 2 | **High** | Implemented | [02 §3](02-synthetic-data.md#3-ground-truth) | [ ] |
 | 8 | Seeds and reproducibility | M2 step 2 | **High** | Implemented | [02 §4](02-synthetic-data.md#4-seeds-and-reproducibility) | [ ] |
@@ -29,8 +29,10 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 14 | Exact-match evaluation | M2 step 3 | Medium | Implemented | [03 §3](03-evaluation-metrics.md#3-exact-match-evaluation) | [ ] |
 | 15 | Line-item alignment | M2 step 3 | **High** | Implemented | [03 §4](03-evaluation-metrics.md#4-line-item-alignment) | [ ] |
 | 16 | Hungarian assignment algorithm | M2 step 3 | Medium | Implemented | [03 §5](03-evaluation-metrics.md#5-hungarian-assignment-algorithm) | [ ] |
-| 17 | Baseline comparisons | M2 step 4 | **High** | Rule baseline implemented and measured on the prototype; LLM comparison planned | [03 §6](03-evaluation-metrics.md#6-baseline-comparisons) | [ ] |
+| 17 | Baseline comparisons | M2 step 4 | **High** | Rule baseline and two LLMs measured on the prototype (inspection only) | [03 §6](03-evaluation-metrics.md#6-baseline-comparisons) | [ ] |
 | 18 | Run provenance and budget control | M2 step 5 | **High** | Implemented | [02 §7](02-synthetic-data.md#7-run-provenance-and-budget-control) | [ ] |
+| 19 | Controlled model comparison | M2 step 6 | **High** | Implemented; measured on the prototype (one run per model) | [03 §7](03-evaluation-metrics.md#7-controlled-model-comparison-and-costquality-trade-offs) | [ ] |
+| 20 | Cost–quality trade-offs (cost per correct document) | M2 step 6 | **High** | Measured on the prototype (inspection only) | [03 §7](03-evaluation-metrics.md#7-controlled-model-comparison-and-costquality-trade-offs) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.
