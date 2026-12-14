@@ -43,8 +43,9 @@ from ledgerlens.evaluation.extraction_metrics import (
     score_document,
 )
 from ledgerlens.evaluation.leakage import opened_under, perturbed_copy, record_opened_files
+from ledgerlens.evaluation.openai_provider import EXTRACTION_SCHEMA, OpenAIProvider, make_client
+from ledgerlens.evaluation.openai_provider import PROMPT as OPENAI_PROMPT
 from ledgerlens.evaluation.openai_provider import PROMPT_VERSION as OPENAI_PROMPT_VERSION
-from ledgerlens.evaluation.openai_provider import OpenAIProvider, make_client
 from ledgerlens.evaluation.providers import (
     ExtractionProvider,
     ProviderError,
@@ -452,6 +453,11 @@ def _provider_settings(provider: ExtractionProvider) -> dict[str, Any]:
             "max_output_tokens": provider.max_output_tokens,
             "reasoning_effort": provider.reasoning_effort,
             "detail": provider.detail,
+            # Prove that compared runs used the identical prompt and output schema.
+            "prompt_sha256": sha256_hex(OPENAI_PROMPT.encode()),
+            "schema_sha256": sha256_hex(
+                json.dumps(EXTRACTION_SCHEMA, sort_keys=True, separators=(",", ":")).encode()
+            ),
         }
     return {}
 

@@ -1,0 +1,15 @@
+# OpenAI gpt-5.4-mini on the 8-document prototype (inspection stage, EVALUATION §11).
+# PAID: approved by the user on 2026-12-14 for one run, with a cap of $0.30. Same prompt, schema,
+# metrics and settings as m2-extraction-openai-luna-prototype.toml; only the model differs.
+#   cd backend && uv run python -m ledgerlens.evaluation --config ../evaluations/configs/m2-extraction-openai-mini-prototype.toml --allow-live
+experiment = "m2-extraction-openai-mini-prototype"
+dataset = "../datasets/synthetic-invoices/v0-prototype"
+split = "prototype"
+provider = "openai"
+model = "gpt-5.4-mini"
+prompt_version = "openai-extract-v1"
+budget_usd = "0.30"
+pricing = "pricing.toml"
+max_output_tokens = 4000
+reasoning_effort = "none"
+detail = "high"

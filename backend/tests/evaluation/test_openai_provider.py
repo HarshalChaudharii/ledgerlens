@@ -6,6 +6,7 @@ exchange is answered locally. A socket guard fails any test that tries to reach 
 """
 
 import base64
+import hashlib
 import json
 import socket
 from collections.abc import Callable, Iterator
@@ -429,11 +430,14 @@ def test_end_to_end_mocked_openai_run_never_records_the_key(
     assert manifest["leakage_checks"]["scorer_only_paths_untouched"]["status"] == "passed"
     assert manifest["leakage_checks"]["label_perturbation_invariant"]["status"] == "skipped"
     assert manifest["model"]["served_models"] == [f"{MODEL}-2026-11-01"]
-    assert manifest["provider_settings"] == {
+    settings = manifest["provider_settings"]
+    assert {k: settings[k] for k in ("max_output_tokens", "reasoning_effort", "detail")} == {
         "max_output_tokens": 4000,
         "reasoning_effort": "none",
         "detail": "high",  # the provider default, recorded as used
     }
+    assert settings["prompt_sha256"] == hashlib.sha256(PROMPT.encode()).hexdigest()
+    assert len(settings["schema_sha256"]) == 64
     assert manifest["cost_usd"] == "0.002100"  # 3 x $0.0007
     assert manifest["estimated_tokens"]["output"] == 3 * 4000
     assert len(mocked_openai.bodies) == 3

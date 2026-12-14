@@ -1,5 +1,5 @@
 # OpenAI gpt-6-luna on the 8-document prototype (inspection stage, EVALUATION §11).
-# PAID: run only after the user approves the model and the cap. Conservative upper bound for
+# PAID: approved by the user on 2026-12-14 for one run, with a cap of $0.10. Conservative upper bound for
 # this run: ~$0.023 (70,958 input + 32,000 output tokens estimated, at pricing.toml@2026-12-14).
 #   cd backend && uv run python -m ledgerlens.evaluation --config ../evaluations/configs/m2-extraction-openai-luna-prototype.toml --allow-live
 experiment = "m2-extraction-openai-luna-prototype"

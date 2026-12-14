@@ -178,7 +178,10 @@ class OpenAIProvider:
     max_output_tokens: int = 4000
     reasoning_effort: str = "none"
     detail: Detail = "high"
-    image_tokens_per_page_bound: int = 4000  # upper bound for one rendered page, per the docs
+    # Per rendered page. Documented for gpt-5.4-mini at detail=high: <= 2,500 patches x 1.2 =
+    # 3,000 tokens. Not documented for every model (e.g. gpt-6-luna): the post-call budget
+    # check and the manifest's estimated-vs-actual tokens catch an underestimate.
+    image_tokens_per_page_bound: int = 4000
     name: str = "openai"
     deterministic: bool = False  # a live model: the perturbation check is skipped
 
