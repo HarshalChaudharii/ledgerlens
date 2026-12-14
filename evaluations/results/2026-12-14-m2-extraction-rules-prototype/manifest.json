@@ -1,0 +1,40 @@
+{
+  "budget_message": null,
+  "budget_usd": "0",
+  "config_file": "m2-extraction-rules-prototype.toml",
+  "cost_usd": "0.000000",
+  "dataset": {
+    "name": "synthetic-invoices",
+    "sha256": "2c96cc6541b07ecc59f73f78cc43b30ba8aeb176c2a75a4dbe3108973302df15",
+    "split": "prototype",
+    "version": "v0-prototype"
+  },
+  "documents_attempted": 8,
+  "duration_s": 0.044,
+  "experiment": "m2-extraction-rules-prototype",
+  "git_commit": "ccefb8c3c1f8d27d1029f4fe03971f6f2b062944",
+  "git_dirty": false,
+  "latency_s": {
+    "p50": 0.0040627000271342695,
+    "p95": 0.009579800011124462
+  },
+  "leakage_checks": {
+    "label_perturbation_invariant": true,
+    "scorer_only_paths_untouched": true
+  },
+  "model": {
+    "model": "rules-baseline",
+    "provider": "rules",
+    "temperature": null
+  },
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "rules-v1",
+  "provider_errors": 0,
+  "seed": 20260313,
+  "started_at": "2026-12-14T09:17:11.404152+00:00",
+  "status": "completed",
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}
