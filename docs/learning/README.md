@@ -50,6 +50,9 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 35 | Numerical vs lexical equality | M2 step 7 | **High** | Implemented | [04 §15](04-controlled-experiments.md#15-numerical-vs-lexical-equality) | [ ] |
 | 36 | Experimental artefact integrity and crash persistence | M2 step 7 | **High** | Implemented | [04 §16](04-controlled-experiments.md#16-experimental-artefact-integrity) | [ ] |
 | 37 | Provenance and what it can prove | M2 step 7 | Medium | Recorded | [04 §17](04-controlled-experiments.md#17-provenance-and-what-it-can-prove) | [ ] |
+| 38 | Tuning, freezing and adaptive overfitting | M2 step 8 | **High** | Implemented (tuning set and procedure; freeze pending OCR install) | [04 §18](04-controlled-experiments.md#18-tuning-freezing-and-adaptive-overfitting) | [ ] |
+| 39 | Paired binary outcomes and the exact McNemar test | M2 step 8 | Medium | Implemented | [04 §19](04-controlled-experiments.md#19-paired-binary-outcomes-and-the-exact-mcnemar-test) | [ ] |
+| 40 | Descriptive breakdowns vs causal effects | M2 step 8 | **High** | Implemented | [04 §20](04-controlled-experiments.md#20-descriptive-breakdowns-vs-causal-effects) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

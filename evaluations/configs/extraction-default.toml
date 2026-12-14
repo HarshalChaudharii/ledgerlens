@@ -1,0 +1,20 @@
+# Provisional default extraction configuration for development (M2 step 8), chosen from the
+# M2 step-7 results: gpt-6-luna with Pipeline B (money transcribed as printed, then normalised by
+# ledgerlens.extraction.amounts), reasoning effort none, high image detail. It is "provisional":
+# it holds for the synthetic development data only and is re-examined on held-out data in M6.
+#
+# This file is the reference for those settings; experiment configs copy them (a test checks that
+# the step-8 Luna config matches). It names the prototype dataset so that it is runnable on its own.
+# PAID when run: like every live provider it needs --allow-live, and the budget cap below.
+#   cd backend && uv run python -m ledgerlens.evaluation --config ../evaluations/configs/extraction-default.toml --allow-live
+experiment = "extraction-default"
+dataset = "../datasets/synthetic-invoices/v0-prototype"
+split = "prototype"
+provider = "openai"
+model = "gpt-6-luna"
+prompt_version = "openai-extract-raw-v1"
+budget_usd = "0.05"
+pricing = "pricing.toml"
+max_output_tokens = 4000
+reasoning_effort = "none"
+detail = "high"

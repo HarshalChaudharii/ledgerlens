@@ -6,12 +6,12 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **M2 step 7 (controlled amount-formatting experiment), Phase 1 done 2026-12-14:** design (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`, hypotheses fixed), development dataset `dev-amount-format-v1`, Pipeline B with its normaliser, series runner and ledger, and the offline analysis are implemented and tested with mocks. **No live call made.** **Phases 2–4 done 2026-12-14** (user-approved; pilot plus repeats, 36 runs, $0.546434 confirmed + $0.024752 unconfirmed; final results in `evaluations/results/2026-12-14-m2-07-amount-format/`). Recommended for broader evaluation: Pipeline B with gpt-6-luna. **Next:** GPT review of the final results, then the remaining M2 work. No other paid runs. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
-- **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
-  - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
-  - Filenames and template metadata stay out of model-visible inputs.
-  - The leakage checks of EVALUATION §4 are implemented in the harness.
-  - Diversity is broadened later: column orders, number formats, multi-line descriptions, repeated codes, scans, unseen layouts.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **M2 step 7 (controlled amount-formatting experiment), Phase 1 done 2026-12-14:** design (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`, hypotheses fixed), development dataset `dev-amount-format-v1`, Pipeline B with its normaliser, series runner and ledger, and the offline analysis are implemented and tested with mocks. **No live call made.** **Phases 2–4 done 2026-12-14** (user-approved; pilot plus repeats, 36 runs, $0.546434 confirmed + $0.024752 unconfirmed; final results in `evaluations/results/2026-12-14-m2-07-amount-format/`). Recommended for broader evaluation: Pipeline B with gpt-6-luna (GPT accepted step 7 after `8639a28`). **M2 step 8 (development-scale extraction comparison), offline implementation done 2026-12-14:** templates T3/T4, seeded scans, `tuning-extraction-v1` / `dev-extraction-v1`, Tesseract OCR wrapper and rules-v2 (mocked tests), extended `compare --extraction`, configs, ADR-0005 and `docs/experiments/M2-08-EXTRACTION-COMPARISON.md`. **Next:** (1) the user installs Tesseract 5.5.3 (`docs/OCR-SETUP.md`); (2) tune rules-v2 on the tuning set only and freeze; (3) the free rules + OCR run on development; (4) the paid Luna run only after approval (cap $0.20). Then FATURA preparation and the injection experiment (separate steps), and the Codex-authored held-out split (EVALUATION §3). No paid runs are authorised. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
+- **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13). Status as of M2 step 8:
+  - Done: template assignment is a balanced, seeded shuffle in the step-7 and step-8 datasets. Only the prototype still alternates.
+  - Done: filenames and template metadata stay out of model-visible inputs.
+  - Done: the leakage checks of EVALUATION §4 are implemented in the harness.
+  - Partly done: diversity now covers column orders, number formats independent of the template, multi-line descriptions and scans. Still open: repeated codes and unseen layouts (T7–T8, Codex-authored).
 - **Blockers:** none.
 - **Backlog** (low priority; not blocking):
   - **Series recovery window** (from GPT's review of `8639a28`).
@@ -23,6 +23,35 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-14 M2 step 8: offline implementation (Claude Code)
+
+Approved by the user and GPT. **No paid call was made.** Tesseract is not installed yet, so no real OCR has run.
+
+- **ASCII money validation:**
+  - Money, rate and date validators compile with `re.ASCII`, so `\d` no longer accepts non-ASCII digits. The pattern text and the pinned schema hashes are unchanged.
+  - Regression check: the step-7 series analysis regenerates byte-identically. The pilot and mini-vs-luna comparisons regenerate identically with and without the fix. Their committed copies predate later report fields, and the diff is only those fields. The rules prototype re-run reproduces `metrics.json`.
+- **Data:**
+  - T3 has other columns, labels and a GST column; T4 has wrapped descriptions and totals above the items. T1/T2 bytes are unchanged, and both earlier datasets still reproduce.
+  - Seeded scans are image-only PDFs with no text layer. Every noise pixel comes from a seeded `random.Random`, and a scan reproduces in a separate process.
+  - `tuning-extraction-v1` has 16 invoices (seed 20261216, `b80976fb…`). `dev-extraction-v1` has 50 (seed 20261215, `10dd64f4…`):
+    - templates T1 13, T2 13, T3 12, T4 12;
+    - formats 25 Indian / 25 Western, decoupled from the template;
+    - quality 30 digital / 10 clean / 10 degraded, with every quality in every cell.
+  - Pillow is now a direct dependency.
+- **Rules + OCR:**
+  - `extraction/ocr.py` runs Tesseract through `subprocess` (no shell, timeout, `-l eng`, one thread, temporary files cleaned up) and records the version and traineddata hash.
+  - `extraction/rules_v2.py` reads the text layer, or OCR when the bytes have none, and covers T1–T4. It reads the 8 digital tuning invoices exactly. The OCR path is untested on real output until Tesseract is installed.
+  - rules-v1 is unchanged.
+- **Analysis:** `compare --extraction` adds monetary accuracy, validation against expected outcomes, silent corruption, paired counts with an exact McNemar test, descriptive breakdowns, per-group latency and representative errors. It refuses runs whose re-score differs from `metrics.json`.
+- **Configs:**
+  - `extraction-default.toml` is the provisional default: Luna, Pipeline B, effort `none`, detail `high`.
+  - `m2-08-rules-{tuning,dev}.toml` and `m2-08-luna-dev.toml`. The Luna config has a $0.20 cap against a $0.1435 upper bound and is **not authorised**.
+- **Docs:**
+  - ADR-0005 (Tesseract), `docs/OCR-SETUP.md`, the experiment design, both datasheets.
+  - EVALUATION: held-out isolation described accurately (what code enforces vs process discipline), and T5–T8 staging (T7–T8 and the held-out split are authored by Codex, not generated here).
+  - TECH-STACK, VISUAL-GUIDE, learning notes 38–40 (mastery left to the user).
+- **Tests:** 448 pass and 1 is skipped (the real-Tesseract test). The new ASCII tests fail on the old code. `pnpm run check` exits 0.
 
 ### 2026-12-14 M2 step 7: GPT review of the final results, offline corrections (Claude Code)
 

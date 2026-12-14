@@ -48,6 +48,17 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
   - It is synthetic too, so it shows generalisation to **unseen layouts, not real-world performance**. Claims say so.
 - CORD (Indonesian) and SROIE (licence not stated) are excluded.
 
+**Template staging (extraction).** Each stage, its authorship and its data:
+
+| Stage | Templates | Author | Data |
+|---|---|---|---|
+| M2 step 8 (development stage) | T1–T4 | Claude | `tuning-extraction-v1` (16) and `dev-extraction-v1` (50). Monetary format is independent of the template; 30 digital / 10 clean scans / 10 degraded scans |
+| Before the preliminary benchmark | T5–T6 (development templates) | Claude | Added to a new dev version. The step-8 datasets stay frozen as they are |
+| Generated early, run only at the final benchmark (§11) | T7–T8 (unseen) | **Codex**, from PRODUCT-SPEC and this section only. Per §4, Claude writes neither these templates nor the held-out invoices, and the user spot-checks them | The held-out split |
+
+- The held-out split has not been generated yet. Generating it is a separate Codex task, done before the final benchmark and never used for tuning.
+- T5–T8 do not exist in code yet.
+
 ## 4. Ground truth and leakage controls
 
 - **Scenario specs** (YAML) describe a case: its records, document content, `as_of` date and expected outcome. For example: scenario `price_discrepancy`, P 298.00, I 315.00, C 298.00, expected `hold_for_credit_note`. The **expected labels are written by the author (a person or Codex)**, following the PRODUCT-SPEC decision tables, and are never computed by LedgerLens.
@@ -59,6 +70,24 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
 - **What the systems under test may use:** both the agent and the fixed baseline receive only **runtime-computed** exception types and evidence, never the author's `scenario` field.
 - **Perturbation test (automated, in normal tests):** the pipeline runs twice, once with the original scorer-only labels and once with them flipped, using the **deterministic mock or replay provider**. Both runs must send byte-identical model-visible requests (compared by hash) and produce identical predictions. A live model is never used for this test, so model randomness can't be mistaken for leakage.
 - **Correlated-error guard:** Claude writes both the generator and the implementation, so the held-out set is authored independently by Codex. The user spot-checks it, and disagreements are resolved by the user before freezing.
+- **How isolation is actually enforced, and where it is only process discipline:**
+  - *Enforced by code, inside an evaluation run:*
+    - a provider receives only document bytes, never paths, ids, file names or dataset metadata;
+    - an audit hook records every file the process opens while predictions are made, and any scorer-only path opened makes the run `invalid_leakage` (exit 4), with no metrics;
+    - the perturbation check (above) catches label-dependent behaviour;
+    - every file is hash-verified against the dataset manifest.
+  - *Not enforced, process discipline only:*
+    - ground-truth and held-out files are ordinary files, readable by any developer, agent or process with access to the repository;
+    - `.gitignore`, separate branches and `git worktree`s organise work; they are **not access control**;
+    - nothing technically prevents someone from reading held-out ground truth, tuning against held-out results, or running the held-out split early.
+
+    What exists is visibility, not prevention:
+    - every run records its `split`, dataset hash and git commit;
+    - results are committed;
+    - this document's rule is to run held-out splits only at the final benchmark and to log every run.
+
+    A violation is detectable from the run records but not blocked.
+  - *Restricted data* (`evaluations/datasets/restricted/`) is git-ignored so that it is never committed. That keeps it out of Git; it does not restrict who can read it locally.
 - **Retrieval relevance:** graded labels per chunk: 2 = from the applicable version and contains the queried clause, 1 = same contract and relevant, 0 = irrelevant. These come from the generator, which knows where each clause was placed, plus a hand-checked sample.
 - **Freezing:** once a split is used for a reported number, its version is frozen. Fixes create a new version, and old results stay attributed to the old one.
 

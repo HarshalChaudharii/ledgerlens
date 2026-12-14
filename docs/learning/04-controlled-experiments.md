@@ -258,3 +258,44 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - **What it cannot prove:** that every executed source file matched the commit. A dirty flag says *something* differed, not what or when.
 - **The rule that follows:** never edit the working tree while paid runs execute. Commit first, so the flag stays clean and the claim stays simple.
 - **Interview question:** *"How do you know your results came from the code you say they did?"*
+
+## 18. Tuning, freezing and adaptive overfitting
+
+**Status:** Implemented for M2 step 8 (tuning set and procedure). The freeze itself happens once Tesseract is installed.
+
+- **What:** every time you look at results and change the system, you fit it a little to that data. A separate **tuning** set absorbs that fitting. The system is then **frozen** and evaluated once on development data it was not adjusted on.
+- **Why:**
+  - A rules baseline tuned on the evaluation documents would look better than it is.
+  - An LLM prompt tuned the same way would too.
+  - Either way, the comparison would measure the tuning, not the approach.
+- **LedgerLens example:**
+  - `tuning-extraction-v1` (16 invoices, its own seed) is where the rules-v2 lexicon and OCR settings may change.
+  - `dev-extraction-v1` (50) is evaluated only after the freeze.
+  - The freeze is evidenced by a commit and by `rules_sha256`, a hash of the rules and OCR source that every run manifest records.
+  - Luna Pipeline B was already fixed by step 7, so it is not tuned again.
+- **Limit:** the freeze is process discipline, not enforcement. Its record makes a later change visible; it does not prevent one.
+- **Self-check:** why does a frozen *development* result still not replace a held-out result?
+
+## 19. Paired binary outcomes and the exact McNemar test
+
+**Status:** Implemented (`compare.mcnemar_p`).
+
+- **What:** when two systems are scored on the same documents, the informative cases are the **discordant** ones: A right and B wrong, or B right and A wrong. McNemar's test asks whether those two counts differ more than chance would allow. The exact version treats the discordant pairs as fair coin flips: a binomial with p = 0.5.
+- **Why:** comparing two overall rates ignores the pairing. Two systems that are both right on the same 40 documents carry no evidence of a difference, however large the sample.
+- **LedgerLens example:** `compare --extraction` reports both, only A, only B and neither, for document exact match, total match and each money value, with the exact two-sided p-value. It is computed with `math.comb`, so no statistics library is needed.
+- **Limits:**
+  - Money values within one invoice are not independent (pseudoreplication, §14). Their p-value is descriptive.
+  - Many breakdowns mean many tests, and no multiplicity correction is applied at development stage.
+- **Self-check:** with 0 vs 5 discordant documents, the exact p is 2 × (1/2)⁵ = 0.0625. Why is that not significant at 0.05, even though one system never loses?
+
+## 20. Descriptive breakdowns vs causal effects
+
+**Status:** Implemented (breakdowns by template, quality and amount format).
+
+- **What:** a breakdown shows how results differ **between groups**. It shows a causal effect only if the groups differ in nothing else.
+- **LedgerLens example:**
+  - The 10 degraded scans and the 30 digital PDFs are **different invoices**, with different line counts, amounts and templates in different proportions.
+  - A lower score on scans is consistent with degradation hurting, but it does not isolate it.
+  - Isolating it needs the same invoices in every quality, as step 7 did for amount formats.
+- **The rule that follows:** report every group with its denominator, call it descriptive, and make no causal claim.
+- **Interview question:** *"Your OCR baseline scores 30 points lower on scans. Is that the effect of scanning?"*

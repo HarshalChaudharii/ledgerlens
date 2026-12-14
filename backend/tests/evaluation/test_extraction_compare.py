@@ -1,0 +1,253 @@
+"""Extraction comparison (M2 step 8): monetary accuracy, paired tests, descriptive breakdowns."""
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from ledgerlens.evaluation.compare import (
+    compare,
+    load_metadata,
+    load_run,
+    load_verified_dataset_gold,
+    main,
+    mcnemar_p,
+    money_values,
+)
+from ledgerlens.evaluation.harness import RunConfig, execute
+from ledgerlens.evaluation.providers import ReplayProvider, RulesBaselineProvider
+from ledgerlens.extraction.schema import Invoice
+
+REPO = Path(__file__).resolve().parents[3]
+TUNING = REPO / "evaluations" / "datasets" / "synthetic-invoices" / "tuning-extraction-v1"
+
+
+def _pricing(tmp_path: Path) -> None:
+    (tmp_path / "pricing.toml").write_text(
+        'version = "t"\n'
+        '[models.rules-baseline]\ninput_usd_per_mtok = "0"\noutput_usd_per_mtok = "0"\n'
+        '[models.replay]\ninput_usd_per_mtok = "0"\noutput_usd_per_mtok = "0"\n',
+        encoding="utf-8",
+    )
+
+
+def _gold_responses() -> dict[str, Any]:
+    manifest = json.loads((TUNING / "manifest.json").read_text("utf-8"))
+    responses = {}
+    for entry in manifest["documents"]:
+        truth = json.loads((TUNING / entry["ground_truth"]).read_text("utf-8"))
+        responses[entry["document_sha256"]] = truth["invoice"]
+    return responses
+
+
+def _run(tmp_path: Path, name: str, provider: Any) -> Path:
+    _pricing(tmp_path)
+    config = RunConfig(
+        experiment=name,
+        dataset=TUNING.as_posix(),
+        split="tuning",
+        provider="rules" if isinstance(provider, RulesBaselineProvider) else "replay",
+        model=provider.model,
+        prompt_version=provider.prompt_version,
+        budget_usd="0",
+        pricing="pricing.toml",
+    )
+    return execute(
+        config, tmp_path, config_file=f"{name}.toml", provider=provider, run_dir=tmp_path / name
+    )
+
+
+@pytest.fixture(scope="module")
+def runs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    tmp_path = tmp_path_factory.mktemp("runs")
+    rules = _run(tmp_path, "rules", RulesBaselineProvider())
+    perfect = _run(tmp_path, "gold", ReplayProvider(_gold_responses()))
+    return rules, perfect
+
+
+def test_mcnemar_exact_p() -> None:
+    assert mcnemar_p(0, 0) is None
+    assert mcnemar_p(0, 5) == pytest.approx(2 / 32)
+    assert mcnemar_p(3, 3) == 1.0
+    assert mcnemar_p(1, 9) == pytest.approx(2 * 11 / 1024)
+
+
+def test_money_values_are_gold_anchored() -> None:
+    gold = Invoice.model_validate(
+        {
+            "invoice_number": "A-1",
+            "invoice_date": "2026-01-05",
+            "supplier_name": "S",
+            "po_ref": "PO-1",
+            "lines": [
+                {
+                    "item_code": "X",
+                    "description": "x",
+                    "qty": 2,
+                    "unit_price": "10.00",
+                    "tax_rate": "0.18",
+                    "line_net": "20.00",
+                },
+                {
+                    "item_code": "Y",
+                    "description": "y",
+                    "qty": 1,
+                    "unit_price": "5.00",
+                    "tax_rate": "0",
+                    "line_net": "5.00",
+                    "line_tax": "0.00",
+                },
+            ],
+            "subtotal": "25.00",
+            "tax_total": "3.60",
+            "total": "28.60",
+        }
+    )
+    swapped = gold.model_copy(
+        update={
+            "lines": [gold.lines[1], gold.lines[0].model_copy(update={"unit_price": "11.00"})],
+            "total": "28.61",
+        }
+    )
+    assert money_values(gold, None) == dict.fromkeys(
+        [
+            "subtotal",
+            "tax_total",
+            "total",
+            "lines[0].unit_price",
+            "lines[0].line_net",
+            "lines[1].unit_price",
+            "lines[1].line_net",
+            "lines[1].line_tax",
+        ],
+        False,
+    )
+    result = money_values(gold, swapped)  # lines are matched by code, not by position
+    assert [k for k, ok in result.items() if not ok] == ["total", "lines[0].unit_price"]
+    assert len(result) == 8
+
+
+def test_extraction_comparison_on_the_tuning_set(runs: tuple[Path, Path]) -> None:
+    rules_dir, gold_dir = runs
+    a, b = load_run(rules_dir, "rules-v1"), load_run(gold_dir, "gold")
+    gold = load_verified_dataset_gold(TUNING, (a, b))
+    x = compare(a, b, gold, load_metadata(TUNING))["extraction"]
+
+    perfect = x["overall"]["gold"]
+    assert perfect["documents_exact"] == perfect["documents"] == 16
+    assert perfect["money_correct"] == perfect["money_total"] == 207  # datasheet count
+    assert perfect["validation_matches_expected"] == perfect["validation_expected_known"] == 16
+    assert perfect["silent_corruption"] == 0
+
+    rules = x["overall"]["rules-v1"]
+    by_quality = x["breakdowns"]["quality"]
+    assert set(by_quality) == {"digital", "clean_scan", "degraded_scan"}
+    for scan in ("clean_scan", "degraded_scan"):  # v1 has no OCR: every scan fails the schema
+        cell = by_quality[scan]
+        assert len(cell["documents"]) == 4
+        assert cell["runs"]["rules-v1"]["schema_failures"] == 4
+        assert cell["runs"]["rules-v1"]["money_correct"] == 0
+    assert rules["schema_failures"] >= 8
+    assert set(x["breakdowns"]["template"]) == {"T1", "T2", "T3", "T4"}
+    assert set(x["breakdowns"]["amount_format"]) == {"indian", "western"}
+    assert sum(len(c["documents"]) for c in x["breakdowns"]["template"].values()) == 16
+
+    pairs = x["paired"]["document_exact_match"]
+    assert pairs["n"] == 16 and pairs["only_a"] == 0
+    assert pairs["both_correct"] + pairs["only_b"] == 16
+    assert pairs["mcnemar_exact_p"] == mcnemar_p(0, pairs["only_b"])
+    money = x["paired"]["money_values"]
+    assert money["n"] == 207 and money["only_a"] == 0
+
+
+def test_comparison_refuses_runs_whose_metrics_do_not_reproduce(
+    runs: tuple[Path, Path], tmp_path: Path
+) -> None:
+    rules_dir, gold_dir = runs
+    a, b = load_run(rules_dir, "rules-v1"), load_run(gold_dir, "gold")
+    gold = load_verified_dataset_gold(TUNING, (a, b))
+    tampered = a.__class__(
+        a.label, a.manifest, {**a.metrics, "schema_failure_rate": 0.0}, a.predictions, a.scores
+    )
+    with pytest.raises(ValueError, match="does not reproduce"):
+        compare(tampered, b, gold, load_metadata(TUNING))
+
+
+def test_cli_writes_the_extraction_section(runs: tuple[Path, Path], tmp_path: Path) -> None:
+    rules_dir, gold_dir = runs
+    out = tmp_path / "cmp"
+    args = [str(rules_dir), str(gold_dir), "--dataset", str(TUNING), "--out", str(out)]
+    assert main([*args, "--labels", "rules-v1", "gold", "--extraction"]) == 0
+    markdown = (out / "comparison.md").read_text("utf-8")
+    assert "## Extraction comparison (M2 step 8)" in markdown
+    assert "### By quality" in markdown and "descriptive" in markdown
+    first = hashlib.sha256((out / "comparison.json").read_bytes()).hexdigest()
+    assert main([*args, "--labels", "rules-v1", "gold", "--extraction"]) == 0
+    assert hashlib.sha256((out / "comparison.json").read_bytes()).hexdigest() == first
+
+
+# --- step-8 configurations ------------------------------------------------------------------
+
+CONFIGS = REPO / "evaluations" / "configs"
+LUNA_B = {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "prompt_version": "openai-extract-raw-v1",
+    "max_output_tokens": 4000,
+    "reasoning_effort": "none",
+    "detail": "high",
+}
+
+
+def test_the_provisional_default_is_luna_pipeline_b_and_step_8_uses_it() -> None:
+    from ledgerlens.evaluation.harness import load_config
+
+    default = load_config(CONFIGS / "extraction-default.toml").model_dump()
+    luna = load_config(CONFIGS / "m2-08-luna-dev.toml").model_dump()
+    assert {k: default[k] for k in LUNA_B} == LUNA_B
+    assert {k: luna[k] for k in LUNA_B} == LUNA_B
+    rules_dev = load_config(CONFIGS / "m2-08-rules-dev.toml")
+    rules_tuning = load_config(CONFIGS / "m2-08-rules-tuning.toml")
+    assert luna["dataset"] == rules_dev.dataset  # both approaches on the same documents
+    assert (rules_dev.model, rules_dev.prompt_version) == ("rules-ocr-baseline", "rules-v2")
+    assert (rules_tuning.model, rules_tuning.prompt_version) == ("rules-ocr-baseline", "rules-v2")
+    assert "tuning-extraction-v1" in rules_tuning.dataset
+
+
+def test_the_step_8_luna_cap_covers_its_upper_bound() -> None:
+    from decimal import Decimal
+
+    from ledgerlens.evaluation.budget import cost_usd, load_pricing
+    from ledgerlens.evaluation.harness import load_config, load_dataset
+    from ledgerlens.evaluation.openai_provider import estimate_usage
+    from ledgerlens.evaluation.providers import Usage
+
+    config = load_config(CONFIGS / "m2-08-luna-dev.toml")
+    dataset = load_dataset((CONFIGS / config.dataset).resolve())
+    total = Usage()
+    for document in dataset.documents:
+        total = total + estimate_usage(
+            document.path.read_bytes(),
+            config.prompt_version,
+            max_output_tokens=4000,
+            image_tokens_per_page=4000,
+        )
+    bound = cost_usd(total, load_pricing(CONFIGS / config.pricing).price(config.model))
+    assert (total.input_tokens, total.output_tokens) == (435_358, 200_000)  # as in the config
+    assert bound <= Decimal(config.budget_usd) == Decimal("0.20")
+
+
+def test_the_step_8_luna_run_is_refused_without_allow_live(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from ledgerlens.evaluation import harness
+    from ledgerlens.evaluation.__main__ import main as run_main
+
+    def no_client() -> None:
+        raise AssertionError("no client may be created without --allow-live")
+
+    monkeypatch.setattr(harness, "make_client", no_client)
+    assert run_main(["--config", str(CONFIGS / "m2-08-luna-dev.toml")]) == 5
+    assert "--allow-live" in capsys.readouterr().err

@@ -13,13 +13,32 @@ index. A run whose prompt returned amounts as printed (Pipeline B) is parsed thr
 deterministic normalisation as in the harness, so a rejected amount is a schema failure here too.
 The report also lists which experimental configuration variables differ between the runs.
 Writes ``comparison.json`` and ``comparison.md``.
+
+The extraction comparison (M2 step 8) adds, from the same saved outputs:
+
+- **monetary accuracy**: every money value the gold prints (subtotal, tax_total, total, and each
+  gold line's unit_price, line_net and line_tax) counts once; it is correct only if the
+  prediction has the equal value, on the line the primary scorer aligned to it. A schema
+  failure gets none right;
+- **paired comparison** of the two runs on the same documents: concordant and discordant
+  document exact matches with an exact two-sided McNemar (binomial) p-value, and the same for
+  each money value;
+- **validation**: the predicted arithmetic outcome against the generator's expected outcome, and
+  *silent corruption*: documents with a wrong money value whose prediction still validates;
+- **breakdowns** by the dataset manifest's per-document ``template``, ``quality`` and
+  ``amount_format`` (scorer-side metadata, when present). They are descriptive: the groups hold
+  different invoices.
+
+Every breakdown is recomputed with the primary scorer from the saved predictions, and the
+recomputation over all documents must equal each run's ``metrics.json``, or nothing is written.
 """
 
 import argparse
 import json
+import math
 import sys
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -32,7 +51,20 @@ from ledgerlens.evaluation.diagnostics import (
     diagnose,
 )
 from ledgerlens.evaluation.diagnostics import report_to_dict as diagnostics_to_dict
-from ledgerlens.evaluation.harness import load_dataset, load_verified_gold, parse_output
+from ledgerlens.evaluation.extraction_metrics import (
+    DocumentScore,
+    aggregate,
+    align_lines,
+    score_document,
+)
+from ledgerlens.evaluation.harness import (
+    load_dataset,
+    load_verified_gold,
+    parse_output,
+    percentile,
+    read_verified,
+    report_to_dict,
+)
 from ledgerlens.evaluation.openai_provider import amount_mode
 from ledgerlens.extraction.schema import Invoice
 
@@ -182,12 +214,201 @@ def summary(run: Run, diagnostics: list[DocumentDiagnostics]) -> dict[str, Any]:
     }
 
 
-def compare(a: Run, b: Run, gold: dict[str, Invoice]) -> dict[str, Any]:
-    """``gold`` must come from ``load_verified_dataset_gold`` for these two runs."""
+# --- extraction comparison (M2 step 8) ------------------------------------------------------
+
+GROUPINGS = ("template", "quality", "amount_format")
+MONEY_HEADER = ("subtotal", "tax_total", "total")
+MONEY_LINE = ("unit_price", "line_net", "line_tax")
+
+
+@dataclass(frozen=True)
+class DocumentMeta:
+    groups: dict[str, str]  # grouping -> value, from the dataset manifest (scorer side)
+    expected_validation: str | None  # the generator's expected arithmetic outcome
+
+
+def load_metadata(dataset: Path) -> dict[str, DocumentMeta]:
+    """Per-document scorer-side metadata. Ground truth is read only through its verified hash."""
+    manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
+    result = {}
+    for entry in manifest["documents"]:
+        truth = json.loads(
+            read_verified(dataset / entry["ground_truth"], entry["ground_truth_sha256"])
+        )
+        expected = truth.get("expected", {}).get("validation_outcome")
+        groups = {k: str(entry[k]) for k in GROUPINGS if k in entry}
+        result[entry["id"]] = DocumentMeta(groups, expected)
+    return result
+
+
+def money_values(gold: Invoice, predicted: Invoice | None) -> dict[str, bool]:
+    """Every printed gold money value -> whether the prediction has it right (gold-anchored)."""
+    keys = [name for name in MONEY_HEADER if getattr(gold, name) is not None]
+    keys += [
+        f"lines[{i}].{name}"
+        for i, line in enumerate(gold.lines)
+        for name in MONEY_LINE
+        if getattr(line, name) is not None
+    ]
+    correct = dict.fromkeys(keys, False)
+    if predicted is None:
+        return correct
+    for name in MONEY_HEADER:
+        if name in correct:
+            correct[name] = getattr(gold, name) == getattr(predicted, name)
+    for pair in align_lines(gold.lines, predicted.lines):
+        g, p = gold.lines[pair.gold], predicted.lines[pair.predicted]
+        for name in MONEY_LINE:
+            key = f"lines[{pair.gold}].{name}"
+            if key in correct:
+                correct[key] = getattr(g, name) == getattr(p, name)
+    return correct
+
+
+@dataclass(frozen=True)
+class Scored:
+    """One run re-scored from its saved predictions with the primary scorer."""
+
+    scores: dict[str, DocumentScore]
+    money: dict[str, dict[str, bool]]
+
+
+def rescore(run: Run, gold: dict[str, Invoice]) -> Scored:
+    """Re-score; the result must reproduce the run's own ``metrics.json`` exactly."""
+    scores, money = {}, {}
+    for doc_id in sorted(gold):
+        predicted = parsed(run, doc_id)
+        scores[doc_id] = score_document(doc_id, gold[doc_id], predicted)
+        money[doc_id] = money_values(gold[doc_id], predicted)
+    recomputed = report_to_dict(aggregate(list(scores.values())))
+    if recomputed != run.metrics:
+        raise ValueError(f"{run.label}: re-scoring does not reproduce its metrics.json")
+    return Scored(scores, money)
+
+
+def _rate(numerator: int, denominator: int) -> float | None:
+    return numerator / denominator if denominator else None
+
+
+def mcnemar_p(only_a: int, only_b: int) -> float | None:
+    """Exact two-sided McNemar test (binomial on the discordant pairs); None without any."""
+    n = only_a + only_b
+    if n == 0:
+        return None
+    tail = sum(math.comb(n, k) for k in range(min(only_a, only_b) + 1)) / (1 << n)
+    return min(1.0, 2 * tail)
+
+
+def _paired(a: Sequence[bool], b: Sequence[bool]) -> dict[str, Any]:
+    pairs = list(zip(a, b, strict=True))
+    only_a = sum(x and not y for x, y in pairs)
+    only_b = sum(y and not x for x, y in pairs)
+    return {
+        "n": len(pairs),
+        "both_correct": sum(x and y for x, y in pairs),
+        "only_a": only_a,
+        "only_b": only_b,
+        "neither": sum(not x and not y for x, y in pairs),
+        "mcnemar_exact_p": mcnemar_p(only_a, only_b),
+    }
+
+
+def paired(a: Scored, b: Scored, doc_ids: Sequence[str]) -> dict[str, Any]:
+    keys = [(d, k) for d in doc_ids for k in a.money[d]]
+    return {
+        "document_exact_match": _paired(
+            [a.scores[d].exact_match for d in doc_ids], [b.scores[d].exact_match for d in doc_ids]
+        ),
+        "total_match": _paired(
+            [a.scores[d].total_match for d in doc_ids], [b.scores[d].total_match for d in doc_ids]
+        ),
+        "money_values": _paired([a.money[d][k] for d, k in keys], [b.money[d][k] for d, k in keys]),
+    }
+
+
+def group_summary(
+    run: Run, scored: Scored, doc_ids: Sequence[str], meta: dict[str, DocumentMeta]
+) -> dict[str, Any]:
+    """The primary metrics, monetary accuracy, validation and latency over ``doc_ids``."""
+    report = report_to_dict(aggregate([scored.scores[d] for d in doc_ids]))
+    money = [v for d in doc_ids for v in scored.money[d].values()]
+    money_wrong = [d for d in doc_ids if not all(scored.money[d].values())]
+    silent = [
+        d
+        for d in money_wrong
+        if not scored.scores[d].schema_failure and scored.scores[d].validation_outcome == "valid"
+    ]
+    with_expected = [d for d in doc_ids if meta.get(d) and meta[d].expected_validation]
+    agree = [
+        d
+        for d in with_expected
+        if scored.scores[d].validation_outcome == meta[d].expected_validation
+    ]
+    latencies = [float(run.predictions[d]["latency_s"]) for d in doc_ids]
+    exact = sum(scored.scores[d].exact_match for d in doc_ids)
+    return {
+        "documents": len(doc_ids),
+        "documents_exact": exact,
+        "document_exact_match_rate": report["document_exact_match_rate"],
+        "documents_total_match": sum(scored.scores[d].total_match for d in doc_ids),
+        "schema_failures": sum(scored.scores[d].schema_failure for d in doc_ids),
+        "provider_errors": sum(1 for d in doc_ids if run.predictions[d].get("error")),
+        "header_f1": report["header"]["f1"],
+        "line_f1": report["lines"]["f1"],
+        "money_correct": sum(money),
+        "money_total": len(money),
+        "money_accuracy": _rate(sum(money), len(money)),
+        "validation_outcomes": report["validation_outcomes"],
+        "validation_matches_expected": len(agree),
+        "validation_expected_known": len(with_expected),
+        "documents_with_money_error": len(money_wrong),
+        "silent_corruption": len(silent),
+        "silent_corruption_documents": silent,
+        "latency_s": {"p50": percentile(latencies, 50), "p95": percentile(latencies, 95)},
+    }
+
+
+def extraction_comparison(
+    a: Run, b: Run, gold: dict[str, Invoice], meta: dict[str, DocumentMeta]
+) -> dict[str, Any]:
+    scored = {a.label: rescore(a, gold), b.label: rescore(b, gold)}
+    doc_ids = sorted(gold)
+    breakdowns: dict[str, Any] = {}
+    for grouping in GROUPINGS:
+        values = sorted({m.groups[grouping] for m in meta.values() if grouping in m.groups})
+        breakdowns[grouping] = {
+            value: {
+                "documents": [d for d in doc_ids if meta[d].groups.get(grouping) == value],
+            }
+            for value in values
+        }
+        for cell in breakdowns[grouping].values():
+            ids = cell["documents"]
+            cell["runs"] = {
+                run.label: group_summary(run, scored[run.label], ids, meta) for run in (a, b)
+            }
+            cell["paired"] = paired(scored[a.label], scored[b.label], ids)
+    return {
+        "overall": {
+            run.label: group_summary(run, scored[run.label], doc_ids, meta) for run in (a, b)
+        },
+        "paired": paired(scored[a.label], scored[b.label], doc_ids),
+        "breakdowns": breakdowns,
+        "a": a.label,
+        "b": b.label,
+    }
+
+
+def compare(
+    a: Run, b: Run, gold: dict[str, Invoice], meta: dict[str, DocumentMeta] | None = None
+) -> dict[str, Any]:
+    """``gold`` must come from ``load_verified_dataset_gold`` for these two runs; ``meta``
+    (from ``load_metadata``) adds the extraction comparison."""
     if a.label == b.label:
         raise ValueError(f"both runs are labelled {a.label!r}: pass distinct labels")
     diag_a, diag_b = diagnose_run(a, gold), diagnose_run(b, gold)
-    return {
+    extra = {} if meta is None else {"extraction": extraction_comparison(a, b, gold, meta)}
+    return extra | {
         "dataset": a.manifest["dataset"],
         "configuration": configuration(a, b),
         "runs": {a.label: summary(a, diag_a), b.label: summary(b, diag_b)},
@@ -310,6 +531,8 @@ def to_markdown(result: dict[str, Any]) -> str:
         f"{b['line_field_accuracy'][k]['correct']}/{b['line_field_accuracy'][k]['total']} |"
         for k, v in a["line_field_accuracy"].items()
     ]
+    if "extraction" in result:
+        out += extraction_markdown(result["extraction"], result["differences_vs_gold"])
     out += ["", "## Differences between the runs (scorer-aligned, by gold line index)", ""]
     out += [f"| Document | Field | Gold | {la} | {lb} |", "|---|---|---|---|---|"]
     for row in result["differences_between_runs"]:
@@ -322,6 +545,94 @@ def to_markdown(result: dict[str, Any]) -> str:
     return "\n".join(out) + "\n"
 
 
+def _pct(numerator: int, denominator: int) -> str:
+    return f"{numerator}/{denominator}" + (
+        f" ({100 * numerator / denominator:.1f}%)" if denominator else ""
+    )
+
+
+def _paired_line(name: str, p: dict[str, Any], la: str, lb: str) -> str:
+    return (
+        f"| {name} | {p['n']} | {p['both_correct']} | {p['only_a']} | {p['only_b']} | "
+        f"{p['neither']} | {_fmt(p['mcnemar_exact_p'])} |"
+    )
+
+
+GROUP_ROWS: list[Row] = [
+    ("Documents exact", lambda g: _pct(g["documents_exact"], g["documents"])),
+    ("Total correct", lambda g: _pct(g["documents_total_match"], g["documents"])),
+    ("Money values correct", lambda g: _pct(g["money_correct"], g["money_total"])),
+    ("Header F1 / line F1", lambda g: f"{_fmt(g['header_f1'])} / {_fmt(g['line_f1'])}"),
+    ("Schema failures", lambda g: _pct(g["schema_failures"], g["documents"])),
+    ("Provider errors", lambda g: g["provider_errors"]),
+    (
+        "Validation = expected",
+        lambda g: _pct(g["validation_matches_expected"], g["validation_expected_known"]),
+    ),
+    (
+        "Silent corruption",
+        lambda g: (
+            _pct(g["silent_corruption"], g["documents_with_money_error"])
+            + " of documents with a money error"
+        ),
+    ),
+    (
+        "Latency P50 / P95 (s)",
+        lambda g: f"{_fmt(g['latency_s']['p50'])} / {_fmt(g['latency_s']['p95'])}",
+    ),
+]
+
+
+def extraction_markdown(
+    x: dict[str, Any], differences: dict[str, list[dict[str, Any]]]
+) -> list[str]:
+    la, lb = x["a"], x["b"]
+    out = ["", "## Extraction comparison (M2 step 8)", ""]
+    out += [f"| Overall | {la} | {lb} |", "|---|---|---|"]
+    out += [
+        f"| {name} | {_fmt(f(x['overall'][la]))} | {_fmt(f(x['overall'][lb]))} |"
+        for name, f in GROUP_ROWS
+    ]
+    header = f"| Paired ({la} = A, {lb} = B) | n | both | only A | only B | neither | exact p |"
+    out += ["", header, "|---|---|---|---|---|---|---|"]
+    out += [_paired_line(k, v, la, lb) for k, v in x["paired"].items()]
+    out += [
+        "",
+        "Breakdowns are descriptive: each group holds different invoices, so a difference "
+        "between groups is not the isolated effect of the grouping variable.",
+    ]
+    for grouping, cells in x["breakdowns"].items():
+        out += ["", f"### By {grouping}", ""]
+        names = list(cells)
+        out += [
+            f"| {grouping} | " + " | ".join(f"{n}: {la} | {n}: {lb}" for n in names) + " |",
+            "|---|" + "---|" * (2 * len(names)),
+        ]
+        for name, f in GROUP_ROWS:
+            row = [
+                f"{_fmt(f(cells[n]['runs'][la]))} | {_fmt(f(cells[n]['runs'][lb]))}" for n in names
+            ]
+            out.append(f"| {name} | " + " | ".join(row) + " |")
+        out += [
+            "",
+            "| Paired document exact match | n | both | only A | only B | neither | exact p |",
+        ]
+        out += ["|---|---|---|---|---|---|---|"]
+        out += [_paired_line(n, cells[n]["paired"]["document_exact_match"], la, lb) for n in names]
+    out += ["", "### Representative errors (first 5 per run and quality)", ""]
+    quality = x["breakdowns"].get("quality", {})
+    for label in (la, lb):
+        for value, cell in quality.items():
+            ids = set(cell["documents"])
+            rows = [d for d in differences[label] if d["doc_id"] in ids][:5]
+            for d in rows:
+                out.append(
+                    f"- {label}, {value}: {d['doc_id']} `{d['field']}` gold {_fmt(d['gold'])}, "
+                    f"predicted {_fmt(d['predicted'])} ({d['kind']})"
+                )
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m ledgerlens.evaluation.compare")
     parser.add_argument("run_a", type=Path)
@@ -329,10 +640,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--labels", nargs=2, metavar=("A", "B"), help="default: the model ids")
+    parser.add_argument(
+        "--extraction",
+        action="store_true",
+        help="add the extraction comparison: monetary accuracy, paired tests, breakdowns",
+    )
     args = parser.parse_args(argv)
     labels = args.labels or (None, None)
     a, b = load_run(args.run_a, labels[0]), load_run(args.run_b, labels[1])
-    result = compare(a, b, load_verified_dataset_gold(args.dataset, (a, b)))
+    gold = load_verified_dataset_gold(args.dataset, (a, b))
+    meta = load_metadata(args.dataset) if args.extraction else None
+    result = compare(a, b, gold, meta)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "comparison.json").write_bytes(
         (json.dumps(result, indent=2, sort_keys=True, default=str) + "\n").encode()

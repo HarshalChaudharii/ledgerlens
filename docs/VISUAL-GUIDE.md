@@ -119,10 +119,12 @@ flowchart TB
     cors["CORSMiddleware"]
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
-    extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)"]
+    extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)<br/>rules_baseline.py (v1) + rules_v2.py + ocr.py"]
+    tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>mocked in tests; real runs pending install"]
+    synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
     db["db session / SQLAlchemy engine"]
-    evalh["evaluation/<br/>harness + providers: rules, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis"]
+    evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)"]
     openai["OpenAI API<br/>(live runs need --allow-live;<br/>2 approved prototype runs)"]
     tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/, evaluation/ (mocked HTTP)"]
 
@@ -139,15 +141,19 @@ flowchart TB
     tests --> evalh
     evalh --> extr
     evalh -.-> openai
+    extr -.-> tess
+    tests --> synth
+    synth --> extr
 
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
     classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
-    class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai done
+    class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai,synth done
     class feat,db planned
+    class tess deferred
 ```
 
-NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders. `extraction/` (M2 step 1) is pure domain code so far, with no router and no database.
+NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders. `extraction/` (M2 step 1) is pure domain code so far, with no router and no database. Tesseract (M2 step 8) is shown as configured-but-not-run: the wrapper and its mocked tests exist, and the real engine has not yet run on the dev machine.
 
 ## 5. Docker, PostgreSQL and pgvector
 

@@ -143,6 +143,8 @@ flowchart LR
 
 **Verified.** Regenerating the prototype gives byte-identical files and the same hash (`2c96cc65…`). This was checked again after the context fix.
 
+**Randomness inside libraries (M2 step 8).** A local seed controls only the draws you make. Library code with its own randomness, often in native code, ignores it: Pillow's `Image.effect_noise` takes no seed at all. The synthetic scans therefore make every noise pixel from `random.Random(seed).randbytes`, use only deterministic Pillow operations, and are checked by hashing a scan made in a **separate Python process**. That catches hidden per-process state, such as hash randomisation or global seeds, that an in-process repeat cannot.
+
 **Limitations.** Reproducibility is per *(seed, code version, dependency versions)*. Changing the generator changes the data, which is why datasets get versions (§5). LLM outputs aren't reproducible by seed (§1).
 
 **Code.** [`generator.py`](../../backend/src/ledgerlens/synthetic/generator.py) (`generate`, `_generate`, `_draw_line`), [`formatting.py`](../../backend/src/ledgerlens/synthetic/formatting.py) (`format_date_long`), [`render.py`](../../backend/src/ledgerlens/synthetic/render.py) (`_new_pdf`), test `test_generation_ignores_the_callers_decimal_context`.
@@ -189,7 +191,7 @@ Sorting makes the hash independent of write order. JSON is written with `sort_ke
 | Leakage form | Example | Control | Status |
 |---|---|---|---|
 | Direct | Extractor reads `ground_truth/` | Separate folder; `extract_invoice(pdf_bytes)` receives bytes only | Implemented (structural) |
-| Via metadata | File name parity revealed the template (odd = T1) | Seeded shuffled template assignment; keep names and metadata out of model inputs | **Planned** before dev-scale benchmarks (GPT finding 2) |
+| Via metadata | File name parity revealed the template (odd = T1) | Seeded shuffled template assignment; keep names and metadata out of model inputs | **Implemented** in the step-7 and step-8 datasets (the prototype keeps its alternation) |
 | Process-level | Code could still open scorer files by path | A Python **audit hook** records every file opened during the prediction phase; any path under `ground_truth/` fails `scorer_only_paths_untouched` | **Implemented** (M2 step 5); a failure **invalidates the run** (below) |
 | Label influence | Pipeline behaviour changes with labels | **Perturbation test**: copy the dataset, perturb every ground-truth value, predict again; request hashes and predictions must be identical. Deterministic providers only; for a live model it is recorded as **skipped**, never as passed | **Implemented** (M2 step 5) |
 
