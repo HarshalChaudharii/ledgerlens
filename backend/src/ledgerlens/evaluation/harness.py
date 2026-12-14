@@ -9,7 +9,8 @@ A run has two phases, kept apart on purpose:
    fingerprint) and scored with the provider-independent metrics.
 
 Outputs go to a new, never-overwritten run directory (``evaluations/runs/`` is git-ignored):
-``manifest.json``, ``metrics.json``, ``predictions.jsonl`` and ``scores.jsonl``.
+``manifest.json``, ``metrics.json``, ``predictions.jsonl`` and ``scores.jsonl`` (primary
+metrics), plus ``diagnostics.json`` and ``differences.jsonl`` (secondary diagnostics).
 """
 
 import json
@@ -35,6 +36,12 @@ from ledgerlens.evaluation.budget import (
     cost_usd,
     load_pricing,
 )
+from ledgerlens.evaluation.diagnostics import (
+    DocumentDiagnostics,
+    aggregate_diagnostics,
+    diagnose,
+)
+from ledgerlens.evaluation.diagnostics import report_to_dict as diagnostics_to_dict
 from ledgerlens.evaluation.extraction_metrics import (
     Counts,
     DocumentScore,
@@ -360,10 +367,13 @@ def run_status(run: PredictionRun, checks: dict[str, dict[str, Any]]) -> RunStat
 # --- phase 2: score -------------------------------------------------------------------------
 
 
-def score(dataset: Dataset, run: PredictionRun) -> tuple[ExtractionReport, list[DocumentScore]]:
-    """Phase 2: verify ground truth and the dataset fingerprint, then score every document."""
+def load_verified_gold(dataset: Dataset, *, verify_documents: bool = False) -> dict[str, Invoice]:
+    """Scorer side only: verify ground truth (and optionally documents) against the manifest
+    hashes and the dataset fingerprint, then return the printed ``invoice`` part per document."""
     hashes = {}
     for document in dataset.documents:
+        if verify_documents:
+            _read_verified(document.path, document.sha256)
         hashes[document.path.relative_to(dataset.root).as_posix()] = document.sha256
     golds: dict[str, Invoice] = {}
     for doc_id, path, expected in dataset.ground_truth:
@@ -372,12 +382,27 @@ def score(dataset: Dataset, run: PredictionRun) -> tuple[ExtractionReport, list[
         hashes[path.relative_to(dataset.root).as_posix()] = expected
     if dataset_fingerprint(hashes) != dataset.sha256:
         raise IntegrityError("the manifest's file hashes do not reproduce its dataset_sha256")
+    return golds
 
-    scores = []
-    for prediction in run.predictions:
-        parsed = None if prediction.error else validate_raw(prediction.raw)[0]
-        scores.append(score_document(prediction.doc_id, golds[prediction.doc_id], parsed))
+
+def parse_prediction(prediction: Prediction) -> Invoice | None:
+    """The prediction as a validated Invoice, or None (provider error or schema failure)."""
+    return None if prediction.error else validate_raw(prediction.raw)[0]
+
+
+def score(dataset: Dataset, run: PredictionRun) -> tuple[ExtractionReport, list[DocumentScore]]:
+    """Phase 2: verify ground truth and the dataset fingerprint, then score every document."""
+    golds = load_verified_gold(dataset)
+    scores = [
+        score_document(p.doc_id, golds[p.doc_id], parse_prediction(p)) for p in run.predictions
+    ]
     return aggregate(scores), scores
+
+
+def diagnose_run(dataset: Dataset, run: PredictionRun) -> list[DocumentDiagnostics]:
+    """Secondary diagnostics (reported separately from the primary metrics)."""
+    golds = load_verified_gold(dataset)
+    return [diagnose(p.doc_id, golds[p.doc_id], parse_prediction(p)) for p in run.predictions]
 
 
 # --- run ------------------------------------------------------------------------------------
@@ -557,6 +582,19 @@ def run_experiment(config_path: Path, *, allow_live: bool = False) -> Path:
                         "validation_outcome": s.validation_outcome,
                     }
                     for s in scores
+                ]
+            )
+        )
+        diagnostics = diagnose_run(dataset, run)
+        (run_dir / "diagnostics.json").write_bytes(
+            _json_file(diagnostics_to_dict(aggregate_diagnostics(diagnostics)))
+        )
+        (run_dir / "differences.jsonl").write_bytes(
+            _jsonl(
+                [
+                    {"doc_id": d.doc_id, **asdict(diff)}
+                    for d in diagnostics
+                    for diff in d.differences
                 ]
             )
         )

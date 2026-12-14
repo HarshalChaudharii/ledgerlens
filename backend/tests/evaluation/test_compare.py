@@ -1,4 +1,4 @@
-"""Run comparison: reads two completed runs and reports metrics and field differences."""
+"""Run comparison: dataset verification, configuration differences, aligned field differences."""
 
 import json
 from decimal import Decimal
@@ -7,10 +7,17 @@ from pathlib import Path
 import pytest
 
 from ledgerlens.evaluation import harness
-from ledgerlens.evaluation.compare import compare, load_gold, load_run, main
-from ledgerlens.evaluation.harness import run_experiment
+from ledgerlens.evaluation.compare import (
+    compare,
+    load_run,
+    load_verified_dataset_gold,
+    main,
+)
+from ledgerlens.evaluation.harness import IntegrityError, run_experiment
 from ledgerlens.evaluation.providers import ProviderResponse, RulesBaselineProvider
 from ledgerlens.synthetic.dataset import write_dataset
+
+DATASET = "datasets/toy/v0"
 
 
 class _OffByOnePaisa(RulesBaselineProvider):
@@ -23,14 +30,24 @@ class _OffByOnePaisa(RulesBaselineProvider):
         return ProviderResponse(raw, response.usage, response.request_sha256)
 
 
-def _config(tmp_path: Path, name: str) -> Path:
+class _ReversedLines(RulesBaselineProvider):
+    """The baseline with every document's lines in reverse order (still fully correct)."""
+
+    def extract(self, document: bytes) -> ProviderResponse:
+        response = super().extract(document)
+        raw = dict(response.raw)
+        raw["lines"] = list(reversed(raw["lines"]))
+        return ProviderResponse(raw, response.usage, response.request_sha256)
+
+
+def _config(tmp_path: Path, name: str, dataset: str = DATASET) -> Path:
     (tmp_path / "pricing.toml").write_text(
         'version = "t"\n[models.rules-baseline]\n'
         'input_usd_per_mtok = "0"\noutput_usd_per_mtok = "0"\n'
     )
     values = {
         "experiment": name,
-        "dataset": "datasets/toy/v0",
+        "dataset": dataset,
         "split": "dev",
         "provider": "rules",
         "model": "rules-baseline",
@@ -44,57 +61,121 @@ def _config(tmp_path: Path, name: str) -> Path:
     return path
 
 
-def test_comparison_reports_metrics_and_field_differences(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def _run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, provider: type | None = None
+) -> Path:
+    if provider is not None:
+        monkeypatch.setattr(harness, "RulesBaselineProvider", provider)
+    run_dir = run_experiment(_config(tmp_path, name))
+    monkeypatch.setattr(harness, "RulesBaselineProvider", RulesBaselineProvider)
+    return run_dir
+
+
+@pytest.fixture
+def toy(tmp_path: Path) -> Path:
+    write_dataset(tmp_path / DATASET, seed=5, count=3)
+    return tmp_path / DATASET
+
+
+def test_differences_are_reported_per_run_and_between_runs(
+    tmp_path: Path, toy: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    write_dataset(tmp_path / "datasets" / "toy" / "v0", seed=5, count=3)
-    good = run_experiment(_config(tmp_path, "good"))
-    monkeypatch.setattr(harness, "RulesBaselineProvider", _OffByOnePaisa)
-    bad = run_experiment(_config(tmp_path, "bad"))
+    good = load_run(_run(tmp_path, monkeypatch, "good"), "good")
+    bad = load_run(_run(tmp_path, monkeypatch, "bad", _OffByOnePaisa), "bad")
 
-    gold = load_gold(tmp_path / "datasets/toy/v0")
-    result = compare(load_run(good, "good"), load_run(bad, "bad"), gold)
+    result = compare(good, bad, load_verified_dataset_gold(toy, (good, bad)))
 
-    differences = result["field_differences_vs_gold"]
-    assert {d["field"] for d in differences} == {"total"}
-    assert len(differences) == 3
-    assert result["prediction_differences_between_models"] == 3
-    assert all(d["good_correct"] and not d["bad_correct"] for d in differences)
-    assert result["runs"]["good"]["documents_exact"] == 3
-    assert result["runs"]["bad"]["documents_exact"] == 0
+    # The rules baseline omits notes/service_period (unscored fields): visible only here.
+    good_diffs = {
+        (d["doc_id"], d["field"], d["kind"]) for d in result["differences_vs_gold"]["good"]
+    }
+    bad_diffs = {(d["doc_id"], d["field"], d["kind"]) for d in result["differences_vs_gold"]["bad"]}
+    assert {kind for _, _, kind in good_diffs} <= {"omission"}
+    assert {f for _, f, _ in good_diffs} <= {"notes", "service_period"}
+    assert {(f, k) for _, f, k in bad_diffs - good_diffs} == {("total", "substitution")}
+    assert len(result["differences_between_runs"]) == 3
     assert result["runs"]["bad"]["cost_per_exact_document_usd"] is None  # no exact documents
+    assert result["runs"]["bad"]["secondary_diagnostics"]["full_transcription_matches"] == 0
 
 
-def test_identical_labels_are_refused(tmp_path: Path) -> None:
-    write_dataset(tmp_path / "datasets" / "toy" / "v0", seed=5, count=1)
-    run = load_run(run_experiment(_config(tmp_path, "a")))
+def test_line_differences_use_the_scorers_alignment_not_position(
+    tmp_path: Path, toy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Reversed lines are fully correct under the scorer; a positional diff would flag them.
+    good = load_run(_run(tmp_path, monkeypatch, "good"), "good")
+    reversed_ = load_run(_run(tmp_path, monkeypatch, "reversed", _ReversedLines), "reversed")
+
+    result = compare(good, reversed_, load_verified_dataset_gold(toy, (good, reversed_)))
+
+    assert result["differences_vs_gold"]["reversed"] == result["differences_vs_gold"]["good"]
+    assert result["differences_between_runs"] == []
+    assert not any("line" in d["field"] for d in result["differences_vs_gold"]["reversed"])
+
+
+def test_configuration_differences_are_reported(
+    tmp_path: Path, toy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a = load_run(_run(tmp_path, monkeypatch, "a"), "a")
+    b = load_run(_run(tmp_path, monkeypatch, "b"), "b")
+    b.manifest["provider_settings"] = {"detail": "low"}  # simulate a changed variable
+
+    config = compare(a, b, load_verified_dataset_gold(toy, (a, b)))["configuration"]
+
+    assert set(config["differs"]) == {"provider_settings.detail"}
+    assert "dataset.sha256" in config["identical"]
+
+
+def test_tampered_ground_truth_is_rejected(
+    tmp_path: Path, toy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = load_run(_run(tmp_path, monkeypatch, "a"), "a")
+    truth = next((toy / "ground_truth").glob("*.json"))
+    truth.write_bytes(truth.read_bytes() + b" ")
+
+    with pytest.raises(IntegrityError):
+        load_verified_dataset_gold(toy, (run,))
+
+
+def test_tampered_document_is_rejected(
+    tmp_path: Path, toy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = load_run(_run(tmp_path, monkeypatch, "a"), "a")
+    document = next((toy / "documents").glob("*.pdf"))
+    document.write_bytes(document.read_bytes() + b"%")
+
+    with pytest.raises(IntegrityError):
+        load_verified_dataset_gold(toy, (run,))
+
+
+def test_run_made_on_another_dataset_is_rejected(
+    tmp_path: Path, toy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_dataset(tmp_path / "datasets/toy/v1", seed=6, count=2)
+    other = load_run(run_experiment(_config(tmp_path, "other", "datasets/toy/v1")), "other")
+
+    with pytest.raises(ValueError, match="was run on dataset"):
+        load_verified_dataset_gold(toy, (other,))
+
+
+def test_identical_labels_are_refused(
+    tmp_path: Path, toy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = load_run(_run(tmp_path, monkeypatch, "a"))
 
     with pytest.raises(ValueError, match="distinct labels"):
-        compare(run, run, load_gold(tmp_path / "datasets/toy/v0"))
+        compare(run, run, load_verified_dataset_gold(toy, (run,)))
 
 
-def test_cli_writes_json_and_markdown(tmp_path: Path) -> None:
-    write_dataset(tmp_path / "datasets" / "toy" / "v0", seed=5, count=2)
-    a = run_experiment(_config(tmp_path, "a"))
-    b = run_experiment(_config(tmp_path, "b"))
-
+def test_cli_writes_json_and_markdown(
+    tmp_path: Path, toy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a, b = _run(tmp_path, monkeypatch, "a"), _run(tmp_path, monkeypatch, "b")
     out = tmp_path / "cmp"
-    dataset = str(tmp_path / "datasets/toy/v0")
+
     assert (
-        main([str(a), str(b), "--dataset", dataset, "--out", str(out), "--labels", "a", "b"]) == 0
+        main([str(a), str(b), "--dataset", str(toy), "--out", str(out), "--labels", "a", "b"]) == 0
     )
     result = json.loads((out / "comparison.json").read_text(encoding="utf-8"))
-    assert result["field_differences_vs_gold"] == []
-    assert "| Header P / R / F1 |" in (out / "comparison.md").read_text(encoding="utf-8")
-
-
-def test_runs_on_different_datasets_are_refused(tmp_path: Path) -> None:
-    write_dataset(tmp_path / "datasets" / "toy" / "v0", seed=5, count=2)
-    a = run_experiment(_config(tmp_path, "a"))
-    write_dataset(tmp_path / "datasets" / "toy" / "v0b", seed=6, count=2)
-    config = _config(tmp_path, "b")
-    config.write_text(config.read_text().replace("datasets/toy/v0", "datasets/toy/v0b"))
-    b = run_experiment(config)
-
-    with pytest.raises(ValueError, match="different datasets"):
-        compare(load_run(a, "a"), load_run(b, "b"), load_gold(tmp_path / "datasets/toy/v0"))
+    markdown = (out / "comparison.md").read_text(encoding="utf-8")
+    assert result["differences_between_runs"] == []
+    assert "## Primary metrics" in markdown and "## Secondary diagnostics" in markdown

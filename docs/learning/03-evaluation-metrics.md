@@ -97,6 +97,12 @@ Micro is dominated by documents with many fields. Macro gives every document, or
 
 **Code.** `score_document` (`total_match`, `exact_match`) and `aggregate` (`total_exact_match_rate`, `document_exact_match_rate`).
 
+**Secondary diagnostics** (added 2026-12-14 after review; the primary definitions above are unchanged). The strict metrics deliberately ignore a predicted optional value that gold lacks, such as a `line_tax` the invoice doesn't print. So two diagnostics are reported *separately*:
+- **Unsupported optional-field predictions:** count and rate. The denominator is stated explicitly: *opportunities*, the optional slots gold lacks (optional header fields gold lacks, plus aligned lines without a gold `line_tax`), with schema failures excluded.
+- **Full transcription exact match:** every printed field matches, including `description`, `notes`, `service_period` and `line_tax`; every line is aligned; and nothing unsupported is present.
+
+They reuse the scorer's alignment and normalisation, so they never disagree with the primary metrics about which lines pair up. Lesson: when a metric excludes something by design, report the excluded behaviour somewhere, or it becomes invisible. Code: [`diagnostics.py`](../../backend/src/ledgerlens/evaluation/diagnostics.py).
+
 **Interview question.** *Your field F1 is 0.98. Is the system ready?* "Not necessarily. I'd check document exact match and the total exact-match rate, because errors spread across documents can leave many invoices with at least one wrong field. Even those only cover extraction; readiness also depends on validation and matching results end to end."
 
 ---
@@ -269,13 +275,15 @@ Only `model` differs. `served_models` records the exact snapshot the API actuall
 | Header F1 | 0.852 | 1.000 |
 | Strict line F1 | 0.269 | 1.000 |
 | Document exact match | 1/8 | 8/8 |
+| Full transcription exact match (secondary) | 1/8 | 7/8 |
 | Cost per invoice | $0.001984 | $0.000240 |
 | Cost per exact document | $0.015871 | $0.000240 |
 
 On this sample the cheaper model was also the more accurate one, so there was no trade-off to make. That will not always hold: often the accurate model costs more, and the decision depends on what an error costs downstream.
 
 **What the data showed, and what it can't show.**
-- Mini's errors were all in amounts of ₹1,000 or more, all of which are printed with thousands separators. 40 of its 71 such amounts were wrong (`1,15,967.18` → `1.15`), and none below ₹1,000 was wrong. One document with separated amounts was nevertheless extracted perfectly.
+- Mini differed from gold on 43 fields. 40 were wrong transcriptions of printed amounts, all of ₹1,000 or more (which are printed with thousands separators): 40 of 71 such amounts (`1,15,967.18` → `1.15`). No printed amount below ₹1,000 was wrong. The other 3 were **unsupported** `line_tax` values on an invoice that prints no line tax. One document with separated amounts was nevertheless extracted perfectly.
+- Luna differed on 1 field, also an unsupported `line_tax`. The two runs differ on 44 fields: 43 mini errors and 1 luna error. An earlier summary that called all 44 "mini's" was wrong. Counting differences *between* runs is not the same as attributing errors to one of them.
 - That is a **correlation in one run**. It doesn't tell us *why* the model behaved this way. Inventing a mechanism ("it can't read Indian number formats") would be an unsupported claim: one document with Western separators failed and another succeeded.
 - The validator marked every one of mini's 7 inexact documents `invalid`. In 4 of them the header totals were right, so a totals-only check would have passed them. This is concrete evidence for the deterministic arithmetic check after extraction.
 - **doc-0002** carries a planted one-paisa rounding difference. Luna copied the printed values faithfully, and the validator reported `rounding_warning`. That's the intended division of labour: the model transcribes, and deterministic code judges the arithmetic.

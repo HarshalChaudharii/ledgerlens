@@ -19,6 +19,24 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-14 Comparison review corrections: secondary diagnostics (Claude Code)
+
+GPT reviewed `67bbb69` and accepted the experiment. It reproduced the metrics, the byte-identical comparison and all 16 request hashes.
+
+- **Count correction:** the 44 differences are 43 by mini (40 wrong printed amounts + 3 unsupported `line_tax`) and 1 by luna (unsupported `line_tax`). An earlier chat summary said "all on mini's side", which was wrong, and the README said no amount below ₹1,000 was wrong, which ignored the 3 unsupported values. Both are corrected.
+- **Secondary diagnostics** (`evaluation/diagnostics.py`; primary metric definitions unchanged):
+  - unsupported optional-field predictions, as a count and as a rate over explicitly defined opportunities;
+  - full transcription exact match;
+  - a per-field difference list by kind.
+  - The harness writes them to `diagnostics.json` and `differences.jsonl`, separate from `metrics.json`.
+- **`compare.py`:**
+  - field differences now reuse the scorer's alignment and normalisation, so reversed-but-correct lines are no longer flagged;
+  - dataset documents, ground truth and fingerprint are verified against both runs' recorded hashes;
+  - the configuration variables that differ are reported.
+- **Results:** `comparison.*` regenerated, and the README and learning note 03 corrected; the run artifacts are unchanged. Full transcription match: mini 1/8, luna 7/8.
+- **New finding:** the rules baseline never extracts `notes`/`service_period` (unscored fields). Only the full transcription diagnostic shows it.
+- **Verification:** pytest 241 passed; ruff and mypy are clean.
+
 ### 2026-12-14 M2: first live runs, gpt-5.4-mini vs gpt-6-luna (Claude Code)
 
 - **Approved by the user:** one run per model, gpt-5.4-mini first (cap $0.30), then gpt-6-luna (cap $0.10). No retries and no other paid runs.
