@@ -29,6 +29,7 @@ from ledgerlens.evaluation.amount_analysis import (
 from ledgerlens.evaluation.harness import LiveCallsNotAllowed
 from ledgerlens.evaluation.openai_provider import RAW_PROMPT
 from ledgerlens.evaluation.series import (
+    Phase,
     PhaseNotReady,
     load_series_config,
     main,
@@ -580,3 +581,84 @@ def test_a_missing_or_empty_ledger_after_execution_is_refused(setup: Any) -> Non
     ledger.unlink()
     with pytest.raises(LedgerError, match="missing"):
         run_phase(config, "repeats", allow_live=True, client_factory=factory)
+
+
+# --- the ledger reconciles with the run records before any call (GPT review of 08f7446) -------
+
+
+def _pilot_with_endpoint(setup: Any) -> tuple[Path, Endpoint, Callable[[], openai.OpenAI]]:
+    config, endpoint = setup()
+    factory = _client_factory(endpoint)
+    assert run_phase(config, "pilot", allow_live=True, client_factory=factory).stopped is None
+    return config, endpoint, factory
+
+
+def _refused_without_a_call(
+    config: Path,
+    endpoint: Endpoint,
+    factory: Callable[[], openai.OpenAI],
+    message: str,
+    phase: Phase = "repeats",
+) -> None:
+    before = endpoint.requests
+    with pytest.raises(LedgerError, match=message):
+        run_phase(config, phase, allow_live=True, client_factory=factory)
+    assert endpoint.requests == before
+
+
+def test_a_header_only_ledger_is_refused_when_runs_show_spending(setup: Any) -> None:
+    config, endpoint, factory = _pilot_with_endpoint(setup)
+    series, _ = _paths(config)
+    ledger = series / "ledger.jsonl"
+    header = ledger.read_text("utf-8").splitlines()[0]
+    ledger.write_text(header + "\n", encoding="utf-8")  # parses, but spending reads as zero
+    _refused_without_a_call(config, endpoint, factory, "not settled in the ledger")
+    assert main(["--config", str(config), "--phase", "repeats", "--allow-live"]) == 7
+    assert endpoint.requests == 24
+
+
+def test_a_partially_truncated_ledger_is_refused(setup: Any) -> None:
+    config, endpoint, factory = _pilot_with_endpoint(setup)
+    series, _ = _paths(config)
+    ledger = series / "ledger.jsonl"
+    lines = ledger.read_text("utf-8").splitlines()
+    last_call = json.loads(lines[-1])["call_id"]
+    ledger.write_text("\n".join(lines[:-2]) + "\n", encoding="utf-8")  # last call cut off
+    _refused_without_a_call(config, endpoint, factory, f"{last_call}: in the run records")
+
+
+def test_a_ledger_cost_that_disagrees_with_the_run_records_is_refused(setup: Any) -> None:
+    config, endpoint, factory = _pilot_with_endpoint(setup)
+    series, _ = _paths(config)
+    ledger = series / "ledger.jsonl"
+    lines = ledger.read_text("utf-8").splitlines()
+    settle = json.loads(lines[-1])
+    lines[-1] = json.dumps({**settle, "cost_usd": "0"}, sort_keys=True)
+    ledger.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _refused_without_a_call(config, endpoint, factory, "disagree on cost")
+
+
+def test_a_truncated_run_record_is_refused(setup: Any) -> None:
+    config, endpoint, factory = _pilot_with_endpoint(setup)
+    series, _ = _paths(config)
+    (series / "runs.jsonl").write_bytes(b"")  # every pilot run would look unstarted: re-run
+    _refused_without_a_call(config, endpoint, factory, "has no start record", phase="pilot")
+
+
+def test_a_started_run_without_end_or_ledger_entries_is_refused(setup: Any) -> None:
+    config, endpoint, factory = _pilot_with_endpoint(setup)
+    series, _ = _paths(config)
+    with (series / "runs.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"event": "start", "run_id": "mini-r2-a1"}) + "\n")
+    _refused_without_a_call(config, endpoint, factory, "never finished, and has no ledger")
+
+
+def test_an_intact_ledger_reconciles_and_the_dry_run_reports_it(
+    setup: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    config, endpoint, _ = _pilot_with_endpoint(setup)
+    assert main(["--config", str(config), "--phase", "repeats", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "series state: 24 calls" in out
+    assert "reconciles with the run records" in out
+    assert endpoint.requests == 24

@@ -12,13 +12,16 @@ what ran before. ``plan.json`` is written once; a later invocation must compute 
 
 **Execution** (``--allow-live``) runs one phase. Each run goes through the normal harness (its
 own cap, leakage checks, outputs) with every paid call reserved and settled in the series
-ledger (``series_budget``). ``runs.jsonl`` records each run's start and end. A run that has
+ledger (``series_budget``). ``runs.jsonl`` records each run's start and end. Before any call, the
+ledger is reconciled against those records and the saved predictions (``reconcile``): if they
+show spending the ledger lacks, nothing runs. A run that has
 started is never started again, even after a crash: there are no retries. The series stops at
 the first run that is not ``completed`` or whose every call failed, or when the ledger refuses a
 call. ``--dry-run`` makes no call and reads no key: it prints the plan and the cost upper bounds.
 
 Exit codes: 0 phase finished (or dry run); 3 the series stopped early; 5 live calls without
-``--allow-live``; 6 the phase may not start yet (the pilot must have finished first).
+``--allow-live``; 6 the phase may not start yet (the pilot must have finished first); 7 the
+ledger is damaged or does not reconcile with the run records (no call made).
 """
 
 import argparse
@@ -53,7 +56,7 @@ from ledgerlens.evaluation.openai_provider import (
     make_client,
 )
 from ledgerlens.evaluation.providers import Usage
-from ledgerlens.evaluation.series_budget import SeriesLedger
+from ledgerlens.evaluation.series_budget import LedgerError, SeriesLedger
 
 Phase = Literal["pilot", "repeats"]
 PHASES: tuple[Phase, ...] = ("pilot", "repeats")
@@ -284,6 +287,61 @@ def pilot_issues(
     return problems
 
 
+def reconcile(series_dir: Path, events: list[dict[str, Any]], ledger: SeriesLedger) -> list[str]:
+    """Where the run records show spending the ledger does not (empty when they agree).
+
+    The ledger can be cut short at a line boundary and still parse, down to its header alone,
+    which would reset spending. The run records are an independent copy of what was spent:
+
+    - every call in a finished run's ``predictions.jsonl`` must be settled in the ledger at the
+      same cost and cost basis, and their sum must equal the run manifest's ``cost_usd``;
+    - a run that started but never finished must have left calls in the ledger;
+    - every run directory, and every ledger call, must belong to a run that ``runs.jsonl``
+      records as started (else ``runs.jsonl`` itself was cut short).
+    """
+    problems: list[str] = []
+    started = {e["run_id"] for e in events if e["event"] == "start"}
+    ends = {e["run_id"]: e for e in events if e["event"] == "end"}
+    settled = ledger.settled
+    for run_id in sorted(started):
+        end = ends.get(run_id)
+        if end is None:
+            if not any(c.startswith(f"{run_id}/") for c in ledger.call_ids):
+                problems.append(f"{run_id} started, never finished, and has no ledger entries")
+            continue
+        if not end.get("run_dir"):
+            continue  # refused before any call
+        run_dir = series_dir / end["run_dir"]
+        predictions_file = run_dir / "predictions.jsonl"
+        manifest_file = run_dir / "manifest.json"
+        if not predictions_file.exists() or not manifest_file.exists():
+            problems.append(f"{run_id}: run records are missing")
+            continue
+        total = Decimal("0")
+        for line in predictions_file.read_text(encoding="utf-8").splitlines():
+            prediction = json.loads(line)
+            call_id = f"{run_id}/{prediction['doc_id']}"
+            cost = Decimal(prediction["cost_usd"])
+            total += cost
+            if call_id not in settled:
+                problems.append(f"{call_id}: in the run records but not settled in the ledger")
+            elif settled[call_id] != (cost, prediction["cost_basis"]):
+                problems.append(f"{call_id}: the ledger and the run records disagree on cost")
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        if Decimal(manifest["cost_usd"]) != total:
+            problems.append(f"{run_id}: manifest cost differs from its predictions")
+    runs_root = series_dir / "runs"
+    if runs_root.exists():
+        problems += [
+            f"run directory {d.name} has no start record"
+            for d in sorted(runs_root.iterdir())
+            if d.is_dir() and d.name not in started
+        ]
+    orphans = sorted({c.split("/", 1)[0] for c in ledger.call_ids} - started)
+    problems += [f"ledger has calls for {r}, which has no start record" for r in orphans]
+    return problems
+
+
 def _events(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -341,6 +399,11 @@ def run_phase(
     ledger = SeriesLedger.open(
         series_dir / "ledger.jsonl", Decimal(config.series_limit_usd), new_series=new_series
     )
+    problems = reconcile(series_dir, events, ledger)
+    if problems:
+        raise LedgerError(
+            "the ledger does not reconcile with the run records: " + "; ".join(problems)
+        )
     client: openai.OpenAI | None = None
     executed, skipped = [], []
     stopped = None
@@ -422,7 +485,28 @@ def dry_run(config_path: Path, phase: Phase) -> str:
         calls = sum(len(p.document_order) for p in planned if p.phase == name)
         lines.append(f"phase {name}: {calls} calls, upper bound {total} USD")
     lines.append(f"selected phase: {phase} (dry run: no call made, no key read)")
+    lines.append(f"series state: {series_state(base / config.output_dir, config)}")
     return "\n".join(lines)
+
+
+def series_state(series_dir: Path, config: SeriesConfig) -> str:
+    """Read-only: what the ledger holds and whether it reconciles with the run records."""
+    ledger_file = series_dir / "ledger.jsonl"
+    if not ledger_file.exists():
+        if (series_dir / "runs").exists() or (series_dir / "runs.jsonl").exists():
+            return "LEDGER MISSING although runs exist: a live phase would refuse"
+        return "none yet (new series)"
+    try:
+        ledger = SeriesLedger.open(ledger_file, Decimal(config.series_limit_usd))
+    except LedgerError as exc:
+        return f"LEDGER REFUSED: {exc}"
+    problems = reconcile(series_dir, _events(series_dir / "runs.jsonl"), ledger)
+    summary = ledger.summary()
+    verdict = "reconciles with the run records" if not problems else "DOES NOT RECONCILE: "
+    return (
+        f"{summary['calls']} calls, {summary['confirmed_usd']} USD confirmed + "
+        f"{summary['unconfirmed_usd']} USD unconfirmed; {verdict}{'; '.join(problems)}"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -448,6 +532,9 @@ def main(argv: list[str] | None = None) -> int:
     except PhaseNotReady as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 6
+    except LedgerError as exc:
+        print(f"refused, no call made: {exc}", file=sys.stderr)
+        return 7
     print(f"executed: {', '.join(result.executed) or '-'}")
     print(f"skipped (already started): {', '.join(result.skipped) or '-'}")
     print(f"series ledger: {result.ledger}")

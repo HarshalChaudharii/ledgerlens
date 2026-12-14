@@ -217,6 +217,12 @@ The repeats phase is 144 calls in total. Within each run the 12 invoices follow 
   - Calls with uncertain billing count at their estimate, and so does a call interrupted by a crash.
   - A call id can be reserved only once, so a restart never double-counts or repeats a call.
   - **Fails closed:** an existing ledger that is empty, cut short or lacks its initial series event is refused. A missing ledger is created only for a genuinely new series (no run events and no run directories).
+  - **Reconciled before any call** (added after GPT's review of the pilot): a ledger cut short at a line boundary still parses, even when only its header is left. So before a phase makes any call, the runner checks the ledger against the run records:
+    - every call in a finished run's `predictions.jsonl` must be settled in the ledger at the same cost and cost basis, and the run's calls must sum to its manifest's `cost_usd`;
+    - a run that started but never finished must have left calls in the ledger;
+    - every run directory, and every ledger call, must belong to a run that `runs.jsonl` records as started.
+
+    Any mismatch refuses the phase with no call made (exit 7). `--dry-run` prints the same reconciliation, read-only.
   - **This is a local guard, not a provider-side ceiling:** one call can still cost more than its estimate.
 
 **Stopping conditions.** The series stops at:
@@ -279,4 +285,4 @@ uv run python -m ledgerlens.evaluation.series --config ../evaluations/configs/m2
 uv run python -m ledgerlens.evaluation.amount_analysis --series ../evaluations/runs/m2-07-amount-format --dataset ../evaluations/datasets/synthetic-invoices/dev-amount-format-v1 --out ../evaluations/results/<date>-m2-07-amount-format
 ```
 
-The series exits with 0 when the phase finished, 3 when it stopped early, and 6 when the repeats phase is requested before the pilot has finished.
+The series exits with 0 when the phase finished, 3 when it stopped early, 6 when the repeats phase is requested before the pilot has finished, and 7 when the ledger is damaged or does not reconcile with the run records (no call made).

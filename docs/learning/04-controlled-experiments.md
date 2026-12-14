@@ -95,13 +95,17 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 - **Pilot observation:**
   - Asked to *normalise* amounts itself, gpt-5.4-mini got 28.5% of Indian-grouped and 70.9% of Western-grouped values right, but 100% of ungrouped values.
   - Asked to *copy* them as printed, it copied 906/906 exactly.
-  - Most errors read the first comma as a decimal point (`1,969.62` → `1.97`).
+  - **Prefix preservation:** in 137 errors, the returned integer part equals the digits before the first comma (`1,969.62` → `1.97`). Only 104 of those 137 are a plain truncation or rounding of the rest. In the other 33, the decimals came from somewhere unknown (`3,328.62` → `3.25`).
+    - The lesson is to describe the observed pattern and not claim a mechanism the data cannot show.
+  - **Document context:** 103 values print identically in the Indian and Western variants. Mini got 36 of them right inside Indian invoices and 66 inside Western ones, and 30 values were right only in the Western invoice. The rest of the page may influence each value. That is a hypothesis.
+  - **A suggestive clue that does not hold up:** on doc-0006, every line price and net came back as `1.5`, and its first line is `Copper wire, 1.5 sq mm`. But four other invoices carry the same description without that failure, so the mechanism is unknown.
   - gpt-6-luna was 100% everywhere.
 - **The lesson:** the hard step was the conversion, not the reading. That is a case for doing deterministic transformations in code. *(Interpretation: the experiment cannot split B's gain between its prompt, schema and post-processing.)*
 
 - **What:** an LLM handles numbers as tokens, not as quantities. Long digit strings and separators are split into tokens in irregular ways. A model can therefore drop or move a digit group, swap grouping conventions, or "fix" an amount.
 - **LedgerLens evidence so far:** the prototype run had 40 wrong amounts from mini. Their cause is exactly what this experiment tests; it has not been established yet.
 - **Interview question:** *"Why might a model that reads text perfectly still get amounts wrong?"*
+- **Also worth knowing:** a perfect score in one round is not evidence that it stays perfect. Only repeated runs measure that (concepts 9 and 10).
 
 ## 8. Raw vs semantic correctness
 

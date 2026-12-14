@@ -26,7 +26,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (355 tests) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (374 tests) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
 | Synthetic PDFs | fpdf2 (LGPL-3.0; pulls Pillow, fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
@@ -118,7 +118,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Why this one:** the native SDK, as requested; it sits behind the provider-independent `ExtractionProvider` protocol, so metrics, budget and leakage checks are unchanged.
 - **Safety:** SDK retries are disabled (`max_retries=0`) so the harness accounts for every attempt; `max_output_tokens` bounds each call; `store=False`; a run with this provider needs the explicit `--allow-live` CLI flag. Tests use the real SDK over `httpx2.MockTransport` with a fake key and a socket guard: no network, no cost.
 - **Node analogy:** the `openai` npm package; `httpx2.MockTransport` ≈ `nock` / `msw` for HTTP mocking.
-- **Status:** Implemented · Verified with mocked HTTP in tests; two user-approved live prototype runs on 2026-12-14 (gpt-5.4-mini, gpt-6-luna). The M2 step 7 series (Pipeline B prompt `openai-extract-raw-v1`) has made no live call yet.
+- **Status:** Implemented · Verified with mocked HTTP in tests; two user-approved live prototype runs on 2026-12-14 (gpt-5.4-mini, gpt-6-luna). The M2 step 7 series (Pipeline B prompt `openai-extract-raw-v1`) ran its user-approved pilot on 2026-12-14 (144 calls).
 
 ### Ruff
 - **What:** a linter and formatter in one tool, written in Rust.

@@ -18,6 +18,10 @@ The ledger fails closed: an existing file that is empty, cut short or lacks its 
 ``series`` event is refused, and a missing file is created only for a genuinely new series
 (``new_series=True``); otherwise spending already made could silently reset to zero.
 
+A ledger that parses can still be cut short at a line boundary (down to its header alone). The
+ledger cannot detect that on its own; the series runner reconciles it against the run records
+before any call (``series.reconcile``).
+
 This is a local guard, not a provider-side ceiling: the provider bills what it bills, and one
 call can still exceed its estimate. No database, queue or framework: one file, fsynced per line.
 """
@@ -132,6 +136,16 @@ class SeriesLedger:
     @property
     def unsettled(self) -> tuple[str, ...]:
         return tuple(sorted(self._reserved))
+
+    @property
+    def settled(self) -> dict[str, tuple[Decimal, str]]:
+        """Settled calls: call_id -> (cost, cost basis). A copy."""
+        return dict(self._settled)
+
+    @property
+    def call_ids(self) -> frozenset[str]:
+        """Every call the ledger knows of, settled or not."""
+        return frozenset(self._settled) | frozenset(self._reserved)
 
     def reserve(self, call_id: str, estimate_usd: Decimal) -> None:
         """Record an intended call, or raise without recording if it could break the limit."""
