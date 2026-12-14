@@ -32,6 +32,11 @@ Canonical instructions for every coding agent (Codex, Claude Code, others). `CLA
 - Never fabricate benchmark or evaluation results. No claims about production scale, accuracy or business savings without reproducible evidence in `evaluations/`.
 - Normal tests and CI must not call paid LLM APIs. Use mocked providers.
 
+## Learning notes
+
+- When a milestone introduces a significant AI engineering, Python or evaluation concept, incrementally update the relevant note in `docs/learning/` and its tracker (`docs/learning/README.md`).
+- Document only new or materially changed concepts. Never regenerate all learning documents, and never mark personal mastery: only the user does that.
+
 ## Commands (from the repo root)
 
 ```

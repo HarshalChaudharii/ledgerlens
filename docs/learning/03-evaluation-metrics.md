@@ -1,0 +1,228 @@
+# 03 · Evaluation metrics for extraction
+
+How LedgerLens turns "the extractor read this invoice" into numbers that hold up to scrutiny. All of this is **Implemented** in M2 step 3 ([`extraction_metrics.py`](../../backend/src/ledgerlens/evaluation/extraction_metrics.py), [`assignment.py`](../../backend/src/ledgerlens/evaluation/assignment.py)), following EVALUATION §5. The scorer takes only a gold `Invoice` and a predicted `Invoice | None`, so it is **independent of which extractor** produced the prediction.
+
+---
+
+## 1. TP, FP, FN, precision, recall and F1
+
+**What.** Each extracted header field becomes a tuple `(document, field, normalised value)`.
+- **TP:** the predicted tuple equals a gold tuple.
+- **FP:** a predicted tuple with no equal gold tuple.
+- **FN:** a gold tuple with no equal prediction.
+
+From those counts:
+- **precision** P = TP / (TP + FP): *of what I extracted, how much is right?*
+- **recall** R = TP / (TP + FN): *of what's on the page, how much did I get?*
+- **F1** = 2PR / (P + R), the harmonic mean.
+
+**Why not plain accuracy?** True negatives are meaningless here: there are infinitely many values the model *didn't* output. P and R separate two failure modes that matter differently in finance:
+- low precision means invented or wrong values, which is dangerous;
+- low recall means missing values, which only costs manual work.
+
+**How one field is scored** (`_score_header_field`):
+
+| Case | TP | FP | FN |
+|---|---|---|---|
+| Correct value | 1 | 0 | 0 |
+| Wrong value (substitution) | 0 | 1 | 1 |
+| Missing value (omission) | 0 | 0 | 1 |
+| Value for a field gold lacks (hallucination) | 0 | 1 | 0 |
+| Whole document failed the schema | 0 | 0 | 1 per gold field |
+
+A substitution costs **both** an FP (a wrong value was asserted) and an FN (the true value was missed), so wrong answers are penalised more than abstaining. That's a deliberate push towards "omit rather than guess".
+
+**Worked example** (the EVALUATION example, which is also a test): 8 gold header fields, 7 read correctly and the total wrong. TP = 7, FP = 1, FN = 1, so P = R = 7/8 and F1 = **0.875**.
+
+**Why the harmonic mean?** It's dominated by the smaller value. P = 1.0 with R = 0.1 gives F1 ≈ 0.18, while the arithmetic mean would flatter it at 0.55.
+
+**Normalisation before comparison:**
+- amounts compare as `Decimal` values (1250.0 == 1250.00);
+- dates as dates;
+- text is case-folded with whitespace collapsed (`"ACME   tools"` matches `"Acme Tools"`);
+- item codes must match exactly.
+
+Normalisation is part of the metric definition. Loosen it, and scores rise without the model improving.
+
+**Limitations.**
+- Convention: an empty denominator is reported as 0.0.
+- F1 weighs every field equally, but a wrong total is far worse than a wrong supplier tax id. So per-field counts (`header_by_field`) and exact-match rates (§3) are reported alongside.
+
+**Interview questions.**
+- *Precision vs recall in extraction?* "Precision is how much of what I output is right; recall is how much of the document I captured. In accounts payable I weight precision, because a confidently wrong amount is worse than a blank field a human fills in."
+- *Why does a wrong value count as both FP and FN?* "It asserts something false and misses the truth. Counting both makes guessing worse than abstaining."
+
+**Self-check.** A document has 8 gold fields. The model gets 6 right, gives 1 wrong value, and invents 1 field gold doesn't have. Compute P, R and F1. (Answer: TP = 6, FP = 2, FN = 2, so P = R = F1 = 0.75.)
+
+---
+
+## 2. Micro vs macro averaging
+
+**What.**
+- **Micro:** pool the TP/FP/FN counts across all documents (or classes), then compute P/R/F1 once.
+- **Macro:** compute the metric per document (or class), then take the plain average.
+
+**Numerical example** (computed). Document A has TP = 9, FP = 1, FN = 0; document B has TP = 1, FP = 3, FN = 6.
+
+| | Precision | Recall | F1 |
+|---|---|---|---|
+| **Micro** (pooled 10 / 4 / 6) | 0.714 | 0.625 | **0.667** |
+| **Macro** (F1 per document: 0.947 and 0.182) | — | — | **0.565** |
+
+Micro is dominated by documents with many fields. Macro gives every document, or class, equal weight, so it exposes the bad one.
+
+**In LedgerLens.**
+- **Implemented:** micro for header tuples and strict lines, as EVALUATION specifies (`aggregate` sums `Counts`).
+- **Planned:** **macro-F1 over recommendation labels** for the agent (M5). A rare label such as `reject_duplicate` must count as much as a common `approve`. Under micro averaging, a model that ignores rare labels can still look good.
+
+**Interview question.** *When would you use macro-F1?* "When classes are imbalanced and rare classes matter, as with exception labels. Micro reflects overall volume; macro tells you whether you're failing a minority class."
+
+**Self-check.** Why can micro-F1 hide a model that never predicts a rare label?
+
+---
+
+## 3. Exact-match evaluation
+
+**What.** Binary per-document checks:
+- **total exact match:** the predicted total equals the printed total;
+- **document exact match:** no header FP or FN, and every line strictly correct.
+
+**Why.** It's closer to business impact than F1. In accounts payable, an invoice with *one* wrong amount still needs a human. F1 = 0.97 can coexist with only 70% of invoices being fully right. F1 shows *how much* is wrong; exact match shows *how many documents* are touch-free.
+
+**Limitations.** It's harsh and coarse: one trivial difference fails the whole document. Its meaning depends entirely on the normalisation rules. Description isn't strict, so a description typo doesn't break document exact match.
+
+**Code.** `score_document` (`total_match`, `exact_match`) and `aggregate` (`total_exact_match_rate`, `document_exact_match_rate`).
+
+**Interview question.** *Your field F1 is 0.98. Is the system ready?* "Not necessarily. I'd check document exact match and the total exact-match rate, because errors spread across documents mean most invoices still need review."
+
+---
+
+## 4. Line-item alignment
+
+**What.** Before scoring lines, decide **which predicted line corresponds to which gold line**. Lines have no shared IDs, the order can differ, codes repeat, and an extractor can misread a code.
+
+**Why it's hard.** Naive pairing by position or by first-matching code gives wrong scores:
+- a reordered but perfect extraction looks wrong;
+- two lines with the same code get cross-paired;
+- a misread code turns one wrong line into one "missing" plus one "invented" line.
+
+**How it works** (`align_lines`):
+
+```mermaid
+flowchart TB
+    start["gold lines, predicted lines"] --> s1["1. group by identical item_code"]
+    s1 --> a1["assignment within each code:<br/>maximise equal values among qty, unit_price, line_net;<br/>ties broken by order of appearance"]
+    a1 --> left["all still-unpaired lines"]
+    left --> s2["2. assignment on description similarity<br/>(normalised; SequenceMatcher ratio)"]
+    s2 --> keep{"similarity >= 0.8?"}
+    keep -- yes --> pair["aligned pair"]
+    keep -- no --> un["unaligned: predicted = FP, gold = FN"]
+```
+
+**Scoring after alignment** (strict line-item F1):
+
+| Line outcome | TP | FP | FN |
+|---|---|---|---|
+| Aligned, all strict fields equal (`item_code`, `qty`, `unit_price`, `tax_rate`, `line_net`; `line_tax` only if gold has it) | 1 | 0 | 0 |
+| Aligned, any strict field wrong | 0 | 1 | 1 |
+| Predicted line unaligned | 0 | 1 | 0 |
+| Gold line unaligned | 0 | 0 | 1 |
+
+**Worked example** (a test). Gold has two lines with code `A`: (qty 10, ₹5.00, net 50.00) and (20, ₹7.00, 140.00). The prediction lists them swapped, with the second price wrong: (20, ₹7.50, 150.00), then (10, ₹5.00, 50.00).
+- **Pairing by position:** both pairs are wrong, giving TP 0, FP 2, FN 2.
+- **Value-based assignment:** gold 0 pairs with predicted 1 (3 equal values), and gold 1 with predicted 0 (only qty equal). Result: TP 1, FP 1, FN 1, which is the truth: one line right, one wrong.
+
+**The similarity threshold** is exact. SequenceMatcher's ratio is 2·matches / total characters, kept as a `Fraction`, so 0.8 is compared without float error:
+- `"abcde"` vs `"abcdz"` = 2·4/10 = 0.80: aligned (the boundary test);
+- `"hex bolt m8"` vs `"hex bolt m9"` = 0.909: aligned.
+
+**Design subtlety.** Alignment must not use the values being scored, or it would favour pairings that *look* correct and inflate scores. The spec allows qty, price and net **only as a tie-break within the same code**, where the pairing would otherwise be arbitrary.
+
+**Limitations.**
+- A threshold of 0.8 can align two genuinely different but similarly named items ("Bolt M8" vs "Bolt M10").
+- Description similarity is character-based, not semantic.
+
+**Code.** `align_lines`, `_similarity`, `_assign`, `_strictly_equal`, `_score_lines`. Tests in [`test_extraction_metrics.py`](../../backend/tests/evaluation/test_extraction_metrics.py) cover repeated codes, a misread code, duplicates, hallucinated and missing lines, and the 0.8 boundary.
+
+**Interview questions.**
+- *How do you score line items when the order and IDs aren't reliable?* "I align first: an optimal assignment within identical item codes, then a description-similarity fallback with a threshold. Then I score each aligned pair strictly. A wrong line counts as one FP and one FN, and unaligned lines count as hallucinated or missed."
+- *Why not match by position?* "Extractors reorder lines and codes repeat. Positional matching turns a perfect but reordered extraction into a failure."
+
+**Self-check.** Why does a misread item code (`AI` for `A1`) still produce an aligned pair, and what does that pair score?
+
+---
+
+## 5. Hungarian assignment algorithm
+
+**What.** It solves the **assignment problem**: given an n × m cost matrix, pair rows with columns one-to-one, minimising the total cost. It runs in polynomial time (O(n²m) here).
+
+**Why not greedy?** Greedy (take the cheapest pair first) can be badly wrong:
+
+```
+cost = [[1,   2],
+        [2, 100]]
+greedy:  (0,0)=1, then forced (1,1)=100  -> 101
+optimal: (0,1)=2 + (1,0)=2               ->   4
+```
+
+**How it works, briefly.** It keeps a "potential" (a price) for every row and column. It repeatedly finds the cheapest way to add one more row to the matching, using costs reduced by those potentials, then updates the potentials. The details come from linear-programming duality, and you don't need them for interviews. Know what it optimises, why greedy fails, and its complexity.
+
+**Our implementation choices.**
+- **Integer costs only**, so the result is exact and deterministic.
+- **Several priorities in one integer cost:**
+
+  ```
+  cost = -score × weight + |a − b|      where weight = n·m + 1
+  ```
+
+  `weight` exceeds any possible total displacement, so a higher score always wins, and the position difference only breaks ties. That's how "maximise equal values, ties by order of appearance" becomes a single minimisation.
+- **Hand-written (~50 lines) instead of SciPy's `linear_sum_assignment`**, to avoid a large dependency for one function. In exchange, it must be tested. `test_assignment.py` compares it with brute force over all permutations on 40 random matrices, including rectangular ones and negative costs.
+
+**Alternatives.** SciPy (battle-tested, but a heavy dependency). Brute force (factorial time; fine for at most about 8 lines). Greedy (fast, wrong). An integer-programming solver (overkill).
+
+**Limitations.** It optimises only what the cost encodes, so a badly designed cost gives a "perfect" but meaningless pairing. It's O(n³) in the worst case, which is irrelevant at our limit of 200 lines.
+
+**Code.** [`assignment.py`](../../backend/src/ledgerlens/evaluation/assignment.py) (`min_cost_assignment`), and `_assign` in [`extraction_metrics.py`](../../backend/src/ledgerlens/evaluation/extraction_metrics.py).
+
+**Interview questions.**
+- *What does the Hungarian algorithm solve, and where did you use it?* "Optimal one-to-one matching under a cost matrix. I used it to align predicted invoice lines with gold lines, so the scores don't depend on line order."
+- *How did you encode a tie-break?* "Lexicographically, in one integer cost: the primary score times a weight larger than any possible tie-break total, plus the tie-break term."
+- *How do you know your implementation is right?* "It's property-tested against brute force on random matrices."
+
+**Self-check.** Build a 2 × 2 cost matrix where greedy fails, and explain why the weight must exceed the maximum total displacement.
+
+---
+
+## 6. Baseline comparisons
+
+**What.** A simple, cheap reference system that every sophisticated system must beat. Our extraction baseline is the **PDF text layer + rules** (`rules_baseline.py`): pypdfium2 text, a label lexicon for templates T1 and T2, and a line-item regex. No model is involved.
+
+**Why.** A number alone ("the LLM gets 0.95 F1") says nothing. The baseline answers whether the LLM is worth its cost and latency, and on which inputs. The plan (EVALUATION §7) compares rules against a multimodal LLM, both scored by the same provider-independent metrics.
+
+**How our baseline behaves.**
+- **It never guesses.** Its output is untrusted and parsed by the same schema as any extractor's. A required field the rules can't find is omitted, so the document is a schema failure, not a guess.
+- **A real bug surfaced during testing.** When a supplier has no tax id, two columns share one baseline and the text layer merges them: `Sahyadri Packaging Works Invoice No: SPW/2026/2001`. Fix: a general rule that a label ending in ":" or "." starts a new field segment. A regression test covers it.
+
+**Measured** (inspection only; prototype stage, not a benchmark claim):
+
+| Data | Header tuples | Lines | Document exact match |
+|---|---|---|---|
+| Prototype, 8 docs (`v0-prototype`) | 61 / 61 | 26 / 26 | 1.0 |
+| Stress run, 1,000 generated docs (seed 777) | 7,807 / 7,807 | 3,518 / 3,518 | 1.0 |
+
+**Interpreting that honestly.** A perfect baseline means the **current data can't separate systems**: clean digital PDFs of the two templates the rules were written for. It is *not* evidence the problem is solved. The informative comparisons need scans (no text layer, so the baseline gets nothing without OCR) and unseen templates (where the label lexicon doesn't apply). Those are planned.
+
+**Pitfalls to avoid** (planned controls in EVALUATION):
+- **Strawman baselines.** A baseline deliberately made weak inflates the "gain".
+- **Tuning on the test set.** The baseline's rules may only be adjusted on dev data.
+- **Unequal budgets.** For agents, the A/B/C comparison gives the hybrid-RAG baseline the same model and budget, so the orchestration gain is isolated.
+
+**Code.** [`rules_baseline.py`](../../backend/src/ledgerlens/extraction/rules_baseline.py) (`pdf_text`, `extract_fields`, `_segments`, `extract_invoice`), tests in [`test_rules_baseline.py`](../../backend/tests/extraction/test_rules_baseline.py).
+
+**Interview questions.**
+- *Why build a rule-based baseline in an LLM project?* "To prove the LLM adds value per rupee and per second. If rules match it on digital PDFs, the LLM's value is in scans and unseen layouts. That's a more honest and more useful claim."
+- *Your baseline scored 100%. What does that tell you?* "That my development data is too easy, not that extraction is solved. It told me to add scans and unseen templates before comparing systems."
+
+**Self-check.**
+1. What would you expect the baseline's recall to be on an image-only scan, and why?
+2. Name two ways a baseline comparison can be made unfair.

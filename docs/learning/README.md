@@ -1,0 +1,51 @@
+# Learning notes
+
+Personal revision notes for becoming an Applied AI Engineer through LedgerLens. They explain the concepts behind what the project actually implements, so you can understand and defend every meaningful decision in an interview.
+
+**Status labels used in every note:**
+- **Implemented:** in the code, with tests.
+- **Planned:** specified in `docs/` but not built yet.
+- **Measured:** an experimental result, with its data and scope stated. Prototype-stage measurements are inspection only, never benchmark claims (EVALUATION §11).
+
+**Mastery** is yours alone. Change `[ ]` to `[x]` when you can explain the concept without notes and answer its self-assessment questions. Agents never tick it.
+
+## Tracker
+
+| # | Concept | Milestone | Priority | Implementation status | Notes | Mastered |
+|---|---|---|---|---|---|---|
+| 1 | Python type hints and mypy | M2 step 1 | Medium | Implemented | [01 §1](01-python-foundations.md#1-type-hints-and-mypy) | [ ] |
+| 2 | Dataclasses | M2 steps 1–3 | Medium | Implemented | [01 §2](01-python-foundations.md#2-dataclasses) | [ ] |
+| 3 | Pydantic and schema validation of untrusted output | M2 step 1 | **High** | Implemented | [01 §3](01-python-foundations.md#3-pydantic-and-schema-validation) | [ ] |
+| 4 | Decimal arithmetic and rounding | M2 steps 1–2 | **High** | Implemented | [01 §4](01-python-foundations.md#4-decimal-arithmetic-and-rounding) | [ ] |
+| 5 | Deterministic vs probabilistic systems | M2 (all steps) | **High** | Deterministic parts implemented; LLM extraction planned | [02 §1](02-synthetic-data.md#1-deterministic-vs-probabilistic-systems) | [ ] |
+| 6 | Synthetic data | M2 step 2 | **High** | Implemented | [02 §2](02-synthetic-data.md#2-synthetic-data) | [ ] |
+| 7 | Ground truth | M2 step 2 | **High** | Implemented | [02 §3](02-synthetic-data.md#3-ground-truth) | [ ] |
+| 8 | Seeds and reproducibility | M2 step 2 | **High** | Implemented | [02 §4](02-synthetic-data.md#4-seeds-and-reproducibility) | [ ] |
+| 9 | Dataset fingerprinting | M2 step 2 | Medium | Implemented | [02 §5](02-synthetic-data.md#5-dataset-fingerprinting) | [ ] |
+| 10 | Evaluation leakage | M2 steps 2, 5 | **High** | Partly implemented (layout); harness checks planned | [02 §6](02-synthetic-data.md#6-evaluation-leakage) | [ ] |
+| 11 | TP, FP and FN | M2 step 3 | **High** | Implemented | [03 §1](03-evaluation-metrics.md#1-tp-fp-fn-precision-recall-and-f1) | [ ] |
+| 12 | Precision, recall and F1 | M2 step 3 | **High** | Implemented | [03 §1](03-evaluation-metrics.md#1-tp-fp-fn-precision-recall-and-f1) | [ ] |
+| 13 | Micro vs macro averaging | M2 step 3, M5 | **High** | Micro implemented; macro planned (M5 labels) | [03 §2](03-evaluation-metrics.md#2-micro-vs-macro-averaging) | [ ] |
+| 14 | Exact-match evaluation | M2 step 3 | Medium | Implemented | [03 §3](03-evaluation-metrics.md#3-exact-match-evaluation) | [ ] |
+| 15 | Line-item alignment | M2 step 3 | **High** | Implemented | [03 §4](03-evaluation-metrics.md#4-line-item-alignment) | [ ] |
+| 16 | Hungarian assignment algorithm | M2 step 3 | Medium | Implemented | [03 §5](03-evaluation-metrics.md#5-hungarian-assignment-algorithm) | [ ] |
+| 17 | Baseline comparisons | M2 step 4 | **High** | Rule baseline implemented and measured on the prototype; LLM comparison planned | [03 §6](03-evaluation-metrics.md#6-baseline-comparisons) | [ ] |
+
+**Priority:**
+- **High:** core applied-AI or evaluation knowledge that interviewers probe.
+- **Medium:** supporting engineering knowledge.
+
+## How these notes are maintained
+
+AGENTS.md asks agents to update the relevant note and this tracker when a milestone introduces a significant new or materially changed concept. They document only what changed and never regenerate everything. Each concept follows the same outline:
+
+1. What it is
+2. Why it exists
+3. How it works
+4. A LedgerLens example
+5. Where it is implemented
+6. Alternatives
+7. Limitations
+8. Code references
+9. Interview questions
+10. Self-check
