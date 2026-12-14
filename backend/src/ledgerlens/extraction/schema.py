@@ -30,9 +30,12 @@ TEXT_MAX_LENGTH = 500
 NOTES_MAX_LENGTH = 2000
 MAX_LINES = 200
 
-_MONEY_RE = re.compile(MONEY_PATTERN)
-_RATE_RE = re.compile(RATE_PATTERN)
-_DATE_RE = re.compile(DATE_PATTERN)
+# re.ASCII: in Python, \d also matches non-ASCII digits (e.g. "\u0661"), which Decimal would
+# then accept. JSON Schema (ECMA-262) \d is ASCII-only, so the pattern text, and with it the
+# provider schemas and their pinned hashes, stays the same on both sides.
+_MONEY_RE = re.compile(MONEY_PATTERN, re.ASCII)
+_RATE_RE = re.compile(RATE_PATTERN, re.ASCII)
+_DATE_RE = re.compile(DATE_PATTERN, re.ASCII)
 
 
 def _decimal_text(value: Any) -> str:

@@ -191,6 +191,12 @@ def test_validate_invoice_accepts_parsed_model() -> None:
         (lambda d: d.update(total=" 69205.16"), "total"),  # whitespace is not normalised
         (lambda d: d.update(total="NaN"), "total"),
         (lambda d: d.update(total="Infinity"), "total"),
+        # Non-ASCII digits: Python's \d and Decimal accept them, the provider schema does not.
+        (lambda d: d.update(total="\u0666\u0669205.16"), "total"),  # Arabic-Indic 6, 9
+        (lambda d: d.update(subtotal="\u0665\u0669728.95"), "subtotal"),  # Devanagari 5, 9
+        (lambda d: d["lines"][0].update(unit_price="\uff14\uff12.50"), "unit_price"),  # fullwidth
+        (lambda d: d["lines"][0].update(tax_rate="0.\u0967\u096e"), "tax_rate"),  # Devanagari
+        (lambda d: d.update(invoice_date="\u0968\u0966\u0968\u096c-03-12"), "invoice_date"),
         (lambda d: d.update(subtotal="-1.00"), "subtotal"),
         (lambda d: d.update(subtotal="-0.00"), "subtotal"),
         (lambda d: d.update(total="10000000000000.00"), "total"),  # above the 13-digit bound
