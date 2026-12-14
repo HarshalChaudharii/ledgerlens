@@ -5,6 +5,7 @@
 **Status:**
 - **Exploratory.** One run per condition, 12 independent invoices, no significance claims. The repeats phase (Phase 3) has **not** been run.
 - **How to read this file:** **Measured** marks numbers read from the saved artefacts. **Interpretation** marks explanations, which are hypotheses and not established causes.
+- **Superseded by the final results:** `../2026-12-14-m2-07-amount-format/` covers all three rounds of both models. The round-1 figures here are reproduced exactly there.
 - **Corrected after GPT's review of `08f7446`:**
   - GPT reproduced every accuracy figure, the 906 raw transcriptions, the 152 errors, the 144 settled calls and the $0.178163 spend, and regenerated the four analysis files byte-identically.
   - Corrected here: pattern 1 in §10 no longer asserts a mechanism, and §14 no longer claims repeats add nothing for conditions at 100%.

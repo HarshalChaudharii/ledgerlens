@@ -39,13 +39,13 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 24 | Factorial design | M2 step 7 | Medium | Implemented | [04 §4](04-controlled-experiments.md#4-factorial-design) | [ ] |
 | 25 | Paired evaluation | M2 step 7 | **High** | Implemented | [04 §5](04-controlled-experiments.md#5-paired-evaluation) | [ ] |
 | 26 | Deterministic post-processing of LLM output | M2 step 7 | **High** | Implemented | [04 §6](04-controlled-experiments.md#6-deterministic-post-processing) | [ ] |
-| 27 | Limits of LLM numerical extraction | M2 step 7 | **High** | Measured on the pilot (one round, exploratory) | [04 §7](04-controlled-experiments.md#7-limits-of-llm-numerical-extraction) | [ ] |
+| 27 | Limits of LLM numerical extraction | M2 step 7 | **High** | Measured over 3 rounds (exploratory) | [04 §7](04-controlled-experiments.md#7-limits-of-llm-numerical-extraction) | [ ] |
 | 28 | Raw vs semantic correctness | M2 step 7 | Medium | Implemented; measured on the pilot | [04 §8](04-controlled-experiments.md#8-raw-vs-semantic-correctness) | [ ] |
-| 29 | Inference variability | M2 step 7 | **High** | Implemented; measurement planned | [04 §9](04-controlled-experiments.md#9-inference-variability) | [ ] |
-| 30 | Consistency vs accuracy | M2 step 7 | Medium | Implemented | [04 §10](04-controlled-experiments.md#10-consistency-vs-accuracy) | [ ] |
+| 29 | Inference variability | M2 step 7 | **High** | Measured over 3 rounds | [04 §9](04-controlled-experiments.md#9-inference-variability) | [ ] |
+| 30 | Consistency vs accuracy | M2 step 7 | Medium | Measured over 3 rounds | [04 §10](04-controlled-experiments.md#10-consistency-vs-accuracy) | [ ] |
 | 31 | Development vs held-out data | M2 step 7 | **High** | Development split implemented; held-out planned | [04 §11](04-controlled-experiments.md#11-development-vs-held-out-data) | [ ] |
 | 32 | Confounding | M2 step 7 | **High** | Implemented (prototype confound removed) | [04 §12](04-controlled-experiments.md#12-confounding) | [ ] |
-| 33 | Cost–quality trade-offs in a multi-run series | M2 step 7 | **High** | Implemented; measured on the pilot | [04 §13](04-controlled-experiments.md#13-costquality-trade-offs) | [ ] |
+| 33 | Cost–quality trade-offs in a multi-run series | M2 step 7 | **High** | Measured over 3 rounds | [04 §13](04-controlled-experiments.md#13-costquality-trade-offs) | [ ] |
 | 34 | Sample size and pseudoreplication | M2 step 7 | **High** | Implemented (analysis rules) | [04 §14](04-controlled-experiments.md#14-sample-size-and-pseudoreplication) | [ ] |
 
 **Priority:**

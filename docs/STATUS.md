@@ -6,7 +6,7 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **M2 step 7 (controlled amount-formatting experiment), Phase 1 done 2026-12-14:** design (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`, hypotheses fixed), development dataset `dev-amount-format-v1`, Pipeline B with its normaliser, series runner and ledger, and the offline analysis are implemented and tested with mocks. **No live call made.** **Phase 2 (pilot) done 2026-12-14** (user-approved; 144 calls, $0.178163; results in `evaluations/results/2026-12-14-m2-07-amount-format-pilot/`). **Next:** GPT review of the pilot; before Phase 3, fix the deferred edge case (a ledger truncated to its header alone must not reset spending); Phase 3 (Mini rounds 2–3, 144 calls) only with approval. No other paid runs. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **M2 step 7 (controlled amount-formatting experiment), Phase 1 done 2026-12-14:** design (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`, hypotheses fixed), development dataset `dev-amount-format-v1`, Pipeline B with its normaliser, series runner and ledger, and the offline analysis are implemented and tested with mocks. **No live call made.** **Phases 2–4 done 2026-12-14** (user-approved; pilot plus repeats, 36 runs, $0.546434 confirmed + $0.024752 unconfirmed; final results in `evaluations/results/2026-12-14-m2-07-amount-format/`). Recommended for broader evaluation: Pipeline B with gpt-6-luna. **Next:** GPT review of the final results, then the remaining M2 work. No other paid runs. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
   - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
   - Filenames and template metadata stay out of model-visible inputs.
@@ -18,6 +18,28 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-14 M2 step 7 Phase 3 and final analysis (Claude Code)
+
+- **Executed:**
+  - Mini rounds 2–3 (GPT-approved).
+  - Luna rounds 2–3 (the user's decision, deviation 1).
+  - One replacement run (deviation 2).
+  - Status: all 36 runs `completed`, with 0 provider errors and the leakage check passed.
+- **Spending:** the series used $0.546434 confirmed plus $0.024752 unconfirmed (the call in flight at the interruption), of the $1.00 limit. The ledger reconciles at 438 calls.
+- **Measured** (3 rounds):
+  - **Mini A:** Indian 28.5 / 35.8 / 37.7%, Western 70.9 / 70.9 / 64.2%, ungrouped 100%.
+  - **Pipeline B:** 100% in all 18 runs, with 2,718 of 2,718 raw values copied exactly. No invoice was worse than in A.
+  - **Luna:** 1 error in 2,718 values (A, Indian, round 3, `1,151.71` → `1.15`).
+  - **Recurrence:** Mini A's wrong values mostly did not recur exactly. 77 Indian values were wrong in every round, and only 12 had the same wrong value each time.
+  - **Identical strings:** on the 103 identically printed values, Indian invoices were worse in every round (gap 29.1 / 19.4 / 7.8 pp).
+  - **doc-0006:** the `1.5` failure did not recur, but the invoice produced `1.00` in 5 fields in round 2, in both formats.
+- **Hypotheses:**
+  - H1–H3 are supported for Mini A in every round.
+  - H4 is supported.
+  - H5 is supported for Mini A on grouped formats. It is not supported for Pipeline B, which was perfectly consistent.
+- **Recommendation:** Pipeline B, with gpt-6-luna leading, for the broader evaluation on held-out data.
+- **Artefacts:** `evaluations/results/2026-12-14-m2-07-amount-format/`, containing the README, the generated analysis and an exact copy of the series.
 
 ### 2026-12-14 M2 step 7 Phase 3: interruption and replacement (Claude Code)
 

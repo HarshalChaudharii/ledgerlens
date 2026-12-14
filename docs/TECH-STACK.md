@@ -118,7 +118,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Why this one:** the native SDK, as requested; it sits behind the provider-independent `ExtractionProvider` protocol, so metrics, budget and leakage checks are unchanged.
 - **Safety:** SDK retries are disabled (`max_retries=0`) so the harness accounts for every attempt; `max_output_tokens` bounds each call; `store=False`; a run with this provider needs the explicit `--allow-live` CLI flag. Tests use the real SDK over `httpx2.MockTransport` with a fake key and a socket guard: no network, no cost.
 - **Node analogy:** the `openai` npm package; `httpx2.MockTransport` ≈ `nock` / `msw` for HTTP mocking.
-- **Status:** Implemented · Verified with mocked HTTP in tests; two user-approved live prototype runs on 2026-12-14 (gpt-5.4-mini, gpt-6-luna). The M2 step 7 series (Pipeline B prompt `openai-extract-raw-v1`) ran its user-approved pilot on 2026-12-14 (144 calls).
+- **Status:** Implemented · Verified with mocked HTTP in tests; two user-approved live prototype runs on 2026-12-14 (gpt-5.4-mini, gpt-6-luna). The M2 step 7 series (Pipeline B prompt `openai-extract-raw-v1`) ran its user-approved pilot and repeats on 2026-12-14 (438 calls, $0.546434 confirmed; results in `evaluations/results/2026-12-14-m2-07-amount-format/`).
 
 ### Ruff
 - **What:** a linter and formatter in one tool, written in Rust.

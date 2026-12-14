@@ -90,7 +90,7 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 
 ## 7. Limits of LLM numerical extraction
 
-**Status:** Measured on the pilot (one round, exploratory).
+**Status:** Measured over 3 rounds (exploratory).
 
 - **Pilot observation:**
   - Asked to *normalise* amounts itself, gpt-5.4-mini got 28.5% of Indian-grouped and 70.9% of Western-grouped values right, but 100% of ungrouped values.
@@ -100,6 +100,10 @@ The compact outline per concept is: what it is → why → LedgerLens example �
   - **Document context:** 103 values print identically in the Indian and Western variants. Mini got 36 of them right inside Indian invoices and 66 inside Western ones, and 30 values were right only in the Western invoice. The rest of the page may influence each value. That is a hypothesis.
   - **A suggestive clue that does not hold up:** on doc-0006, every line price and net came back as `1.5`, and its first line is `Copper wire, 1.5 sq mm`. But four other invoices carry the same description without that failure, so the mechanism is unknown.
   - gpt-6-luna was 100% everywhere.
+- **Over three rounds:**
+  - Mini A averaged 34.0% (Indian) and 68.7% (Western), while copying stayed at 100%.
+  - The identical-string gap kept its direction but shrank, from 29.1 to 19.4 to 7.8 pp.
+  - Luna's only error, in 2,718 values, had the same prefix-preserving shape.
 - **The lesson:** the hard step was the conversion, not the reading. That is a case for doing deterministic transformations in code. *(Interpretation: the experiment cannot split B's gain between its prompt, schema and post-processing.)*
 
 - **What:** an LLM handles numbers as tokens, not as quantities. Long digit strings and separators are split into tokens in irregular ways. A model can therefore drop or move a digit group, swap grouping conventions, or "fix" an amount.
@@ -122,21 +126,30 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 
 ## 9. Inference variability
 
-**Status:** Implemented (consistency measurement); planned measurement.
+**Status:** Implemented; measured (3 rounds per condition, both models).
 
 - **What:** the same request can give different outputs. Sampling, server-side batching and model updates behind an alias all contribute, even with reasoning effort "none".
 - **Why it matters:** one run is one sample. A difference between conditions smaller than the run-to-run variation is not a finding.
 - **Where:** 3 rounds per condition for both models (Luna's were raised from 1 to 3 before Phase 3); `amount_analysis.consistency`. The manifest records the served model, to detect alias changes.
+- **Measured:**
+  - Mini A's accuracy moved between rounds: Indian 28.5%, 35.8% and 37.7%; Western 70.9%, 70.9% and 64.2%.
+  - Every condition that was perfect in round 1 for Mini (B and ungrouped) stayed perfect.
+  - Luna made its first and only error in round 3 (Pipeline A, Indian). One round would have called Luna "error-free".
+- **A practical lesson:** a long paid run can be interrupted, here by the agent session ending. The harness writes predictions only at run end, so the interrupted run's answers were lost. Its spending was not lost: the ledger recorded it, and the call that was in flight stayed charged at its estimate.
 
 ## 10. Consistency vs accuracy
 
-**Status:** Implemented.
+**Status:** Implemented; measured.
 
 - **What:**
   - *Consistency:* the same answer each time.
   - *Accuracy:* the right answer.
 - **Why it matters:** a model can be consistently wrong, which is the same wrong value every round. That calls for a different fix than one that is inconsistent.
 - **LedgerLens example:** each value is categorised as identical and correct, identical and wrong, varies, or missing. Per-round accuracy is reported with its mean, minimum and maximum.
+- **Measured (Mini A, Indian):**
+  - 77 of 151 values were wrong in all three rounds, but only 12 came back with the same wrong value each time.
+  - So the model was consistently *wrong* but not consistently wrong *in the same way*.
+  - Where Mini was accurate, it was also perfectly consistent.
 - **Self-check:** which category suggests a systematic input problem rather than randomness?
 
 ## 11. Development vs held-out data
@@ -161,12 +174,14 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 
 ## 13. Cost–quality trade-offs
 
-**Status:** Implemented; measured on the pilot.
+**Status:** Implemented; measured over 3 rounds.
 
-| | Cost per invoice | Spent on 72 calls | Accuracy |
+| | Cost per invoice | Spent (216 scored calls) | Accuracy |
 |---|---|---|---|
-| gpt-5.4-mini | about $0.0022 | $0.159 | perfect only in Pipeline B or on ungrouped input |
-| gpt-6-luna | about $0.00027 | $0.019 | perfect everywhere |
+| gpt-5.4-mini | about $0.0022 | $0.477 | 100% in Pipeline B; 34.0% (Indian) and 68.7% (Western) in A |
+| gpt-6-luna | about $0.00027 | $0.058 | 100% in B; 1 error in 1,359 A values |
+
+The cheaper model was also the more accurate one here. With Pipeline B, both were perfect, so on this data the price difference (about 8×) decides.
 
 For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact documents).
 

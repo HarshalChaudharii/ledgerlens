@@ -1,0 +1,130 @@
+{
+  "document_exact_match_rate": 1.0,
+  "documents": 12,
+  "header": {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 94
+  },
+  "header_by_field": {
+    "invoice_date": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 12
+    },
+    "invoice_number": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 12
+    },
+    "po_ref": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 12
+    },
+    "subtotal": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 12
+    },
+    "supplier_name": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 12
+    },
+    "supplier_tax_id": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 10
+    },
+    "tax_total": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 12
+    },
+    "total": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 12
+    }
+  },
+  "line_field_accuracy": {
+    "description": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "total": 47
+    },
+    "item_code": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "total": 47
+    },
+    "line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "total": 47
+    },
+    "line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "total": 21
+    },
+    "qty": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "total": 47
+    },
+    "tax_rate": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "total": 47
+    },
+    "unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "total": 47
+    }
+  },
+  "lines": {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 47
+  },
+  "schema_failure_rate": 0.0,
+  "total_exact_match_rate": 1.0,
+  "validation_outcomes": {
+    "invalid": 0,
+    "rounding_warning": 1,
+    "valid": 11
+  }
+}
