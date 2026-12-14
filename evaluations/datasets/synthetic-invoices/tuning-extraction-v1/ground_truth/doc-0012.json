@@ -1,0 +1,129 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "1345026.32",
+    "tax_method": "per_line",
+    "tax_total": "121296.34",
+    "total": "1466322.66",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-08-04",
+    "invoice_number": "AIS/2026/7231",
+    "lines": [
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "572954.70",
+        "line_tax": "28647.74",
+        "qty": 393,
+        "tax_rate": "0.05",
+        "unit_price": "1457.90"
+      },
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "757300.38",
+        "line_tax": "90876.05",
+        "qty": 411,
+        "tax_rate": "0.12",
+        "unit_price": "1842.58"
+      },
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "14771.24",
+        "line_tax": "1772.55",
+        "qty": 118,
+        "tax_rate": "0.12",
+        "unit_price": "125.18"
+      }
+    ],
+    "po_ref": "PO-1142",
+    "service_period": "March 2026",
+    "subtotal": "1345026.32",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "121296.34",
+    "total": "1466322.66"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "1,457.90",
+      "text": "1,457.90",
+      "value": "1457.90"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "5,72,954.70",
+      "text": "5,72,954.70",
+      "value": "572954.70"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "28,647.74",
+      "text": "28,647.74",
+      "value": "28647.74"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1,842.58",
+      "text": "1,842.58",
+      "value": "1842.58"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "7,57,300.38",
+      "text": "7,57,300.38",
+      "value": "757300.38"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "90,876.05",
+      "text": "90,876.05",
+      "value": "90876.05"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "125.18",
+      "text": "125.18",
+      "value": "125.18"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "14,771.24",
+      "text": "14,771.24",
+      "value": "14771.24"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "1,772.55",
+      "text": "1,772.55",
+      "value": "1772.55"
+    },
+    {
+      "field": "subtotal",
+      "number": "13,45,026.32",
+      "text": "INR 13,45,026.32",
+      "value": "1345026.32"
+    },
+    {
+      "field": "tax_total",
+      "number": "1,21,296.34",
+      "text": "INR 1,21,296.34",
+      "value": "121296.34"
+    },
+    {
+      "field": "total",
+      "number": "14,66,322.66",
+      "text": "INR 14,66,322.66",
+      "value": "1466322.66"
+    }
+  ],
+  "quality": "digital",
+  "template": "T3"
+}

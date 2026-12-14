@@ -1,0 +1,209 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "1697389.66",
+    "tax_method": "per_line",
+    "tax_total": "279139.97",
+    "total": "1976529.63",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-08-03",
+    "invoice_number": "DOS/2026/8843",
+    "lines": [
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "667531.26",
+        "line_tax": "120155.63",
+        "qty": 327,
+        "tax_rate": "0.18",
+        "unit_price": "2041.38"
+      },
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "23849.98",
+        "line_tax": "1192.50",
+        "qty": 374,
+        "tax_rate": "0.05",
+        "unit_price": "63.77"
+      },
+      {
+        "description": "A4 copier paper, 75 gsm (ream)",
+        "item_code": "PPR-06",
+        "line_net": "80372.80",
+        "line_tax": "9644.74",
+        "qty": 263,
+        "tax_rate": "0.12",
+        "unit_price": "305.60"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "142056.32",
+        "line_tax": "7102.82",
+        "qty": 148,
+        "tax_rate": "0.05",
+        "unit_price": "959.84"
+      },
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "759119.70",
+        "line_tax": "136641.55",
+        "qty": 365,
+        "tax_rate": "0.18",
+        "unit_price": "2079.78"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "24459.60",
+        "line_tax": "4402.73",
+        "qty": 60,
+        "tax_rate": "0.18",
+        "unit_price": "407.66"
+      }
+    ],
+    "notes": "Please quote the invoice number with your payment.",
+    "po_ref": "PO-1947",
+    "service_period": "February 2026",
+    "subtotal": "1697389.66",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "279139.97",
+    "total": "1976529.63"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "2,041.38",
+      "text": "2,041.38",
+      "value": "2041.38"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "667,531.26",
+      "text": "667,531.26",
+      "value": "667531.26"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "120,155.63",
+      "text": "120,155.63",
+      "value": "120155.63"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "63.77",
+      "text": "63.77",
+      "value": "63.77"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "23,849.98",
+      "text": "23,849.98",
+      "value": "23849.98"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "1,192.50",
+      "text": "1,192.50",
+      "value": "1192.50"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "305.60",
+      "text": "305.60",
+      "value": "305.60"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "80,372.80",
+      "text": "80,372.80",
+      "value": "80372.80"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "9,644.74",
+      "text": "9,644.74",
+      "value": "9644.74"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "959.84",
+      "text": "959.84",
+      "value": "959.84"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "142,056.32",
+      "text": "142,056.32",
+      "value": "142056.32"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "7,102.82",
+      "text": "7,102.82",
+      "value": "7102.82"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "2,079.78",
+      "text": "2,079.78",
+      "value": "2079.78"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "759,119.70",
+      "text": "759,119.70",
+      "value": "759119.70"
+    },
+    {
+      "field": "lines[4].line_tax",
+      "number": "136,641.55",
+      "text": "136,641.55",
+      "value": "136641.55"
+    },
+    {
+      "field": "lines[5].unit_price",
+      "number": "407.66",
+      "text": "407.66",
+      "value": "407.66"
+    },
+    {
+      "field": "lines[5].line_net",
+      "number": "24,459.60",
+      "text": "24,459.60",
+      "value": "24459.60"
+    },
+    {
+      "field": "lines[5].line_tax",
+      "number": "4,402.73",
+      "text": "4,402.73",
+      "value": "4402.73"
+    },
+    {
+      "field": "subtotal",
+      "number": "1,697,389.66",
+      "text": "1,697,389.66",
+      "value": "1697389.66"
+    },
+    {
+      "field": "tax_total",
+      "number": "279,139.97",
+      "text": "279,139.97",
+      "value": "279139.97"
+    },
+    {
+      "field": "total",
+      "number": "1,976,529.63",
+      "text": "1,976,529.63",
+      "value": "1976529.63"
+    }
+  ],
+  "quality": "degraded_scan",
+  "template": "T1"
+}

@@ -1,0 +1,107 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [
+      1
+    ],
+    "subtotal": "149792.50",
+    "tax_method": "per_line",
+    "tax_total": "19375.06",
+    "total": "169167.56",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-05-13",
+    "invoice_number": "NEC/2026/0643",
+    "lines": [
+      {
+        "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+        "item_code": "WATER-13",
+        "line_net": "32931.25",
+        "qty": 479,
+        "tax_rate": "0",
+        "unit_price": "68.75"
+      },
+      {
+        "description": "Hard hat with chin strap, HDPE shell, six-point ratchet harness, white, with sweatband",
+        "item_code": "HAT-02",
+        "line_net": "104092.25",
+        "qty": 421,
+        "tax_rate": "0.18",
+        "unit_price": "247.25"
+      },
+      {
+        "description": "Corrugated carton, 5-ply, 450 x 300 x 300 mm, brown kraft, printed handling marks",
+        "item_code": "BOX-08",
+        "line_net": "12769.00",
+        "qty": 226,
+        "tax_rate": "0.05",
+        "unit_price": "56.50"
+      }
+    ],
+    "po_ref": "PO-1546",
+    "subtotal": "149792.50",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "19375.06",
+    "total": "169167.56"
+  },
+  "printed_amounts": [
+    {
+      "field": "total",
+      "number": "169,167.56",
+      "text": "169,167.56",
+      "value": "169167.56"
+    },
+    {
+      "field": "subtotal",
+      "number": "149,792.50",
+      "text": "149,792.50",
+      "value": "149792.50"
+    },
+    {
+      "field": "tax_total",
+      "number": "19,375.06",
+      "text": "19,375.06",
+      "value": "19375.06"
+    },
+    {
+      "field": "lines[0].unit_price",
+      "number": "68.75",
+      "text": "68.75",
+      "value": "68.75"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "32,931.25",
+      "text": "32,931.25",
+      "value": "32931.25"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "247.25",
+      "text": "247.25",
+      "value": "247.25"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "104,092.25",
+      "text": "104,092.25",
+      "value": "104092.25"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "56.50",
+      "text": "56.50",
+      "value": "56.50"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "12,769.00",
+      "text": "12,769.00",
+      "value": "12769.00"
+    }
+  ],
+  "quality": "digital",
+  "template": "T4"
+}

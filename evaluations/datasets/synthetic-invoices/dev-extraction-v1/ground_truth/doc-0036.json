@@ -1,0 +1,168 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "439538.89",
+    "tax_method": "invoice_level",
+    "tax_total": "70409.86",
+    "total": "509948.75",
+    "validation_outcome": "rounding_warning"
+  },
+  "invoice": {
+    "invoice_date": "2026-06-10",
+    "invoice_number": "AIS/2026/2081",
+    "lines": [
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "239380.75",
+        "qty": 185,
+        "tax_rate": "0.18",
+        "unit_price": "1293.95"
+      },
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "37452.14",
+        "qty": 407,
+        "tax_rate": "0.12",
+        "unit_price": "92.02"
+      },
+      {
+        "description": "A4 copier paper, 75 gsm (ream)",
+        "item_code": "PPR-06",
+        "line_net": "8926.08",
+        "qty": 32,
+        "tax_rate": "0.12",
+        "unit_price": "278.94"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "39225.23",
+        "qty": 31,
+        "tax_rate": "0.05",
+        "unit_price": "1265.33"
+      },
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "100801.80",
+        "qty": 66,
+        "tax_rate": "0.18",
+        "unit_price": "1527.30"
+      },
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "13752.89",
+        "qty": 199,
+        "tax_rate": "0.12",
+        "unit_price": "69.11"
+      }
+    ],
+    "notes": "Thank you for your business.",
+    "po_ref": "PO-1409",
+    "subtotal": "439538.89",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "70409.85",
+    "total": "509948.74"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "1,293.95",
+      "text": "1,293.95",
+      "value": "1293.95"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "2,39,380.75",
+      "text": "2,39,380.75",
+      "value": "239380.75"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "92.02",
+      "text": "92.02",
+      "value": "92.02"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "37,452.14",
+      "text": "37,452.14",
+      "value": "37452.14"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "278.94",
+      "text": "278.94",
+      "value": "278.94"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "8,926.08",
+      "text": "8,926.08",
+      "value": "8926.08"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "1,265.33",
+      "text": "1,265.33",
+      "value": "1265.33"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "39,225.23",
+      "text": "39,225.23",
+      "value": "39225.23"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "1,527.30",
+      "text": "1,527.30",
+      "value": "1527.30"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "1,00,801.80",
+      "text": "1,00,801.80",
+      "value": "100801.80"
+    },
+    {
+      "field": "lines[5].unit_price",
+      "number": "69.11",
+      "text": "69.11",
+      "value": "69.11"
+    },
+    {
+      "field": "lines[5].line_net",
+      "number": "13,752.89",
+      "text": "13,752.89",
+      "value": "13752.89"
+    },
+    {
+      "field": "subtotal",
+      "number": "4,39,538.89",
+      "text": "Rs. 4,39,538.89",
+      "value": "439538.89"
+    },
+    {
+      "field": "tax_total",
+      "number": "70,409.85",
+      "text": "Rs. 70,409.85",
+      "value": "70409.85"
+    },
+    {
+      "field": "total",
+      "number": "5,09,948.74",
+      "text": "Rs. 5,09,948.74",
+      "value": "509948.74"
+    }
+  ],
+  "quality": "clean_scan",
+  "template": "T2"
+}

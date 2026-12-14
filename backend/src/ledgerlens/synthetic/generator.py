@@ -14,7 +14,18 @@ from typing import Literal
 from ledgerlens.extraction.schema import Invoice
 
 TEMPLATES = ("T1", "T2")
-"""T1 prints a per-line tax column; T2 prints only invoice-level tax."""
+"""The prototype-stage templates. T1 prints a per-line tax column; T2 only invoice-level tax.
+
+Kept as it is: the prototype and M2 step-7 datasets are balanced over exactly these two."""
+
+ALL_TEMPLATES = ("T1", "T2", "T3", "T4")
+"""Development templates (M2 step 8). T3 prints a per-line tax column in a different column
+order with different labels; T4 prints multiline descriptions, only invoice-level tax, and its
+totals above the line items."""
+
+_PER_LINE_TAX = frozenset({"T1", "T3"})  # templates that print each line's tax
+_MAY_ROUND_PER_INVOICE = frozenset({"T2", "T4"})  # templates whose suppliers may do so
+_LONG_DESCRIPTIONS = frozenset({"T4"})  # templates that print the long item descriptions
 
 _CONTEXT = Context(prec=40, rounding=ROUND_HALF_UP)
 _PAISA = Decimal("0.01")
@@ -32,6 +43,7 @@ class _Supplier:
 class _Item:
     code: str
     description: str
+    long_description: str  # printed by T4, wrapped over several lines
     min_paise: int
     max_paise: int
     tax_rate: Decimal
@@ -46,20 +58,123 @@ _SUPPLIERS = (
 )
 
 _ITEMS = (
-    _Item("GLV-01", "Safety gloves, nitrile (pair)", 2500, 9500, Decimal("0.12")),
-    _Item("HAT-02", "Hard hat with chin strap", 18000, 45000, Decimal("0.18")),
-    _Item("CTY-03", "Cable ties, 200 mm (pack of 100)", 1200, 4000, Decimal("0.18")),
-    _Item("BOOT-04", "Safety boots, steel toe", 95000, 240000, Decimal("0.18")),
-    _Item("VEST-05", "High-visibility vest", 9000, 22000, Decimal("0.12")),
-    _Item("PPR-06", "A4 copier paper, 75 gsm (ream)", 22000, 32000, Decimal("0.12")),
-    _Item("TNR-07", "Laser toner cartridge", 180000, 520000, Decimal("0.18")),
-    _Item("BOX-08", "Corrugated carton, 5-ply", 3500, 9000, Decimal("0.05")),
-    _Item("TAPE-09", "Packing tape, 48 mm", 4500, 8000, Decimal("0.18")),
-    _Item("MCB-10", "Miniature circuit breaker, 16 A", 15000, 38000, Decimal("0.18")),
-    _Item("WIRE-11", "Copper wire, 1.5 sq mm (90 m coil)", 120000, 260000, Decimal("0.18")),
-    _Item("LED-12", "LED panel light, 36 W", 85000, 190000, Decimal("0.12")),
-    _Item("WATER-13", "Drinking water, 20 L can", 4000, 9000, Decimal("0")),
-    _Item("FAK-14", "First aid kit, workplace", 65000, 150000, Decimal("0.05")),
+    _Item(
+        "GLV-01",
+        "Safety gloves, nitrile (pair)",
+        "Safety gloves, nitrile, powder-free, chemical splash resistant, size L (pair), "
+        "dispenser box",
+        2500,
+        9500,
+        Decimal("0.12"),
+    ),
+    _Item(
+        "HAT-02",
+        "Hard hat with chin strap",
+        "Hard hat with chin strap, HDPE shell, six-point ratchet harness, white, with sweatband",
+        18000,
+        45000,
+        Decimal("0.18"),
+    ),
+    _Item(
+        "CTY-03",
+        "Cable ties, 200 mm (pack of 100)",
+        "Cable ties, 200 mm x 4.8 mm, nylon 66, UV stabilised black (pack of 100)",
+        1200,
+        4000,
+        Decimal("0.18"),
+    ),
+    _Item(
+        "BOOT-04",
+        "Safety boots, steel toe",
+        "Safety boots, steel toe cap and midsole, oil resistant PU sole, ankle height, size 9",
+        95000,
+        240000,
+        Decimal("0.18"),
+    ),
+    _Item(
+        "VEST-05",
+        "High-visibility vest",
+        "High-visibility vest, fluorescent orange, two reflective bands, front zip, size XL",
+        9000,
+        22000,
+        Decimal("0.12"),
+    ),
+    _Item(
+        "PPR-06",
+        "A4 copier paper, 75 gsm (ream)",
+        "A4 copier paper, 75 gsm, bright white, suitable for laser and inkjet printers "
+        "(ream of 500 sheets)",
+        22000,
+        32000,
+        Decimal("0.12"),
+    ),
+    _Item(
+        "TNR-07",
+        "Laser toner cartridge",
+        "Laser toner cartridge, black, high yield of approximately 9,000 pages, compatible "
+        "remanufactured",
+        180000,
+        520000,
+        Decimal("0.18"),
+    ),
+    _Item(
+        "BOX-08",
+        "Corrugated carton, 5-ply",
+        "Corrugated carton, 5-ply, 450 x 300 x 300 mm, brown kraft, printed handling marks",
+        3500,
+        9000,
+        Decimal("0.05"),
+    ),
+    _Item(
+        "TAPE-09",
+        "Packing tape, 48 mm",
+        "Packing tape, 48 mm x 65 m, clear BOPP with acrylic adhesive, low-noise unwind",
+        4500,
+        8000,
+        Decimal("0.18"),
+    ),
+    _Item(
+        "MCB-10",
+        "Miniature circuit breaker, 16 A",
+        "Miniature circuit breaker, 16 A, single pole, C curve, 10 kA breaking capacity, "
+        "DIN rail mount",
+        15000,
+        38000,
+        Decimal("0.18"),
+    ),
+    _Item(
+        "WIRE-11",
+        "Copper wire, 1.5 sq mm (90 m coil)",
+        "Copper wire, 1.5 sq mm, flame retardant PVC insulated, red, multi-strand (90 m coil)",
+        120000,
+        260000,
+        Decimal("0.18"),
+    ),
+    _Item(
+        "LED-12",
+        "LED panel light, 36 W",
+        "LED panel light, 36 W, 600 x 600 mm recessed, cool daylight 6500 K, with driver "
+        "and mounting clips",
+        85000,
+        190000,
+        Decimal("0.12"),
+    ),
+    _Item(
+        "WATER-13",
+        "Drinking water, 20 L can",
+        "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+        4000,
+        9000,
+        Decimal("0"),
+    ),
+    _Item(
+        "FAK-14",
+        "First aid kit, workplace",
+        "First aid kit, workplace, wall-mountable metal case, contents for up to 25 persons",
+        65000,
+        150000,
+        Decimal("0.05"),
+    ),
 )
 
 _NOTES = (
@@ -129,16 +244,21 @@ def _draw_line(rng: random.Random, item: _Item, *, half_paisa: bool) -> tuple[in
 
 
 def _one(rng: random.Random, template: str) -> tuple[Invoice, Expected]:
+    # The template only gates behaviour below; it never changes how many random draws a
+    # T1/T2 invoice consumes, so every earlier dataset regenerates byte-identically.
+    if template not in ALL_TEMPLATES:
+        raise ValueError(f"unknown template {template!r}")
     supplier = rng.choice(_SUPPLIERS)
     invoice_date = date(2026, 1, 1) + timedelta(days=rng.randrange(334))  # through 30 Nov
     items = rng.sample(_ITEMS, rng.randint(1, 6))
     # A half-paisa result exists only for some rates (18% and 5% here; never 12%).
     wants_half = rng.random() < 0.5
     half_target = next((i for i, it in enumerate(items) if it.tax_rate in _HALF_RATES), None)
-    # T1 prints per-line tax, so it is always per-line. T2 suppliers sometimes round tax once
-    # per rate on the invoice as a whole, which can differ by a few paise (a rounding warning).
+    # T1/T3 print per-line tax, so they are always per-line. T2/T4 suppliers sometimes round
+    # tax once per rate on the invoice as a whole, which can differ by a few paise (a rounding
+    # warning).
     tax_method: TaxMethod = (
-        "invoice_level" if template == "T2" and rng.random() < 0.5 else ("per_line")
+        "invoice_level" if template in _MAY_ROUND_PER_INVOICE and rng.random() < 0.5 else "per_line"
     )
 
     lines: list[dict[str, object]] = []
@@ -158,12 +278,14 @@ def _one(rng: random.Random, template: str) -> tuple[Invoice, Expected]:
         lines.append(
             {
                 "item_code": item.code,
-                "description": item.description,
+                "description": (
+                    item.long_description if template in _LONG_DESCRIPTIONS else item.description
+                ),
                 "qty": qty,
                 "unit_price": unit_price,
                 "tax_rate": item.tax_rate,
                 "line_net": line_net,
-                "line_tax": line_tax if template == "T1" else None,
+                "line_tax": line_tax if template in _PER_LINE_TAX else None,
             }
         )
 

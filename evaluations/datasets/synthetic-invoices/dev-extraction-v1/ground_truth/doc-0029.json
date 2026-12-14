@@ -1,0 +1,166 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "2002269.21",
+    "tax_method": "invoice_level",
+    "tax_total": "358823.04",
+    "total": "2361092.25",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-01-20",
+    "invoice_number": "KSE/2026/2689",
+    "lines": [
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "1967375.89",
+        "qty": 409,
+        "tax_rate": "0.18",
+        "unit_price": "4810.21"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "9642.36",
+        "qty": 42,
+        "tax_rate": "0.18",
+        "unit_price": "229.58"
+      },
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "15166.38",
+        "qty": 51,
+        "tax_rate": "0.18",
+        "unit_price": "297.38"
+      },
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "1278.00",
+        "qty": 45,
+        "tax_rate": "0.12",
+        "unit_price": "28.40"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "8381.87",
+        "qty": 203,
+        "tax_rate": "0",
+        "unit_price": "41.29"
+      },
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "424.71",
+        "qty": 33,
+        "tax_rate": "0.18",
+        "unit_price": "12.87"
+      }
+    ],
+    "notes": "Thank you for your business.",
+    "po_ref": "PO-1356",
+    "subtotal": "2002269.21",
+    "supplier_name": "Konkan Safety Equipment Co",
+    "supplier_tax_id": "SYN-TX-51983",
+    "tax_total": "358823.04",
+    "total": "2361092.25"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "4,810.21",
+      "text": "4,810.21",
+      "value": "4810.21"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "1,967,375.89",
+      "text": "1,967,375.89",
+      "value": "1967375.89"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "229.58",
+      "text": "229.58",
+      "value": "229.58"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "9,642.36",
+      "text": "9,642.36",
+      "value": "9642.36"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "297.38",
+      "text": "297.38",
+      "value": "297.38"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "15,166.38",
+      "text": "15,166.38",
+      "value": "15166.38"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "28.40",
+      "text": "28.40",
+      "value": "28.40"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "1,278.00",
+      "text": "1,278.00",
+      "value": "1278.00"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "41.29",
+      "text": "41.29",
+      "value": "41.29"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "8,381.87",
+      "text": "8,381.87",
+      "value": "8381.87"
+    },
+    {
+      "field": "lines[5].unit_price",
+      "number": "12.87",
+      "text": "12.87",
+      "value": "12.87"
+    },
+    {
+      "field": "lines[5].line_net",
+      "number": "424.71",
+      "text": "424.71",
+      "value": "424.71"
+    },
+    {
+      "field": "subtotal",
+      "number": "2,002,269.21",
+      "text": "Rs. 2,002,269.21",
+      "value": "2002269.21"
+    },
+    {
+      "field": "tax_total",
+      "number": "358,823.04",
+      "text": "Rs. 358,823.04",
+      "value": "358823.04"
+    },
+    {
+      "field": "total",
+      "number": "2,361,092.25",
+      "text": "Rs. 2,361,092.25",
+      "value": "2361092.25"
+    }
+  ],
+  "quality": "digital",
+  "template": "T2"
+}

@@ -46,9 +46,34 @@ def format_date_dmy(value: date) -> str:
     return value.strftime("%d-%m-%Y")
 
 
+def format_date_slash(value: date) -> str:
+    return value.strftime("%d/%m/%Y")
+
+
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def format_date_long(value: date) -> str:
     # Not strftime("%b"): that depends on the process locale, which would break reproducibility.
     return f"{value.day:02d} {_MONTHS[value.month - 1]} {value.year}"
+
+
+_FULL_MONTHS = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
+
+
+def format_date_month_first(value: date) -> str:
+    """ "March 9, 2026": month first, full month name, no leading zero (locale-independent)."""
+    return f"{_FULL_MONTHS[value.month - 1]} {value.day}, {value.year}"

@@ -1,0 +1,108 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "1809994.54",
+    "tax_method": "per_line",
+    "tax_total": "324468.05",
+    "total": "2134462.59",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-04-06",
+    "invoice_number": "KSE/2026/4215",
+    "lines": [
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "109639.75",
+        "qty": 275,
+        "tax_rate": "0.18",
+        "unit_price": "398.69"
+      },
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "1690116.54",
+        "qty": 469,
+        "tax_rate": "0.18",
+        "unit_price": "3603.66"
+      },
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "10238.25",
+        "qty": 255,
+        "tax_rate": "0.05",
+        "unit_price": "40.15"
+      }
+    ],
+    "notes": "Payment due within 30 days of the invoice date.",
+    "po_ref": "PO-1947",
+    "subtotal": "1809994.54",
+    "supplier_name": "Konkan Safety Equipment Co",
+    "supplier_tax_id": "SYN-TX-51983",
+    "tax_total": "324468.05",
+    "total": "2134462.59"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "398.69",
+      "text": "398.69",
+      "value": "398.69"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "109,639.75",
+      "text": "109,639.75",
+      "value": "109639.75"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "3,603.66",
+      "text": "3,603.66",
+      "value": "3603.66"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "1,690,116.54",
+      "text": "1,690,116.54",
+      "value": "1690116.54"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "40.15",
+      "text": "40.15",
+      "value": "40.15"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "10,238.25",
+      "text": "10,238.25",
+      "value": "10238.25"
+    },
+    {
+      "field": "subtotal",
+      "number": "1,809,994.54",
+      "text": "Rs. 1,809,994.54",
+      "value": "1809994.54"
+    },
+    {
+      "field": "tax_total",
+      "number": "324,468.05",
+      "text": "Rs. 324,468.05",
+      "value": "324468.05"
+    },
+    {
+      "field": "total",
+      "number": "2,134,462.59",
+      "text": "Rs. 2,134,462.59",
+      "value": "2134462.59"
+    }
+  ],
+  "quality": "digital",
+  "template": "T2"
+}

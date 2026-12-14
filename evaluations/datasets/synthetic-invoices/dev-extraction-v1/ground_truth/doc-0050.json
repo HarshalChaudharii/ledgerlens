@@ -1,0 +1,145 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "809607.82",
+    "tax_method": "invoice_level",
+    "tax_total": "141585.79",
+    "total": "951193.61",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-02-26",
+    "invoice_number": "NEC/2026/4724",
+    "lines": [
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "69060.40",
+        "qty": 328,
+        "tax_rate": "0.12",
+        "unit_price": "210.55"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "115016.16",
+        "qty": 336,
+        "tax_rate": "0.18",
+        "unit_price": "342.31"
+      },
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "483721.32",
+        "qty": 373,
+        "tax_rate": "0.18",
+        "unit_price": "1296.84"
+      },
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "119165.94",
+        "qty": 366,
+        "tax_rate": "0.18",
+        "unit_price": "325.59"
+      },
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "22644.00",
+        "qty": 300,
+        "tax_rate": "0.18",
+        "unit_price": "75.48"
+      }
+    ],
+    "po_ref": "PO-1964",
+    "subtotal": "809607.82",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "141585.79",
+    "total": "951193.61"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "210.55",
+      "text": "210.55",
+      "value": "210.55"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "69,060.40",
+      "text": "69,060.40",
+      "value": "69060.40"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "342.31",
+      "text": "342.31",
+      "value": "342.31"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "115,016.16",
+      "text": "115,016.16",
+      "value": "115016.16"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "1,296.84",
+      "text": "1,296.84",
+      "value": "1296.84"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "483,721.32",
+      "text": "483,721.32",
+      "value": "483721.32"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "325.59",
+      "text": "325.59",
+      "value": "325.59"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "119,165.94",
+      "text": "119,165.94",
+      "value": "119165.94"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "75.48",
+      "text": "75.48",
+      "value": "75.48"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "22,644.00",
+      "text": "22,644.00",
+      "value": "22644.00"
+    },
+    {
+      "field": "subtotal",
+      "number": "809,607.82",
+      "text": "Rs. 809,607.82",
+      "value": "809607.82"
+    },
+    {
+      "field": "tax_total",
+      "number": "141,585.79",
+      "text": "Rs. 141,585.79",
+      "value": "141585.79"
+    },
+    {
+      "field": "total",
+      "number": "951,193.61",
+      "text": "Rs. 951,193.61",
+      "value": "951193.61"
+    }
+  ],
+  "quality": "digital",
+  "template": "T2"
+}

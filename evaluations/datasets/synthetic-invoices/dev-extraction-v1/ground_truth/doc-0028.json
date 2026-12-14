@@ -1,0 +1,181 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "1467050.60",
+    "tax_method": "per_line",
+    "tax_total": "191402.17",
+    "total": "1658452.77",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-04-14",
+    "invoice_number": "NEC/2026/0234",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "134772.00",
+        "line_tax": "24258.96",
+        "qty": 440,
+        "tax_rate": "0.18",
+        "unit_price": "306.30"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "176700.47",
+        "line_tax": "8835.02",
+        "qty": 173,
+        "tax_rate": "0.05",
+        "unit_price": "1021.39"
+      },
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "828264.65",
+        "line_tax": "99391.76",
+        "qty": 493,
+        "tax_rate": "0.12",
+        "unit_price": "1680.05"
+      },
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "151376.67",
+        "line_tax": "27247.80",
+        "qty": 153,
+        "tax_rate": "0.18",
+        "unit_price": "989.39"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "175936.81",
+        "line_tax": "31668.63",
+        "qty": 427,
+        "tax_rate": "0.18",
+        "unit_price": "412.03"
+      }
+    ],
+    "notes": "Thank you for your business.",
+    "po_ref": "PO-1022",
+    "subtotal": "1467050.60",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "191402.17",
+    "total": "1658452.77"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "306.30",
+      "text": "306.30",
+      "value": "306.30"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "1,34,772.00",
+      "text": "1,34,772.00",
+      "value": "134772.00"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "24,258.96",
+      "text": "24,258.96",
+      "value": "24258.96"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1,021.39",
+      "text": "1,021.39",
+      "value": "1021.39"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "1,76,700.47",
+      "text": "1,76,700.47",
+      "value": "176700.47"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "8,835.02",
+      "text": "8,835.02",
+      "value": "8835.02"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "1,680.05",
+      "text": "1,680.05",
+      "value": "1680.05"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "8,28,264.65",
+      "text": "8,28,264.65",
+      "value": "828264.65"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "99,391.76",
+      "text": "99,391.76",
+      "value": "99391.76"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "989.39",
+      "text": "989.39",
+      "value": "989.39"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "1,51,376.67",
+      "text": "1,51,376.67",
+      "value": "151376.67"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "27,247.80",
+      "text": "27,247.80",
+      "value": "27247.80"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "412.03",
+      "text": "412.03",
+      "value": "412.03"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "1,75,936.81",
+      "text": "1,75,936.81",
+      "value": "175936.81"
+    },
+    {
+      "field": "lines[4].line_tax",
+      "number": "31,668.63",
+      "text": "31,668.63",
+      "value": "31668.63"
+    },
+    {
+      "field": "subtotal",
+      "number": "14,67,050.60",
+      "text": "14,67,050.60",
+      "value": "1467050.60"
+    },
+    {
+      "field": "tax_total",
+      "number": "1,91,402.17",
+      "text": "1,91,402.17",
+      "value": "191402.17"
+    },
+    {
+      "field": "total",
+      "number": "16,58,452.77",
+      "text": "16,58,452.77",
+      "value": "1658452.77"
+    }
+  ],
+  "quality": "degraded_scan",
+  "template": "T1"
+}

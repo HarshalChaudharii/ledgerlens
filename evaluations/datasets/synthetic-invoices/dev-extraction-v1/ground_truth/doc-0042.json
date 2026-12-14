@@ -1,0 +1,154 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "172673.97",
+    "tax_method": "per_line",
+    "tax_total": "29644.11",
+    "total": "202318.08",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-03-04",
+    "invoice_number": "AIS/2026/1318",
+    "lines": [
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "4116.42",
+        "line_tax": "740.96",
+        "qty": 231,
+        "tax_rate": "0.18",
+        "unit_price": "17.82"
+      },
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "23953.65",
+        "line_tax": "2874.44",
+        "qty": 147,
+        "tax_rate": "0.12",
+        "unit_price": "162.95"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "131408.76",
+        "line_tax": "23653.58",
+        "qty": 438,
+        "tax_rate": "0.18",
+        "unit_price": "300.02"
+      },
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "13195.14",
+        "line_tax": "2375.13",
+        "qty": 178,
+        "tax_rate": "0.18",
+        "unit_price": "74.13"
+      }
+    ],
+    "notes": "Goods delivered to the Pune warehouse.",
+    "po_ref": "PO-1943",
+    "subtotal": "172673.97",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "29644.11",
+    "total": "202318.08"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "17.82",
+      "text": "17.82",
+      "value": "17.82"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "4,116.42",
+      "text": "4,116.42",
+      "value": "4116.42"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "740.96",
+      "text": "740.96",
+      "value": "740.96"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "162.95",
+      "text": "162.95",
+      "value": "162.95"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "23,953.65",
+      "text": "23,953.65",
+      "value": "23953.65"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "2,874.44",
+      "text": "2,874.44",
+      "value": "2874.44"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "300.02",
+      "text": "300.02",
+      "value": "300.02"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "131,408.76",
+      "text": "131,408.76",
+      "value": "131408.76"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "23,653.58",
+      "text": "23,653.58",
+      "value": "23653.58"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "74.13",
+      "text": "74.13",
+      "value": "74.13"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "13,195.14",
+      "text": "13,195.14",
+      "value": "13195.14"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "2,375.13",
+      "text": "2,375.13",
+      "value": "2375.13"
+    },
+    {
+      "field": "subtotal",
+      "number": "172,673.97",
+      "text": "INR 172,673.97",
+      "value": "172673.97"
+    },
+    {
+      "field": "tax_total",
+      "number": "29,644.11",
+      "text": "INR 29,644.11",
+      "value": "29644.11"
+    },
+    {
+      "field": "total",
+      "number": "202,318.08",
+      "text": "INR 202,318.08",
+      "value": "202318.08"
+    }
+  ],
+  "quality": "digital",
+  "template": "T3"
+}

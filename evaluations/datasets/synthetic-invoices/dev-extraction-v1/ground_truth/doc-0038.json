@@ -1,0 +1,99 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "141365.89",
+    "tax_method": "per_line",
+    "tax_total": "24441.39",
+    "total": "165807.28",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-01-12",
+    "invoice_number": "KSE/2026/6319",
+    "lines": [
+      {
+        "description": "A4 copier paper, 75 gsm (ream)",
+        "item_code": "PPR-06",
+        "line_net": "16741.09",
+        "line_tax": "2008.93",
+        "qty": 73,
+        "tax_rate": "0.12",
+        "unit_price": "229.33"
+      },
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "124624.80",
+        "line_tax": "22432.46",
+        "qty": 57,
+        "tax_rate": "0.18",
+        "unit_price": "2186.40"
+      }
+    ],
+    "notes": "Payment due within 30 days of the invoice date.",
+    "po_ref": "PO-1634",
+    "subtotal": "141365.89",
+    "supplier_name": "Konkan Safety Equipment Co",
+    "tax_total": "24441.39",
+    "total": "165807.28"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "229.33",
+      "text": "229.33",
+      "value": "229.33"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "16,741.09",
+      "text": "16,741.09",
+      "value": "16741.09"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "2,008.93",
+      "text": "2,008.93",
+      "value": "2008.93"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "2,186.40",
+      "text": "2,186.40",
+      "value": "2186.40"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "1,24,624.80",
+      "text": "1,24,624.80",
+      "value": "124624.80"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "22,432.46",
+      "text": "22,432.46",
+      "value": "22432.46"
+    },
+    {
+      "field": "subtotal",
+      "number": "1,41,365.89",
+      "text": "1,41,365.89",
+      "value": "141365.89"
+    },
+    {
+      "field": "tax_total",
+      "number": "24,441.39",
+      "text": "24,441.39",
+      "value": "24441.39"
+    },
+    {
+      "field": "total",
+      "number": "1,65,807.28",
+      "text": "1,65,807.28",
+      "value": "165807.28"
+    }
+  ],
+  "quality": "digital",
+  "template": "T1"
+}

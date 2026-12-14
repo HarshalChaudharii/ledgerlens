@@ -1,0 +1,102 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "47225.70",
+    "tax_method": "per_line",
+    "tax_total": "8500.63",
+    "total": "55726.33",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-01-29",
+    "invoice_number": "DOS/2026/1906",
+    "lines": [
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "4683.75",
+        "line_tax": "843.08",
+        "qty": 75,
+        "tax_rate": "0.18",
+        "unit_price": "62.45"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "42541.95",
+        "line_tax": "7657.55",
+        "qty": 209,
+        "tax_rate": "0.18",
+        "unit_price": "203.55"
+      }
+    ],
+    "po_ref": "PO-1087",
+    "service_period": "March 2026",
+    "subtotal": "47225.70",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "8500.63",
+    "total": "55726.33"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "62.45",
+      "text": "62.45",
+      "value": "62.45"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "4,683.75",
+      "text": "4,683.75",
+      "value": "4683.75"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "843.08",
+      "text": "843.08",
+      "value": "843.08"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "203.55",
+      "text": "203.55",
+      "value": "203.55"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "42,541.95",
+      "text": "42,541.95",
+      "value": "42541.95"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "7,657.55",
+      "text": "7,657.55",
+      "value": "7657.55"
+    },
+    {
+      "field": "subtotal",
+      "number": "47,225.70",
+      "text": "47,225.70",
+      "value": "47225.70"
+    },
+    {
+      "field": "tax_total",
+      "number": "8,500.63",
+      "text": "8,500.63",
+      "value": "8500.63"
+    },
+    {
+      "field": "total",
+      "number": "55,726.33",
+      "text": "55,726.33",
+      "value": "55726.33"
+    }
+  ],
+  "quality": "digital",
+  "template": "T1"
+}

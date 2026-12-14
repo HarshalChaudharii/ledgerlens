@@ -1,0 +1,165 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "256499.86",
+    "tax_method": "invoice_level",
+    "tax_total": "33746.26",
+    "total": "290246.12",
+    "validation_outcome": "rounding_warning"
+  },
+  "invoice": {
+    "invoice_date": "2026-06-20",
+    "invoice_number": "DOS/2026/5672",
+    "lines": [
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "149749.60",
+        "qty": 385,
+        "tax_rate": "0.18",
+        "unit_price": "388.96"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "60165.72",
+        "qty": 58,
+        "tax_rate": "0.05",
+        "unit_price": "1037.34"
+      },
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "9168.38",
+        "qty": 179,
+        "tax_rate": "0.18",
+        "unit_price": "51.22"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "8308.30",
+        "qty": 130,
+        "tax_rate": "0",
+        "unit_price": "63.91"
+      },
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "5210.26",
+        "qty": 242,
+        "tax_rate": "0.18",
+        "unit_price": "21.53"
+      },
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "23897.60",
+        "qty": 320,
+        "tax_rate": "0.05",
+        "unit_price": "74.68"
+      }
+    ],
+    "po_ref": "PO-1887",
+    "subtotal": "256499.86",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "33746.25",
+    "total": "290246.11"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "388.96",
+      "text": "388.96",
+      "value": "388.96"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "149,749.60",
+      "text": "149,749.60",
+      "value": "149749.60"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1,037.34",
+      "text": "1,037.34",
+      "value": "1037.34"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "60,165.72",
+      "text": "60,165.72",
+      "value": "60165.72"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "51.22",
+      "text": "51.22",
+      "value": "51.22"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "9,168.38",
+      "text": "9,168.38",
+      "value": "9168.38"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "63.91",
+      "text": "63.91",
+      "value": "63.91"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "8,308.30",
+      "text": "8,308.30",
+      "value": "8308.30"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "21.53",
+      "text": "21.53",
+      "value": "21.53"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "5,210.26",
+      "text": "5,210.26",
+      "value": "5210.26"
+    },
+    {
+      "field": "lines[5].unit_price",
+      "number": "74.68",
+      "text": "74.68",
+      "value": "74.68"
+    },
+    {
+      "field": "lines[5].line_net",
+      "number": "23,897.60",
+      "text": "23,897.60",
+      "value": "23897.60"
+    },
+    {
+      "field": "subtotal",
+      "number": "256,499.86",
+      "text": "Rs. 256,499.86",
+      "value": "256499.86"
+    },
+    {
+      "field": "tax_total",
+      "number": "33,746.25",
+      "text": "Rs. 33,746.25",
+      "value": "33746.25"
+    },
+    {
+      "field": "total",
+      "number": "290,246.11",
+      "text": "Rs. 290,246.11",
+      "value": "290246.11"
+    }
+  ],
+  "quality": "digital",
+  "template": "T2"
+}

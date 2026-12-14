@@ -1,0 +1,67 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "23647.50",
+    "tax_method": "per_line",
+    "tax_total": "1182.38",
+    "total": "24829.88",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-11-11",
+    "invoice_number": "DOS/2026/1571",
+    "lines": [
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "23647.50",
+        "qty": 375,
+        "tax_rate": "0.05",
+        "unit_price": "63.06"
+      }
+    ],
+    "notes": "Thank you for your business.",
+    "po_ref": "PO-1703",
+    "subtotal": "23647.50",
+    "supplier_name": "Deccan Office Solutions",
+    "tax_total": "1182.38",
+    "total": "24829.88"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "63.06",
+      "text": "63.06",
+      "value": "63.06"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "23,647.50",
+      "text": "23,647.50",
+      "value": "23647.50"
+    },
+    {
+      "field": "subtotal",
+      "number": "23,647.50",
+      "text": "Rs. 23,647.50",
+      "value": "23647.50"
+    },
+    {
+      "field": "tax_total",
+      "number": "1,182.38",
+      "text": "Rs. 1,182.38",
+      "value": "1182.38"
+    },
+    {
+      "field": "total",
+      "number": "24,829.88",
+      "text": "Rs. 24,829.88",
+      "value": "24829.88"
+    }
+  ],
+  "quality": "degraded_scan",
+  "template": "T2"
+}

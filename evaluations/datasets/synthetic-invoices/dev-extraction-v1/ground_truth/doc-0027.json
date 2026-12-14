@@ -1,0 +1,84 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "668982.32",
+    "tax_method": "per_line",
+    "tax_total": "119406.00",
+    "total": "788388.32",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-06-12",
+    "invoice_number": "NEC/2026/6794",
+    "lines": [
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "663366.64",
+        "qty": 454,
+        "tax_rate": "0.18",
+        "unit_price": "1461.16"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "5615.68",
+        "qty": 112,
+        "tax_rate": "0",
+        "unit_price": "50.14"
+      }
+    ],
+    "po_ref": "PO-1945",
+    "subtotal": "668982.32",
+    "supplier_name": "Narmada Electricals and Controls",
+    "tax_total": "119406.00",
+    "total": "788388.32"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "1,461.16",
+      "text": "1,461.16",
+      "value": "1461.16"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "663,366.64",
+      "text": "663,366.64",
+      "value": "663366.64"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "50.14",
+      "text": "50.14",
+      "value": "50.14"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "5,615.68",
+      "text": "5,615.68",
+      "value": "5615.68"
+    },
+    {
+      "field": "subtotal",
+      "number": "668,982.32",
+      "text": "Rs. 668,982.32",
+      "value": "668982.32"
+    },
+    {
+      "field": "tax_total",
+      "number": "119,406.00",
+      "text": "Rs. 119,406.00",
+      "value": "119406.00"
+    },
+    {
+      "field": "total",
+      "number": "788,388.32",
+      "text": "Rs. 788,388.32",
+      "value": "788388.32"
+    }
+  ],
+  "quality": "digital",
+  "template": "T2"
+}

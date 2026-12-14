@@ -1,0 +1,69 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "146249.25",
+    "tax_method": "per_line",
+    "tax_total": "26324.87",
+    "total": "172574.12",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-04-10",
+    "invoice_number": "KSE/2026/8111",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "146249.25",
+        "qty": 445,
+        "tax_rate": "0.18",
+        "unit_price": "328.65"
+      }
+    ],
+    "notes": "Thank you for your business.",
+    "po_ref": "PO-1562",
+    "service_period": "January 2026",
+    "subtotal": "146249.25",
+    "supplier_name": "Konkan Safety Equipment Co",
+    "supplier_tax_id": "SYN-TX-51983",
+    "tax_total": "26324.87",
+    "total": "172574.12"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "328.65",
+      "text": "328.65",
+      "value": "328.65"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "1,46,249.25",
+      "text": "1,46,249.25",
+      "value": "146249.25"
+    },
+    {
+      "field": "subtotal",
+      "number": "1,46,249.25",
+      "text": "Rs. 1,46,249.25",
+      "value": "146249.25"
+    },
+    {
+      "field": "tax_total",
+      "number": "26,324.87",
+      "text": "Rs. 26,324.87",
+      "value": "26324.87"
+    },
+    {
+      "field": "total",
+      "number": "1,72,574.12",
+      "text": "Rs. 1,72,574.12",
+      "value": "172574.12"
+    }
+  ],
+  "quality": "degraded_scan",
+  "template": "T2"
+}

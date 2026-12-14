@@ -1,0 +1,156 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [
+      1
+    ],
+    "subtotal": "610826.55",
+    "tax_method": "per_line",
+    "tax_total": "107675.05",
+    "total": "718501.60",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-11-28",
+    "invoice_number": "AIS/2026/8575",
+    "lines": [
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "29220.98",
+        "line_tax": "3506.52",
+        "qty": 166,
+        "tax_rate": "0.12",
+        "unit_price": "176.03"
+      },
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "500542.25",
+        "line_tax": "90097.61",
+        "qty": 233,
+        "tax_rate": "0.18",
+        "unit_price": "2148.25"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "72388.68",
+        "line_tax": "13029.96",
+        "qty": 364,
+        "tax_rate": "0.18",
+        "unit_price": "198.87"
+      },
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "8674.64",
+        "line_tax": "1040.96",
+        "qty": 104,
+        "tax_rate": "0.12",
+        "unit_price": "83.41"
+      }
+    ],
+    "po_ref": "PO-1478",
+    "service_period": "Q1 2026",
+    "subtotal": "610826.55",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "107675.05",
+    "total": "718501.60"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "176.03",
+      "text": "176.03",
+      "value": "176.03"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "29,220.98",
+      "text": "29,220.98",
+      "value": "29220.98"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "3,506.52",
+      "text": "3,506.52",
+      "value": "3506.52"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "2,148.25",
+      "text": "2,148.25",
+      "value": "2148.25"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "500,542.25",
+      "text": "500,542.25",
+      "value": "500542.25"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "90,097.61",
+      "text": "90,097.61",
+      "value": "90097.61"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "198.87",
+      "text": "198.87",
+      "value": "198.87"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "72,388.68",
+      "text": "72,388.68",
+      "value": "72388.68"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "13,029.96",
+      "text": "13,029.96",
+      "value": "13029.96"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "83.41",
+      "text": "83.41",
+      "value": "83.41"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "8,674.64",
+      "text": "8,674.64",
+      "value": "8674.64"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "1,040.96",
+      "text": "1,040.96",
+      "value": "1040.96"
+    },
+    {
+      "field": "subtotal",
+      "number": "610,826.55",
+      "text": "INR 610,826.55",
+      "value": "610826.55"
+    },
+    {
+      "field": "tax_total",
+      "number": "107,675.05",
+      "text": "INR 107,675.05",
+      "value": "107675.05"
+    },
+    {
+      "field": "total",
+      "number": "718,501.60",
+      "text": "INR 718,501.60",
+      "value": "718501.60"
+    }
+  ],
+  "quality": "digital",
+  "template": "T3"
+}

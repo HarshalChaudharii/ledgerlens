@@ -1,0 +1,100 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "616341.70",
+    "tax_method": "per_line",
+    "tax_total": "110941.51",
+    "total": "727283.21",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-01-10",
+    "invoice_number": "NEC/2026/4193",
+    "lines": [
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "519836.20",
+        "line_tax": "93570.52",
+        "qty": 247,
+        "tax_rate": "0.18",
+        "unit_price": "2104.60"
+      },
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "96505.50",
+        "line_tax": "17370.99",
+        "qty": 273,
+        "tax_rate": "0.18",
+        "unit_price": "353.50"
+      }
+    ],
+    "notes": "Please quote the invoice number with your payment.",
+    "po_ref": "PO-1109",
+    "subtotal": "616341.70",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "110941.51",
+    "total": "727283.21"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "2,104.60",
+      "text": "2,104.60",
+      "value": "2104.60"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "519,836.20",
+      "text": "519,836.20",
+      "value": "519836.20"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "93,570.52",
+      "text": "93,570.52",
+      "value": "93570.52"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "353.50",
+      "text": "353.50",
+      "value": "353.50"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "96,505.50",
+      "text": "96,505.50",
+      "value": "96505.50"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "17,370.99",
+      "text": "17,370.99",
+      "value": "17370.99"
+    },
+    {
+      "field": "subtotal",
+      "number": "616,341.70",
+      "text": "INR 616,341.70",
+      "value": "616341.70"
+    },
+    {
+      "field": "tax_total",
+      "number": "110,941.51",
+      "text": "INR 110,941.51",
+      "value": "110941.51"
+    },
+    {
+      "field": "total",
+      "number": "727,283.21",
+      "text": "INR 727,283.21",
+      "value": "727283.21"
+    }
+  ],
+  "quality": "digital",
+  "template": "T3"
+}

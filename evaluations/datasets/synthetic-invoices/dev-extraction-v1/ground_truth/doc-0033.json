@@ -1,0 +1,128 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "308801.91",
+    "tax_method": "per_line",
+    "tax_total": "55584.35",
+    "total": "364386.26",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-10-19",
+    "invoice_number": "NEC/2026/5872",
+    "lines": [
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "77915.25",
+        "line_tax": "14024.75",
+        "qty": 225,
+        "tax_rate": "0.18",
+        "unit_price": "346.29"
+      },
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "24068.44",
+        "line_tax": "4332.32",
+        "qty": 418,
+        "tax_rate": "0.18",
+        "unit_price": "57.58"
+      },
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "206818.22",
+        "line_tax": "37227.28",
+        "qty": 98,
+        "tax_rate": "0.18",
+        "unit_price": "2110.39"
+      }
+    ],
+    "po_ref": "PO-1708",
+    "subtotal": "308801.91",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "55584.35",
+    "total": "364386.26"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "346.29",
+      "text": "346.29",
+      "value": "346.29"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "77,915.25",
+      "text": "77,915.25",
+      "value": "77915.25"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "14,024.75",
+      "text": "14,024.75",
+      "value": "14024.75"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "57.58",
+      "text": "57.58",
+      "value": "57.58"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "24,068.44",
+      "text": "24,068.44",
+      "value": "24068.44"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "4,332.32",
+      "text": "4,332.32",
+      "value": "4332.32"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "2,110.39",
+      "text": "2,110.39",
+      "value": "2110.39"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "2,06,818.22",
+      "text": "2,06,818.22",
+      "value": "206818.22"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "37,227.28",
+      "text": "37,227.28",
+      "value": "37227.28"
+    },
+    {
+      "field": "subtotal",
+      "number": "3,08,801.91",
+      "text": "3,08,801.91",
+      "value": "308801.91"
+    },
+    {
+      "field": "tax_total",
+      "number": "55,584.35",
+      "text": "55,584.35",
+      "value": "55584.35"
+    },
+    {
+      "field": "total",
+      "number": "3,64,386.26",
+      "text": "3,64,386.26",
+      "value": "364386.26"
+    }
+  ],
+  "quality": "digital",
+  "template": "T1"
+}

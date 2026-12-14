@@ -1,0 +1,73 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "731823.99",
+    "tax_method": "per_line",
+    "tax_total": "36591.20",
+    "total": "768415.19",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-05-12",
+    "invoice_number": "DOS/2026/7080",
+    "lines": [
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "731823.99",
+        "line_tax": "36591.20",
+        "qty": 493,
+        "tax_rate": "0.05",
+        "unit_price": "1484.43"
+      }
+    ],
+    "notes": "Goods delivered to the Pune warehouse.",
+    "po_ref": "PO-1478",
+    "subtotal": "731823.99",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "36591.20",
+    "total": "768415.19"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "1,484.43",
+      "text": "1,484.43",
+      "value": "1484.43"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "7,31,823.99",
+      "text": "7,31,823.99",
+      "value": "731823.99"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "36,591.20",
+      "text": "36,591.20",
+      "value": "36591.20"
+    },
+    {
+      "field": "subtotal",
+      "number": "7,31,823.99",
+      "text": "INR 7,31,823.99",
+      "value": "731823.99"
+    },
+    {
+      "field": "tax_total",
+      "number": "36,591.20",
+      "text": "INR 36,591.20",
+      "value": "36591.20"
+    },
+    {
+      "field": "total",
+      "number": "7,68,415.19",
+      "text": "INR 7,68,415.19",
+      "value": "768415.19"
+    }
+  ],
+  "quality": "clean_scan",
+  "template": "T3"
+}
