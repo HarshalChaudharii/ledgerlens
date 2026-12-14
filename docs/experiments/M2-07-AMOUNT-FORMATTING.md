@@ -305,3 +305,20 @@ The series exits with 0 when the phase finished, 3 when it stopped early, 6 when
   - The runner refuses a `plan.json` that differs from the config's plan. So the plan the pilot executed was kept as `plan-pilot.json`, and the series directory now holds the new plan.
   - The pilot's manifests record the hash of `plan-pilot.json`.
 - **Interpretation risk:** the decision was made after seeing the pilot results. It adds data and leaves every criterion unchanged, so it cannot make a hypothesis easier to support. It is recorded here anyway, as every deviation should be.
+
+**2. An interrupted run is replaced (2026-12-14, user decision).**
+- **What happened:** the Phase 3 process was killed when the agent session ended, at 15:17 UTC, during run 34 of 36 (`mini-r3-b1`, Mini B1 round 3).
+  - 5 of its calls had completed and are settled in the ledger. Their responses were lost, because predictions are written when a run finishes.
+  - A 6th call (doc-0004) was in flight. It stays charged at its estimate ($0.024752, unconfirmed), because whether it was billed is unknown.
+  - Runs 35 and 36 had not started.
+- **What changed:**
+  - `replacements = ["mini-r3-b1"]` in the series config appends one run, `mini-r3-b1-rerun`, with the same condition, round and invoice order.
+  - The runner accepts a plan that grows only by such runs, and it keeps the previous plan as `plan-<sha>.json`.
+  - It refuses to replace a run that was not interrupted (started and never ended).
+  - The original's call ids stay spent, so nothing is called twice under the same id.
+- **Why this is a deviation:** the design says a started run is never retried. This re-runs a condition that has no usable results, so that every condition has three rounds. The interrupted run contributes no measurements, and it is reported in `runs_interrupted_and_replaced`.
+- **Provenance note:** all 21 Phase 3 runs before the interruption record `git_dirty: true` at commit `242a4f1`.
+  - The cause: while they ran, I edited `amount_analysis.py` and its tests, which were committed later as `3235e33`. The manifest reads the git state when each run finishes.
+  - Why the executed code is still `242a4f1`: the series process never imports `amount_analysis`, and it had loaded its modules before the first edit.
+  - The remaining runs start from a clean, committed tree.
+- **Lesson recorded:** a crash loses a running run's completed responses, because predictions are written only when the run ends. This is a known harness limitation; it is not changed during the experiment.

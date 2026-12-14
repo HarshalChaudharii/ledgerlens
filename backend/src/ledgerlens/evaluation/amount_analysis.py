@@ -776,6 +776,9 @@ def _condition(run: RunData) -> str:
 def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
     variants, amounts = load_gold(dataset_root)
     loaded, not_started, refused = load_runs(series_dir)
+    plan_rows = json.loads((series_dir / "plan.json").read_text(encoding="utf-8"))
+    replaced = sorted(r["replaces"] for r in plan_rows if r.get("replaces"))
+    not_started = [r for r in not_started if r not in replaced]
     runs = [r for r in loaded if r.manifest["status"] == "completed"]
     incomplete = [
         {
@@ -875,6 +878,7 @@ def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
         "runs_analysed": len(runs),
         "runs_incomplete": incomplete,  # excluded from every performance figure
         "runs_not_run": not_started,
+        "runs_interrupted_and_replaced": replaced,  # no results; see "<id>-rerun"
         "runs": run_rows,
         "monetary_accuracy": {
             _key(k): tally(v)
@@ -1037,6 +1041,8 @@ def to_markdown(result: dict[str, Any]) -> str:
         f"invoices, {result['dataset']['printed_money_values']} printed money values per run.",
         f"- Runs analysed: {result['runs_analysed']}; planned but not run: "
         f"{', '.join(result['runs_not_run']) or 'none'}.",
+        "- Interrupted mid-run and replaced by `<id>-rerun`: "
+        f"{', '.join(result['runs_interrupted_and_replaced']) or 'none'}.",
         "- Incomplete runs (stopped early; excluded from every performance figure): "
         + (
             "; ".join(

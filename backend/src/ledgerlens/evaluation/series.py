@@ -10,6 +10,12 @@ conditions of a model. The ``pilot`` phase is round 1 of every model, shuffled t
 own random stream derived from ``order_seed`` and a fixed label, so the plan never depends on
 what ran before. ``plan.json`` is written once; a later invocation must compute the same plan.
 
+**Replacements.** A run whose process died mid-run (started, never ended) cannot be resumed: its
+call ids are spent. The config may list it under ``replacements``; the plan then appends one run,
+``<run_id>-rerun``, with the same condition, round and invoice order. The plan may grow only by
+such appended runs: the old ``plan.json`` is kept as ``plan-<sha>.json``. A replacement is refused
+unless the original really was interrupted.
+
 **Execution** (``--allow-live``) runs one phase. Each run goes through the normal harness (its
 own cap, leakage checks, outputs) with every paid call reserved and settled in the series
 ledger (``series_budget``). ``runs.jsonl`` records each run's start and end. Before any call, the
@@ -106,6 +112,7 @@ class SeriesConfig(BaseModel):
     reasoning_effort: Literal["none", "minimal", "low", "medium", "high"]
     detail: Detail
     models: tuple[SeriesModel, ...] = Field(min_length=1)
+    replacements: tuple[str, ...] = ()  # interrupted run ids to run again as "<id>-rerun"
 
     @field_validator("series_limit_usd")
     @classmethod
@@ -148,6 +155,7 @@ class PlannedRun:
     prompt_version: str
     run_cap_usd: str
     document_order: tuple[str, ...]
+    replaces: str | None = None  # the interrupted run this one replaces
 
 
 def _rng(seed: int, label: str) -> random.Random:
@@ -187,16 +195,29 @@ def plan(config: SeriesConfig, ids: list[str]) -> tuple[PlannedRun, ...]:
         runs = [run for m in config.models if m.repeats >= round_ for run in runs_for(m, round_)]
         _rng(config.order_seed, f"rounds/{round_}").shuffle(runs)
         ordered += runs
+    for original in config.replacements:
+        match = [run for run in ordered if run["run_id"] == original]
+        if not match:
+            raise ValueError(f"replacement {original!r} is not a planned run")
+        ordered.append({**match[0], "run_id": f"{original}-rerun", "replaces": original})
     result = []
     for position, run in enumerate(ordered, start=1):
         order = list(ids)
-        _rng(config.order_seed, f"documents/{run['run_id']}").shuffle(order)
+        # A replacement keeps its original's invoice order.
+        label = run.get("replaces") or run["run_id"]
+        _rng(config.order_seed, f"documents/{label}").shuffle(order)
         result.append(PlannedRun(position=position, document_order=tuple(order), **run))
     return tuple(result)
 
 
 def plan_json(planned: tuple[PlannedRun, ...]) -> bytes:
-    rows = [{**asdict(p), "document_order": list(p.document_order)} for p in planned]
+    rows = [
+        {
+            **{k: v for k, v in asdict(p).items() if k != "replaces" or v is not None},
+            "document_order": list(p.document_order),
+        }
+        for p in planned
+    ]
     return (json.dumps(rows, indent=2, sort_keys=True) + "\n").encode()
 
 
@@ -375,24 +396,39 @@ def run_phase(
     config = load_series_config(config_path)
     planned = plan(config, base_ids(config, base))
     series_dir = base / config.output_dir
-    series_dir.mkdir(parents=True, exist_ok=True)
-    plan_file = series_dir / "plan.json"
-    if plan_file.exists():
-        if plan_file.read_bytes() != plan_json(planned):
-            raise ValueError(f"{plan_file} differs from the plan this config gives now")
-    else:
-        plan_file.write_bytes(plan_json(planned))
     plan_sha256 = hashlib.sha256(plan_json(planned)).hexdigest()
 
     events_file = series_dir / "runs.jsonl"
     events = _events(events_file)
     started = {e["run_id"] for e in events if e["event"] == "start"}
+    ended = {e["run_id"] for e in events if e["event"] == "end"}
+    for run in planned:
+        interrupted = run.replaces in started and run.replaces not in ended
+        if run.replaces and run.run_id not in started and not interrupted:
+            raise ValueError(
+                f"{run.run_id}: {run.replaces} was not interrupted (started, never ended), "
+                "so it may not be replaced"
+            )
     if phase == "repeats":
         pilot_problems = pilot_issues(series_dir, planned, events)
         if pilot_problems:
             raise PhaseNotReady(
                 "the pilot must have completed successfully: " + "; ".join(pilot_problems)
             )
+
+    plan_file = series_dir / "plan.json"
+    archive: Path | None = None
+    if plan_file.exists():
+        old = plan_file.read_bytes()
+        if old != plan_json(planned):
+            old_rows, new_rows = json.loads(old), json.loads(plan_json(planned))
+            appended = new_rows[len(old_rows) :]
+            if new_rows[: len(old_rows)] != old_rows or not all(
+                r.get("replaces") for r in appended
+            ):
+                raise ValueError(f"{plan_file} differs from the plan this config gives now")
+            # Grown only by replacement runs: the old plan is kept (written below).
+            archive = series_dir / f"plan-{hashlib.sha256(old).hexdigest()[:12]}.json"
 
     # A new ledger only for a series with no execution record at all.
     new_series = not events and not (series_dir / "runs").exists()
@@ -404,6 +440,12 @@ def run_phase(
         raise LedgerError(
             "the ledger does not reconcile with the run records: " + "; ".join(problems)
         )
+    # Every check passed: only now is anything written.
+    series_dir.mkdir(parents=True, exist_ok=True)
+    if archive is not None:
+        archive.write_bytes(plan_file.read_bytes())
+    if archive is not None or not plan_file.exists():
+        plan_file.write_bytes(plan_json(planned))
     client: openai.OpenAI | None = None
     executed, skipped = [], []
     stopped = None

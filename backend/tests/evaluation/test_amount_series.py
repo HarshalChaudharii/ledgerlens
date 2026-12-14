@@ -76,6 +76,11 @@ HEADER = ("invoice_number", "invoice_date", "supplier_name", "supplier_tax_id", 
 OPTIONAL = ("service_period", "notes")
 LINE = ("item_code", "description", "qty", "unit_price", "tax_rate", "line_net", "line_tax")
 
+
+class Killed(BaseException):
+    """Not an Exception: nothing in the harness catches it, as with a killed process."""
+
+
 # (model, pipeline, format, doc_id) -> edit of the perfect response; applied in every round.
 Fault = Callable[[dict[str, Any]], None]
 
@@ -121,9 +126,12 @@ class Endpoint:
         self.faults = faults
         self.requests = 0
         self.usage: dict[str, tuple[int, int]] = {}  # doc_id -> reported usage (default below)
+        self.kill_at: int | None = None  # simulate the process dying during this request
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
         self.requests += 1
+        if self.requests == self.kill_at:
+            raise Killed
         body = json.loads(request.content)
         data_url = body["input"][0]["content"][0]["file_data"]
         document = base64.b64decode(data_url.split(",", 1)[1])
@@ -191,9 +199,10 @@ def test_the_committed_plan_is_deterministic_and_balanced() -> None:
     ids = manifest["base_ids"]
     planned = plan(config, ids)
     assert planned == plan(config, ids)
-    assert len(planned) == 36
-    assert sum(len(p.document_order) for p in planned) == 432
-    assert [p.position for p in planned] == list(range(1, 37))
+    assert len(planned) == 37  # 36 + the replacement of the interrupted mini-r3-b1
+    assert sum(len(p.document_order) for p in planned) == 444
+    assert [p.position for p in planned] == list(range(1, 38))
+    assert [p.run_id for p in planned if p.replaces] == ["mini-r3-b1-rerun"]
     conditions = {f"{p}{i}" for p in "AB" for i in (1, 2, 3)}
     pilot = [p for p in planned if p.phase == "pilot"]
     assert [p.position for p in pilot] == list(range(1, 13))  # the pilot runs first
@@ -233,7 +242,7 @@ def test_dry_run_makes_no_call_and_needs_no_key(capsys: pytest.CaptureFixture[st
     assert main(["--config", str(config), "--phase", "pilot", "--dry-run"]) == 0
     out = capsys.readouterr().out
     assert "phase pilot: 144 calls" in out
-    assert "phase repeats: 288 calls" in out
+    assert "phase repeats: 300 calls" in out
     assert "> run cap!" not in out  # every run's upper bound fits its cap
 
 
@@ -759,3 +768,66 @@ def test_an_intact_ledger_reconciles_and_the_dry_run_reports_it(
     assert "series state: 24 calls" in out
     assert "reconciles with the run records" in out
     assert endpoint.requests == 24
+
+
+# --- replacing a run interrupted mid-run --------------------------------------------------------
+
+
+def _with_replacements(config: Path, run_ids: list[str]) -> None:
+    lines = [x for x in config.read_text("utf-8").splitlines() if not x.startswith("replacements")]
+    text = "\n".join(lines).replace(
+        'detail = "high"', f'detail = "high"\nreplacements = {json.dumps(run_ids)}'
+    )
+    config.write_text(text + "\n", encoding="utf-8")
+
+
+def _interrupted(series: Path) -> str:
+    events = [json.loads(line) for line in (series / "runs.jsonl").read_text("utf-8").splitlines()]
+    ended = {e["run_id"] for e in events if e["event"] == "end"}
+    (run_id,) = [
+        str(e["run_id"]) for e in events if e["event"] == "start" and e["run_id"] not in ended
+    ]
+    return run_id
+
+
+def test_an_interrupted_run_is_replaced_and_completes_the_design(
+    setup: Any, dataset_dir: Path
+) -> None:
+    config, endpoint, factory = _pilot_with_endpoint(setup)
+    series, _ = _paths(config)
+    endpoint.kill_at = endpoint.requests + 4  # the 2nd call of the repeats' 2nd run
+    with pytest.raises(Killed):
+        run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    lost = _interrupted(series)
+    ledger = SeriesLedger.open(series / "ledger.jsonl", Decimal("1.00"))
+    assert ledger.unsettled == (f"{lost}/{ledger.unsettled[0].split('/')[1]}",)
+
+    # Replacing a run that completed is refused before any call.
+    completed = json.loads((series / "runs.jsonl").read_text("utf-8").splitlines()[-3])["run_id"]
+    _with_replacements(config, [completed])
+    before = endpoint.requests
+    with pytest.raises(ValueError, match="was not interrupted"):
+        run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    assert endpoint.requests == before
+
+    old_plan = (series / "plan.json").read_bytes()
+    _with_replacements(config, [lost])
+    result = run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    assert result.stopped is None
+    assert result.executed[-1] == f"{lost}-rerun" and lost in result.skipped
+    assert result.ledger["unsettled_calls"] == [ledger.unsettled[0]]  # still charged
+    archived = series / f"plan-{hashlib.sha256(old_plan).hexdigest()[:12]}.json"
+    assert archived.read_bytes() == old_plan
+    rows = json.loads((series / "plan.json").read_text("utf-8"))
+    rerun = rows[-1]
+    original = next(r for r in rows if r["run_id"] == lost)
+    assert rerun["replaces"] == lost and "replaces" not in original
+    same = ("round", "condition", "model", "prompt_version", "document_order")
+    assert {k: rerun[k] for k in same} == {k: original[k] for k in same}
+
+    analysis = analyse(series, config.parent.parent / "datasets" / "dev")
+    assert analysis["runs_interrupted_and_replaced"] == [lost]
+    assert analysis["runs_not_run"] == []
+    model, _, fmt = (original["model_label"], None, original["amount_format"])
+    key = f"{model}|{original['pipeline']}|{fmt}"
+    assert analysis["consistency"][key]["rounds"] == [1, 2, 3]

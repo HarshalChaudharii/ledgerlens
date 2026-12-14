@@ -14,6 +14,9 @@ output_dir = "../runs/m2-07-amount-format"  # git-ignored; results are copied to
 max_output_tokens = 4000
 reasoning_effort = "none"
 detail = "high"
+# mini-r3-b1 was interrupted mid-run (the session ended); it runs again as mini-r3-b1-rerun with
+# the same condition, round and invoice order (design §14, deviation 2).
+replacements = ["mini-r3-b1"]
 
 [pipelines]
 A = "openai-extract-v1"  # unchanged from the prototype runs (prompt and schema hashes recorded)

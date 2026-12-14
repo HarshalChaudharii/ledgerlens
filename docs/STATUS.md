@@ -19,6 +19,15 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-14 M2 step 7 Phase 3: interruption and replacement (Claude Code)
+
+- **The interruption:** Phase 3 was killed when the agent session ended, at 15:17 UTC, during run 34 of 36 (`mini-r3-b1`).
+  - 33 runs had completed.
+  - The ledger reconciled at 402 calls: $0.489903 confirmed, plus $0.024752 unconfirmed for the call that was in flight.
+- **The decision:** the user chose to complete the design. `mini-r3-b1` runs again as `mini-r3-b1-rerun` (deviation 2, design §14), alongside the 2 runs that never started.
+- **What I added:** `replacements` in the series config, and a guard that allows a replacement only for a run that was interrupted. The guard checks before anything is written, and the replaced plan is archived. There is a regression test with a simulated process kill.
+- **Provenance:** the 21 Phase 3 runs before the interruption record a dirty tree. That was caused by my analysis edits while they ran, and those edits are not code the series imports. Documented in design §14.
+
 ### 2026-12-14 M2 step 7: Luna repeats raised to 3 before Phase 3 (user decision; Claude Code)
 
 - GPT approved Phase 3 as Mini rounds 2–3 only. The user then decided that two more Luna rounds (about $0.04) were worth adding, so H5 can be measured for both models.
