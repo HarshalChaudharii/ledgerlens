@@ -162,7 +162,8 @@ The **unit** is one printed money value of one base invoice, identified by the i
   - *Unsupported* values (a value the document does not print, such as a line tax on T2) are counted separately.
   - Breakdowns, with counts and percentages: by model, pipeline, format, range, field type, template and invoice.
 - **Raw transcription** (B only; A is not penalised for not copying). Each model string is compared with the printed string: `exact`, or `number_exact` (equal once an INR prefix is ignored), `mismatch`, `missing` or `unavailable`.
-- **Normalisation:** rejected values, rejection rate, reasons and affected documents.
+- **Normalisation:** rejected values, rejection rate, reasons and affected documents. These are counted from *every* normalisation record, independent of line alignment, so a rejected amount on an extra or misidentified line still counts. Such a rejection is also listed in `monetary-errors.csv` as `rejected_unaligned`. *(Corrected after the GPT review of `5d4a6f2`.)*
+- **Which runs are measured:** only `completed` runs. A run that stopped early (`aborted_budget`, or refused before any call) is no evidence of model performance. It is excluded from every accuracy, paired, consistency and cost-quality figure, and reported separately with its status, calls, spending and reason. Inside completed runs, provider errors, schema failures and normalisation rejections still count. *(Added after the GPT review.)*
 - **Paired analysis**, on the same field identity in the same model and round:
   - **Categories:** both correct, both wrong, first wrong / second right, first right / second wrong, and missing (either side without a value).
   - **Also reported:** the pp difference (second minus first) and per-invoice counts (second better / first better / equal).
@@ -215,6 +216,7 @@ The repeats phase is 144 calls in total. Within each run the 12 invoices follow 
   - Before every paid call: confirmed + unconfirmed + this call's estimate ≤ $1.00, or the call is not made. The total is rechecked after every response.
   - Calls with uncertain billing count at their estimate, and so does a call interrupted by a crash.
   - A call id can be reserved only once, so a restart never double-counts or repeats a call.
+  - **Fails closed:** an existing ledger that is empty, cut short or lacks its initial series event is refused. A missing ledger is created only for a genuinely new series (no run events and no run directories).
   - **This is a local guard, not a provider-side ceiling:** one call can still cost more than its estimate.
 
 **Stopping conditions.** The series stops at:
@@ -224,7 +226,7 @@ The repeats phase is 144 calls in total. Within each run the 12 invoices follow 
 - a run whose every call failed (for example, a bad key);
 - the series ledger refusing a call.
 
-A run that has started is never started again, so there are no retries. After the pilot, results are reported and the work **stops for review** before the repeats phase is requested.
+A run that has started is never started again, so there are no retries. After the pilot, results are reported and the work **stops for review** before the repeats phase is requested. The repeats phase refuses to start unless every pilot run's manifest says `completed` and at least one of its calls succeeded; an end event alone is not enough.
 
 ## 10. Statistics
 
@@ -250,6 +252,7 @@ A run that has started is never started again, so there are no retries. After th
   - B's effect combines prompt, schema and post-processing (§6).
   - Only two models. Luna gets one repeat, so its consistency is not measured.
   - Model versions behind unpinned aliases can change between runs; the served model is recorded.
+- **Unicode digits differ between the pipelines:** the existing schema's money pattern uses `\d`, which in Python also matches non-ASCII digits (e.g. Devanagari), so Pipeline A's validation would accept them, while B's normaliser rejects them. The dataset prints only ASCII digits. Pipeline A is frozen for this experiment, so this is documented, not changed, and should later be made consistent in both pipelines.
 - **Normaliser:** it is deliberately strict. A model that prints a valid amount in an unlisted form (e.g. `INR.`) is counted as rejected.
 - **Cost:** it uses list prices with cached-input discounts ignored, so recorded costs are conservative.
 

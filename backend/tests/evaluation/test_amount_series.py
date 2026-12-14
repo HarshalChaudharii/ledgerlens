@@ -35,7 +35,7 @@ from ledgerlens.evaluation.series import (
     plan,
     run_phase,
 )
-from ledgerlens.evaluation.series_budget import SeriesLedger
+from ledgerlens.evaluation.series_budget import LedgerError, SeriesLedger
 from ledgerlens.synthetic.amount_variants import VARIANTS, write_variant_datasets
 from tests.evaluation.test_openai_provider import _response
 
@@ -118,6 +118,7 @@ class Endpoint:
         self.truths = _truths(dataset_dir)
         self.faults = faults
         self.requests = 0
+        self.usage: dict[str, tuple[int, int]] = {}  # doc_id -> reported usage (default below)
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
         self.requests += 1
@@ -130,7 +131,8 @@ class Endpoint:
         key = (body["model"], "B" if raw else "A", variant, doc_id)
         if key in self.faults:
             self.faults[key](answer)
-        return httpx2.Response(200, json=_response(text=json.dumps(answer), usage=(1000, 200)))
+        usage = self.usage.get(doc_id, (1000, 200))
+        return httpx2.Response(200, json=_response(text=json.dumps(answer), usage=usage))
 
 
 def _setup(tmp_path: Path, dataset_dir: Path, limit: str = "1.00") -> Path:
@@ -439,3 +441,142 @@ def test_consistency_across_rounds(setup: Any, dataset_dir: Path) -> None:
 )
 def test_pair_categories(first: str, second: str, category: str) -> None:
     assert pair_category(first, second) == category
+
+
+# --- GPT review of 5d4a6f2: regression tests ------------------------------------------------
+
+
+def _paths(config: Path) -> tuple[Path, Path]:
+    return config.parent.parent / "runs" / "series", config.parent.parent / "datasets" / "dev"
+
+
+def test_a_run_that_made_no_call_gets_no_accuracy(setup: Any) -> None:
+    config, endpoint = setup(limit="0.001")
+    run_phase(config, "pilot", allow_live=True, client_factory=_client_factory(endpoint))
+    result = analyse(*_paths(config))
+    assert result["runs_analysed"] == 0
+    assert result["monetary_accuracy"] == {} and result["paired"] == {
+        name: {} for name in result["paired"]
+    }
+    assert result["cost_quality"] == {}
+    [incomplete] = result["runs_incomplete"]
+    assert incomplete["status"] == "aborted_budget" and incomplete["calls"] == 0
+    assert incomplete["series_limit_reached"] is True
+    assert "series limit" in incomplete["budget_message"]
+
+
+def test_a_partially_executed_aborted_run_is_reported_but_not_measured(
+    setup: Any, dataset_dir: Path
+) -> None:
+    config, endpoint = setup()
+    templates = json.loads((dataset_dir / "manifest.json").read_text("utf-8"))["templates"]
+    endpoint.usage = {doc: (10_000_000, 0) for doc in templates}  # every call costs > any cap
+    result_phase = run_phase(
+        config, "pilot", allow_live=True, client_factory=_client_factory(endpoint)
+    )
+    assert result_phase.stopped is not None and endpoint.requests == 1
+    result = analyse(*_paths(config))
+    assert result["runs_analysed"] == 0 and result["monetary_accuracy"] == {}
+    [incomplete] = result["runs_incomplete"]
+    assert incomplete["status"] == "aborted_budget" and incomplete["calls"] == 1
+    assert Decimal(incomplete["cost_usd"]) > 0  # its spending is kept
+
+
+def test_completed_runs_are_measured_beside_an_incomplete_one(
+    setup: Any, dataset_dir: Path
+) -> None:
+    config, endpoint = setup()
+    factory = _client_factory(endpoint)
+    run_phase(config, "pilot", allow_live=True, client_factory=factory)
+    series, dataset = _paths(config)
+    # A later run stops early (made-up manifest status): only the completed ones count.
+    manifest_file = series / "runs" / "luna-r1-a1" / "manifest.json"
+    manifest = json.loads(manifest_file.read_text("utf-8"))
+    manifest["status"] = "aborted_budget"
+    manifest_file.write_text(json.dumps(manifest), encoding="utf-8")
+    result = analyse(series, dataset)
+    assert result["runs_analysed"] == 11
+    assert "luna|A|indian" not in result["monetary_accuracy"]
+    assert [r["run_id"] for r in result["runs_incomplete"]] == ["luna-r1-a1"]
+
+
+def test_rejections_on_unmatched_lines_are_still_counted(setup: Any, dataset_dir: Path) -> None:
+    templates = json.loads((dataset_dir / "manifest.json").read_text("utf-8"))["templates"]
+    t1 = next(d for d, t in templates.items() if t == "T1")
+
+    def wrong_code_and_amount(answer: dict[str, Any]) -> None:
+        answer["lines"][0]["item_code"] = "ZZZ-99"  # matches no gold line
+        answer["lines"][0]["unit_price"] = "1,2345.00"
+
+    config, endpoint = setup({("gpt-5.4-mini", "B", "indian", t1): wrong_code_and_amount})
+    run_phase(config, "pilot", allow_live=True, client_factory=_client_factory(endpoint))
+    result = analyse(*_paths(config))
+    norm = result["normalisation"]
+    assert norm["rejected"] == 1
+    assert norm["reasons"] == {"invalid_grouping": 1}
+    assert norm["rejected_without_gold_field"] == 1
+    assert norm["rejected_documents"] == 1
+    assert norm["documents"] == [f"mini-r1-b1/{t1}"]
+    # Every normalised value of every B document is in the denominator (2 docs x 6 B runs).
+    printed = sum(_gold_counts(dataset_dir).values())
+    assert norm["amounts_normalised"] == 6 * printed
+    assert norm["rejection_rate"] == pytest.approx(1 / (6 * printed))
+
+
+def test_rejection_rows_stay_visible_in_the_error_file(
+    setup: Any, dataset_dir: Path, tmp_path: Path
+) -> None:
+    templates = json.loads((dataset_dir / "manifest.json").read_text("utf-8"))["templates"]
+    t1 = next(d for d, t in templates.items() if t == "T1")
+
+    def extra_line(answer: dict[str, Any]) -> None:
+        extra = dict(answer["lines"][0], item_code="EXTRA-1", description="Not on the invoice")
+        answer["lines"].append({**extra, "line_net": "12,34,56.78"})
+
+    config, endpoint = setup({("gpt-6-luna", "B", "western", t1): extra_line})
+    run_phase(config, "pilot", allow_live=True, client_factory=_client_factory(endpoint))
+    result = analyse(*_paths(config))
+    write_outputs(result, tmp_path / "out")
+    rows = list(
+        csv.DictReader((tmp_path / "out" / "monetary-errors.csv").read_text("utf-8").splitlines())
+    )
+    [row] = [r for r in rows if r["status"] == "rejected_unaligned"]
+    assert (row["raw"], row["reason"]) == ("12,34,56.78", "invalid_grouping")
+
+
+def _pilot(setup: Any) -> tuple[Path, Callable[[], openai.OpenAI]]:
+    config, endpoint = setup()
+    factory = _client_factory(endpoint)
+    assert run_phase(config, "pilot", allow_live=True, client_factory=factory).stopped is None
+    return config, factory
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"status": "aborted_budget"}, "is aborted_budget"),
+        ({"provider_errors": 2, "documents_attempted": 2}, "every call failed"),
+    ],
+)
+def test_repeats_need_a_successful_pilot_not_just_end_events(
+    setup: Any, change: dict[str, Any], message: str
+) -> None:
+    config, factory = _pilot(setup)
+    series, _ = _paths(config)
+    manifest_file = series / "runs" / "mini-r1-a1" / "manifest.json"
+    manifest = json.loads(manifest_file.read_text("utf-8"))
+    manifest_file.write_text(json.dumps({**manifest, **change}), encoding="utf-8")
+    with pytest.raises(PhaseNotReady, match=message):
+        run_phase(config, "repeats", allow_live=True, client_factory=factory)
+
+
+def test_a_missing_or_empty_ledger_after_execution_is_refused(setup: Any) -> None:
+    config, factory = _pilot(setup)
+    series, _ = _paths(config)
+    ledger = series / "ledger.jsonl"
+    ledger.write_bytes(b"")
+    with pytest.raises(LedgerError, match="empty"):
+        run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    ledger.unlink()
+    with pytest.raises(LedgerError, match="missing"):
+        run_phase(config, "repeats", allow_live=True, client_factory=factory)

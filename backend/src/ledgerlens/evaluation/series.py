@@ -251,7 +251,37 @@ def estimate_runs(
 
 
 class PhaseNotReady(Exception):
-    """The repeats phase needs a finished pilot."""
+    """The repeats phase needs a pilot whose every run completed with usable calls."""
+
+
+def pilot_issues(
+    series_dir: Path, planned: tuple[PlannedRun, ...], events: list[dict[str, Any]]
+) -> list[str]:
+    """Why the pilot does not count as successfully finished (empty when it does).
+
+    Each pilot run needs an end event with a run directory whose manifest says ``completed``
+    and in which at least one call succeeded. An end event alone is not enough.
+    """
+    ends = {e["run_id"]: e for e in events if e["event"] == "end"}
+    problems = []
+    for run in (p for p in planned if p.phase == "pilot"):
+        end = ends.get(run.run_id)
+        if end is None:
+            problems.append(f"{run.run_id} has not finished")
+            continue
+        if not end.get("run_dir"):
+            problems.append(f"{run.run_id} made no run ({end.get('status')})")
+            continue
+        manifest_file = series_dir / end["run_dir"] / "manifest.json"
+        if not manifest_file.exists():
+            problems.append(f"{run.run_id} has no manifest")
+            continue
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        if manifest["status"] != "completed":
+            problems.append(f"{run.run_id} is {manifest['status']}")
+        elif manifest["provider_errors"] >= manifest["documents_attempted"]:
+            problems.append(f"{run.run_id}: every call failed")
+    return problems
 
 
 def _events(path: Path) -> list[dict[str, Any]]:
@@ -299,13 +329,18 @@ def run_phase(
     events_file = series_dir / "runs.jsonl"
     events = _events(events_file)
     started = {e["run_id"] for e in events if e["event"] == "start"}
-    ended = {e["run_id"] for e in events if e["event"] == "end"}
     if phase == "repeats":
-        pilot = {p.run_id for p in planned if p.phase == "pilot"}
-        if not pilot <= ended:
-            raise PhaseNotReady("every pilot run must have finished before the repeats phase")
+        pilot_problems = pilot_issues(series_dir, planned, events)
+        if pilot_problems:
+            raise PhaseNotReady(
+                "the pilot must have completed successfully: " + "; ".join(pilot_problems)
+            )
 
-    ledger = SeriesLedger.open(series_dir / "ledger.jsonl", Decimal(config.series_limit_usd))
+    # A new ledger only for a series with no execution record at all.
+    new_series = not events and not (series_dir / "runs").exists()
+    ledger = SeriesLedger.open(
+        series_dir / "ledger.jsonl", Decimal(config.series_limit_usd), new_series=new_series
+    )
     client: openai.OpenAI | None = None
     executed, skipped = [], []
     stopped = None

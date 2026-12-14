@@ -14,6 +14,10 @@ unknown billing outcome, and reservations never settled (e.g. the process died m
 stay charged at their estimate. A call id can be reserved only once, so a restart can neither
 count a call twice nor silently repeat it.
 
+The ledger fails closed: an existing file that is empty, cut short or lacks its initial
+``series`` event is refused, and a missing file is created only for a genuinely new series
+(``new_series=True``); otherwise spending already made could silently reset to zero.
+
 This is a local guard, not a provider-side ceiling: the provider bills what it bills, and one
 call can still exceed its estimate. No database, queue or framework: one file, fsynced per line.
 """
@@ -46,14 +50,20 @@ class SeriesLedger:
     _settled: dict[str, tuple[Decimal, str]] = field(default_factory=dict)
 
     @classmethod
-    def open(cls, path: Path, limit_usd: Decimal) -> "SeriesLedger":
-        """Open (or create) a ledger. An existing one must carry the same limit."""
+    def open(cls, path: Path, limit_usd: Decimal, *, new_series: bool = False) -> "SeriesLedger":
+        """Open a ledger, or create one only when ``new_series`` says nothing has run yet.
+        An existing ledger must be non-empty, start with its series event and carry the
+        same limit."""
         ledger = cls(path, limit_usd)
         if not path.exists():
+            if not new_series:
+                raise LedgerError(f"{path} is missing, but the series has already run")
             path.parent.mkdir(parents=True, exist_ok=True)
             ledger._append({"event": "series", "limit_usd": str(limit_usd)})
             return ledger
         lines = path.read_text(encoding="utf-8").splitlines()
+        if not lines:
+            raise LedgerError(f"{path} exists but is empty: spending would reset to zero")
         for number, line in enumerate(lines, start=1):
             try:
                 entry = json.loads(line)
@@ -65,9 +75,13 @@ class SeriesLedger:
     def _replay(self, number: int, entry: dict[str, Any]) -> None:
         event = entry.get("event")
         if number == 1:
-            if event != "series" or Decimal(entry["limit_usd"]) != self.limit_usd:
+            if event != "series" or "limit_usd" not in entry:
+                raise LedgerError(f"{self.path}: does not start with a series event")
+            if Decimal(entry["limit_usd"]) != self.limit_usd:
                 raise LedgerError(f"{self.path}: written for a different series limit")
             return
+        if event == "series":
+            raise LedgerError(f"{self.path}:{number}: a second series event")
         call_id = entry.get("call_id")
         if not isinstance(call_id, str):
             raise LedgerError(f"{self.path}:{number}: no call id")

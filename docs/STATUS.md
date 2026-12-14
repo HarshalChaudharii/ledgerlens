@@ -19,6 +19,22 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-14 M2 step 7: GPT review corrections before live execution (Claude Code)
+
+GPT reviewed `5d4a6f2` and approved the design. It reran the 355 tests, confirmed the dataset distribution and dry-run estimates, and ran its own mocked failure simulations, which found three defects:
+- **Incomplete runs were scored:**
+  - **The problem:** a run stopped by the budget before any call received 0/151 monetary accuracy.
+  - **The fix:** only `completed` runs feed performance figures. Runs that are `aborted_budget` or refused are listed under `runs_incomplete`, with their status, calls, spending and reason.
+- **Rejections were undercounted:**
+  - **The problem:** rejection counts were derived from gold-aligned fields, so a malformed amount on a line with a wrong item code disappeared.
+  - **The fix:** counts, reasons and the denominator now come from all normalisation records. Unaligned rejections also appear in `monetary-errors.csv` as `rejected_unaligned`. Field-level accuracy stays gold-aligned.
+- **The ledger could reset:**
+  - **The problem:** an existing empty ledger reopened as zero spending.
+  - **The fix:** an empty file, a missing first series event, or a ledger missing after execution records exist are all refused, and only a genuinely new series creates a ledger.
+  - The repeats phase now also needs every pilot manifest to be `completed` with at least one successful call, not just end events.
+- **Approved decisions:** interleaved pilot order; the strict normaliser grammar; prefix-only transcription reported separately; item-code matching on failed documents (with correction 2). The Unicode-digit difference between the pipelines is documented in the design doc, and the frozen Pipeline A is unchanged.
+- **Verification:** 13 new regression test cases. With the `src` changes stashed, 11 of them fail on exactly the reported behaviour; the other 2 cover malformed first lines that the old ledger already refused. pytest 368 passed (`-W error`); ruff (check + format) and mypy strict are clean; `pnpm run check` exits 0. **No paid call made.**
+
 ### 2026-12-14 M2 step 7 Phase 1: amount-formatting experiment, implemented (Claude Code)
 
 - **Design, committed before any live call:** `docs/experiments/M2-07-AMOUNT-FORMATTING.md` covers RQ1–RQ5 and H1–H5, a 2 × 3 paired factorial, the controls, the budget, the stopping rules and the limitations.

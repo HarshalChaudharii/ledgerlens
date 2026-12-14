@@ -83,7 +83,7 @@ def test_predict_reserves_and_settles_every_call_in_the_series_ledger(tmp_path: 
     responses: dict[str, Any] = {d.sha256: {} for d in dataset.documents}
     provider = ReplayProvider(responses, usage_per_call=Usage(1_000_000, 0))
     pricing = PricingTable("t", {"replay": Price(Decimal("0.10"), Decimal("0"))})
-    ledger = SeriesLedger.open(tmp_path / "ledger.jsonl", Decimal("0.25"))
+    ledger = SeriesLedger.open(tmp_path / "ledger.jsonl", Decimal("0.25"), new_series=True)
     run = predict(dataset, provider, pricing, Budget(Decimal("1")), ledger=ledger, run_id="r1")
     # Each call costs 0.10: two fit under 0.25, the third would not, so it is never made.
     assert len(run.predictions) == 2

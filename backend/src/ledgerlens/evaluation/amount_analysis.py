@@ -23,6 +23,15 @@ status, so the end-to-end denominator never shrinks:
 A value the document does not print but the prediction supplies (a line tax on T2, or any
 amount on an unaligned predicted line) is counted separately as *unsupported*.
 
+**Only completed runs are measured.** A run that stopped early (``aborted_budget``, or never
+started because its estimate exceeded its cap) has no complete evidence of model performance:
+it is excluded from every accuracy, paired, consistency and cost-quality figure and reported
+separately (status, calls made, spending, reason). Inside a completed run, provider errors,
+schema failures and normalisation rejections still count against the run.
+
+Normalisation statistics (Pipeline B) come from *every* normalisation record, independent of
+line alignment, so a rejected amount on an extra or misidentified line is still counted.
+
 Raw transcription (Pipeline B only): the model's string against the printed string, exactly
 (``exact``), or after removing an INR prefix on either side (``number_exact``).
 
@@ -146,8 +155,9 @@ class RunData:
         return info
 
 
-def load_runs(series_dir: Path) -> tuple[list[RunData], list[str]]:
-    """Every run with an end event and a run directory, and the planned runs without one."""
+def load_runs(series_dir: Path) -> tuple[list[RunData], list[str], list[dict[str, Any]]]:
+    """Runs with an end event and a run directory; planned runs never started; and runs that
+    ended without a run directory (refused before any call)."""
     plan = json.loads((series_dir / "plan.json").read_text(encoding="utf-8"))
     events_file = series_dir / "runs.jsonl"
     events = (
@@ -171,8 +181,10 @@ def load_runs(series_dir: Path) -> tuple[list[RunData], list[str]]:
             if line
         ]
         runs.append(RunData(planned["run_id"], manifest, {r["doc_id"]: r for r in rows}))
-    missing = [p["run_id"] for p in plan if p["run_id"] not in ended]
-    return runs, missing
+    not_run = [e for e in events if e["event"] == "end" and not e.get("run_dir")]
+    finished = set(ended) | {e["run_id"] for e in not_run}
+    missing = [p["run_id"] for p in plan if p["run_id"] not in finished]
+    return runs, missing, not_run
 
 
 # --- per-run outcomes -----------------------------------------------------------------------
@@ -206,6 +218,19 @@ class Unsupported:
     doc_id: str
     field: str  # predicted path
     value: str
+
+
+@dataclass(frozen=True)
+class NormalisationRow:
+    """One normalisation record of a Pipeline B prediction, whatever its line alignment."""
+
+    run_id: str
+    doc_id: str
+    field: str  # path in the raw output
+    gold_field_id: str | None  # the gold value it maps to, or None (extra/unmatched line)
+    original: Any
+    status: str
+    reason: str | None
 
 
 @dataclass(frozen=True)
@@ -261,11 +286,12 @@ def _code_match(gold: Invoice, raw: Any) -> dict[int, int]:
 
 def analyse_run(
     run: RunData, variant: Variant, amounts: Sequence[GoldAmount]
-) -> tuple[list[Outcome], list[Unsupported], list[Document]]:
+) -> tuple[list[Outcome], list[Unsupported], list[Document], list[NormalisationRow]]:
     info = run.series
     mode = amount_mode(run.manifest["prompt_version"])
     fmt = info["amount_format"]
     outcomes, unsupported, documents = [], [], []
+    normalisation: list[NormalisationRow] = []
     by_doc: dict[str, list[GoldAmount]] = defaultdict(list)
     for amount in amounts:
         by_doc[amount.doc_id].append(amount)
@@ -287,6 +313,25 @@ def analyse_run(
             if parsed is not None
             else _code_match(gold, raw)
         )
+        gold_ids = {a.path: a.field_id for a in by_doc[doc_id]}
+        predicted_to_gold = {p: g for g, p in mapping.items()}
+        for record in records:
+            target = record.field
+            if target.startswith("lines["):
+                raw_index = int(target[6 : target.index("]")])
+                i = predicted_to_gold.get(raw_index)
+                target = "" if i is None else f"lines[{i}]{target[target.index(']') + 1 :]}"
+            normalisation.append(
+                NormalisationRow(
+                    run.run_id,
+                    doc_id,
+                    record.field,
+                    gold_ids.get(target),
+                    record.original,
+                    record.status,
+                    record.reason,
+                )
+            )
         documents.append(
             Document(
                 run.run_id,
@@ -373,7 +418,7 @@ def analyse_run(
                         unsupported.append(
                             Unsupported(run.run_id, doc_id, f"lines[{j}].{name}", str(value))
                         )
-    return outcomes, unsupported, documents
+    return outcomes, unsupported, documents, normalisation
 
 
 # --- aggregation ----------------------------------------------------------------------------
@@ -658,19 +703,42 @@ def _condition(run: RunData) -> str:
 
 def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
     variants, amounts = load_gold(dataset_root)
-    runs, not_run = load_runs(series_dir)
+    loaded, not_started, refused = load_runs(series_dir)
+    runs = [r for r in loaded if r.manifest["status"] == "completed"]
+    incomplete = [
+        {
+            "run_id": r.run_id,
+            "position": r.series["position"],
+            "status": r.manifest["status"],
+            "condition": r.series["condition"],
+            "model": r.manifest["model"]["model"],
+            "round": r.series["round"],
+            "calls": len(r.predictions),
+            "provider_errors": r.manifest["provider_errors"],
+            "cost_usd": r.manifest["cost_usd"],
+            "cost_unconfirmed_usd": r.manifest["cost_unconfirmed_usd"],
+            "budget_message": r.manifest["budget_message"],
+            "series_limit_reached": r.manifest.get("series_limit_reached"),
+        }
+        for r in loaded
+        if r.manifest["status"] != "completed"
+    ] + [
+        {"run_id": e["run_id"], "status": e["status"], "calls": 0, "cost_usd": "0"} for e in refused
+    ]
     outcomes: list[Outcome] = []
     unsupported: list[Unsupported] = []
     documents: list[Document] = []
+    normalisation: list[NormalisationRow] = []
     run_rows = []
     for run in runs:
         variant = variants[run.series["amount_format"]]
         if run.manifest["dataset"]["sha256"] != variant.sha256:
             raise ValueError(f"{run.run_id} did not run on the {variant.name} variant")
-        o, u, d = analyse_run(run, variant, amounts)
+        o, u, d, n = analyse_run(run, variant, amounts)
         outcomes += o
         unsupported += u
         documents += d
+        normalisation += n
         # Primary metrics: the harness's own metrics.json (written only for a completed run).
         metrics_file = series_dir / "runs" / run.run_id / "metrics.json"
         primary = (
@@ -703,7 +771,7 @@ def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
         )
 
     raw_outcomes = [o for o in outcomes if o.raw_status is not None]
-    rejections = [o for o in outcomes if o.status == "rejected"]
+    rejections = [n for n in normalisation if n.status == "rejected"]
     b_runs = {r.run_id for r in runs if r.series["pipeline"] == "B"}
     b_documents = [d for d in documents if d.run_id in b_runs]
     formats = list(variants)
@@ -733,7 +801,8 @@ def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
             "printed_money_values": len(amounts),
         },
         "runs_analysed": len(runs),
-        "runs_not_run": not_run,
+        "runs_incomplete": incomplete,  # excluded from every performance figure
+        "runs_not_run": not_started,
         "runs": run_rows,
         "monetary_accuracy": {
             _key(k): tally(v)
@@ -750,11 +819,13 @@ def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
         "raw_transcription": {
             _key(k): raw_tally(v) for k, v in _group(raw_outcomes, "model", "amount_format").items()
         },
-        "normalisation": {
-            "amounts_normalised": sum(d.amounts_normalised for d in b_documents),
+        "normalisation": {  # from every record, independent of line alignment
+            "amounts_normalised": len(normalisation),
             "rejected": len(rejections),
-            "reasons": dict(sorted(Counter(o.reason or "" for o in rejections).items())),
-            "documents": sorted({f"{o.run_id}/{o.doc_id}" for o in rejections}),
+            "rejection_rate": len(rejections) / len(normalisation) if normalisation else None,
+            "rejected_without_gold_field": sum(n.gold_field_id is None for n in rejections),
+            "reasons": dict(sorted(Counter(n.reason or "" for n in rejections).items())),
+            "documents": sorted({f"{n.run_id}/{n.doc_id}" for n in rejections}),
             "rejected_documents": sum(d.normalisation_failure for d in b_documents),
             "b_documents": len(b_documents),
         },
@@ -771,6 +842,7 @@ def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
         "_outcomes": outcomes,
         "_unsupported": unsupported,
         "_paired_rows": paired_csv,
+        "_normalisation": normalisation,
     }
 
 
@@ -841,6 +913,21 @@ def monetary_error_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
         if o.status != "correct" or o.raw_status not in (None, "exact")
     ]
     by_run = {r["run_id"]: r for r in result["runs"]}
+    for n in result["_normalisation"]:
+        if n.status == "rejected" and n.gold_field_id is None:
+            rows.append(
+                {
+                    "run_id": n.run_id,
+                    "condition": by_run[n.run_id]["condition"],
+                    "round": by_run[n.run_id]["round"],
+                    "doc_id": n.doc_id,
+                    "field_id": n.field,
+                    "field_type": n.field.rsplit(".", 1)[-1],
+                    "status": "rejected_unaligned",
+                    "raw": n.original if isinstance(n.original, str) else repr(n.original),
+                    "reason": n.reason,
+                }
+            )
     for u in result["_unsupported"]:
         rows.append(
             {
@@ -876,6 +963,15 @@ def to_markdown(result: dict[str, Any]) -> str:
         f"invoices, {result['dataset']['printed_money_values']} printed money values per run.",
         f"- Runs analysed: {result['runs_analysed']}; planned but not run: "
         f"{', '.join(result['runs_not_run']) or 'none'}.",
+        "- Incomplete runs (stopped early; excluded from every performance figure): "
+        + (
+            "; ".join(
+                f"{r['run_id']} ({r['status']}, {r['calls']} calls, {r['cost_usd']} USD)"
+                for r in result["runs_incomplete"]
+            )
+            or "none"
+        )
+        + ".",
         "",
         "## Monetary accuracy (end to end; pooled over rounds)",
         "",
@@ -941,7 +1037,9 @@ def to_markdown(result: dict[str, Any]) -> str:
         "",
         "## Normalisation (Pipeline B)",
         "",
-        f"- Rejected values: {n['rejected']}; documents with a rejection: "
+        f"- Rejected values: {n['rejected']} of {n['amounts_normalised']} normalised "
+        f"({n['rejected_without_gold_field']} on lines not matched to a gold line); "
+        "documents with a rejection: "
         f"{n['rejected_documents']}.",
         f"- Reasons: {n['reasons'] or 'none'}.",
         f"- Affected documents: {', '.join(n['documents']) or 'none'}.",
