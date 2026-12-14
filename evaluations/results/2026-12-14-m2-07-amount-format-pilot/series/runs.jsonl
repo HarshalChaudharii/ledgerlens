@@ -1,0 +1,24 @@
+{"at": "2026-12-14T12:57:34.114660+00:00", "event": "start", "run_id": "mini-r1-a2"}
+{"at": "2026-12-14T12:58:24.782511+00:00", "cost_usd": "0.025892", "event": "end", "run_dir": "runs/mini-r1-a2", "run_id": "mini-r1-a2", "status": "completed"}
+{"at": "2026-12-14T12:58:24.782938+00:00", "event": "start", "run_id": "luna-r1-a3"}
+{"at": "2026-12-14T12:59:08.723536+00:00", "cost_usd": "0.003173", "event": "end", "run_dir": "runs/luna-r1-a3", "run_id": "luna-r1-a3", "status": "completed"}
+{"at": "2026-12-14T12:59:08.752247+00:00", "event": "start", "run_id": "luna-r1-b1"}
+{"at": "2026-12-14T12:59:52.083420+00:00", "cost_usd": "0.003297", "event": "end", "run_dir": "runs/luna-r1-b1", "run_id": "luna-r1-b1", "status": "completed"}
+{"at": "2026-12-14T12:59:52.084360+00:00", "event": "start", "run_id": "luna-r1-a1"}
+{"at": "2026-12-14T13:00:29.303445+00:00", "cost_usd": "0.003235", "event": "end", "run_dir": "runs/luna-r1-a1", "run_id": "luna-r1-a1", "status": "completed"}
+{"at": "2026-12-14T13:00:29.304274+00:00", "event": "start", "run_id": "mini-r1-b2"}
+{"at": "2026-12-14T13:01:07.656384+00:00", "cost_usd": "0.027213", "event": "end", "run_dir": "runs/mini-r1-b2", "run_id": "mini-r1-b2", "status": "completed"}
+{"at": "2026-12-14T13:01:07.657765+00:00", "event": "start", "run_id": "mini-r1-a1"}
+{"at": "2026-12-14T13:01:54.741756+00:00", "cost_usd": "0.025491", "event": "end", "run_dir": "runs/mini-r1-a1", "run_id": "mini-r1-a1", "status": "completed"}
+{"at": "2026-12-14T13:01:54.742628+00:00", "event": "start", "run_id": "luna-r1-b3"}
+{"at": "2026-12-14T13:02:38.201431+00:00", "cost_usd": "0.003256", "event": "end", "run_dir": "runs/luna-r1-b3", "run_id": "luna-r1-b3", "status": "completed"}
+{"at": "2026-12-14T13:02:38.201882+00:00", "event": "start", "run_id": "mini-r1-b3"}
+{"at": "2026-12-14T13:03:18.015802+00:00", "cost_usd": "0.026586", "event": "end", "run_dir": "runs/mini-r1-b3", "run_id": "mini-r1-b3", "status": "completed"}
+{"at": "2026-12-14T13:03:18.016676+00:00", "event": "start", "run_id": "luna-r1-a2"}
+{"at": "2026-12-14T13:03:59.592048+00:00", "cost_usd": "0.003119", "event": "end", "run_dir": "runs/luna-r1-a2", "run_id": "luna-r1-a2", "status": "completed"}
+{"at": "2026-12-14T13:03:59.592496+00:00", "event": "start", "run_id": "mini-r1-a3"}
+{"at": "2026-12-14T13:04:49.679776+00:00", "cost_usd": "0.026010", "event": "end", "run_dir": "runs/mini-r1-a3", "run_id": "mini-r1-a3", "status": "completed"}
+{"at": "2026-12-14T13:04:49.680344+00:00", "event": "start", "run_id": "mini-r1-b1"}
+{"at": "2026-12-14T13:05:23.569431+00:00", "cost_usd": "0.027644", "event": "end", "run_dir": "runs/mini-r1-b1", "run_id": "mini-r1-b1", "status": "completed"}
+{"at": "2026-12-14T13:05:23.570388+00:00", "event": "start", "run_id": "luna-r1-b2"}
+{"at": "2026-12-14T13:06:06.351187+00:00", "cost_usd": "0.003247", "event": "end", "run_dir": "runs/luna-r1-b2", "run_id": "luna-r1-b2", "status": "completed"}

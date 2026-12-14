@@ -2,7 +2,7 @@
 
 These notes cover M2 step 7, the amount-formatting experiment (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`).
 
-**Status at the time of writing:** the design and code are **Implemented** and tested with mocked providers. **No live run has been made**, so nothing here is **Measured** yet. When results exist, the measured parts will be added with their scope. Results are never invented in advance.
+**Status:** the design and code are **Implemented**. The **pilot** (Phase 2, one round per condition, 2026-12-14) is **Measured**: `evaluations/results/2026-12-14-m2-07-amount-format-pilot/`. Its results are exploratory development-data observations, not benchmark claims. The repeats phase has not run, so consistency (§9–10) is not yet measured.
 
 The compact outline per concept is: what it is → why → LedgerLens example → where it is implemented → limitations → interview question → self-check.
 
@@ -90,7 +90,14 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 
 ## 7. Limits of LLM numerical extraction
 
-**Status:** Planned (to be measured by this experiment).
+**Status:** Measured on the pilot (one round, exploratory).
+
+- **Pilot observation:**
+  - Asked to *normalise* amounts itself, gpt-5.4-mini got 28.5% of Indian-grouped and 70.9% of Western-grouped values right, but 100% of ungrouped values.
+  - Asked to *copy* them as printed, it copied 906/906 exactly.
+  - Most errors read the first comma as a decimal point (`1,969.62` → `1.97`).
+  - gpt-6-luna was 100% everywhere.
+- **The lesson:** the hard step was the conversion, not the reading. That is a case for doing deterministic transformations in code. *(Interpretation: the experiment cannot split B's gain between its prompt, schema and post-processing.)*
 
 - **What:** an LLM handles numbers as tokens, not as quantities. Long digit strings and separators are split into tokens in irregular ways. A model can therefore drop or move a digit group, swap grouping conventions, or "fix" an amount.
 - **LedgerLens evidence so far:** the prototype run had 40 wrong amounts from mini. Their cause is exactly what this experiment tests; it has not been established yet.
@@ -98,7 +105,7 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 
 ## 8. Raw vs semantic correctness
 
-**Status:** Implemented (both are measured for Pipeline B).
+**Status:** Implemented; measured on the pilot. Both models in Pipeline B scored 100% raw-exact (906/906), including the `Rs. ` prefixes.
 
 - **What:**
   - *Raw* correctness: the exact printed string was copied.
@@ -150,7 +157,14 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 
 ## 13. Cost–quality trade-offs
 
-**Status:** Implemented (metrics); planned measurement.
+**Status:** Implemented; measured on the pilot.
+
+| | Cost per invoice | Spent on 72 calls | Accuracy |
+|---|---|---|---|
+| gpt-5.4-mini | about $0.0022 | $0.159 | perfect only in Pipeline B or on ungrouped input |
+| gpt-6-luna | about $0.00027 | $0.019 | perfect everywhere |
+
+For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact documents).
 
 - **What:** report what quality costs: cost per invoice, per primary-exact document and per fully transcribed document. The last two are undefined when there are zero such documents, rather than infinite or zero.
 - **Budget engineering:**

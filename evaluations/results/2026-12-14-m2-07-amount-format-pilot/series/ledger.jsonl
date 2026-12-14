@@ -1,0 +1,289 @@
+{"at": "2026-12-14T12:57:33.810063+00:00", "event": "series", "limit_usd": "1.00"}
+{"at": "2026-12-14T12:57:34.214346+00:00", "call_id": "mini-r1-a2/doc-0006", "estimate_usd": "0.024683", "event": "reserve"}
+{"at": "2026-12-14T12:57:40.037636+00:00", "call_id": "mini-r1-a2/doc-0006", "cost_basis": "actual", "cost_usd": "0.002032", "event": "settle"}
+{"at": "2026-12-14T12:57:40.039414+00:00", "call_id": "mini-r1-a2/doc-0004", "estimate_usd": "0.024716", "event": "reserve"}
+{"at": "2026-12-14T12:57:43.124583+00:00", "call_id": "mini-r1-a2/doc-0004", "cost_basis": "actual", "cost_usd": "0.002546", "event": "settle"}
+{"at": "2026-12-14T12:57:43.128758+00:00", "call_id": "mini-r1-a2/doc-0008", "estimate_usd": "0.024645", "event": "reserve"}
+{"at": "2026-12-14T12:57:46.274264+00:00", "call_id": "mini-r1-a2/doc-0008", "cost_basis": "actual", "cost_usd": "0.002307", "event": "settle"}
+{"at": "2026-12-14T12:57:46.275656+00:00", "call_id": "mini-r1-a2/doc-0009", "estimate_usd": "0.024580", "event": "reserve"}
+{"at": "2026-12-14T12:57:51.888702+00:00", "call_id": "mini-r1-a2/doc-0009", "cost_basis": "actual", "cost_usd": "0.001302", "event": "settle"}
+{"at": "2026-12-14T12:57:51.890503+00:00", "call_id": "mini-r1-a2/doc-0005", "estimate_usd": "0.024768", "event": "reserve"}
+{"at": "2026-12-14T12:57:55.558967+00:00", "call_id": "mini-r1-a2/doc-0005", "cost_basis": "actual", "cost_usd": "0.002057", "event": "settle"}
+{"at": "2026-12-14T12:57:55.560615+00:00", "call_id": "mini-r1-a2/doc-0002", "estimate_usd": "0.024835", "event": "reserve"}
+{"at": "2026-12-14T12:57:59.285626+00:00", "call_id": "mini-r1-a2/doc-0002", "cost_basis": "actual", "cost_usd": "0.002378", "event": "settle"}
+{"at": "2026-12-14T12:57:59.287181+00:00", "call_id": "mini-r1-a2/doc-0012", "estimate_usd": "0.024689", "event": "reserve"}
+{"at": "2026-12-14T12:58:02.496386+00:00", "call_id": "mini-r1-a2/doc-0012", "cost_basis": "actual", "cost_usd": "0.002383", "event": "settle"}
+{"at": "2026-12-14T12:58:02.497786+00:00", "call_id": "mini-r1-a2/doc-0010", "estimate_usd": "0.024715", "event": "reserve"}
+{"at": "2026-12-14T12:58:07.150020+00:00", "call_id": "mini-r1-a2/doc-0010", "cost_basis": "actual", "cost_usd": "0.002558", "event": "settle"}
+{"at": "2026-12-14T12:58:07.154038+00:00", "call_id": "mini-r1-a2/doc-0007", "estimate_usd": "0.024641", "event": "reserve"}
+{"at": "2026-12-14T12:58:10.496307+00:00", "call_id": "mini-r1-a2/doc-0007", "cost_basis": "actual", "cost_usd": "0.001543", "event": "settle"}
+{"at": "2026-12-14T12:58:10.499973+00:00", "call_id": "mini-r1-a2/doc-0001", "estimate_usd": "0.024786", "event": "reserve"}
+{"at": "2026-12-14T12:58:13.933532+00:00", "call_id": "mini-r1-a2/doc-0001", "cost_basis": "actual", "cost_usd": "0.002146", "event": "settle"}
+{"at": "2026-12-14T12:58:13.935040+00:00", "call_id": "mini-r1-a2/doc-0003", "estimate_usd": "0.024782", "event": "reserve"}
+{"at": "2026-12-14T12:58:20.256559+00:00", "call_id": "mini-r1-a2/doc-0003", "cost_basis": "actual", "cost_usd": "0.002798", "event": "settle"}
+{"at": "2026-12-14T12:58:20.258560+00:00", "call_id": "mini-r1-a2/doc-0011", "estimate_usd": "0.024536", "event": "reserve"}
+{"at": "2026-12-14T12:58:24.625119+00:00", "call_id": "mini-r1-a2/doc-0011", "cost_basis": "actual", "cost_usd": "0.001842", "event": "settle"}
+{"at": "2026-12-14T12:58:24.830697+00:00", "call_id": "luna-r1-a3/doc-0008", "estimate_usd": "0.002885", "event": "reserve"}
+{"at": "2026-12-14T12:58:27.670738+00:00", "call_id": "luna-r1-a3/doc-0008", "cost_basis": "actual", "cost_usd": "0.000281", "event": "settle"}
+{"at": "2026-12-14T12:58:27.672904+00:00", "call_id": "luna-r1-a3/doc-0002", "estimate_usd": "0.002910", "event": "reserve"}
+{"at": "2026-12-14T12:58:31.041230+00:00", "call_id": "luna-r1-a3/doc-0002", "cost_basis": "actual", "cost_usd": "0.000275", "event": "settle"}
+{"at": "2026-12-14T12:58:31.042830+00:00", "call_id": "luna-r1-a3/doc-0006", "estimate_usd": "0.002890", "event": "reserve"}
+{"at": "2026-12-14T12:58:35.831597+00:00", "call_id": "luna-r1-a3/doc-0006", "cost_basis": "actual", "cost_usd": "0.000238", "event": "settle"}
+{"at": "2026-12-14T12:58:35.835059+00:00", "call_id": "luna-r1-a3/doc-0007", "estimate_usd": "0.002885", "event": "reserve"}
+{"at": "2026-12-14T12:58:38.715506+00:00", "call_id": "luna-r1-a3/doc-0007", "cost_basis": "actual", "cost_usd": "0.000184", "event": "settle"}
+{"at": "2026-12-14T12:58:38.719227+00:00", "call_id": "luna-r1-a3/doc-0010", "estimate_usd": "0.002894", "event": "reserve"}
+{"at": "2026-12-14T12:58:43.571052+00:00", "call_id": "luna-r1-a3/doc-0010", "cost_basis": "actual", "cost_usd": "0.000312", "event": "settle"}
+{"at": "2026-12-14T12:58:43.575352+00:00", "call_id": "luna-r1-a3/doc-0009", "estimate_usd": "0.002877", "event": "reserve"}
+{"at": "2026-12-14T12:58:47.076505+00:00", "call_id": "luna-r1-a3/doc-0009", "cost_basis": "actual", "cost_usd": "0.000154", "event": "settle"}
+{"at": "2026-12-14T12:58:47.078421+00:00", "call_id": "luna-r1-a3/doc-0004", "estimate_usd": "0.002894", "event": "reserve"}
+{"at": "2026-12-14T12:58:52.108050+00:00", "call_id": "luna-r1-a3/doc-0004", "cost_basis": "actual", "cost_usd": "0.000377", "event": "settle"}
+{"at": "2026-12-14T12:58:52.110237+00:00", "call_id": "luna-r1-a3/doc-0001", "estimate_usd": "0.002903", "event": "reserve"}
+{"at": "2026-12-14T12:58:54.917980+00:00", "call_id": "luna-r1-a3/doc-0001", "cost_basis": "actual", "cost_usd": "0.000249", "event": "settle"}
+{"at": "2026-12-14T12:58:54.921251+00:00", "call_id": "luna-r1-a3/doc-0005", "estimate_usd": "0.002901", "event": "reserve"}
+{"at": "2026-12-14T12:58:57.664684+00:00", "call_id": "luna-r1-a3/doc-0005", "cost_basis": "actual", "cost_usd": "0.000240", "event": "settle"}
+{"at": "2026-12-14T12:58:57.666010+00:00", "call_id": "luna-r1-a3/doc-0003", "estimate_usd": "0.002902", "event": "reserve"}
+{"at": "2026-12-14T12:59:01.372949+00:00", "call_id": "luna-r1-a3/doc-0003", "cost_basis": "actual", "cost_usd": "0.000342", "event": "settle"}
+{"at": "2026-12-14T12:59:01.374518+00:00", "call_id": "luna-r1-a3/doc-0012", "estimate_usd": "0.002891", "event": "reserve"}
+{"at": "2026-12-14T12:59:03.930320+00:00", "call_id": "luna-r1-a3/doc-0012", "cost_basis": "actual", "cost_usd": "0.000293", "event": "settle"}
+{"at": "2026-12-14T12:59:03.932104+00:00", "call_id": "luna-r1-a3/doc-0011", "estimate_usd": "0.002871", "event": "reserve"}
+{"at": "2026-12-14T12:59:07.424264+00:00", "call_id": "luna-r1-a3/doc-0011", "cost_basis": "actual", "cost_usd": "0.000228", "event": "settle"}
+{"at": "2026-12-14T12:59:09.538020+00:00", "call_id": "luna-r1-b1/doc-0012", "estimate_usd": "0.002897", "event": "reserve"}
+{"at": "2026-12-14T12:59:13.293933+00:00", "call_id": "luna-r1-b1/doc-0012", "cost_basis": "actual", "cost_usd": "0.000306", "event": "settle"}
+{"at": "2026-12-14T12:59:13.295907+00:00", "call_id": "luna-r1-b1/doc-0001", "estimate_usd": "0.002910", "event": "reserve"}
+{"at": "2026-12-14T12:59:16.336703+00:00", "call_id": "luna-r1-b1/doc-0001", "cost_basis": "actual", "cost_usd": "0.000268", "event": "settle"}
+{"at": "2026-12-14T12:59:16.338665+00:00", "call_id": "luna-r1-b1/doc-0004", "estimate_usd": "0.002900", "event": "reserve"}
+{"at": "2026-12-14T12:59:22.444033+00:00", "call_id": "luna-r1-b1/doc-0004", "cost_basis": "actual", "cost_usd": "0.000324", "event": "settle"}
+{"at": "2026-12-14T12:59:22.445869+00:00", "call_id": "luna-r1-b1/doc-0002", "estimate_usd": "0.002916", "event": "reserve"}
+{"at": "2026-12-14T12:59:26.076272+00:00", "call_id": "luna-r1-b1/doc-0002", "cost_basis": "actual", "cost_usd": "0.000293", "event": "settle"}
+{"at": "2026-12-14T12:59:26.077787+00:00", "call_id": "luna-r1-b1/doc-0007", "estimate_usd": "0.002890", "event": "reserve"}
+{"at": "2026-12-14T12:59:28.725820+00:00", "call_id": "luna-r1-b1/doc-0007", "cost_basis": "actual", "cost_usd": "0.000199", "event": "settle"}
+{"at": "2026-12-14T12:59:28.727801+00:00", "call_id": "luna-r1-b1/doc-0005", "estimate_usd": "0.002907", "event": "reserve"}
+{"at": "2026-12-14T12:59:33.264965+00:00", "call_id": "luna-r1-b1/doc-0005", "cost_basis": "actual", "cost_usd": "0.000259", "event": "settle"}
+{"at": "2026-12-14T12:59:33.266489+00:00", "call_id": "luna-r1-b1/doc-0006", "estimate_usd": "0.002896", "event": "reserve"}
+{"at": "2026-12-14T12:59:36.271196+00:00", "call_id": "luna-r1-b1/doc-0006", "cost_basis": "actual", "cost_usd": "0.000254", "event": "settle"}
+{"at": "2026-12-14T12:59:36.275927+00:00", "call_id": "luna-r1-b1/doc-0011", "estimate_usd": "0.002876", "event": "reserve"}
+{"at": "2026-12-14T12:59:39.011095+00:00", "call_id": "luna-r1-b1/doc-0011", "cost_basis": "actual", "cost_usd": "0.000240", "event": "settle"}
+{"at": "2026-12-14T12:59:39.013000+00:00", "call_id": "luna-r1-b1/doc-0009", "estimate_usd": "0.002882", "event": "reserve"}
+{"at": "2026-12-14T12:59:41.927241+00:00", "call_id": "luna-r1-b1/doc-0009", "cost_basis": "actual", "cost_usd": "0.000170", "event": "settle"}
+{"at": "2026-12-14T12:59:41.929239+00:00", "call_id": "luna-r1-b1/doc-0008", "estimate_usd": "0.002891", "event": "reserve"}
+{"at": "2026-12-14T12:59:46.170374+00:00", "call_id": "luna-r1-b1/doc-0008", "cost_basis": "actual", "cost_usd": "0.000296", "event": "settle"}
+{"at": "2026-12-14T12:59:46.174205+00:00", "call_id": "luna-r1-b1/doc-0010", "estimate_usd": "0.002900", "event": "reserve"}
+{"at": "2026-12-14T12:59:49.120775+00:00", "call_id": "luna-r1-b1/doc-0010", "cost_basis": "actual", "cost_usd": "0.000329", "event": "settle"}
+{"at": "2026-12-14T12:59:49.122239+00:00", "call_id": "luna-r1-b1/doc-0003", "estimate_usd": "0.002909", "event": "reserve"}
+{"at": "2026-12-14T12:59:51.885676+00:00", "call_id": "luna-r1-b1/doc-0003", "cost_basis": "actual", "cost_usd": "0.000359", "event": "settle"}
+{"at": "2026-12-14T12:59:52.149467+00:00", "call_id": "luna-r1-a1/doc-0007", "estimate_usd": "0.002886", "event": "reserve"}
+{"at": "2026-12-14T12:59:54.864986+00:00", "call_id": "luna-r1-a1/doc-0007", "cost_basis": "actual", "cost_usd": "0.000185", "event": "settle"}
+{"at": "2026-12-14T12:59:54.866783+00:00", "call_id": "luna-r1-a1/doc-0004", "estimate_usd": "0.002896", "event": "reserve"}
+{"at": "2026-12-14T12:59:57.991713+00:00", "call_id": "luna-r1-a1/doc-0004", "cost_basis": "actual", "cost_usd": "0.000379", "event": "settle"}
+{"at": "2026-12-14T12:59:57.993008+00:00", "call_id": "luna-r1-a1/doc-0001", "estimate_usd": "0.002905", "event": "reserve"}
+{"at": "2026-12-14T13:00:00.744417+00:00", "call_id": "luna-r1-a1/doc-0001", "cost_basis": "actual", "cost_usd": "0.000251", "event": "settle"}
+{"at": "2026-12-14T13:00:00.746823+00:00", "call_id": "luna-r1-a1/doc-0012", "estimate_usd": "0.002892", "event": "reserve"}
+{"at": "2026-12-14T13:00:04.674368+00:00", "call_id": "luna-r1-a1/doc-0012", "cost_basis": "actual", "cost_usd": "0.000295", "event": "settle"}
+{"at": "2026-12-14T13:00:04.675962+00:00", "call_id": "luna-r1-a1/doc-0011", "estimate_usd": "0.002872", "event": "reserve"}
+{"at": "2026-12-14T13:00:06.652120+00:00", "call_id": "luna-r1-a1/doc-0011", "cost_basis": "actual", "cost_usd": "0.000230", "event": "settle"}
+{"at": "2026-12-14T13:00:06.656079+00:00", "call_id": "luna-r1-a1/doc-0003", "estimate_usd": "0.002905", "event": "reserve"}
+{"at": "2026-12-14T13:00:09.642638+00:00", "call_id": "luna-r1-a1/doc-0003", "cost_basis": "actual", "cost_usd": "0.000344", "event": "settle"}
+{"at": "2026-12-14T13:00:09.644875+00:00", "call_id": "luna-r1-a1/doc-0002", "estimate_usd": "0.002912", "event": "reserve"}
+{"at": "2026-12-14T13:00:12.665854+00:00", "call_id": "luna-r1-a1/doc-0002", "cost_basis": "actual", "cost_usd": "0.000277", "event": "settle"}
+{"at": "2026-12-14T13:00:12.667453+00:00", "call_id": "luna-r1-a1/doc-0006", "estimate_usd": "0.002891", "event": "reserve"}
+{"at": "2026-12-14T13:00:15.671627+00:00", "call_id": "luna-r1-a1/doc-0006", "cost_basis": "actual", "cost_usd": "0.000239", "event": "settle"}
+{"at": "2026-12-14T13:00:15.673173+00:00", "call_id": "luna-r1-a1/doc-0010", "estimate_usd": "0.002896", "event": "reserve"}
+{"at": "2026-12-14T13:00:19.984857+00:00", "call_id": "luna-r1-a1/doc-0010", "cost_basis": "actual", "cost_usd": "0.000314", "event": "settle"}
+{"at": "2026-12-14T13:00:19.986768+00:00", "call_id": "luna-r1-a1/doc-0008", "estimate_usd": "0.002887", "event": "reserve"}
+{"at": "2026-12-14T13:00:22.691438+00:00", "call_id": "luna-r1-a1/doc-0008", "cost_basis": "actual", "cost_usd": "0.000283", "event": "settle"}
+{"at": "2026-12-14T13:00:22.695201+00:00", "call_id": "luna-r1-a1/doc-0005", "estimate_usd": "0.002903", "event": "reserve"}
+{"at": "2026-12-14T13:00:25.786802+00:00", "call_id": "luna-r1-a1/doc-0005", "cost_basis": "actual", "cost_usd": "0.000242", "event": "settle"}
+{"at": "2026-12-14T13:00:25.788634+00:00", "call_id": "luna-r1-a1/doc-0009", "estimate_usd": "0.002878", "event": "reserve"}
+{"at": "2026-12-14T13:00:29.083902+00:00", "call_id": "luna-r1-a1/doc-0009", "cost_basis": "actual", "cost_usd": "0.000196", "event": "settle"}
+{"at": "2026-12-14T13:00:29.374300+00:00", "call_id": "mini-r1-b2/doc-0001", "estimate_usd": "0.024819", "event": "reserve"}
+{"at": "2026-12-14T13:00:32.486651+00:00", "call_id": "mini-r1-b2/doc-0001", "cost_basis": "actual", "cost_usd": "0.002267", "event": "settle"}
+{"at": "2026-12-14T13:00:32.488604+00:00", "call_id": "mini-r1-b2/doc-0007", "estimate_usd": "0.024674", "event": "reserve"}
+{"at": "2026-12-14T13:00:34.436263+00:00", "call_id": "mini-r1-b2/doc-0007", "cost_basis": "actual", "cost_usd": "0.001664", "event": "settle"}
+{"at": "2026-12-14T13:00:34.438154+00:00", "call_id": "mini-r1-b2/doc-0008", "estimate_usd": "0.024678", "event": "reserve"}
+{"at": "2026-12-14T13:00:38.246969+00:00", "call_id": "mini-r1-b2/doc-0008", "cost_basis": "actual", "cost_usd": "0.002383", "event": "settle"}
+{"at": "2026-12-14T13:00:38.249229+00:00", "call_id": "mini-r1-b2/doc-0005", "estimate_usd": "0.024801", "event": "reserve"}
+{"at": "2026-12-14T13:00:41.106299+00:00", "call_id": "mini-r1-b2/doc-0005", "cost_basis": "actual", "cost_usd": "0.002183", "event": "settle"}
+{"at": "2026-12-14T13:00:41.110558+00:00", "call_id": "mini-r1-b2/doc-0004", "estimate_usd": "0.024749", "event": "reserve"}
+{"at": "2026-12-14T13:00:43.487334+00:00", "call_id": "mini-r1-b2/doc-0004", "cost_basis": "actual", "cost_usd": "0.002640", "event": "settle"}
+{"at": "2026-12-14T13:00:43.489255+00:00", "call_id": "mini-r1-b2/doc-0006", "estimate_usd": "0.024716", "event": "reserve"}
+{"at": "2026-12-14T13:00:46.230872+00:00", "call_id": "mini-r1-b2/doc-0006", "cost_basis": "actual", "cost_usd": "0.002162", "event": "settle"}
+{"at": "2026-12-14T13:00:46.233538+00:00", "call_id": "mini-r1-b2/doc-0009", "estimate_usd": "0.024613", "event": "reserve"}
+{"at": "2026-12-14T13:00:48.686522+00:00", "call_id": "mini-r1-b2/doc-0009", "cost_basis": "actual", "cost_usd": "0.001396", "event": "settle"}
+{"at": "2026-12-14T13:00:48.689836+00:00", "call_id": "mini-r1-b2/doc-0002", "estimate_usd": "0.024868", "event": "reserve"}
+{"at": "2026-12-14T13:00:51.470742+00:00", "call_id": "mini-r1-b2/doc-0002", "cost_basis": "actual", "cost_usd": "0.002499", "event": "settle"}
+{"at": "2026-12-14T13:00:51.472342+00:00", "call_id": "mini-r1-b2/doc-0010", "estimate_usd": "0.024748", "event": "reserve"}
+{"at": "2026-12-14T13:00:55.559561+00:00", "call_id": "mini-r1-b2/doc-0010", "cost_basis": "actual", "cost_usd": "0.002670", "event": "settle"}
+{"at": "2026-12-14T13:00:55.561144+00:00", "call_id": "mini-r1-b2/doc-0003", "estimate_usd": "0.024814", "event": "reserve"}
+{"at": "2026-12-14T13:01:00.505605+00:00", "call_id": "mini-r1-b2/doc-0003", "cost_basis": "actual", "cost_usd": "0.002945", "event": "settle"}
+{"at": "2026-12-14T13:01:00.507343+00:00", "call_id": "mini-r1-b2/doc-0012", "estimate_usd": "0.024722", "event": "reserve"}
+{"at": "2026-12-14T13:01:04.514110+00:00", "call_id": "mini-r1-b2/doc-0012", "cost_basis": "actual", "cost_usd": "0.002477", "event": "settle"}
+{"at": "2026-12-14T13:01:04.515605+00:00", "call_id": "mini-r1-b2/doc-0011", "estimate_usd": "0.024569", "event": "reserve"}
+{"at": "2026-12-14T13:01:07.067229+00:00", "call_id": "mini-r1-b2/doc-0011", "cost_basis": "actual", "cost_usd": "0.001927", "event": "settle"}
+{"at": "2026-12-14T13:01:07.827685+00:00", "call_id": "mini-r1-a1/doc-0002", "estimate_usd": "0.024838", "event": "reserve"}
+{"at": "2026-12-14T13:01:12.141169+00:00", "call_id": "mini-r1-a1/doc-0002", "cost_basis": "actual", "cost_usd": "0.002347", "event": "settle"}
+{"at": "2026-12-14T13:01:12.142660+00:00", "call_id": "mini-r1-a1/doc-0007", "estimate_usd": "0.024644", "event": "reserve"}
+{"at": "2026-12-14T13:01:16.197516+00:00", "call_id": "mini-r1-a1/doc-0007", "cost_basis": "actual", "cost_usd": "0.001547", "event": "settle"}
+{"at": "2026-12-14T13:01:16.199067+00:00", "call_id": "mini-r1-a1/doc-0008", "estimate_usd": "0.024650", "event": "reserve"}
+{"at": "2026-12-14T13:01:19.434778+00:00", "call_id": "mini-r1-a1/doc-0008", "cost_basis": "actual", "cost_usd": "0.002274", "event": "settle"}
+{"at": "2026-12-14T13:01:19.437055+00:00", "call_id": "mini-r1-a1/doc-0005", "estimate_usd": "0.024772", "event": "reserve"}
+{"at": "2026-12-14T13:01:23.384879+00:00", "call_id": "mini-r1-a1/doc-0005", "cost_basis": "actual", "cost_usd": "0.002050", "event": "settle"}
+{"at": "2026-12-14T13:01:23.388995+00:00", "call_id": "mini-r1-a1/doc-0009", "estimate_usd": "0.024584", "event": "reserve"}
+{"at": "2026-12-14T13:01:26.659748+00:00", "call_id": "mini-r1-a1/doc-0009", "cost_basis": "actual", "cost_usd": "0.001281", "event": "settle"}
+{"at": "2026-12-14T13:01:26.661445+00:00", "call_id": "mini-r1-a1/doc-0011", "estimate_usd": "0.024539", "event": "reserve"}
+{"at": "2026-12-14T13:01:29.541018+00:00", "call_id": "mini-r1-a1/doc-0011", "cost_basis": "actual", "cost_usd": "0.001770", "event": "settle"}
+{"at": "2026-12-14T13:01:29.542371+00:00", "call_id": "mini-r1-a1/doc-0012", "estimate_usd": "0.024692", "event": "reserve"}
+{"at": "2026-12-14T13:01:34.273652+00:00", "call_id": "mini-r1-a1/doc-0012", "cost_basis": "actual", "cost_usd": "0.002342", "event": "settle"}
+{"at": "2026-12-14T13:01:34.275437+00:00", "call_id": "mini-r1-a1/doc-0004", "estimate_usd": "0.024719", "event": "reserve"}
+{"at": "2026-12-14T13:01:39.392320+00:00", "call_id": "mini-r1-a1/doc-0004", "cost_basis": "actual", "cost_usd": "0.002524", "event": "settle"}
+{"at": "2026-12-14T13:01:39.393877+00:00", "call_id": "mini-r1-a1/doc-0001", "estimate_usd": "0.024789", "event": "reserve"}
+{"at": "2026-12-14T13:01:42.965919+00:00", "call_id": "mini-r1-a1/doc-0001", "cost_basis": "actual", "cost_usd": "0.002105", "event": "settle"}
+{"at": "2026-12-14T13:01:42.967641+00:00", "call_id": "mini-r1-a1/doc-0003", "estimate_usd": "0.024785", "event": "reserve"}
+{"at": "2026-12-14T13:01:47.550610+00:00", "call_id": "mini-r1-a1/doc-0003", "cost_basis": "actual", "cost_usd": "0.002696", "event": "settle"}
+{"at": "2026-12-14T13:01:47.552598+00:00", "call_id": "mini-r1-a1/doc-0010", "estimate_usd": "0.024719", "event": "reserve"}
+{"at": "2026-12-14T13:01:51.511667+00:00", "call_id": "mini-r1-a1/doc-0010", "cost_basis": "actual", "cost_usd": "0.002534", "event": "settle"}
+{"at": "2026-12-14T13:01:51.513211+00:00", "call_id": "mini-r1-a1/doc-0006", "estimate_usd": "0.024685", "event": "reserve"}
+{"at": "2026-12-14T13:01:54.604740+00:00", "call_id": "mini-r1-a1/doc-0006", "cost_basis": "actual", "cost_usd": "0.002021", "event": "settle"}
+{"at": "2026-12-14T13:01:54.792192+00:00", "call_id": "luna-r1-b3/doc-0003", "estimate_usd": "0.002907", "event": "reserve"}
+{"at": "2026-12-14T13:01:59.793892+00:00", "call_id": "luna-r1-b3/doc-0003", "cost_basis": "actual", "cost_usd": "0.000425", "event": "settle"}
+{"at": "2026-12-14T13:01:59.796208+00:00", "call_id": "luna-r1-b3/doc-0007", "estimate_usd": "0.002889", "event": "reserve"}
+{"at": "2026-12-14T13:02:03.672710+00:00", "call_id": "luna-r1-b3/doc-0007", "cost_basis": "actual", "cost_usd": "0.000192", "event": "settle"}
+{"at": "2026-12-14T13:02:03.674533+00:00", "call_id": "luna-r1-b3/doc-0001", "estimate_usd": "0.002908", "event": "reserve"}
+{"at": "2026-12-14T13:02:07.433211+00:00", "call_id": "luna-r1-b3/doc-0001", "cost_basis": "actual", "cost_usd": "0.000257", "event": "settle"}
+{"at": "2026-12-14T13:02:07.437173+00:00", "call_id": "luna-r1-b3/doc-0011", "estimate_usd": "0.002875", "event": "reserve"}
+{"at": "2026-12-14T13:02:10.784968+00:00", "call_id": "luna-r1-b3/doc-0011", "cost_basis": "actual", "cost_usd": "0.000232", "event": "settle"}
+{"at": "2026-12-14T13:02:10.787298+00:00", "call_id": "luna-r1-b3/doc-0004", "estimate_usd": "0.002899", "event": "reserve"}
+{"at": "2026-12-14T13:02:14.827460+00:00", "call_id": "luna-r1-b3/doc-0004", "cost_basis": "actual", "cost_usd": "0.000314", "event": "settle"}
+{"at": "2026-12-14T13:02:14.829265+00:00", "call_id": "luna-r1-b3/doc-0012", "estimate_usd": "0.002895", "event": "reserve"}
+{"at": "2026-12-14T13:02:19.374797+00:00", "call_id": "luna-r1-b3/doc-0012", "cost_basis": "actual", "cost_usd": "0.000297", "event": "settle"}
+{"at": "2026-12-14T13:02:19.376636+00:00", "call_id": "luna-r1-b3/doc-0009", "estimate_usd": "0.002881", "event": "reserve"}
+{"at": "2026-12-14T13:02:22.366296+00:00", "call_id": "luna-r1-b3/doc-0009", "cost_basis": "actual", "cost_usd": "0.000162", "event": "settle"}
+{"at": "2026-12-14T13:02:22.369737+00:00", "call_id": "luna-r1-b3/doc-0005", "estimate_usd": "0.002905", "event": "reserve"}
+{"at": "2026-12-14T13:02:25.350041+00:00", "call_id": "luna-r1-b3/doc-0005", "cost_basis": "actual", "cost_usd": "0.000248", "event": "settle"}
+{"at": "2026-12-14T13:02:25.353928+00:00", "call_id": "luna-r1-b3/doc-0010", "estimate_usd": "0.002898", "event": "reserve"}
+{"at": "2026-12-14T13:02:28.060842+00:00", "call_id": "luna-r1-b3/doc-0010", "cost_basis": "actual", "cost_usd": "0.000316", "event": "settle"}
+{"at": "2026-12-14T13:02:28.062737+00:00", "call_id": "luna-r1-b3/doc-0006", "estimate_usd": "0.002894", "event": "reserve"}
+{"at": "2026-12-14T13:02:31.441475+00:00", "call_id": "luna-r1-b3/doc-0006", "cost_basis": "actual", "cost_usd": "0.000246", "event": "settle"}
+{"at": "2026-12-14T13:02:31.443089+00:00", "call_id": "luna-r1-b3/doc-0002", "estimate_usd": "0.002914", "event": "reserve"}
+{"at": "2026-12-14T13:02:35.373678+00:00", "call_id": "luna-r1-b3/doc-0002", "cost_basis": "actual", "cost_usd": "0.000283", "event": "settle"}
+{"at": "2026-12-14T13:02:35.375446+00:00", "call_id": "luna-r1-b3/doc-0008", "estimate_usd": "0.002889", "event": "reserve"}
+{"at": "2026-12-14T13:02:38.061106+00:00", "call_id": "luna-r1-b3/doc-0008", "cost_basis": "actual", "cost_usd": "0.000284", "event": "settle"}
+{"at": "2026-12-14T13:02:38.247032+00:00", "call_id": "mini-r1-b3/doc-0010", "estimate_usd": "0.024737", "event": "reserve"}
+{"at": "2026-12-14T13:02:41.541212+00:00", "call_id": "mini-r1-b3/doc-0010", "cost_basis": "actual", "cost_usd": "0.002598", "event": "settle"}
+{"at": "2026-12-14T13:02:41.543008+00:00", "call_id": "mini-r1-b3/doc-0006", "estimate_usd": "0.024707", "event": "reserve"}
+{"at": "2026-12-14T13:02:44.735077+00:00", "call_id": "mini-r1-b3/doc-0006", "cost_basis": "actual", "cost_usd": "0.002109", "event": "settle"}
+{"at": "2026-12-14T13:02:44.738412+00:00", "call_id": "mini-r1-b3/doc-0003", "estimate_usd": "0.024799", "event": "reserve"}
+{"at": "2026-12-14T13:02:48.798143+00:00", "call_id": "mini-r1-b3/doc-0003", "cost_basis": "actual", "cost_usd": "0.002861", "event": "settle"}
+{"at": "2026-12-14T13:02:48.802449+00:00", "call_id": "mini-r1-b3/doc-0001", "estimate_usd": "0.024809", "event": "reserve"}
+{"at": "2026-12-14T13:02:51.205204+00:00", "call_id": "mini-r1-b3/doc-0001", "cost_basis": "actual", "cost_usd": "0.002209", "event": "settle"}
+{"at": "2026-12-14T13:02:51.207581+00:00", "call_id": "mini-r1-b3/doc-0009", "estimate_usd": "0.024607", "event": "reserve"}
+{"at": "2026-12-14T13:02:53.747999+00:00", "call_id": "mini-r1-b3/doc-0009", "cost_basis": "actual", "cost_usd": "0.001364", "event": "settle"}
+{"at": "2026-12-14T13:02:53.751413+00:00", "call_id": "mini-r1-b3/doc-0011", "estimate_usd": "0.024562", "event": "reserve"}
+{"at": "2026-12-14T13:02:57.211644+00:00", "call_id": "mini-r1-b3/doc-0011", "cost_basis": "actual", "cost_usd": "0.001885", "event": "settle"}
+{"at": "2026-12-14T13:02:57.213362+00:00", "call_id": "mini-r1-b3/doc-0012", "estimate_usd": "0.024713", "event": "reserve"}
+{"at": "2026-12-14T13:03:00.112114+00:00", "call_id": "mini-r1-b3/doc-0012", "cost_basis": "actual", "cost_usd": "0.002429", "event": "settle"}
+{"at": "2026-12-14T13:03:00.114240+00:00", "call_id": "mini-r1-b3/doc-0004", "estimate_usd": "0.024740", "event": "reserve"}
+{"at": "2026-12-14T13:03:04.064550+00:00", "call_id": "mini-r1-b3/doc-0004", "cost_basis": "actual", "cost_usd": "0.002597", "event": "settle"}
+{"at": "2026-12-14T13:03:04.066236+00:00", "call_id": "mini-r1-b3/doc-0002", "estimate_usd": "0.024858", "event": "reserve"}
+{"at": "2026-12-14T13:03:07.082087+00:00", "call_id": "mini-r1-b3/doc-0002", "cost_basis": "actual", "cost_usd": "0.002447", "event": "settle"}
+{"at": "2026-12-14T13:03:07.085674+00:00", "call_id": "mini-r1-b3/doc-0007", "estimate_usd": "0.024668", "event": "reserve"}
+{"at": "2026-12-14T13:03:09.409697+00:00", "call_id": "mini-r1-b3/doc-0007", "cost_basis": "actual", "cost_usd": "0.001632", "event": "settle"}
+{"at": "2026-12-14T13:03:09.411279+00:00", "call_id": "mini-r1-b3/doc-0005", "estimate_usd": "0.024791", "event": "reserve"}
+{"at": "2026-12-14T13:03:13.154906+00:00", "call_id": "mini-r1-b3/doc-0005", "cost_basis": "actual", "cost_usd": "0.002125", "event": "settle"}
+{"at": "2026-12-14T13:03:13.156847+00:00", "call_id": "mini-r1-b3/doc-0008", "estimate_usd": "0.024669", "event": "reserve"}
+{"at": "2026-12-14T13:03:17.877094+00:00", "call_id": "mini-r1-b3/doc-0008", "cost_basis": "actual", "cost_usd": "0.002330", "event": "settle"}
+{"at": "2026-12-14T13:03:18.076971+00:00", "call_id": "luna-r1-a2/doc-0012", "estimate_usd": "0.002892", "event": "reserve"}
+{"at": "2026-12-14T13:03:23.217225+00:00", "call_id": "luna-r1-a2/doc-0012", "cost_basis": "actual", "cost_usd": "0.000294", "event": "settle"}
+{"at": "2026-12-14T13:03:23.218766+00:00", "call_id": "luna-r1-a2/doc-0010", "estimate_usd": "0.002895", "event": "reserve"}
+{"at": "2026-12-14T13:03:26.304860+00:00", "call_id": "luna-r1-a2/doc-0010", "cost_basis": "actual", "cost_usd": "0.000313", "event": "settle"}
+{"at": "2026-12-14T13:03:26.308254+00:00", "call_id": "luna-r1-a2/doc-0008", "estimate_usd": "0.002886", "event": "reserve"}
+{"at": "2026-12-14T13:03:28.990964+00:00", "call_id": "luna-r1-a2/doc-0008", "cost_basis": "actual", "cost_usd": "0.000282", "event": "settle"}
+{"at": "2026-12-14T13:03:28.992464+00:00", "call_id": "luna-r1-a2/doc-0003", "estimate_usd": "0.002904", "event": "reserve"}
+{"at": "2026-12-14T13:03:32.207476+00:00", "call_id": "luna-r1-a2/doc-0003", "cost_basis": "actual", "cost_usd": "0.000343", "event": "settle"}
+{"at": "2026-12-14T13:03:32.208942+00:00", "call_id": "luna-r1-a2/doc-0006", "estimate_usd": "0.002891", "event": "reserve"}
+{"at": "2026-12-14T13:03:35.773619+00:00", "call_id": "luna-r1-a2/doc-0006", "cost_basis": "actual", "cost_usd": "0.000239", "event": "settle"}
+{"at": "2026-12-14T13:03:35.775163+00:00", "call_id": "luna-r1-a2/doc-0004", "estimate_usd": "0.002896", "event": "reserve"}
+{"at": "2026-12-14T13:03:40.196060+00:00", "call_id": "luna-r1-a2/doc-0004", "cost_basis": "actual", "cost_usd": "0.000312", "event": "settle"}
+{"at": "2026-12-14T13:03:40.197757+00:00", "call_id": "luna-r1-a2/doc-0002", "estimate_usd": "0.002911", "event": "reserve"}
+{"at": "2026-12-14T13:03:45.019909+00:00", "call_id": "luna-r1-a2/doc-0002", "cost_basis": "actual", "cost_usd": "0.000276", "event": "settle"}
+{"at": "2026-12-14T13:03:45.021493+00:00", "call_id": "luna-r1-a2/doc-0005", "estimate_usd": "0.002902", "event": "reserve"}
+{"at": "2026-12-14T13:03:48.221070+00:00", "call_id": "luna-r1-a2/doc-0005", "cost_basis": "actual", "cost_usd": "0.000241", "event": "settle"}
+{"at": "2026-12-14T13:03:48.223235+00:00", "call_id": "luna-r1-a2/doc-0007", "estimate_usd": "0.002885", "event": "reserve"}
+{"at": "2026-12-14T13:03:50.864740+00:00", "call_id": "luna-r1-a2/doc-0007", "cost_basis": "actual", "cost_usd": "0.000185", "event": "settle"}
+{"at": "2026-12-14T13:03:50.869040+00:00", "call_id": "luna-r1-a2/doc-0009", "estimate_usd": "0.002877", "event": "reserve"}
+{"at": "2026-12-14T13:03:53.055319+00:00", "call_id": "luna-r1-a2/doc-0009", "cost_basis": "actual", "cost_usd": "0.000154", "event": "settle"}
+{"at": "2026-12-14T13:03:53.058795+00:00", "call_id": "luna-r1-a2/doc-0011", "estimate_usd": "0.002872", "event": "reserve"}
+{"at": "2026-12-14T13:03:55.821917+00:00", "call_id": "luna-r1-a2/doc-0011", "cost_basis": "actual", "cost_usd": "0.000229", "event": "settle"}
+{"at": "2026-12-14T13:03:55.824096+00:00", "call_id": "luna-r1-a2/doc-0001", "estimate_usd": "0.002905", "event": "reserve"}
+{"at": "2026-12-14T13:03:59.462114+00:00", "call_id": "luna-r1-a2/doc-0001", "cost_basis": "actual", "cost_usd": "0.000251", "event": "settle"}
+{"at": "2026-12-14T13:03:59.646776+00:00", "call_id": "mini-r1-a3/doc-0003", "estimate_usd": "0.024767", "event": "reserve"}
+{"at": "2026-12-14T13:04:04.785232+00:00", "call_id": "mini-r1-a3/doc-0003", "cost_basis": "actual", "cost_usd": "0.002835", "event": "settle"}
+{"at": "2026-12-14T13:04:04.786997+00:00", "call_id": "mini-r1-a3/doc-0002", "estimate_usd": "0.024825", "event": "reserve"}
+{"at": "2026-12-14T13:04:08.334425+00:00", "call_id": "mini-r1-a3/doc-0002", "cost_basis": "actual", "cost_usd": "0.002371", "event": "settle"}
+{"at": "2026-12-14T13:04:08.336072+00:00", "call_id": "mini-r1-a3/doc-0012", "estimate_usd": "0.024680", "event": "reserve"}
+{"at": "2026-12-14T13:04:13.922519+00:00", "call_id": "mini-r1-a3/doc-0012", "cost_basis": "actual", "cost_usd": "0.002403", "event": "settle"}
+{"at": "2026-12-14T13:04:13.924189+00:00", "call_id": "mini-r1-a3/doc-0008", "estimate_usd": "0.024636", "event": "reserve"}
+{"at": "2026-12-14T13:04:17.882502+00:00", "call_id": "mini-r1-a3/doc-0008", "cost_basis": "actual", "cost_usd": "0.002304", "event": "settle"}
+{"at": "2026-12-14T13:04:17.886107+00:00", "call_id": "mini-r1-a3/doc-0001", "estimate_usd": "0.024776", "event": "reserve"}
+{"at": "2026-12-14T13:04:21.955674+00:00", "call_id": "mini-r1-a3/doc-0001", "cost_basis": "actual", "cost_usd": "0.002142", "event": "settle"}
+{"at": "2026-12-14T13:04:21.959135+00:00", "call_id": "mini-r1-a3/doc-0010", "estimate_usd": "0.024704", "event": "reserve"}
+{"at": "2026-12-14T13:04:27.129350+00:00", "call_id": "mini-r1-a3/doc-0010", "cost_basis": "actual", "cost_usd": "0.002572", "event": "settle"}
+{"at": "2026-12-14T13:04:27.131009+00:00", "call_id": "mini-r1-a3/doc-0004", "estimate_usd": "0.024707", "event": "reserve"}
+{"at": "2026-12-14T13:04:30.581479+00:00", "call_id": "mini-r1-a3/doc-0004", "cost_basis": "actual", "cost_usd": "0.002561", "event": "settle"}
+{"at": "2026-12-14T13:04:30.582968+00:00", "call_id": "mini-r1-a3/doc-0009", "estimate_usd": "0.024574", "event": "reserve"}
+{"at": "2026-12-14T13:04:34.142940+00:00", "call_id": "mini-r1-a3/doc-0009", "cost_basis": "actual", "cost_usd": "0.001298", "event": "settle"}
+{"at": "2026-12-14T13:04:34.145258+00:00", "call_id": "mini-r1-a3/doc-0011", "estimate_usd": "0.024529", "event": "reserve"}
+{"at": "2026-12-14T13:04:38.016159+00:00", "call_id": "mini-r1-a3/doc-0011", "cost_basis": "actual", "cost_usd": "0.001859", "event": "settle"}
+{"at": "2026-12-14T13:04:38.019529+00:00", "call_id": "mini-r1-a3/doc-0005", "estimate_usd": "0.024758", "event": "reserve"}
+{"at": "2026-12-14T13:04:41.996826+00:00", "call_id": "mini-r1-a3/doc-0005", "cost_basis": "actual", "cost_usd": "0.002058", "event": "settle"}
+{"at": "2026-12-14T13:04:41.998665+00:00", "call_id": "mini-r1-a3/doc-0006", "estimate_usd": "0.024674", "event": "reserve"}
+{"at": "2026-12-14T13:04:46.017458+00:00", "call_id": "mini-r1-a3/doc-0006", "cost_basis": "actual", "cost_usd": "0.002042", "event": "settle"}
+{"at": "2026-12-14T13:04:46.020812+00:00", "call_id": "mini-r1-a3/doc-0007", "estimate_usd": "0.024635", "event": "reserve"}
+{"at": "2026-12-14T13:04:49.540264+00:00", "call_id": "mini-r1-a3/doc-0007", "cost_basis": "actual", "cost_usd": "0.001565", "event": "settle"}
+{"at": "2026-12-14T13:04:49.753072+00:00", "call_id": "mini-r1-b1/doc-0012", "estimate_usd": "0.024724", "event": "reserve"}
+{"at": "2026-12-14T13:04:52.703295+00:00", "call_id": "mini-r1-b1/doc-0012", "cost_basis": "actual", "cost_usd": "0.002508", "event": "settle"}
+{"at": "2026-12-14T13:04:52.704733+00:00", "call_id": "mini-r1-b1/doc-0007", "estimate_usd": "0.024677", "event": "reserve"}
+{"at": "2026-12-14T13:04:56.566561+00:00", "call_id": "mini-r1-b1/doc-0007", "cost_basis": "actual", "cost_usd": "0.001695", "event": "settle"}
+{"at": "2026-12-14T13:04:56.568522+00:00", "call_id": "mini-r1-b1/doc-0008", "estimate_usd": "0.024683", "event": "reserve"}
+{"at": "2026-12-14T13:04:59.805319+00:00", "call_id": "mini-r1-b1/doc-0008", "cost_basis": "actual", "cost_usd": "0.002435", "event": "settle"}
+{"at": "2026-12-14T13:04:59.806690+00:00", "call_id": "mini-r1-b1/doc-0001", "estimate_usd": "0.024821", "event": "reserve"}
+{"at": "2026-12-14T13:05:02.688708+00:00", "call_id": "mini-r1-b1/doc-0001", "cost_basis": "actual", "cost_usd": "0.002298", "event": "settle"}
+{"at": "2026-12-14T13:05:02.690359+00:00", "call_id": "mini-r1-b1/doc-0002", "estimate_usd": "0.024870", "event": "reserve"}
+{"at": "2026-12-14T13:05:05.020937+00:00", "call_id": "mini-r1-b1/doc-0002", "cost_basis": "actual", "cost_usd": "0.002531", "event": "settle"}
+{"at": "2026-12-14T13:05:05.023747+00:00", "call_id": "mini-r1-b1/doc-0010", "estimate_usd": "0.024752", "event": "reserve"}
+{"at": "2026-12-14T13:05:07.479891+00:00", "call_id": "mini-r1-b1/doc-0010", "cost_basis": "actual", "cost_usd": "0.002714", "event": "settle"}
+{"at": "2026-12-14T13:05:07.481413+00:00", "call_id": "mini-r1-b1/doc-0006", "estimate_usd": "0.024718", "event": "reserve"}
+{"at": "2026-12-14T13:05:10.256648+00:00", "call_id": "mini-r1-b1/doc-0006", "cost_basis": "actual", "cost_usd": "0.002183", "event": "settle"}
+{"at": "2026-12-14T13:05:10.258009+00:00", "call_id": "mini-r1-b1/doc-0009", "estimate_usd": "0.024617", "event": "reserve"}
+{"at": "2026-12-14T13:05:12.125249+00:00", "call_id": "mini-r1-b1/doc-0009", "cost_basis": "actual", "cost_usd": "0.001438", "event": "settle"}
+{"at": "2026-12-14T13:05:12.127139+00:00", "call_id": "mini-r1-b1/doc-0004", "estimate_usd": "0.024752", "event": "reserve"}
+{"at": "2026-12-14T13:05:14.687278+00:00", "call_id": "mini-r1-b1/doc-0004", "cost_basis": "actual", "cost_usd": "0.002681", "event": "settle"}
+{"at": "2026-12-14T13:05:14.688749+00:00", "call_id": "mini-r1-b1/doc-0005", "estimate_usd": "0.024805", "event": "reserve"}
+{"at": "2026-12-14T13:05:17.741409+00:00", "call_id": "mini-r1-b1/doc-0005", "cost_basis": "actual", "cost_usd": "0.002225", "event": "settle"}
+{"at": "2026-12-14T13:05:17.742931+00:00", "call_id": "mini-r1-b1/doc-0011", "estimate_usd": "0.024572", "event": "reserve"}
+{"at": "2026-12-14T13:05:20.759863+00:00", "call_id": "mini-r1-b1/doc-0011", "cost_basis": "actual", "cost_usd": "0.001958", "event": "settle"}
+{"at": "2026-12-14T13:05:20.761469+00:00", "call_id": "mini-r1-b1/doc-0003", "estimate_usd": "0.024818", "event": "reserve"}
+{"at": "2026-12-14T13:05:23.447845+00:00", "call_id": "mini-r1-b1/doc-0003", "cost_basis": "actual", "cost_usd": "0.002978", "event": "settle"}
+{"at": "2026-12-14T13:05:23.615238+00:00", "call_id": "luna-r1-b2/doc-0001", "estimate_usd": "0.002909", "event": "reserve"}
+{"at": "2026-12-14T13:05:26.331691+00:00", "call_id": "luna-r1-b2/doc-0001", "cost_basis": "actual", "cost_usd": "0.000264", "event": "settle"}
+{"at": "2026-12-14T13:05:26.335205+00:00", "call_id": "luna-r1-b2/doc-0012", "estimate_usd": "0.002896", "event": "reserve"}
+{"at": "2026-12-14T13:05:28.847303+00:00", "call_id": "luna-r1-b2/doc-0012", "cost_basis": "actual", "cost_usd": "0.000302", "event": "settle"}
+{"at": "2026-12-14T13:05:28.852099+00:00", "call_id": "luna-r1-b2/doc-0002", "estimate_usd": "0.002916", "event": "reserve"}
+{"at": "2026-12-14T13:05:32.383143+00:00", "call_id": "luna-r1-b2/doc-0002", "cost_basis": "actual", "cost_usd": "0.000289", "event": "settle"}
+{"at": "2026-12-14T13:05:32.384467+00:00", "call_id": "luna-r1-b2/doc-0007", "estimate_usd": "0.002890", "event": "reserve"}
+{"at": "2026-12-14T13:05:35.537101+00:00", "call_id": "luna-r1-b2/doc-0007", "cost_basis": "actual", "cost_usd": "0.000196", "event": "settle"}
+{"at": "2026-12-14T13:05:35.539380+00:00", "call_id": "luna-r1-b2/doc-0008", "estimate_usd": "0.002890", "event": "reserve"}
+{"at": "2026-12-14T13:05:38.966241+00:00", "call_id": "luna-r1-b2/doc-0008", "cost_basis": "actual", "cost_usd": "0.000290", "event": "settle"}
+{"at": "2026-12-14T13:05:38.967851+00:00", "call_id": "luna-r1-b2/doc-0010", "estimate_usd": "0.002900", "event": "reserve"}
+{"at": "2026-12-14T13:05:43.377488+00:00", "call_id": "luna-r1-b2/doc-0010", "cost_basis": "actual", "cost_usd": "0.000323", "event": "settle"}
+{"at": "2026-12-14T13:05:43.379766+00:00", "call_id": "luna-r1-b2/doc-0003", "estimate_usd": "0.002909", "event": "reserve"}
+{"at": "2026-12-14T13:05:47.258891+00:00", "call_id": "luna-r1-b2/doc-0003", "cost_basis": "actual", "cost_usd": "0.000355", "event": "settle"}
+{"at": "2026-12-14T13:05:47.260796+00:00", "call_id": "luna-r1-b2/doc-0006", "estimate_usd": "0.002895", "event": "reserve"}
+{"at": "2026-12-14T13:05:50.061852+00:00", "call_id": "luna-r1-b2/doc-0006", "cost_basis": "actual", "cost_usd": "0.000252", "event": "settle"}
+{"at": "2026-12-14T13:05:50.064109+00:00", "call_id": "luna-r1-b2/doc-0009", "estimate_usd": "0.002882", "event": "reserve"}
+{"at": "2026-12-14T13:05:55.054823+00:00", "call_id": "luna-r1-b2/doc-0009", "cost_basis": "actual", "cost_usd": "0.000165", "event": "settle"}
+{"at": "2026-12-14T13:05:55.056474+00:00", "call_id": "luna-r1-b2/doc-0004", "estimate_usd": "0.002900", "event": "reserve"}
+{"at": "2026-12-14T13:05:58.073075+00:00", "call_id": "luna-r1-b2/doc-0004", "cost_basis": "actual", "cost_usd": "0.000320", "event": "settle"}
+{"at": "2026-12-14T13:05:58.074971+00:00", "call_id": "luna-r1-b2/doc-0011", "estimate_usd": "0.002876", "event": "reserve"}
+{"at": "2026-12-14T13:06:01.539321+00:00", "call_id": "luna-r1-b2/doc-0011", "cost_basis": "actual", "cost_usd": "0.000237", "event": "settle"}
+{"at": "2026-12-14T13:06:01.543162+00:00", "call_id": "luna-r1-b2/doc-0005", "estimate_usd": "0.002907", "event": "reserve"}
+{"at": "2026-12-14T13:06:06.224495+00:00", "call_id": "luna-r1-b2/doc-0005", "cost_basis": "actual", "cost_usd": "0.000254", "event": "settle"}

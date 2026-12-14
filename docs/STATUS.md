@@ -6,7 +6,7 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **M2 step 7 (controlled amount-formatting experiment), Phase 1 done 2026-12-14:** design (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`, hypotheses fixed), development dataset `dev-amount-format-v1`, Pipeline B with its normaliser, series runner and ledger, and the offline analysis are implemented and tested with mocks. **No live call made.** **Next:** GPT review of Phase 1; then Phase 2 (pilot: 72 Mini + 72 Luna calls) only with the user's approval; then Phase 3 (Mini rounds 2–3, 144 calls) only with approval. No other paid runs. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **M2 step 7 (controlled amount-formatting experiment), Phase 1 done 2026-12-14:** design (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`, hypotheses fixed), development dataset `dev-amount-format-v1`, Pipeline B with its normaliser, series runner and ledger, and the offline analysis are implemented and tested with mocks. **No live call made.** **Phase 2 (pilot) done 2026-12-14** (user-approved; 144 calls, $0.178163; results in `evaluations/results/2026-12-14-m2-07-amount-format-pilot/`). **Next:** GPT review of the pilot; before Phase 3, fix the deferred edge case (a ledger truncated to its header alone must not reset spending); Phase 3 (Mini rounds 2–3, 144 calls) only with approval. No other paid runs. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
   - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
   - Filenames and template metadata stay out of model-visible inputs.
@@ -18,6 +18,28 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-14 M2 step 7 Phase 2: paid pilot (Claude Code)
+
+- **Approved by the user:** pilot only, 72 gpt-5.4-mini + 72 gpt-6-luna calls, under the existing $1.00 series guard.
+- **Run:** from clean commit `ae4cc23`, after these pre-flight checks:
+  - the dataset reproduces byte-identically;
+  - Pipeline A's hashes are unchanged;
+  - the dry run matched.
+- **Outcome:**
+  - All 12 runs completed: no provider, schema or normalisation failures, and the leakage check passed.
+  - $0.178163 confirmed spending ($0 unconfirmed); the ledger is consistent (144 reserved and settled).
+- **Measured, one round, exploratory:**
+  - gpt-5.4-mini with Pipeline A: Indian 28.5% monetary accuracy, Western 70.9%, ungrouped 100%.
+  - Every other condition (Mini B in all formats, Luna in all six) is 100%.
+  - Mini B copied all 906 values exactly as printed.
+  - Of Mini A's 152 errors, 137 read the first comma as a decimal point (`1,969.62` → `1.97`), and 10 come from one degenerate output.
+  - An independent recount reproduced every accuracy figure.
+- **Hypotheses:**
+  - H1–H3 are supported for Mini A only.
+  - H4 holds as a contrast: Luna shows no detectable sensitivity, being at the ceiling.
+  - H5 is untested, pending Phase 3.
+- **Artefacts:** the run artefacts, including raw predictions, are preserved under `series/`. The analysis was regenerated from them, and a README interprets it with the interpretations kept separate from the measurements.
 
 ### 2026-12-14 M2 step 7: GPT review corrections before live execution (Claude Code)
 
