@@ -256,7 +256,7 @@ A run that has started is never started again, so there are no retries. After th
   - Only INR formats; no scans; no other locales (e.g. `1.234,56`).
 - **Design:**
   - B's effect combines prompt, schema and post-processing (§6).
-  - Only two models. Luna gets one repeat, so its consistency is not measured.
+  - Only two models. Luna originally got one repeat; it was raised to three before Phase 3 (§14).
   - Model versions behind unpinned aliases can change between runs; the served model is recorded.
 - **Unicode digits differ between the pipelines:** the existing schema's money pattern uses `\d`, which in Python also matches non-ASCII digits (e.g. Devanagari), so Pipeline A's validation would accept them, while B's normaliser rejects them. The dataset prints only ASCII digits. Pipeline A is frozen for this experiment, so this is documented, not changed, and should later be made consistent in both pipelines.
 - **Normaliser:** it is deliberately strict. A model that prints a valid amount in an unlisted form (e.g. `INR.`) is counted as rejected.
@@ -286,3 +286,22 @@ uv run python -m ledgerlens.evaluation.amount_analysis --series ../evaluations/r
 ```
 
 The series exits with 0 when the phase finished, 3 when it stopped early, 6 when the repeats phase is requested before the pilot has finished, and 7 when the ledger is damaged or does not reconcile with the run records (no call made).
+
+## 14. Deviations from the pre-registered design
+
+**1. Luna repeats raised from 1 to 3 (user decision, 2026-12-14, after the pilot and before any repeat run).**
+- **Why:**
+  - H5 asks whether repeated runs are consistent. With one Luna round, it was testable for Mini only.
+  - The pilot measured Luna at about $0.0016 per run of 12 calls, so two more rounds of six conditions cost about $0.04.
+  - GPT's review also noted that a perfect first round does not show that accuracy persists. That applies to every Luna condition.
+- **What changed:**
+  - `repeats = 3` for Luna in the series config.
+  - The repeats phase therefore holds 24 runs (288 calls), not 12 (144). Luna's rounds 2 and 3 are shuffled in with Mini's.
+- **What did not change:**
+  - prompts, schemas, normaliser, scoring, dataset, model settings, run caps and the $1.00 series limit;
+  - the hypotheses and their criteria;
+  - the pilot. Round 1 of the new plan is identical, row for row, to the plan the pilot executed, and a test pins this.
+- **Provenance:**
+  - The runner refuses a `plan.json` that differs from the config's plan. So the plan the pilot executed was kept as `plan-pilot.json`, and the series directory now holds the new plan.
+  - The pilot's manifests record the hash of `plan-pilot.json`.
+- **Interpretation risk:** the decision was made after seeing the pilot results. It adds data and leaves every criterion unchanged, so it cannot make a hypothesis easier to support. It is recorded here anyway, as every deviation should be.

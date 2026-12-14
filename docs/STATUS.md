@@ -19,6 +19,13 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-14 M2 step 7: Luna repeats raised to 3 before Phase 3 (user decision; Claude Code)
+
+- GPT approved Phase 3 as Mini rounds 2–3 only. The user then decided that two more Luna rounds (about $0.04) were worth adding, so H5 can be measured for both models.
+- The config now sets `repeats = 3` for Luna, so the repeats phase is 24 runs and 288 calls under the unchanged $1.00 series limit.
+- Round 1 of the new plan equals the executed pilot plan row for row, and a test checks this. The executed plan is kept as `plan-pilot.json`.
+- Recorded as deviation 1 in the design doc (§14). Nothing else changed.
+
 ### 2026-12-14 M2 step 7: GPT review of the pilot, corrections before Phase 3 (Claude Code)
 
 GPT reviewed `08f7446` and checked the pilot against the raw predictions and ground truth:

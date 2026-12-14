@@ -34,6 +34,7 @@ from ledgerlens.evaluation.series import (
     load_series_config,
     main,
     plan,
+    plan_json,
     run_phase,
 )
 from ledgerlens.evaluation.series_budget import LedgerError, SeriesLedger
@@ -190,13 +191,13 @@ def test_the_committed_plan_is_deterministic_and_balanced() -> None:
     ids = manifest["base_ids"]
     planned = plan(config, ids)
     assert planned == plan(config, ids)
-    assert len(planned) == 24
-    assert sum(len(p.document_order) for p in planned) == 288
-    assert [p.position for p in planned] == list(range(1, 25))
+    assert len(planned) == 36
+    assert sum(len(p.document_order) for p in planned) == 432
+    assert [p.position for p in planned] == list(range(1, 37))
     conditions = {f"{p}{i}" for p in "AB" for i in (1, 2, 3)}
     pilot = [p for p in planned if p.phase == "pilot"]
     assert [p.position for p in pilot] == list(range(1, 13))  # the pilot runs first
-    for label, rounds in (("mini", 3), ("luna", 1)):
+    for label, rounds in (("mini", 3), ("luna", 3)):
         for round_ in range(1, rounds + 1):
             runs = [p for p in planned if p.model_label == label and p.round == round_]
             assert {p.condition for p in runs} == conditions  # every round has all six
@@ -212,12 +213,27 @@ def test_the_committed_plan_is_deterministic_and_balanced() -> None:
     assert {p.prompt_version for p in planned if p.pipeline == "B"} == {"openai-extract-raw-v1"}
 
 
+def test_raising_luna_repeats_left_the_executed_pilot_plan_unchanged() -> None:
+    """The pilot ran under the plan with one Luna round; its runs must be identical now."""
+    config = load_series_config(CONFIGS / "m2-07-amount-format-series.toml")
+    pilot_plan = REPO / "evaluations/results/2026-12-14-m2-07-amount-format-pilot/series/plan.json"
+    executed = [row for row in json.loads(pilot_plan.read_text("utf-8")) if row["phase"] == "pilot"]
+    ids = json.loads(
+        (
+            REPO / "evaluations/datasets/synthetic-invoices/dev-amount-format-v1/manifest.json"
+        ).read_text("utf-8")
+    )["base_ids"]
+    now = json.loads(plan_json(plan(config, ids)))
+    assert [row for row in now if row["phase"] == "pilot"] == executed
+    assert len(executed) == 12
+
+
 def test_dry_run_makes_no_call_and_needs_no_key(capsys: pytest.CaptureFixture[str]) -> None:
     config = CONFIGS / "m2-07-amount-format-series.toml"
     assert main(["--config", str(config), "--phase", "pilot", "--dry-run"]) == 0
     out = capsys.readouterr().out
     assert "phase pilot: 144 calls" in out
-    assert "phase repeats: 144 calls" in out
+    assert "phase repeats: 288 calls" in out
     assert "> run cap!" not in out  # every run's upper bound fits its cap
 
 

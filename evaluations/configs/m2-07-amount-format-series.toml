@@ -28,5 +28,7 @@ run_cap_usd = "0.35"
 [[models]]
 label = "luna"
 model = "gpt-6-luna"
-repeats = 1
+# Was 1. Raised to 3 by the user after the pilot and before any repeat ran (design §14), so
+# H5 is measured for both models. Round 1 of the plan, i.e. the pilot already run, is unchanged.
+repeats = 3
 run_cap_usd = "0.05"

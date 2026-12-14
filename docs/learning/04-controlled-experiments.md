@@ -126,7 +126,7 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 
 - **What:** the same request can give different outputs. Sampling, server-side batching and model updates behind an alias all contribute, even with reasoning effort "none".
 - **Why it matters:** one run is one sample. A difference between conditions smaller than the run-to-run variation is not a finding.
-- **Where:** 3 rounds of Mini per condition; `amount_analysis.consistency`. The manifest records the served model, to detect alias changes.
+- **Where:** 3 rounds per condition for both models (Luna's were raised from 1 to 3 before Phase 3); `amount_analysis.consistency`. The manifest records the served model, to detect alias changes.
 
 ## 10. Consistency vs accuracy
 
