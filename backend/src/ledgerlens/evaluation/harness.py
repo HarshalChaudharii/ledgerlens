@@ -73,6 +73,7 @@ from ledgerlens.evaluation.providers import (
     ProviderError,
     ReplayProvider,
     RulesBaselineProvider,
+    RulesOcrProvider,
     Usage,
 )
 from ledgerlens.evaluation.series_budget import SeriesLedger, SeriesLimitExceeded
@@ -150,9 +151,17 @@ def make_provider(config: RunConfig, base: Path) -> ExtractionProvider:
     if options:
         raise ValueError(f"{sorted(options)} apply only to the openai provider")
     if config.provider == "rules":
+        # rules-v1: the prototype baseline (text layer only); rules-v2: text layer or OCR.
+        if config.prompt_version == RulesOcrProvider.prompt_version:
+            if config.model != RulesOcrProvider.model:
+                raise ValueError(f"the rules-v2 provider's model is {RulesOcrProvider.model!r}")
+            return RulesOcrProvider.locate()  # fails here, before any document, without OCR
         provider = RulesBaselineProvider()
-        if config.model != provider.model:
-            raise ValueError(f"the rules provider's model is {provider.model!r}")
+        if (config.model, config.prompt_version) != (provider.model, provider.prompt_version):
+            raise ValueError(
+                f"the rules provider is {provider.model!r} with {provider.prompt_version!r}, "
+                f"or {RulesOcrProvider.model!r} with {RulesOcrProvider.prompt_version!r}"
+            )
         return provider
     if config.responses is None:
         raise ValueError("the replay provider needs a responses file")
@@ -599,6 +608,8 @@ def _provider_settings(provider: ExtractionProvider) -> dict[str, Any]:
             "prompt_sha256": prompt_sha256(provider.prompt_version),
             "schema_sha256": schema_sha256(provider.prompt_version),
         }
+    if isinstance(provider, RulesOcrProvider):
+        return provider.settings()
     return {}
 
 

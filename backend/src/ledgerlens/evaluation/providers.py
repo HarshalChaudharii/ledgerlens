@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
+from ledgerlens.extraction import ocr, rules_v2
+from ledgerlens.extraction.ocr import Tesseract, TesseractInfo, find_executable
 from ledgerlens.extraction.rules_baseline import extract_invoice
 
 
@@ -93,6 +95,56 @@ class RulesBaselineProvider:
     def extract(self, document: bytes) -> ProviderResponse:
         return ProviderResponse(
             extract_invoice(document), Usage(), request_hash(self.prompt_version, document)
+        )
+
+
+def rules_v2_sha256() -> str:
+    """Fingerprint of the v2 rules and OCR code, proving which frozen version produced a run."""
+    digest = hashlib.sha256()
+    for module in (rules_v2, ocr):
+        source = Path(str(module.__file__)).read_bytes().replace(b"\r\n", b"\n")
+        digest.update(module.__name__.encode() + b"\0" + source + b"\0")
+    return digest.hexdigest()
+
+
+@dataclass(frozen=True)
+class RulesOcrProvider:
+    """The rule-based baseline, version 2: text layer, else Tesseract OCR (no model, no cost).
+
+    Built with ``locate()``, which finds Tesseract and checks its version and language data
+    before any document is read, so a run never starts without a working OCR engine.
+    """
+
+    tesseract: Tesseract
+    info: TesseractInfo
+    name: str = "rules"
+    model: str = "rules-ocr-baseline"
+    prompt_version: str = rules_v2.VERSION
+    deterministic: bool = True
+
+    @classmethod
+    def locate(cls) -> "RulesOcrProvider":
+        tesseract = Tesseract(find_executable())
+        return cls(tesseract, tesseract.info())
+
+    def settings(self) -> dict[str, Any]:
+        return {
+            "text_source": "the PDF text layer if any page has one, otherwise Tesseract OCR",
+            "ocr_engine": "tesseract",
+            "tesseract_version": self.info.version,
+            "traineddata_sha256": self.info.traineddata_sha256,
+            **self.tesseract.settings(),
+            "rules_sha256": rules_v2_sha256(),
+        }
+
+    def estimate(self, document: bytes) -> Usage:
+        return Usage()
+
+    def extract(self, document: bytes) -> ProviderResponse:
+        return ProviderResponse(
+            rules_v2.extract_invoice(document, self.tesseract),
+            Usage(),
+            request_hash(self.prompt_version, document),
         )
 
 

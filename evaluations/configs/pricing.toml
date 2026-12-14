@@ -8,6 +8,10 @@ version = "2026-12-14"
 input_usd_per_mtok = "0"
 output_usd_per_mtok = "0"
 
+[models.rules-ocr-baseline]  # rules-v2: text layer or local Tesseract OCR; no paid service
+input_usd_per_mtok = "0"
+output_usd_per_mtok = "0"
+
 # OpenAI Standard tier, short context (<= 272K input tokens).
 # Source: https://developers.openai.com/api/docs/pricing (read 2026-12-14).
 [models.gpt-6-luna]
