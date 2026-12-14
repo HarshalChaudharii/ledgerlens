@@ -9,7 +9,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from ledgerlens.extraction.rules_baseline import extract_invoice
 
@@ -25,11 +25,33 @@ class Usage:
         )
 
 
+Billing = Literal["not_billed", "billed", "unknown"]
+
+
+class ProviderError(Exception):
+    """A failed provider call, with what is known about whether it was billed.
+
+    ``not_billed``: the request was rejected before any generation (e.g. HTTP 4xx).
+    ``billed``: the provider generated and reported usage, but the result is unusable (e.g. the
+    output was truncated or refused); ``usage`` holds the reported tokens.
+    ``unknown``: the outcome is uncertain (timeout, connection loss, server error). The harness
+    charges the pre-call estimate: an uncertain failure is never treated as free.
+    """
+
+    def __init__(self, message: str, *, billing: Billing, usage: Usage | None = None) -> None:
+        super().__init__(message)
+        if billing == "billed" and usage is None:
+            raise ValueError("a billed failure must report its usage")
+        self.billing: Billing = billing
+        self.usage = usage
+
+
 @dataclass(frozen=True)
 class ProviderResponse:
     raw: Any  # untrusted: parsed later by validate_raw
     usage: Usage
     request_sha256: str  # hash of everything the model saw (document + prompt)
+    served_model: str | None = None  # the model id a live provider reports having used
 
 
 class ExtractionProvider(Protocol):

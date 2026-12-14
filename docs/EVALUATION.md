@@ -219,12 +219,20 @@ B and C share the model, prompt conventions, output schema, validator, the set o
   "prompt_version": "extract-v3",
   "pricing_table": "pricing.toml@2026-12-12",
   "started_at": "<iso>", "duration_s": 0,
+  "status": "completed",
   "tokens": {"input": 0, "output": 0},
-  "cost_usd": 0,
-  "budget_usd": 0,
-  "leakage_checks": {"scorer_only_paths_untouched": true, "label_perturbation_invariant": true}
+  "estimated_tokens": {"input": 0, "output": 0},
+  "cost_usd": "0.000000",
+  "cost_unconfirmed_usd": "0.000000",
+  "budget_usd": "0",
+  "leakage_checks": {
+    "scorer_only_paths_untouched": {"status": "passed", "reason": null},
+    "label_perturbation_invariant": {"status": "skipped", "reason": "nondeterministic live provider: ..."}
+  }
 }
 ```
+
+`status` is `completed`, `aborted_budget` (actual spending exceeded the cap) or `invalid_leakage` (a leakage check failed). Only a `completed` run gets `metrics.json`; the others keep the manifest and raw predictions as diagnostics. Each leakage check is `passed`, `failed` or `skipped` with a reason: a skipped check is never reported as passed. Uncertain failed calls (timeouts, server errors) are charged their pre-call estimate and summed in `cost_unconfirmed_usd`. *(Revised 2026-12-14 after the GPT review of the step-5 harness.)*
 
 ## 9. Test tiers and cost control
 
@@ -232,7 +240,7 @@ B and C share the model, prompt conventions, output schema, validator, the set o
 |---|---|---|
 | Deterministic unit and regression tests (arithmetic, rules, decision tables, metric functions, evidence validator, leakage checks) | yes | no |
 | Mocked-provider tests (recorded responses) | yes | no |
-| Model evaluation runs | no: manual, explicit command | yes, with a **per-run budget cap** (`budget_usd` in the config). The harness estimates cost first and aborts if the cap is exceeded |
+| Model evaluation runs | no: manual, explicit command | yes, with a **per-run budget cap** (`budget_usd` in the config). The harness estimates cost first and aborts before any call if the estimate exceeds the cap (exit 2), re-checks before each call, and stops a run whose actual spending exceeds the cap after any call (`aborted_budget`, exit 3). A failed leakage check exits 4 |
 | Performance and load | no: manual | depends |
 
 ## 10. Thresholds

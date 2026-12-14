@@ -30,6 +30,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from ledgerlens.evaluation.budget import (
     Budget,
     BudgetExceeded,
+    Price,
     PricingTable,
     cost_usd,
     load_pricing,
@@ -44,6 +45,7 @@ from ledgerlens.evaluation.extraction_metrics import (
 from ledgerlens.evaluation.leakage import opened_under, perturbed_copy, record_opened_files
 from ledgerlens.evaluation.providers import (
     ExtractionProvider,
+    ProviderError,
     ReplayProvider,
     RulesBaselineProvider,
     Usage,
@@ -151,6 +153,9 @@ def _read_verified(path: Path, expected_sha256: str) -> bytes:
 # --- phase 1: predict -----------------------------------------------------------------------
 
 
+CostBasis = Literal["actual", "none", "estimated_upper_bound"]
+
+
 @dataclass(frozen=True)
 class Prediction:
     doc_id: str
@@ -160,6 +165,8 @@ class Prediction:
     latency_s: float
     usage: Usage
     cost_usd: Decimal
+    cost_basis: CostBasis
+    served_model: str | None = None  # the model id the provider reports having used
 
 
 @dataclass
@@ -168,20 +175,53 @@ class PredictionRun:
     opened_files: list[str] = field(default_factory=list)
     status: Literal["completed", "aborted_budget"] = "completed"
     budget_message: str | None = None
+    estimated: Usage = field(default_factory=Usage)  # summed pre-call estimates
+
+
+def _failed(
+    doc_id: str, exc: Exception, latency: float, estimate: Usage, price: Price
+) -> Prediction:
+    """A failed call is recorded and scored as a failure, and charged by what is known."""
+    if isinstance(exc, ProviderError) and exc.billing == "not_billed":
+        return Prediction(
+            doc_id, None, repr(exc), None, latency, Usage(), Decimal("0.000000"), "none"
+        )
+    if isinstance(exc, ProviderError) and exc.billing == "billed" and exc.usage is not None:
+        usage = exc.usage
+        return Prediction(
+            doc_id, None, repr(exc), None, latency, usage, cost_usd(usage, price), "actual"
+        )
+    # Unknown billing (or an unexpected exception): charge the conservative pre-call estimate.
+    return Prediction(
+        doc_id,
+        None,
+        repr(exc),
+        None,
+        latency,
+        Usage(),
+        cost_usd(estimate, price),
+        "estimated_upper_bound",
+    )
 
 
 def predict(
     dataset: Dataset, provider: ExtractionProvider, pricing: PricingTable, budget: Budget
 ) -> PredictionRun:
-    """Phase 1. Raises BudgetExceeded *before any call* if the estimate exceeds the cap."""
+    """Phase 1. Raises BudgetExceeded *before any call* if the estimate exceeds the cap.
+
+    Spending is checked before each call (against its estimate) and again after each charge,
+    including the last call: a run whose actual spending exceeds the cap is ``aborted_budget``.
+    """
     price = pricing.price(provider.model)
     run = PredictionRun()
     with record_opened_files() as opened:
         documents = [(d.doc_id, _read_verified(d.path, d.sha256)) for d in dataset.documents]
-        estimates = [cost_usd(provider.estimate(data), price) for _, data in documents]
+        usages = [provider.estimate(data) for _, data in documents]
+        run.estimated = sum(usages, Usage())
+        estimates = [cost_usd(usage, price) for usage in usages]
         budget.check(sum(estimates, Decimal("0")))  # whole-run estimate, before any call
 
-        for (doc_id, data), estimate in zip(documents, estimates, strict=True):
+        for (doc_id, data), usage, estimate in zip(documents, usages, estimates, strict=True):
             try:
                 budget.check(estimate)
             except BudgetExceeded as exc:  # actual usage ran above the estimates
@@ -191,25 +231,27 @@ def predict(
             try:
                 response = provider.extract(data)
             except Exception as exc:  # a provider failure is recorded and scored, not fatal
-                latency = time.perf_counter() - started
-                run.predictions.append(
-                    Prediction(doc_id, None, repr(exc), None, latency, Usage(), Decimal("0"))
-                )
-                continue
-            latency = time.perf_counter() - started
-            cost = cost_usd(response.usage, price)
-            budget.charge(cost)
-            run.predictions.append(
-                Prediction(
+                prediction = _failed(doc_id, exc, time.perf_counter() - started, usage, price)
+            else:
+                prediction = Prediction(
                     doc_id,
                     response.raw,
                     None,
                     response.request_sha256,
-                    latency,
+                    time.perf_counter() - started,
                     response.usage,
-                    cost,
+                    cost_usd(response.usage, price),
+                    "actual",
+                    response.served_model,
                 )
-            )
+            run.predictions.append(prediction)
+            budget.charge(prediction.cost_usd)
+            if budget.exceeded():
+                run.status = "aborted_budget"
+                run.budget_message = (
+                    f"spent {budget.spent_usd} USD exceeds the cap of {budget.cap_usd} USD"
+                )
+                break
     run.opened_files = opened
     return run
 
@@ -232,6 +274,55 @@ def label_perturbation_invariant(
         copy = load_dataset(perturbed_copy(dataset.root, Path(tmp), GROUND_TRUTH_DIR))
         perturbed = predict(copy, provider, pricing, Budget(cap_usd))
     return fingerprint(original) == fingerprint(perturbed)
+
+
+CheckStatus = Literal["passed", "failed", "skipped"]
+RunStatus = Literal["completed", "aborted_budget", "invalid_leakage"]
+
+PERTURBATION_SKIPPED = (
+    "nondeterministic live provider: model randomness would be indistinguishable from leakage; "
+    "perturbation invariance is verified with deterministic replay/mock providers in tests"
+)
+
+
+def _check(status: CheckStatus, reason: str | None = None, **details: Any) -> dict[str, Any]:
+    return {"status": status, "reason": reason, **details}
+
+
+def leakage_checks(
+    dataset: Dataset,
+    run: PredictionRun,
+    provider: ExtractionProvider,
+    pricing: PricingTable,
+    cap_usd: Decimal,
+) -> dict[str, dict[str, Any]]:
+    """Every required check is recorded as passed, failed or skipped: never a bare boolean."""
+    violations = [
+        Path(p).resolve().relative_to(dataset.root.resolve()).as_posix()
+        for p in opened_under(run.opened_files, dataset.root / GROUND_TRUTH_DIR)
+    ]
+    untouched = (
+        _check("failed", "scorer-only files were opened during prediction", paths=violations)
+        if violations
+        else _check("passed")
+    )
+    if not provider.deterministic:
+        perturbation = _check("skipped", PERTURBATION_SKIPPED)
+    elif label_perturbation_invariant(dataset, provider, pricing, cap_usd):
+        perturbation = _check("passed")
+    else:
+        perturbation = _check("failed", "predictions or requests changed when labels changed")
+    return {
+        "scorer_only_paths_untouched": untouched,
+        "label_perturbation_invariant": perturbation,
+    }
+
+
+def run_status(run: PredictionRun, checks: dict[str, dict[str, Any]]) -> RunStatus:
+    """A failed leakage check invalidates the run, whatever else happened."""
+    if any(c["status"] == "failed" for c in checks.values()):
+        return "invalid_leakage"
+    return run.status
 
 
 # --- phase 2: score -------------------------------------------------------------------------
@@ -340,14 +431,15 @@ def run_experiment(config_path: Path) -> Path:
     run = predict(dataset, provider, pricing, Budget(cap))  # BudgetExceeded: nothing written
     duration = time.perf_counter() - clock
     run_dir.mkdir(parents=True, exist_ok=False)  # never overwrite an earlier run
-    untouched = not opened_under(run.opened_files, dataset.root / GROUND_TRUTH_DIR)
-    invariant = label_perturbation_invariant(dataset, provider, pricing, cap)
+    checks = leakage_checks(dataset, run, provider, pricing, cap)
+    status = run_status(run, checks)
 
     total_usage = sum((p.usage for p in run.predictions), Usage())
     errors = [p for p in run.predictions if p.error]
+    served = sorted({p.served_model for p in run.predictions if p.served_model})
     manifest: dict[str, Any] = {
         "experiment": config.experiment,
-        "status": run.status,
+        "status": status,
         **_git_state(base),
         "dataset": {
             "name": dataset.root.parent.name,
@@ -361,6 +453,7 @@ def run_experiment(config_path: Path) -> Path:
             "provider": provider.name,
             "model": provider.model,
             "temperature": config.temperature,
+            "served_models": served,
         },
         "prompt_version": provider.prompt_version,
         "pricing_table": f"{config.pricing}@{pricing.version}",
@@ -373,19 +466,26 @@ def run_experiment(config_path: Path) -> Path:
             "p95": percentile([p.latency_s for p in run.predictions], 95),
         },
         "tokens": {"input": total_usage.input_tokens, "output": total_usage.output_tokens},
+        "estimated_tokens": {
+            "input": run.estimated.input_tokens,
+            "output": run.estimated.output_tokens,
+        },
         "cost_usd": str(sum((p.cost_usd for p in run.predictions), Decimal("0"))),
+        "cost_unconfirmed_usd": str(
+            sum(
+                (p.cost_usd for p in run.predictions if p.cost_basis == "estimated_upper_bound"),
+                Decimal("0.000000"),
+            )
+        ),
         "budget_usd": config.budget_usd,
         "budget_message": run.budget_message,
-        "leakage_checks": {
-            "scorer_only_paths_untouched": untouched,
-            "label_perturbation_invariant": invariant,
-        },
+        "leakage_checks": checks,
     }
 
     (run_dir / "predictions.jsonl").write_bytes(
         _jsonl([{**asdict(p), "usage": asdict(p.usage)} for p in run.predictions])
     )
-    if run.status == "completed":
+    if status == "completed":  # benchmark metrics only for a valid, complete run
         report, scores = score(dataset, run)
         (run_dir / "metrics.json").write_bytes(_json_file(report_to_dict(report)))
         (run_dir / "scores.jsonl").write_bytes(

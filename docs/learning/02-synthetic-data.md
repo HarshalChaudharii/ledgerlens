@@ -190,8 +190,10 @@ Sorting makes the hash independent of write order. JSON is written with `sort_ke
 |---|---|---|---|
 | Direct | Extractor reads `ground_truth/` | Separate folder; `extract_invoice(pdf_bytes)` receives bytes only | Implemented (structural) |
 | Via metadata | File name parity revealed the template (odd = T1) | Seeded shuffled template assignment; keep names and metadata out of model inputs | **Planned** before dev-scale benchmarks (GPT finding 2) |
-| Process-level | Code could still open scorer files by path | A Python **audit hook** records every file opened during the prediction phase; any path under `ground_truth/` fails `scorer_only_paths_untouched` | **Implemented** (M2 step 5) |
-| Label influence | Pipeline behaviour changes with labels | **Perturbation test**: copy the dataset, perturb every ground-truth value, predict again; request hashes and predictions must be identical. Deterministic providers only | **Implemented** (M2 step 5) |
+| Process-level | Code could still open scorer files by path | A Python **audit hook** records every file opened during the prediction phase; any path under `ground_truth/` fails `scorer_only_paths_untouched` | **Implemented** (M2 step 5); a failure **invalidates the run** (below) |
+| Label influence | Pipeline behaviour changes with labels | **Perturbation test**: copy the dataset, perturb every ground-truth value, predict again; request hashes and predictions must be identical. Deterministic providers only; for a live model it is recorded as **skipped**, never as passed | **Implemented** (M2 step 5) |
+
+**Enforcement, not just detection.** Each check is recorded as `passed`, `failed` or `skipped` (with a reason). If any check fails, the run's status is `invalid_leakage`: the manifest and raw predictions are kept as diagnostics (including the offending paths), ground truth is not scored, no `metrics.json` is written, and the CLI exits with code 4. A detected-but-ignored leak would be worse than none, because the manifest would look trustworthy.
 | Tuning on test | Rules or prompts adjusted on held-out data | Held-out split touched only at the final benchmark | Planned (M6) |
 | Contamination | LLM trained on a public dataset | Note it for FATURA v2; rely on unseen synthetic templates too | Planned |
 
@@ -235,15 +237,19 @@ flowchart LR
 1. A TOML config names the experiment, dataset, provider and model, and requires `budget_usd`. Unknown keys are rejected.
 2. The model must have a price in the dated `pricing.toml`, so no run is ever unpriced. Prices are Decimal strings.
 3. **Before any call:** sum the provider's per-document *estimates*. If the total exceeds the cap, abort and write nothing.
-4. **Before each call:** check spent + this estimate ≤ cap. If actual usage exceeds the estimates, the run stops with status `aborted_budget`, and no metrics are written for a partial run.
-5. Latency uses the nearest-rank percentile: deterministic, with no interpolation.
+4. **Before each call:** check spent + this estimate ≤ cap.
+5. **After each charge, including the last call:** check spent ≤ cap. If actual spending exceeded the cap, the run's status is `aborted_budget`, no metrics are written, and the CLI exits with code 3. (Before this check existed, a $0.008 run against a $0.007 cap was reported as `completed`: the pre-call check alone cannot see the last call's actual cost.)
+6. **Failed calls are charged by what is known.** Rejected before generation (e.g. HTTP 4xx): $0. Generated but unusable (truncated, refused): the reported tokens. Uncertain (timeout, connection loss, server error, any unexpected exception): the pre-call **estimate**, marked `estimated_upper_bound` and summed into `cost_unconfirmed_usd`. An uncertain failure is never assumed free.
+7. The manifest records the summed estimates next to the actual tokens, so estimates can be calibrated against real usage.
+8. Latency uses the nearest-rank percentile: deterministic, with no interpolation.
 
 **Numerical example** (a test): 4 documents at an estimated 1,000 input + 200 output tokens each, priced at $3 / $15 per million tokens, cost $0.006 each, $0.024 in total. Against a $0.02 cap, the run aborts with **zero** provider calls.
 
-**Measured** (inspection only): the rule baseline on the 8-document prototype ran with cost $0.000000, both leakage checks true, and the same metrics as before.
+**Measured** (inspection only): the rule baseline on the 8-document prototype ran with cost $0.000000, both leakage checks passed, and the same metrics as before.
 
 **Limitations.**
-- The cap is only as good as the estimates: an underestimate is caught at the next call, so one call can overshoot.
+- The cap is a stop rule, not a hard ceiling. Spending is checked before and after every call, but a single call can still overshoot by (its actual cost − its estimate) before the run stops: the API has already billed it. The remedy is conservative estimates and a bounded output (`max_output_tokens`), so that the worst case per call is known in advance.
+- `cost_unconfirmed_usd` is an upper bound, not a bill: the provider's dashboard is the final word on uncertain failures.
 - The prices are recorded by hand and go stale, which is why the table is dated and its version is written into every manifest.
 - `git_dirty: true` marks a run that can't be fully reproduced from its commit.
 

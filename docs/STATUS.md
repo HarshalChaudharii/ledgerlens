@@ -19,6 +19,24 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-14 M2 step 5 corrections: budget and leakage enforcement (Claude Code)
+
+GPT reviewed `8e6eb93` and reproduced three harness defects. All three were reproduced here against the old code before the fix.
+
+- **Budget:**
+  - Spending is now re-checked after every charge, including the last call. A $0.008 spend against a $0.007 cap had ended `completed`; it is now `aborted_budget`, with no metrics and CLI exit 3.
+  - Failed calls are charged by what is known about billing (`ProviderError`): `not_billed` → $0, `billed` → reported usage, and uncertain or unexpected → the pre-call estimate (`estimated_upper_bound`, summed in `cost_unconfirmed_usd`).
+  - The manifest records estimated tokens next to actual tokens.
+- **Leakage:**
+  - Checks are recorded as `passed`/`failed`/`skipped` with a reason.
+  - Any failure makes the run `invalid_leakage`: the manifest and predictions are kept (with the offending paths), there are no metrics or scores, and the CLI exits 4.
+- **Live providers:** perturbation is `skipped` (with a reason) for nondeterministic providers instead of raising after the prediction phase.
+- **Tests:**
+  - The strict-priority test is replaced by GPT's discriminating counterexample: TP 1 / FP 1 / FN 1. It was confirmed to fail when the strict-first term is disabled.
+  - New harness tests cover each reproduction.
+- **Docs:** EVALUATION §8/§9 and learning note 02 (§6 enforcement, §7 budget limits).
+- **Verification:** pytest 203 passed (`-W error`); ruff and mypy are clean. The prototype rules run re-executed as `completed`, both checks `passed`, and its metrics are identical to the committed result.
+
 ### 2026-12-14 M2 step 5: evaluation harness, plus review corrections (Claude Code)
 
 - **Review corrections** (GPT review of steps 3–4, commit `64c7b07`):

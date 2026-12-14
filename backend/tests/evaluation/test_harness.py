@@ -30,6 +30,7 @@ from ledgerlens.evaluation.harness import (
 )
 from ledgerlens.evaluation.leakage import opened_under
 from ledgerlens.evaluation.providers import (
+    ProviderError,
     ProviderResponse,
     ReplayProvider,
     RulesBaselineProvider,
@@ -99,6 +100,82 @@ def test_run_stops_mid_way_when_actual_usage_exceeds_estimates(dataset: Dataset)
     assert run.status == "aborted_budget"
     assert len(run.predictions) == 2
     assert run.budget_message is not None
+
+
+PER_TOKEN = PricingTable("t", {"replay": Price(Decimal("1.00"), Decimal("0"))})  # $0.000001/token
+
+
+class _Spending(ReplayProvider):
+    """Estimates 100 tokens ($0.0001) per call, but each call actually uses 2,000 ($0.002)."""
+
+    def estimate(self, document: bytes) -> Usage:
+        return Usage(100, 0)
+
+    def extract(self, document: bytes) -> ProviderResponse:
+        return ProviderResponse({}, Usage(2000, 0), request_hash(self.prompt_version, document))
+
+
+def test_overspend_on_the_last_call_aborts_the_run(dataset: Dataset) -> None:
+    # GPT review reproduction: a $0.007 cap and $0.008 actual spending must not be "completed".
+    # Before call 4: spent $0.006 + estimate $0.0001 fits; after it, $0.008 exceeds the cap.
+    run = predict(dataset, _Spending({}), PER_TOKEN, Budget(Decimal("0.007")))
+
+    assert len(run.predictions) == 4
+    assert run.status == "aborted_budget"
+    assert run.budget_message is not None and "0.008" in run.budget_message
+
+
+def test_spending_exactly_at_the_cap_completes(dataset: Dataset) -> None:
+    run = predict(dataset, _Spending({}), PER_TOKEN, Budget(Decimal("0.008")))
+
+    assert run.status == "completed"
+
+
+@pytest.mark.parametrize(
+    ("error", "expected_cost", "expected_basis"),
+    [
+        (ProviderError("rejected", billing="not_billed"), "0", "none"),
+        (ProviderError("truncated", billing="billed", usage=Usage(300, 0)), "0.000300", "actual"),
+        (ProviderError("timed out", billing="unknown"), "0.001000", "estimated_upper_bound"),
+        (RuntimeError("unexpected"), "0.001000", "estimated_upper_bound"),
+    ],
+)
+def test_failed_calls_are_charged_by_what_is_known_about_billing(
+    dataset: Dataset, error: Exception, expected_cost: str, expected_basis: str
+) -> None:
+    class Failing(ReplayProvider):
+        def estimate(self, document: bytes) -> Usage:
+            return Usage(1000, 0)  # $0.001: the conservative upper bound
+
+        def extract(self, document: bytes) -> ProviderResponse:
+            raise error
+
+    run = predict(dataset, Failing({}), PER_TOKEN, Budget(Decimal(1)))
+
+    assert {p.cost_basis for p in run.predictions} == {expected_basis}
+    assert {p.cost_usd for p in run.predictions} == {Decimal(expected_cost)}
+    assert all(p.error for p in run.predictions)
+
+
+def test_uncertain_failures_count_against_the_budget(dataset: Dataset) -> None:
+    class TimingOut(ReplayProvider):
+        def estimate(self, document: bytes) -> Usage:
+            return Usage(1000, 0)
+
+        def extract(self, document: bytes) -> ProviderResponse:
+            raise ProviderError("timed out", billing="unknown")
+
+    budget = Budget(Decimal(1))
+
+    predict(dataset, TimingOut({}), PER_TOKEN, budget)
+
+    # Four uncertain failures are each charged the $0.001 estimate: never treated as free.
+    assert budget.spent_usd == Decimal("0.004000")
+
+
+def test_billed_failure_must_report_usage() -> None:
+    with pytest.raises(ValueError, match="usage"):
+        ProviderError("x", billing="billed")
 
 
 def test_pricing_table_requires_decimal_strings(tmp_path: Path) -> None:
@@ -258,16 +335,17 @@ def test_end_to_end_run_writes_manifest_and_metrics(tmp_path: Path) -> None:
     metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
     assert manifest["status"] == "completed"
     assert manifest["leakage_checks"] == {
-        "scorer_only_paths_untouched": True,
-        "label_perturbation_invariant": True,
+        "scorer_only_paths_untouched": {"status": "passed", "reason": None},
+        "label_perturbation_invariant": {"status": "passed", "reason": None},
     }
     assert manifest["dataset"]["name"] == "toy"
     assert manifest["model"] == {
         "provider": "rules",
         "model": "rules-baseline",
         "temperature": None,
+        "served_models": [],
     }
-    assert manifest["cost_usd"] == "0.000000"
+    assert manifest["cost_usd"] == manifest["cost_unconfirmed_usd"] == "0.000000"
     assert metrics["document_exact_match_rate"] == 1.0
     assert len((run_dir / "predictions.jsonl").read_text().splitlines()) == 3
 
@@ -293,6 +371,76 @@ def test_cli_reports_budget_abort_and_writes_nothing(
     assert main(["--config", str(config)]) == 2
     assert "aborted before any model call" in capsys.readouterr().err
     assert not (tmp_path / "runs").exists()
+
+
+def _only_run(tmp_path: Path) -> Path:
+    (run_dir,) = (tmp_path / "runs").iterdir()
+    return run_dir
+
+
+def test_run_that_reads_ground_truth_is_invalid_and_has_no_metrics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # GPT review reproduction: detection alone is not enough; the run must be invalidated.
+    config = _config(tmp_path)
+    _CHEAT_ROOT[:] = [str(tmp_path / "datasets" / "toy" / "v0")]
+    import ledgerlens.evaluation.harness as harness
+
+    monkeypatch.setattr(harness, "RulesBaselineProvider", _CheatingProvider)
+
+    assert main(["--config", str(config)]) == 4
+    run_dir = _only_run(tmp_path)
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    check = manifest["leakage_checks"]["scorer_only_paths_untouched"]
+    assert manifest["status"] == "invalid_leakage"
+    assert check["status"] == "failed"
+    assert check["paths"] and all(p.startswith(f"{GROUND_TRUTH_DIR}/") for p in check["paths"])
+    assert (run_dir / "predictions.jsonl").exists()  # diagnostics are kept
+    assert not (run_dir / "metrics.json").exists()
+    assert not (run_dir / "scores.jsonl").exists()
+
+
+def test_run_that_exceeds_the_cap_exits_non_zero_without_metrics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = _config(
+        tmp_path, provider="replay", model="replay", responses="responses.json", budget_usd="0.005"
+    )
+    (tmp_path / "responses.json").write_text("{}")
+    (tmp_path / "pricing.toml").write_text(
+        'version = "t"\n[models.replay]\ninput_usd_per_mtok = "1"\noutput_usd_per_mtok = "0"\n'
+    )
+    import ledgerlens.evaluation.harness as harness
+
+    monkeypatch.setattr(harness, "ReplayProvider", _Spending)
+
+    # 3 documents estimated at $0.0001 each fit; actual $0.002 each exceeds $0.005 on call 3.
+    assert main(["--config", str(config)]) == 3
+    run_dir = _only_run(tmp_path)
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["status"] == "aborted_budget"
+    assert not (run_dir / "metrics.json").exists()
+
+
+def test_live_provider_run_completes_with_perturbation_recorded_as_skipped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # GPT review reproduction: a nondeterministic provider used to crash after prediction.
+    import functools
+
+    import ledgerlens.evaluation.harness as harness
+
+    live = functools.partial(RulesBaselineProvider, deterministic=False)
+    monkeypatch.setattr(harness, "RulesBaselineProvider", live)
+
+    assert main(["--config", str(_config(tmp_path))]) == 0
+    run_dir = _only_run(tmp_path)
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    perturbation = manifest["leakage_checks"]["label_perturbation_invariant"]
+    assert manifest["status"] == "completed"
+    assert perturbation["status"] == "skipped"  # never reported as passed
+    assert "nondeterministic" in perturbation["reason"]
+    assert (run_dir / "metrics.json").exists()
 
 
 @pytest.mark.parametrize(

@@ -4,6 +4,10 @@
 
 Live-model runs are never part of normal tests (EVALUATION section 9); every run needs an
 explicit ``budget_usd`` cap in its config.
+
+Exit codes: 0 completed; 2 budget estimate over the cap (no call made, nothing written);
+3 aborted_budget (actual spending exceeded the cap); 4 invalid_leakage (a leakage check failed).
+Only a completed run has benchmark metrics.
 """
 
 import argparse
@@ -14,9 +18,15 @@ from pathlib import Path
 from ledgerlens.evaluation.budget import BudgetExceeded
 from ledgerlens.evaluation.harness import run_experiment
 
+EXIT_CODES = {"completed": 0, "aborted_budget": 3, "invalid_leakage": 4}
+
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m ledgerlens.evaluation", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="python -m ledgerlens.evaluation",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--config", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -25,10 +35,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"aborted before any model call: {exc}", file=sys.stderr)
         return 2
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    status = manifest["status"]
     print(f"run: {run_dir}")
-    print(f"status: {manifest['status']}  cost_usd: {manifest['cost_usd']}")
+    print(f"status: {status}  cost_usd: {manifest['cost_usd']}")
     print(f"leakage_checks: {manifest['leakage_checks']}")
-    return 0
+    if status != "completed":
+        print(f"run is not a valid benchmark result: {status}", file=sys.stderr)
+    return EXIT_CODES[status]
 
 
 if __name__ == "__main__":

@@ -73,7 +73,11 @@ def cost_usd(usage: Usage, price: Price) -> Decimal:
 
 @dataclass
 class Budget:
-    """Spending state for one run. Every call is checked against the cap *before* it is made."""
+    """Spending state for one run.
+
+    Every call is checked against the cap *before* it is made, and spending is checked again
+    *after* each charge, because a call's actual cost can exceed its estimate.
+    """
 
     cap_usd: Decimal
     spent_usd: Decimal = Decimal("0")
@@ -87,3 +91,7 @@ class Budget:
 
     def charge(self, amount_usd: Decimal) -> None:
         self.spent_usd += amount_usd
+
+    def exceeded(self) -> bool:
+        """Checked after every charge: actual spending can still exceed a pre-call estimate."""
+        return self.spent_usd > self.cap_usd

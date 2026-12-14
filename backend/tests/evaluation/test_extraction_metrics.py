@@ -323,22 +323,21 @@ def test_same_code_lines_differing_only_in_rate_align_correctly(with_line_tax: b
 
 
 def test_strict_matches_take_priority_over_total_equal_values() -> None:
-    # Documents the priority order: fully correct pairs first, then equal values, then order.
-    # Note: random search (260k cases) found no input where maximising equal strict values alone
-    # loses a strict match, so this case is not a discriminating regression; the decisive one is
-    # the rate test above. The strict-first term makes the priority hold by construction.
-    g0 = line("A", "Item", 1, "10.00", "10.00", rate="0.05")
-    g1 = line("A", "Item", 2, "10.00", "20.00", rate="0.18")
-    g2 = line("A", "Item", 3, "10.00", "30.00", rate="0.12")
-    p1 = line("A", "Item", 2, "10.00", "20.00", rate="0.05")  # wrong rate
-    p2 = line("A", "Item", 3, "10.00", "30.00", rate="0.05")  # wrong rate
-    gold = inv([g0, g1, g2], subtotal="60.00")
-    predicted = inv([g0, p1, p2], subtotal="60.00")
+    # Discriminating case found by the GPT review of 8e6eb93. Maximising equal field values
+    # alone prefers the in-order pairing (3 + 3 = 6 equal values, zero fully correct pairs) over
+    # the crossed pairing (4 + 1 = 5 equal values, one fully correct pair). Strict-first must
+    # pick the crossed pairing. Gold line 0 has no line_tax, so its line_tax is not compared.
+    g0 = line("A", "Item", 1, "100.00", "100.00", rate="0.05")
+    g1 = line("A", "Item", 2, "50.00", "100.00", rate="0.05", line_tax="5.00")
+    p0 = line("A", "Item", 1, "100.00", "100.00", rate="0.18", line_tax="18.00")
+    p1 = line("A", "Item", 1, "100.00", "100.00", rate="0.05", line_tax="5.00")
+    gold = inv([g0, g1], subtotal="200.00", tax_total="10.00", total="210.00")
+    predicted = inv([p0, p1], subtotal="200.00", tax_total="23.00", total="223.00")
 
     score = score_document("d", gold, predicted)
 
-    assert score.lines == Counts(tp=1, fp=2, fn=2)
-    assert [(p.gold, p.predicted) for p in score.alignment] == [(0, 0), (1, 1), (2, 2)]
+    assert score.lines == Counts(tp=1, fp=1, fn=1)
+    assert [(p.gold, p.predicted) for p in score.alignment] == [(0, 1), (1, 0)]
 
 
 def test_gold_without_line_tax_ignores_predicted_line_tax_when_aligning() -> None:
