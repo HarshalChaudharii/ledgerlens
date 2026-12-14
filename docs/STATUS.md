@@ -13,6 +13,11 @@
   - The leakage checks of EVALUATION §4 are implemented in the harness.
   - Diversity is broadened later: column orders, number formats, multi-line descriptions, repeated codes, scans, unseen layouts.
 - **Blockers:** none.
+- **Backlog** (low priority; not blocking):
+  - **Series recovery window** (from GPT's review of `8639a28`).
+    - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
+    - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
+    - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
 - **File ownership / active branches:** `feat/m2-extraction` (one branch per milestone; M2 steps land here as commits). `main` was fast-forwarded to M2 step 1 on 2026-12-13 and the old per-step branches were deleted.
 
 ## Log
