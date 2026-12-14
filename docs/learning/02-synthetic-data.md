@@ -190,8 +190,8 @@ Sorting makes the hash independent of write order. JSON is written with `sort_ke
 |---|---|---|---|
 | Direct | Extractor reads `ground_truth/` | Separate folder; `extract_invoice(pdf_bytes)` receives bytes only | Implemented (structural) |
 | Via metadata | File name parity revealed the template (odd = T1) | Seeded shuffled template assignment; keep names and metadata out of model inputs | **Planned** before dev-scale benchmarks (GPT finding 2) |
-| Process-level | Code could still open scorer files | Harness gives the system under test only runtime paths and asserts scorer paths are never opened | Planned (M2 step 5) |
-| Label influence | Pipeline behaviour changes with labels | **Perturbation test**: flip the scorer-only labels; model-visible requests must be byte-identical (by hash) | Planned (M2 step 5) |
+| Process-level | Code could still open scorer files by path | A Python **audit hook** records every file opened during the prediction phase; any path under `ground_truth/` fails `scorer_only_paths_untouched` | **Implemented** (M2 step 5) |
+| Label influence | Pipeline behaviour changes with labels | **Perturbation test**: copy the dataset, perturb every ground-truth value, predict again; request hashes and predictions must be identical. Deterministic providers only | **Implemented** (M2 step 5) |
 | Tuning on test | Rules or prompts adjusted on held-out data | Held-out split touched only at the final benchmark | Planned (M6) |
 | Contamination | LLM trained on a public dataset | Note it for FATURA v2; rely on unseen synthetic templates too | Planned |
 
@@ -211,12 +211,48 @@ flowchart LR
     gt --> score
 ```
 
-**Honest status.** Today isolation is **structural only**: separate folders and a bytes-only interface. The prototype's file names are **not** neutral, since their parity reveals the template (see the table). The *enforced* checks belong to the harness (step 5). The GPT review's finding 4 says exactly this.
+**Status.** The harness (M2 step 5) enforces two checks, recorded in every run manifest. Tests prove both can **fail**: a provider that reads a ground-truth file by path is caught by the audit, and one whose output follows the labels fails the perturbation check. A check that can't fail proves nothing. Still open: the prototype's file names are **not** neutral (their parity reveals the template); shuffled assignment is required before development-scale data.
+
+*How an audit hook works:* `sys.addaudithook(fn)` makes the interpreter call `fn(event, args)` for security-relevant events, including every `open` made through Python (`open()`, `pathlib`, `os.open`), from any Python code in the process, third-party libraries included. Its limits: it can't be removed once installed; it doesn't see files opened natively by C extensions (for example, PDFium given a *path*; our providers receive bytes instead) or by other processes; and code could still leak through memory or the network. That's why it's one check among several, not a sandbox.
 
 **Interview questions.**
-- *What's evaluation leakage, and how did you guard against it?* "Any route from labels to the system under test. Beyond separating files, I found a subtle one: our file names' parity revealed the template. The planned harness enforces isolation and runs a perturbation test. If flipping the labels changes even one byte of what the model sees, that's leakage."
+- *What's evaluation leakage, and how did you guard against it?* "Any route from labels to the system under test. The harness gives the provider only document bytes, records every file opened during prediction with an audit hook, and runs a perturbation test. If changing the labels changes even one byte of what the model sees, that's leakage. I also tested that both checks fail on a deliberately cheating provider. And I found a subtle leak still to fix: our file names' parity revealed the template."
 - *Why use a mock provider for the perturbation test?* "With a live model, randomness could look like leakage, or hide it. A deterministic mock makes any difference attributable to the labels."
 
 **Self-check.**
 1. Give a leakage path that involves no ground-truth file at all.
 2. What exactly does the perturbation test compare?
+
+---
+
+## 7. Run provenance and budget control
+
+**What.** Every evaluation run writes a **manifest**: git commit and whether the tree was dirty, dataset name, version and fingerprint, provider, model and prompt version, pricing-table version, tokens, cost, budget, latency P50/P95, provider errors, and the leakage-check results. Every run also has a **hard budget cap**.
+
+**Why.** A metric without provenance can't be reproduced, compared or trusted ("which model? which data? was the code even committed?"). Live LLM calls cost money, and an evaluation loop can overspend fast. A cap that is checked *before* each call is the only reliable control.
+
+**How it works** (`run_experiment`, `predict`, `Budget`):
+1. A TOML config names the experiment, dataset, provider and model, and requires `budget_usd`. Unknown keys are rejected.
+2. The model must have a price in the dated `pricing.toml`, so no run is ever unpriced. Prices are Decimal strings.
+3. **Before any call:** sum the provider's per-document *estimates*. If the total exceeds the cap, abort and write nothing.
+4. **Before each call:** check spent + this estimate ≤ cap. If actual usage exceeds the estimates, the run stops with status `aborted_budget`, and no metrics are written for a partial run.
+5. Latency uses the nearest-rank percentile: deterministic, with no interpolation.
+
+**Numerical example** (a test): 4 documents at an estimated 1,000 input + 200 output tokens each, priced at $3 / $15 per million tokens, cost $0.006 each, $0.024 in total. Against a $0.02 cap, the run aborts with **zero** provider calls.
+
+**Measured** (inspection only): the rule baseline on the 8-document prototype ran with cost $0.000000, both leakage checks true, and the same metrics as before.
+
+**Limitations.**
+- The cap is only as good as the estimates: an underestimate is caught at the next call, so one call can overshoot.
+- The prices are recorded by hand and go stale, which is why the table is dated and its version is written into every manifest.
+- `git_dirty: true` marks a run that can't be fully reproduced from its commit.
+
+**Code.** [`harness.py`](../../backend/src/ledgerlens/evaluation/harness.py) (`run_experiment`, `predict`, `score`, `percentile`), [`budget.py`](../../backend/src/ledgerlens/evaluation/budget.py) (`Budget`, `cost_usd`, `load_pricing`), [`providers.py`](../../backend/src/ledgerlens/evaluation/providers.py) (`ReplayProvider`), [`leakage.py`](../../backend/src/ledgerlens/evaluation/leakage.py).
+
+**Interview questions.**
+- *How do you control LLM evaluation cost?* "Every run has a mandatory cap and a dated price table. The harness estimates the whole run first and aborts before any call if it's over, then re-checks before every call. Normal tests use a replay mock, so CI never spends money."
+- *What goes into a run manifest, and why?* "Everything needed to reproduce and compare: the commit and dirty flag, the dataset fingerprint, model and prompt versions, the pricing version, tokens, cost and latency, plus the leakage-check results. A result is only committed with its manifest."
+
+**Self-check.**
+1. Why does the pre-run estimate need a second, per-call check?
+2. What does `git_dirty: true` tell a reader of a result?

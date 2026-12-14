@@ -1,0 +1,10 @@
+# Rule-based text-layer baseline on the 8-document prototype (inspection stage, EVALUATION §11).
+#   cd backend && uv run python -m ledgerlens.evaluation --config ../evaluations/configs/m2-extraction-rules-prototype.toml
+experiment = "m2-extraction-rules-prototype"
+dataset = "../datasets/synthetic-invoices/v0-prototype"
+split = "prototype"
+provider = "rules"
+model = "rules-baseline"
+prompt_version = "rules-v1"
+budget_usd = "0"
+pricing = "pricing.toml"

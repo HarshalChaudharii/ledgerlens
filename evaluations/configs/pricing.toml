@@ -1,0 +1,8 @@
+# Model prices for cost accounting (EVALUATION section 5). Decimal strings, USD per million tokens.
+# A model without an entry cannot be run. Live-model prices are added with their source and the
+# date they were recorded, when a provider is chosen (M2 step 6); never estimated from memory.
+version = "2026-12-14"
+
+[models.rules-baseline]
+input_usd_per_mtok = "0"
+output_usd_per_mtok = "0"

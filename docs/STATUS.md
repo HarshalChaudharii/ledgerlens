@@ -6,7 +6,7 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2 (the seeded generator; GPT-reviewed and accepted) 3 (the extraction metrics; GPT review pending) and 4 (the rule-based baseline) are done on `feat/m2-extraction`. Next comes M2 step 5: the evaluation harness (manifest, leakage checks, mock provider, budget cap). Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) and step 5 (the evaluation harness) are done on `feat/m2-extraction`. Next comes M2 step 6: the multimodal LLM provider. Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
   - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
   - Filenames and template metadata stay out of model-visible inputs.
@@ -18,6 +18,31 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-14 M2 step 5: evaluation harness, plus review corrections (Claude Code)
+
+- **Review corrections** (GPT review of steps 3–4, commit `64c7b07`):
+  - Same-code line alignment now maximises strictly correct pairs, then equal strict values (`tax_rate` included; `line_tax` only when gold prints it), then order. Reversed same-code lines differing only in rate had scored TP 0 / FP 2 / FN 2. EVALUATION §5 is synced.
+  - `parse_rate` and `format_rate` now run in a fixed Decimal context, and `parse_rate` is bounded.
+  - The baseline heuristics, and the numeric item-code ambiguity, are documented and pinned by a test.
+  - Learning-note corrections.
+  - Every new regression test was confirmed to fail against the old code.
+- **Harness** (`evaluation/harness.py`, `providers.py`, `budget.py`, `leakage.py`, CLI `python -m ledgerlens.evaluation --config …`):
+  - two phases (predict, then score);
+  - providers receive only document bytes, verified against the manifest hashes;
+  - a replay mock provider;
+  - a mandatory per-run budget cap: a whole-run estimate before any call, then a check before each call;
+  - a dated `pricing.toml`;
+  - leakage checks: an audit hook records every file opened during prediction, and a label-perturbation check runs with deterministic providers;
+  - run manifest per EVALUATION §8;
+  - outputs in git-ignored `evaluations/runs/`.
+
+  Configs are TOML (standard-library `tomllib`), so no YAML dependency. EVALUATION and evaluations/README are updated.
+- **Verification:**
+  - pytest: 191 passed (`-W error`); ruff and mypy (strict) are clean; `pnpm run check` exits 0.
+  - Negative tests prove both leakage checks fail on cheating providers.
+  - Prototype run (rules baseline): completed, cost $0, both leakage checks true, metrics unchanged.
+- **Branch:** `feat/m2-extraction`.
 
 ### 2026-12-13 M2 step 4: rule-based PDF extraction baseline (Claude Code)
 

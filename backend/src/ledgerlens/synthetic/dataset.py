@@ -10,6 +10,7 @@ output directory is never overwritten.
 
 import hashlib
 import json
+from collections.abc import Mapping
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
@@ -22,8 +23,14 @@ DOCUMENTS_DIR = "documents"
 GROUND_TRUTH_DIR = "ground_truth"
 
 
-def _sha256(data: bytes) -> str:
+def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def dataset_fingerprint(file_hashes: Mapping[str, str]) -> str:
+    """Hash over sorted (relative path, file SHA-256) pairs: any change to any file changes it."""
+    listing = "".join(f"{path}\t{digest}\n" for path, digest in sorted(file_hashes.items()))
+    return sha256_hex(listing.encode())
 
 
 def _json_bytes(value: Any) -> bytes:
@@ -52,21 +59,19 @@ def write_dataset(out_dir: Path, *, seed: int, count: int) -> dict[str, Any]:
                 "id": item.doc_id,
                 "template": item.template,
                 "document": document,
-                "document_sha256": _sha256(files[document]),
+                "document_sha256": sha256_hex(files[document]),
                 "ground_truth": truth,
-                "ground_truth_sha256": _sha256(files[truth]),
+                "ground_truth_sha256": sha256_hex(files[truth]),
             }
         )
 
-    # Hash over (path, content hash) pairs, so any change to any file changes the dataset hash.
-    listing = "".join(f"{path}\t{_sha256(data)}\n" for path, data in sorted(files.items()))
     manifest = {
         "generator": "ledgerlens.synthetic",
         "generator_version": GENERATOR_VERSION,
         "fpdf2_version": version("fpdf2"),
         "seed": seed,
         "count": count,
-        "dataset_sha256": _sha256(listing.encode()),
+        "dataset_sha256": dataset_fingerprint({p: sha256_hex(d) for p, d in files.items()}),
         "documents": entries,
     }
 

@@ -22,7 +22,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 7 | Ground truth | M2 step 2 | **High** | Implemented | [02 §3](02-synthetic-data.md#3-ground-truth) | [ ] |
 | 8 | Seeds and reproducibility | M2 step 2 | **High** | Implemented | [02 §4](02-synthetic-data.md#4-seeds-and-reproducibility) | [ ] |
 | 9 | Dataset fingerprinting | M2 step 2 | Medium | Implemented | [02 §5](02-synthetic-data.md#5-dataset-fingerprinting) | [ ] |
-| 10 | Evaluation leakage | M2 steps 2, 5 | **High** | Partly implemented (layout); harness checks planned | [02 §6](02-synthetic-data.md#6-evaluation-leakage) | [ ] |
+| 10 | Evaluation leakage | M2 steps 2, 5 | **High** | Implemented: audit-hook and perturbation checks (shuffled templates planned) | [02 §6](02-synthetic-data.md#6-evaluation-leakage) | [ ] |
 | 11 | TP, FP and FN | M2 step 3 | **High** | Implemented | [03 §1](03-evaluation-metrics.md#1-tp-fp-fn-precision-recall-and-f1) | [ ] |
 | 12 | Precision, recall and F1 | M2 step 3 | **High** | Implemented | [03 §1](03-evaluation-metrics.md#1-tp-fp-fn-precision-recall-and-f1) | [ ] |
 | 13 | Micro vs macro averaging | M2 step 3, M5 | **High** | Micro implemented; macro planned (M5 labels) | [03 §2](03-evaluation-metrics.md#2-micro-vs-macro-averaging) | [ ] |
@@ -30,6 +30,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 15 | Line-item alignment | M2 step 3 | **High** | Implemented | [03 §4](03-evaluation-metrics.md#4-line-item-alignment) | [ ] |
 | 16 | Hungarian assignment algorithm | M2 step 3 | Medium | Implemented | [03 §5](03-evaluation-metrics.md#5-hungarian-assignment-algorithm) | [ ] |
 | 17 | Baseline comparisons | M2 step 4 | **High** | Rule baseline implemented and measured on the prototype; LLM comparison planned | [03 §6](03-evaluation-metrics.md#6-baseline-comparisons) | [ ] |
+| 18 | Run provenance and budget control | M2 step 5 | **High** | Implemented | [02 §7](02-synthetic-data.md#7-run-provenance-and-budget-control) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

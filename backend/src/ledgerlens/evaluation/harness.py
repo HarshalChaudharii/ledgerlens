@@ -1,0 +1,407 @@
+"""Extraction evaluation harness (EVALUATION sections 4, 8 and 9).
+
+A run has two phases, kept apart on purpose:
+
+1. **Predict.** Only document files are opened, each verified against the dataset manifest, and
+   the provider receives only their bytes. Every call is checked against the budget first. An
+   audit hook records every file opened in the process.
+2. **Score.** Only now is ground truth opened (verified against its hashes and the dataset
+   fingerprint) and scored with the provider-independent metrics.
+
+Outputs go to a new, never-overwritten run directory (``evaluations/runs/`` is git-ignored):
+``manifest.json``, ``metrics.json``, ``predictions.jsonl`` and ``scores.jsonl``.
+"""
+
+import json
+import math
+import subprocess
+import tempfile
+import time
+import tomllib
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from ledgerlens.evaluation.budget import (
+    Budget,
+    BudgetExceeded,
+    PricingTable,
+    cost_usd,
+    load_pricing,
+)
+from ledgerlens.evaluation.extraction_metrics import (
+    Counts,
+    DocumentScore,
+    ExtractionReport,
+    aggregate,
+    score_document,
+)
+from ledgerlens.evaluation.leakage import opened_under, perturbed_copy, record_opened_files
+from ledgerlens.evaluation.providers import (
+    ExtractionProvider,
+    ReplayProvider,
+    RulesBaselineProvider,
+    Usage,
+)
+from ledgerlens.extraction.schema import Invoice
+from ledgerlens.extraction.validation import validate_raw
+from ledgerlens.synthetic.dataset import GROUND_TRUTH_DIR, dataset_fingerprint, sha256_hex
+
+# --- configuration --------------------------------------------------------------------------
+
+
+class RunConfig(BaseModel):
+    """One experiment, read from a TOML file. Paths are relative to that file's directory."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    experiment: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
+    dataset: str
+    split: str
+    provider: Literal["rules", "replay"]
+    model: str
+    prompt_version: str
+    temperature: float | None = None
+    budget_usd: str  # required: no run without an explicit cap
+    pricing: str
+    responses: str | None = None  # replay provider only
+    output_dir: str = "../runs"
+
+    @field_validator("budget_usd")
+    @classmethod
+    def _budget(cls, value: str) -> str:
+        try:
+            amount = Decimal(value)
+        except InvalidOperation:
+            raise ValueError("budget_usd must be a decimal string") from None
+        if not amount.is_finite() or amount < 0:
+            raise ValueError("budget_usd must be a finite non-negative amount")
+        return value
+
+
+def load_config(path: Path) -> RunConfig:
+    return RunConfig.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
+
+
+def make_provider(config: RunConfig, base: Path) -> ExtractionProvider:
+    if config.provider == "rules":
+        provider = RulesBaselineProvider()
+        if config.model != provider.model:
+            raise ValueError(f"the rules provider's model is {provider.model!r}")
+        return provider
+    if config.responses is None:
+        raise ValueError("the replay provider needs a responses file")
+    return ReplayProvider.from_file(
+        base / config.responses, model=config.model, prompt_version=config.prompt_version
+    )
+
+
+# --- dataset --------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Document:
+    doc_id: str
+    path: Path
+    sha256: str
+
+
+@dataclass(frozen=True)
+class Dataset:
+    root: Path
+    seed: int | None
+    sha256: str
+    documents: tuple[Document, ...]
+    ground_truth: tuple[tuple[str, Path, str], ...]  # (doc_id, path, sha256): scorer only
+
+
+def load_dataset(root: Path) -> Dataset:
+    """Read the manifest only. No document or ground-truth file is opened here."""
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    entries = manifest["documents"]
+    return Dataset(
+        root=root,
+        seed=manifest.get("seed"),
+        sha256=manifest["dataset_sha256"],
+        documents=tuple(
+            Document(e["id"], root / e["document"], e["document_sha256"]) for e in entries
+        ),
+        ground_truth=tuple(
+            (e["id"], root / e["ground_truth"], e["ground_truth_sha256"]) for e in entries
+        ),
+    )
+
+
+class IntegrityError(Exception):
+    """A dataset file does not match its manifest hash."""
+
+
+def _read_verified(path: Path, expected_sha256: str) -> bytes:
+    data = path.read_bytes()
+    if sha256_hex(data) != expected_sha256:
+        raise IntegrityError(f"{path} does not match its manifest hash")
+    return data
+
+
+# --- phase 1: predict -----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Prediction:
+    doc_id: str
+    raw: Any
+    error: str | None
+    request_sha256: str | None
+    latency_s: float
+    usage: Usage
+    cost_usd: Decimal
+
+
+@dataclass
+class PredictionRun:
+    predictions: list[Prediction] = field(default_factory=list)
+    opened_files: list[str] = field(default_factory=list)
+    status: Literal["completed", "aborted_budget"] = "completed"
+    budget_message: str | None = None
+
+
+def predict(
+    dataset: Dataset, provider: ExtractionProvider, pricing: PricingTable, budget: Budget
+) -> PredictionRun:
+    """Phase 1. Raises BudgetExceeded *before any call* if the estimate exceeds the cap."""
+    price = pricing.price(provider.model)
+    run = PredictionRun()
+    with record_opened_files() as opened:
+        documents = [(d.doc_id, _read_verified(d.path, d.sha256)) for d in dataset.documents]
+        estimates = [cost_usd(provider.estimate(data), price) for _, data in documents]
+        budget.check(sum(estimates, Decimal("0")))  # whole-run estimate, before any call
+
+        for (doc_id, data), estimate in zip(documents, estimates, strict=True):
+            try:
+                budget.check(estimate)
+            except BudgetExceeded as exc:  # actual usage ran above the estimates
+                run.status, run.budget_message = "aborted_budget", str(exc)
+                break
+            started = time.perf_counter()
+            try:
+                response = provider.extract(data)
+            except Exception as exc:  # a provider failure is recorded and scored, not fatal
+                latency = time.perf_counter() - started
+                run.predictions.append(
+                    Prediction(doc_id, None, repr(exc), None, latency, Usage(), Decimal("0"))
+                )
+                continue
+            latency = time.perf_counter() - started
+            cost = cost_usd(response.usage, price)
+            budget.charge(cost)
+            run.predictions.append(
+                Prediction(
+                    doc_id,
+                    response.raw,
+                    None,
+                    response.request_sha256,
+                    latency,
+                    response.usage,
+                    cost,
+                )
+            )
+    run.opened_files = opened
+    return run
+
+
+def label_perturbation_invariant(
+    dataset: Dataset, provider: ExtractionProvider, pricing: PricingTable, cap_usd: Decimal
+) -> bool:
+    """Predictions and model-visible requests must not change when ground truth changes."""
+    if not provider.deterministic:
+        raise ValueError("the perturbation check runs only with deterministic providers")
+
+    def fingerprint(run: PredictionRun) -> list[tuple[str, str | None, str, str | None]]:
+        return [
+            (p.doc_id, p.request_sha256, json.dumps(p.raw, sort_keys=True, default=str), p.error)
+            for p in run.predictions
+        ]
+
+    original = predict(dataset, provider, pricing, Budget(cap_usd))
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = load_dataset(perturbed_copy(dataset.root, Path(tmp), GROUND_TRUTH_DIR))
+        perturbed = predict(copy, provider, pricing, Budget(cap_usd))
+    return fingerprint(original) == fingerprint(perturbed)
+
+
+# --- phase 2: score -------------------------------------------------------------------------
+
+
+def score(dataset: Dataset, run: PredictionRun) -> tuple[ExtractionReport, list[DocumentScore]]:
+    """Phase 2: verify ground truth and the dataset fingerprint, then score every document."""
+    hashes = {}
+    for document in dataset.documents:
+        hashes[document.path.relative_to(dataset.root).as_posix()] = document.sha256
+    golds: dict[str, Invoice] = {}
+    for doc_id, path, expected in dataset.ground_truth:
+        truth = json.loads(_read_verified(path, expected))
+        golds[doc_id] = Invoice.model_validate(truth["invoice"])  # printed values only
+        hashes[path.relative_to(dataset.root).as_posix()] = expected
+    if dataset_fingerprint(hashes) != dataset.sha256:
+        raise IntegrityError("the manifest's file hashes do not reproduce its dataset_sha256")
+
+    scores = []
+    for prediction in run.predictions:
+        parsed = None if prediction.error else validate_raw(prediction.raw)[0]
+        scores.append(score_document(prediction.doc_id, golds[prediction.doc_id], parsed))
+    return aggregate(scores), scores
+
+
+# --- run ------------------------------------------------------------------------------------
+
+
+def percentile(values: Sequence[float], p: float) -> float | None:
+    """Nearest-rank percentile (deterministic, no interpolation)."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(p / 100 * len(ordered)) - 1)]
+
+
+def _git_state(directory: Path) -> dict[str, Any]:
+    def git(*args: str) -> str:
+        return subprocess.run(  # noqa: S603 - fixed git arguments, no user input
+            ["git", *args],  # noqa: S607 - git resolved from PATH, as in development
+            cwd=directory,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+    try:
+        return {
+            "git_commit": git("rev-parse", "HEAD"),
+            "git_dirty": bool(git("status", "--porcelain")),
+        }
+    except (OSError, subprocess.CalledProcessError):
+        return {"git_commit": None, "git_dirty": None}
+
+
+def _counts(c: Counts) -> dict[str, Any]:
+    return {
+        "tp": c.tp,
+        "fp": c.fp,
+        "fn": c.fn,
+        "precision": c.precision,
+        "recall": c.recall,
+        "f1": c.f1,
+    }
+
+
+def report_to_dict(report: ExtractionReport) -> dict[str, Any]:
+    return {
+        "documents": report.documents,
+        "header": _counts(report.header),
+        "header_by_field": {k: _counts(v) for k, v in report.header_by_field.items()},
+        "lines": _counts(report.lines),
+        "line_field_accuracy": {
+            k: {"correct": v.correct, "total": v.total, "accuracy": v.accuracy}
+            for k, v in report.line_fields.items()
+        },
+        "total_exact_match_rate": report.total_exact_match_rate,
+        "document_exact_match_rate": report.document_exact_match_rate,
+        "schema_failure_rate": report.schema_failure_rate,
+        "validation_outcomes": report.validation_outcomes,
+    }
+
+
+def _jsonl(rows: Sequence[dict[str, Any]]) -> bytes:
+    return "".join(json.dumps(r, sort_keys=True, default=str) + "\n" for r in rows).encode()
+
+
+def run_experiment(config_path: Path) -> Path:
+    """Run one configured experiment end to end. Returns the new run directory."""
+    base = config_path.parent
+    config = load_config(config_path)
+    provider = make_provider(config, base)
+    pricing = load_pricing(base / config.pricing)
+    cap = Decimal(config.budget_usd)
+    dataset = load_dataset(base / config.dataset)
+
+    started_at = datetime.now(UTC)
+    run_dir = base / config.output_dir / f"{started_at:%Y%m%dT%H%M%SZ}-{config.experiment}"
+
+    clock = time.perf_counter()
+    run = predict(dataset, provider, pricing, Budget(cap))  # BudgetExceeded: nothing written
+    duration = time.perf_counter() - clock
+    run_dir.mkdir(parents=True, exist_ok=False)  # never overwrite an earlier run
+    untouched = not opened_under(run.opened_files, dataset.root / GROUND_TRUTH_DIR)
+    invariant = label_perturbation_invariant(dataset, provider, pricing, cap)
+
+    total_usage = sum((p.usage for p in run.predictions), Usage())
+    errors = [p for p in run.predictions if p.error]
+    manifest: dict[str, Any] = {
+        "experiment": config.experiment,
+        "status": run.status,
+        **_git_state(base),
+        "dataset": {
+            "name": dataset.root.parent.name,
+            "version": dataset.root.name,
+            "sha256": dataset.sha256,
+            "split": config.split,
+        },
+        "config_file": config_path.name,
+        "seed": dataset.seed,
+        "model": {
+            "provider": provider.name,
+            "model": provider.model,
+            "temperature": config.temperature,
+        },
+        "prompt_version": provider.prompt_version,
+        "pricing_table": f"{config.pricing}@{pricing.version}",
+        "started_at": started_at.isoformat(),
+        "duration_s": round(duration, 3),
+        "documents_attempted": len(run.predictions),
+        "provider_errors": len(errors),
+        "latency_s": {
+            "p50": percentile([p.latency_s for p in run.predictions], 50),
+            "p95": percentile([p.latency_s for p in run.predictions], 95),
+        },
+        "tokens": {"input": total_usage.input_tokens, "output": total_usage.output_tokens},
+        "cost_usd": str(sum((p.cost_usd for p in run.predictions), Decimal("0"))),
+        "budget_usd": config.budget_usd,
+        "budget_message": run.budget_message,
+        "leakage_checks": {
+            "scorer_only_paths_untouched": untouched,
+            "label_perturbation_invariant": invariant,
+        },
+    }
+
+    (run_dir / "predictions.jsonl").write_bytes(
+        _jsonl([{**asdict(p), "usage": asdict(p.usage)} for p in run.predictions])
+    )
+    if run.status == "completed":
+        report, scores = score(dataset, run)
+        (run_dir / "metrics.json").write_text(
+            json.dumps(report_to_dict(report), indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        (run_dir / "scores.jsonl").write_bytes(
+            _jsonl(
+                [
+                    {
+                        "doc_id": s.doc_id,
+                        "schema_failure": s.schema_failure,
+                        "header": asdict(s.header),
+                        "lines": asdict(s.lines),
+                        "total_match": s.total_match,
+                        "exact_match": s.exact_match,
+                        "validation_outcome": s.validation_outcome,
+                    }
+                    for s in scores
+                ]
+            )
+        )
+    (run_dir / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return run_dir

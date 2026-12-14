@@ -161,7 +161,7 @@ Each injected case is **paired** with a clean counterpart that is identical exce
 - **Latency:** P50/P95 wall-clock per stage and end to end, measured on the dev machine with the hardware noted.
 - **Throughput:** items per minute for a batch on one machine.
 - **Error rate:** timeouts, provider errors and schema failures.
-- **Cost:** token counts (input, output, cached) × the price table in `evaluations/configs/pricing.yaml`, which is dated and versioned. Reported per invoice and per investigation, in USD with an INR conversion at a recorded rate.
+- **Cost:** token counts (input, output, cached) × the price table in `evaluations/configs/pricing.toml`, which is dated and versioned (TOML because Python reads it with the standard library: no YAML dependency). Reported per invoice and per investigation, in USD with an INR conversion at a recorded rate.
 
 ### Statistics
 - 95% bootstrap confidence intervals (1,000 resamples, fixed seed) for every headline metric.
@@ -213,11 +213,11 @@ B and C share the model, prompt conventions, output schema, validator, the set o
   "experiment": "m2-extraction-multimodal",
   "git_commit": "<sha>",
   "dataset": {"name": "invoices", "version": "v1", "sha256": "<hash>", "split": "dev"},
-  "config_file": "evaluations/configs/m2-extraction.yaml",
+  "config_file": "evaluations/configs/m2-extraction.toml",
   "seed": 1234,
   "model": {"provider": "<id>", "model": "<exact model version>", "temperature": 0},
   "prompt_version": "extract-v3",
-  "pricing_table": "pricing.yaml@2026-12-12",
+  "pricing_table": "pricing.toml@2026-12-12",
   "started_at": "<iso>", "duration_s": 0,
   "tokens": {"input": 0, "output": 0},
   "cost_usd": 0,
