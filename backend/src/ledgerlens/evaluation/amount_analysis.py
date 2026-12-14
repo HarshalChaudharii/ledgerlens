@@ -605,8 +605,11 @@ def consistency(outcomes: Sequence[Outcome]) -> dict[str, dict[str, Any]]:
         for o in group:
             by_field[(o.doc_id, o.field_id)][o.round] = o
         categories: Counter[str] = Counter()
+        wrong_rounds: Counter[int] = Counter()  # values with every round scored: rounds wrong
         for per_round in by_field.values():
             values = [per_round.get(r) for r in rounds]
+            if all(v is not None and v.status in ("correct", "incorrect") for v in values):
+                wrong_rounds[sum(v is not None and v.status == "incorrect" for v in values)] += 1
             if any(v is None or v.status not in ("correct", "incorrect") for v in values):
                 categories["missing"] += 1
             elif len({v.predicted for v in values if v is not None}) == 1:
@@ -624,12 +627,81 @@ def consistency(outcomes: Sequence[Outcome]) -> dict[str, dict[str, Any]]:
                 c: categories.get(c, 0)
                 for c in ("identical_correct", "identical_wrong", "varies", "missing")
             },
+            "wrong_in_rounds": {str(k): wrong_rounds.get(k, 0) for k in range(len(rounds) + 1)},
             "accuracy_per_round": accuracies,
             "accuracy_mean": sum(valid) / len(valid) if valid else None,
             "accuracy_min": min(valid) if valid else None,
             "accuracy_max": max(valid) if valid else None,
         }
     return result
+
+
+# --- identically printed values, repeated predictions ---------------------------------------
+
+IDENTICAL_PAIR = ("indian", "western")
+
+
+def identical_print(
+    outcomes: Sequence[Outcome], amounts: Sequence[GoldAmount]
+) -> dict[str, dict[str, Any]]:
+    """Accuracy on the values printed with the *same string* in the Indian and Western
+    variants, per model x pipeline x round: only the rest of the document differs.
+
+    ``indian_only``/``western_only`` count values right in one variant and wrong in the other.
+    """
+    first, second = IDENTICAL_PAIR
+    same = {
+        (a.doc_id, a.field_id)
+        for a in amounts
+        if first in a.printed and second in a.printed and a.printed[first] == a.printed[second]
+    }
+    mine = [
+        o for o in outcomes if o.amount_format in IDENTICAL_PAIR and (o.doc_id, o.field_id) in same
+    ]
+    result = {}
+    for key, group in _group(mine, "model", "pipeline", "round").items():
+        status = {(o.amount_format, o.doc_id, o.field_id): o.status for o in group}
+        result[_key(key)] = {
+            "values": len(same),
+            first: tally(o for o in group if o.amount_format == first),
+            second: tally(o for o in group if o.amount_format == second),
+            f"{first}_only": sum(
+                status.get((first, *k)) == "correct" and status.get((second, *k)) == "incorrect"
+                for k in same
+            ),
+            f"{second}_only": sum(
+                status.get((second, *k)) == "correct" and status.get((first, *k)) == "incorrect"
+                for k in same
+            ),
+        }
+    return result
+
+
+REPEATED_VALUE_MIN = 5  # one wrong value in at least this many money fields of one invoice
+
+
+def repeated_values(outcomes: Sequence[Outcome]) -> list[dict[str, Any]]:
+    """Invoices where one wrong value fills several money fields (e.g. every line price
+    returned as ``1.5``): a degenerate output rather than independent misreadings."""
+    rows = []
+    for (run_id, doc_id), group in sorted(_group(outcomes, "run_id", "doc_id").items()):
+        wrong = Counter(o.predicted for o in group if o.status == "incorrect")
+        for value, count in sorted(wrong.items(), key=lambda item: (-item[1], str(item[0]))):
+            if count >= REPEATED_VALUE_MIN:
+                first = group[0]
+                rows.append(
+                    {
+                        "run_id": run_id,
+                        "model": first.model,
+                        "condition": first.condition,
+                        "amount_format": first.amount_format,
+                        "round": first.round,
+                        "doc_id": doc_id,
+                        "value": value,
+                        "fields": count,
+                    }
+                )
+    return rows
 
 
 # --- cost, latency, failures ----------------------------------------------------------------
@@ -837,6 +909,8 @@ def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
         },
         "paired": paired,
         "consistency": consistency(outcomes),
+        "identical_print": identical_print(outcomes, amounts),
+        "repeated_values": repeated_values(outcomes),
         "cost_quality": cost_quality(runs, documents, _condition),
         "cost_quality_per_run": cost_quality(runs, documents, lambda r: r.run_id),
         "_outcomes": outcomes,
@@ -1060,6 +1134,47 @@ def to_markdown(result: dict[str, Any]) -> str:
             f"{c['identical_wrong']} | {c['varies']} | {c['missing']} | {rounds} | "
             f"{_pct(c['accuracy_mean'])} | {_pct(c['accuracy_min'])} | {_pct(c['accuracy_max'])} |"
         )
+    if result["consistency"]:
+        counts = list(next(iter(result["consistency"].values()))["wrong_in_rounds"])
+        out += [
+            "",
+            "Rounds in which each value was wrong (values scored in every round):",
+            "",
+            "| Model | Pipeline | Format | " + " | ".join(f"Wrong in {k}" for k in counts) + " |",
+            "|---|---|---|" + "---|" * len(counts),
+        ]
+        for key, c in result["consistency"].items():
+            model, pipeline, fmt = key.split("|")
+            cells = " | ".join(str(v) for v in c["wrong_in_rounds"].values())
+            out.append(f"| {model} | {pipeline} | {fmt} | {cells} |")
+    first, second = IDENTICAL_PAIR
+    out += [
+        "",
+        f"## Values printed identically in the {first} and {second} variants",
+        "",
+        f"| Model | Pipeline | Round | Values | Correct in {first} | Correct in {second} "
+        f"| Right only in {first} | Right only in {second} |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for key, s in result["identical_print"].items():
+        model, pipeline, rnd = key.split("|")
+        out.append(
+            f"| {model} | {pipeline} | {rnd} | {s['values']} | {s[first]['correct']} "
+            f"({_pct(s[first]['accuracy'])}) | {s[second]['correct']} "
+            f"({_pct(s[second]['accuracy'])}) | {s[f'{first}_only']} | {s[f'{second}_only']} |"
+        )
+    out += [
+        "",
+        f"## One wrong value repeated in {REPEATED_VALUE_MIN}+ money fields of an invoice",
+        "",
+        "| Run | Condition | Round | Invoice | Value | Fields |",
+        "|---|---|---|---|---|---|",
+    ]
+    out += [
+        f"| {r['run_id']} | {r['model']} {r['condition']} ({r['amount_format']}) | {r['round']} "
+        f"| {r['doc_id']} | `{r['value']}` | {r['fields']} |"
+        for r in result["repeated_values"]
+    ] or ["| none | | | | | |"]
     out += [
         "",
         "## Cost, latency and failures (per model x condition)",

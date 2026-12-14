@@ -438,10 +438,91 @@ def test_consistency_across_rounds(setup: Any, dataset_dir: Path) -> None:
     n = sum(_gold_counts(dataset_dir).values())
     c = result["consistency"]["mini|A|ungrouped"]
     assert c["values"] == n and c["varies"] == 1 and c["identical_correct"] == n - 1
+    assert c["wrong_in_rounds"] == {"0": n - 1, "1": 1, "2": 0, "3": 0}
     assert c["identical_wrong"] == 0 and c["missing"] == 0
     assert c["accuracy_min"] == pytest.approx((n - 1) / n) and c["accuracy_max"] == 1.0
     assert sorted(c["accuracy_per_round"]) == pytest.approx([(n - 1) / n, 1.0, 1.0])
     assert "luna|A|indian" not in result["consistency"]  # one round only
+
+
+def test_a_wrong_value_that_recurs_in_every_round(setup: Any, dataset_dir: Path) -> None:
+    templates = json.loads((dataset_dir / "manifest.json").read_text("utf-8"))["templates"]
+    t2 = next(d for d, t in templates.items() if t == "T2")
+    config, endpoint = setup({("gpt-5.4-mini", "A", "western", t2): _set("total", "1.00")})
+    factory = _client_factory(endpoint)
+    run_phase(config, "pilot", allow_live=True, client_factory=factory)
+    run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    result = analyse(
+        config.parent.parent / "runs" / "series", config.parent.parent / "datasets" / "dev"
+    )
+    n = sum(_gold_counts(dataset_dir).values())
+    c = result["consistency"]["mini|A|western"]
+    assert c["identical_wrong"] == 1 and c["identical_correct"] == n - 1
+    assert c["wrong_in_rounds"] == {"0": n - 1, "1": 0, "2": 0, "3": 1}
+    assert "luna|A|western" not in result["consistency"]  # one Luna round in this fixture
+
+
+def _printed(dataset_dir: Path, variant: str, doc_id: str) -> dict[str, str]:
+    truth = json.loads((dataset_dir / variant / "ground_truth" / f"{doc_id}.json").read_text())
+    return {a["field"]: a["text"] for a in truth["printed_amounts"]}
+
+
+def test_identically_printed_values_and_repeated_wrong_values(
+    setup: Any, dataset_dir: Path, tmp_path: Path
+) -> None:
+    templates = json.loads((dataset_dir / "manifest.json").read_text("utf-8"))["templates"]
+    t2 = next(d for d, t in templates.items() if t == "T2")
+
+    def degenerate(answer: dict[str, Any]) -> None:  # every line price and net -> "1.5"
+        for line in answer["lines"]:
+            line["unit_price"] = line["line_net"] = "1.5"
+
+    config, endpoint = setup({("gpt-5.4-mini", "A", "indian", t2): degenerate})
+    run_phase(config, "pilot", allow_live=True, client_factory=_client_factory(endpoint))
+    result = analyse(
+        config.parent.parent / "runs" / "series", config.parent.parent / "datasets" / "dev"
+    )
+    # Expected from the ground truth: values whose Indian and Western strings are equal.
+    same = 0
+    same_broken = 0
+    for doc_id in templates:
+        indian, western = (
+            _printed(dataset_dir, "indian", doc_id),
+            _printed(dataset_dir, "western", doc_id),
+        )
+        for field, text in indian.items():
+            if western[field] == text:
+                same += 1
+                if doc_id == t2 and field.endswith((".unit_price", ".line_net")):
+                    same_broken += 1
+    assert 0 < same_broken < same
+    s = result["identical_print"]["mini|A|1"]
+    assert s["values"] == same
+    assert s["indian"]["correct"] == same - same_broken
+    assert s["western"]["correct"] == same
+    assert (s["western_only"], s["indian_only"]) == (same_broken, 0)
+    assert result["identical_print"]["luna|A|1"]["indian"]["correct"] == same
+
+    lines = len(
+        json.loads((dataset_dir / "indian" / "ground_truth" / f"{t2}.json").read_text())["invoice"][
+            "lines"
+        ]
+    )
+    assert result["repeated_values"] == [
+        {
+            "run_id": "mini-r1-a1",
+            "model": "mini",
+            "condition": "A1",
+            "amount_format": "indian",
+            "round": 1,
+            "doc_id": t2,
+            "value": "1.5",
+            "fields": 2 * lines,
+        }
+    ]
+    write_outputs(result, tmp_path / "out")
+    markdown = (tmp_path / "out" / "comparison.md").read_text("utf-8")
+    assert f"| mini-r1-a1 | mini A1 (indian) | 1 | {t2} | `1.5` | {2 * lines} |" in markdown
 
 
 @pytest.mark.parametrize(
