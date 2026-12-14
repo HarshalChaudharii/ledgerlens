@@ -5,6 +5,7 @@ description = "LedgerLens backend: accounts payable intelligence and exception r
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.168.0",
+    "openai>=3.68.0",
     "pydantic-settings>=2.16.4",
     "pypdfium2>=5.15.2",
     "uvicorn[standard]>=0.56.0",

@@ -20,11 +20,19 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 MAX_QTY = 1_000_000
 
+# Public so that output schemas given to LLM providers use exactly these formats.
 # Up to 13 integer digits (below Rs 10 lakh crore) and at most 2 decimal places.
-_MONEY_RE = re.compile(r"\d{1,13}(\.\d{1,2})?")
+MONEY_PATTERN = r"\d{1,13}(\.\d{1,2})?"
 # A fraction from 0 to 1 with at most 4 decimal places (e.g. "0.18", "0.1825").
-_RATE_RE = re.compile(r"0(\.\d{1,4})?|1(\.0{1,4})?")
-_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+RATE_PATTERN = r"0(\.\d{1,4})?|1(\.0{1,4})?"
+DATE_PATTERN = r"\d{4}-\d{2}-\d{2}"
+TEXT_MAX_LENGTH = 500
+NOTES_MAX_LENGTH = 2000
+MAX_LINES = 200
+
+_MONEY_RE = re.compile(MONEY_PATTERN)
+_RATE_RE = re.compile(RATE_PATTERN)
+_DATE_RE = re.compile(DATE_PATTERN)
 
 
 def _decimal_text(value: Any) -> str:
@@ -69,7 +77,7 @@ IsoDate = Annotated[date, BeforeValidator(_parse_date)]
 
 Quantity = Annotated[int, Field(strict=True, gt=0, le=MAX_QTY)]
 
-Text = Annotated[str, Field(min_length=1, max_length=500)]
+Text = Annotated[str, Field(min_length=1, max_length=TEXT_MAX_LENGTH)]
 
 
 class _Strict(BaseModel):
@@ -94,8 +102,8 @@ class Invoice(_Strict):
     supplier_tax_id: Text | None = None
     po_ref: Text
     service_period: Text | None = None
-    notes: Annotated[str, Field(max_length=2000)] | None = None  # free text: untrusted
-    lines: Annotated[tuple[InvoiceLine, ...], Field(min_length=1, max_length=200)]
+    notes: Annotated[str, Field(max_length=NOTES_MAX_LENGTH)] | None = None  # untrusted text
+    lines: Annotated[tuple[InvoiceLine, ...], Field(min_length=1, max_length=MAX_LINES)]
     subtotal: Money
     tax_total: Money
     total: Money

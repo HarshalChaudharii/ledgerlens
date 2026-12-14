@@ -6,7 +6,8 @@ Live-model runs are never part of normal tests (EVALUATION section 9); every run
 explicit ``budget_usd`` cap in its config.
 
 Exit codes: 0 completed; 2 budget estimate over the cap (no call made, nothing written);
-3 aborted_budget (actual spending exceeded the cap); 4 invalid_leakage (a leakage check failed).
+3 aborted_budget (actual spending exceeded the cap); 4 invalid_leakage (a leakage check failed);
+5 a live (paid) provider without --allow-live (no call made, nothing written).
 Only a completed run has benchmark metrics.
 """
 
@@ -16,7 +17,7 @@ import sys
 from pathlib import Path
 
 from ledgerlens.evaluation.budget import BudgetExceeded
-from ledgerlens.evaluation.harness import run_experiment
+from ledgerlens.evaluation.harness import LiveCallsNotAllowed, run_experiment
 
 EXIT_CODES = {"completed": 0, "aborted_budget": 3, "invalid_leakage": 4}
 
@@ -28,12 +29,20 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument(
+        "--allow-live",
+        action="store_true",
+        help="permit a live, paid model provider (never used by tests or CI)",
+    )
     args = parser.parse_args(argv)
     try:
-        run_dir = run_experiment(args.config)
+        run_dir = run_experiment(args.config, allow_live=args.allow_live)
     except BudgetExceeded as exc:
         print(f"aborted before any model call: {exc}", file=sys.stderr)
         return 2
+    except LiveCallsNotAllowed as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 5
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     status = manifest["status"]
     print(f"run: {run_dir}")

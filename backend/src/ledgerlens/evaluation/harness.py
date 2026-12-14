@@ -43,6 +43,8 @@ from ledgerlens.evaluation.extraction_metrics import (
     score_document,
 )
 from ledgerlens.evaluation.leakage import opened_under, perturbed_copy, record_opened_files
+from ledgerlens.evaluation.openai_provider import PROMPT_VERSION as OPENAI_PROMPT_VERSION
+from ledgerlens.evaluation.openai_provider import OpenAIProvider, make_client
 from ledgerlens.evaluation.providers import (
     ExtractionProvider,
     ProviderError,
@@ -65,7 +67,7 @@ class RunConfig(BaseModel):
     experiment: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
     dataset: str
     split: str
-    provider: Literal["rules", "replay"]
+    provider: Literal["rules", "replay", "openai"]
     model: str
     prompt_version: str
     temperature: float | None = None
@@ -73,6 +75,10 @@ class RunConfig(BaseModel):
     pricing: str
     responses: str | None = None  # replay provider only
     output_dir: str = "../runs"
+    # openai provider only (None: the provider's default)
+    max_output_tokens: int | None = Field(default=None, gt=0, le=32_000)
+    reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] | None = None
+    detail: Literal["low", "high", "auto"] | None = None
 
     @field_validator("budget_usd")
     @classmethod
@@ -90,7 +96,32 @@ def load_config(path: Path) -> RunConfig:
     return RunConfig.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
 
 
+LIVE_PROVIDERS = frozenset({"openai"})
+
+
+class LiveCallsNotAllowed(Exception):
+    """A paid live-model run was requested without explicit permission (``--allow-live``)."""
+
+
+def _openai_options(config: RunConfig) -> dict[str, Any]:
+    options = {
+        "max_output_tokens": config.max_output_tokens,
+        "reasoning_effort": config.reasoning_effort,
+        "detail": config.detail,
+    }
+    return {k: v for k, v in options.items() if v is not None}
+
+
 def make_provider(config: RunConfig, base: Path) -> ExtractionProvider:
+    options = _openai_options(config)
+    if config.provider == "openai":
+        if config.temperature is not None:
+            raise ValueError("the openai provider does not take a temperature")
+        if config.prompt_version != OPENAI_PROMPT_VERSION:  # checked before reading the key
+            raise ValueError(f"the openai provider's prompt version is {OPENAI_PROMPT_VERSION!r}")
+        return OpenAIProvider(make_client(), config.model, **options)
+    if options:
+        raise ValueError(f"{sorted(options)} apply only to the openai provider")
     if config.provider == "rules":
         provider = RulesBaselineProvider()
         if config.model != provider.model:
@@ -415,10 +446,28 @@ def _jsonl(rows: Sequence[dict[str, Any]]) -> bytes:
     return "".join(json.dumps(r, sort_keys=True, default=str) + "\n" for r in rows).encode()
 
 
-def run_experiment(config_path: Path) -> Path:
-    """Run one configured experiment end to end. Returns the new run directory."""
+def _provider_settings(provider: ExtractionProvider) -> dict[str, Any]:
+    if isinstance(provider, OpenAIProvider):
+        return {
+            "max_output_tokens": provider.max_output_tokens,
+            "reasoning_effort": provider.reasoning_effort,
+            "detail": provider.detail,
+        }
+    return {}
+
+
+def run_experiment(config_path: Path, *, allow_live: bool = False) -> Path:
+    """Run one configured experiment end to end. Returns the new run directory.
+
+    A live (paid) provider runs only with ``allow_live=True``; the check comes before any
+    client is created or any key is read.
+    """
     base = config_path.parent
     config = load_config(config_path)
+    if config.provider in LIVE_PROVIDERS and not allow_live:
+        raise LiveCallsNotAllowed(
+            f"provider {config.provider!r} makes paid calls: pass --allow-live to run it"
+        )
     provider = make_provider(config, base)
     pricing = load_pricing(base / config.pricing)
     cap = Decimal(config.budget_usd)
@@ -455,6 +504,7 @@ def run_experiment(config_path: Path) -> Path:
             "temperature": config.temperature,
             "served_models": served,
         },
+        "provider_settings": _provider_settings(provider),
         "prompt_version": provider.prompt_version,
         "pricing_table": f"{config.pricing}@{pricing.version}",
         "started_at": started_at.isoformat(),

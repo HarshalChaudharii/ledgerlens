@@ -2,7 +2,7 @@
 
 Diagrams of how LedgerLens fits together **today**. Each box is colour-coded by status. Versions and details are in [TECH-STACK.md](TECH-STACK.md), and design rationale is in [ARCHITECTURE.md](ARCHITECTURE.md). The diagrams are Mermaid, which GitHub renders natively.
 
-**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-12.
+**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-14.
 
 ## 1. Overall system architecture
 
@@ -24,20 +24,24 @@ flowchart LR
         pg[("PostgreSQL 18<br/>+ pgvector")]
     end
 
-    llm["LLM / embedding providers"]
+    llm["OpenAI Responses API<br/>(extraction; mocked tests only,<br/>no live call yet)"]
+    emb["Embedding providers"]
 
     user --> page
     page -- "fetch JSON" --> health
     futureUI -.-> features
     features -.-> pg
     features -.-> llm
+    features -.-> emb
 
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef ready fill:#d6e9f8,stroke:#1f6feb,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
+    classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
     class page,health done
     class pg ready
-    class futureUI,features,llm planned
+    class llm deferred
+    class futureUI,features,emb planned
 ```
 
 Only the health check path exists. Dashed boxes and arrows are planned for roadmap M2–M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
@@ -118,7 +122,9 @@ flowchart TB
     extr["extraction/schema.py + validation.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
     db["db session / SQLAlchemy engine"]
-    tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/test_validation.py"]
+    evalh["evaluation/<br/>harness + providers: rules, replay mock, openai<br/>budget cap, leakage checks, run manifest"]
+    openai["OpenAI API<br/>(live runs need --allow-live)"]
+    tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/, evaluation/ (mocked HTTP)"]
 
     entry --> main
     main --> cfg
@@ -130,10 +136,15 @@ flowchart TB
     feat -.-> db
     tests --> main
     tests --> extr
+    tests --> evalh
+    evalh --> extr
+    evalh -.-> openai
 
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
-    class entry,main,cfg,log,cors,router,health,tests,extr done
+    classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
+    class entry,main,cfg,log,cors,router,health,tests,extr,evalh done
+    class openai deferred
     class feat,db planned
 ```
 

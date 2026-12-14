@@ -1,7 +1,7 @@
 """Extraction providers: anything that turns a document's bytes into raw extractor output.
 
 A provider receives **only document bytes**: never a path, a file name, a template id or any
-ground truth. The multimodal LLM provider (M2 step 6) will implement the same interface.
+ground truth. The OpenAI multimodal provider (`openai_provider.py`) implements the same interface.
 """
 
 import hashlib

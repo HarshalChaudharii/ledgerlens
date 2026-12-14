@@ -6,7 +6,7 @@
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
 - **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) and step 5 (the evaluation harness) are done on `feat/m2-extraction`. Next comes M2 step 6: the multimodal LLM provider. Before the first paid call, the user sets the live-model budget per evaluation run and chooses the provider for the first experiment.
+- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Next: the first paid run**, which is blocked on the user approving the model (recommended: `gpt-6-luna`) and the cap (`budget_usd = "0.10"`, against a conservative estimate of about $0.023 for the 8-document prototype). The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13):
   - Template assignment becomes a seeded shuffle that stays balanced. Today the templates alternate, so the file-name parity reveals the template.
   - Filenames and template metadata stay out of model-visible inputs.
@@ -18,6 +18,24 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-14 M2 step 6: OpenAI multimodal extraction provider, mocked only (Claude Code)
+
+- **Docs verified first** (official OpenAI pages, read 2026-12-14): pricing, models, PDF file inputs (Responses API `input_file`; text plus page images), Structured Outputs (strict JSON schema), SDK retries and timeouts.
+- **Recommendation:** `gpt-6-luna` first (it is the cheapest current image-capable model, at $0.10/$0.50 per million tokens, and `reasoning.effort="none"` keeps output bounded), with `gpt-6.1-terra` ($1/$5, "visual reasoning") as the accuracy comparison. The model ids are unpinned aliases, so the manifest records the served model.
+- **Provider** (`evaluation/openai_provider.py`, `openai` 3.68.0):
+  - the native SDK behind the existing `ExtractionProvider` protocol;
+  - a fixed neutral file name, so no dataset ids reach the model;
+  - a strict output schema built from the same patterns as `Invoice`, with a sync test;
+  - a prompt that treats document text as untrusted data;
+  - `store=False`, `max_output_tokens`, and SDK retries off;
+  - billing classification (4xx → not billed; 408/409/5xx/timeouts → unknown; truncated/refused/non-JSON → billed);
+  - a conservative estimate (bytes ≥ tokens for text, plus an image bound per page, +25%);
+  - `request_sha256` over the exact request body.
+- **Key handling:** `OPENAI_API_KEY` is read as a `SecretStr` from the environment or `backend/.env`. A sentinel-key test proves the key never appears in run outputs or console output, and `.env.example` has an empty placeholder.
+- **Live gate:** `provider = "openai"` needs `--allow-live` (otherwise exit 5, before any client is created or any key is read).
+- **Prepared, not run:** `evaluations/configs/m2-extraction-openai-luna-prototype.toml` (cap $0.10), plus prices with their source in `pricing.toml`.
+- **Verification:** pytest 228 passed (`-W error`), with all OpenAI tests on the real SDK over `httpx2.MockTransport` and a socket guard. ruff and mypy are clean, and both edited VISUAL-GUIDE diagrams render. **No paid call has been made.**
 
 ### 2026-12-14 M2 step 5 corrections: budget and leakage enforcement (Claude Code)
 

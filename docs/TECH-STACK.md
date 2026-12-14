@@ -26,8 +26,9 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (158 tests) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (228 tests) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
+| LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP only (**no live call yet**) |
 | Synthetic PDFs | fpdf2 (LGPL-3.0; pulls Pillow, fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
 | Frontend runtime | Node.js | 22.13.1 (engines: `^22.13.0 \|\| >=24`) | Verified |
 | JS package manager | pnpm | 10.26.0 | Verified |
@@ -43,7 +44,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
 | ORM, migrations, driver | SQLAlchemy 2, Alembic, psycopg 3 | none | **Planned** (M3, [ADR-0003](decisions/0003-defer-database-layer.md) / [ADR-0004](decisions/0004-applied-ai-scope.md)) |
 | Frontend data and UI | TanStack Query, shadcn/ui, OpenAPI-generated types | none | **Planned** (when the first real endpoints exist) |
-| AI stack | Multimodal LLM, OCR baseline, embeddings, BM25, reranker, agent loop | none | **Planned** (M2 extraction, M4 retrieval, M5 agent; providers chosen by measurement) |
+| AI stack | OCR baseline, embeddings, BM25, reranker, agent loop | none | **Planned** (M2 OCR, M4 retrieval, M5 agent; providers chosen by measurement) |
 
 ---
 
@@ -110,6 +111,14 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **What:** Python bindings for PDFium, Chrome's PDF engine, shipped as prebuilt wheels. It reads the text layer of digital PDFs for the rule-based extraction baseline. Later steps can also use it to rasterise pages, for the multimodal model and the scanned variants.
 - **Where:** `backend/src/ledgerlens/extraction/rules_baseline.py`. It's a main dependency, because extraction is product code. It ships no type information, so mypy ignores missing imports for it (`[[tool.mypy.overrides]]`).
 - **Status:** Implemented · Verified (`tests/extraction/test_rules_baseline.py`).
+
+### openai (OpenAI Python SDK)
+- **What:** the official client for the OpenAI API. LedgerLens uses the **Responses API** with a PDF `input_file` (the API passes the model both the text layer and page images) and **strict Structured Outputs** (a JSON schema mirroring `Invoice`).
+- **Where:** `backend/src/ledgerlens/evaluation/openai_provider.py` (`OpenAIProvider`, `make_client`, `EXTRACTION_SCHEMA`, `PROMPT`). The key is `OPENAI_API_KEY`, read as a `SecretStr` from the environment or the git-ignored `backend/.env` (template: `backend/.env.example`).
+- **Why this one:** the native SDK, as requested; it sits behind the provider-independent `ExtractionProvider` protocol, so metrics, budget and leakage checks are unchanged.
+- **Safety:** SDK retries are disabled (`max_retries=0`) so the harness accounts for every attempt; `max_output_tokens` bounds each call; `store=False`; a run with this provider needs the explicit `--allow-live` CLI flag. Tests use the real SDK over `httpx2.MockTransport` with a fake key and a socket guard: no network, no cost.
+- **Node analogy:** the `openai` npm package; `httpx2.MockTransport` ≈ `nock` / `msw` for HTTP mocking.
+- **Status:** Implemented · Verified with mocked HTTP only. No live call has been made (pending the user's approval of model and budget).
 
 ### Ruff
 - **What:** a linter and formatter in one tool, written in Rust.

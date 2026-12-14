@@ -240,7 +240,7 @@ B and C share the model, prompt conventions, output schema, validator, the set o
 |---|---|---|
 | Deterministic unit and regression tests (arithmetic, rules, decision tables, metric functions, evidence validator, leakage checks) | yes | no |
 | Mocked-provider tests (recorded responses) | yes | no |
-| Model evaluation runs | no: manual, explicit command | yes, with a **per-run budget cap** (`budget_usd` in the config). The harness estimates cost first and aborts before any call if the estimate exceeds the cap (exit 2), re-checks before each call, and stops a run whose actual spending exceeds the cap after any call (`aborted_budget`, exit 3). A failed leakage check exits 4 |
+| Model evaluation runs | no: manual, explicit command | yes, with a **per-run budget cap** (`budget_usd` in the config). The harness estimates cost first and aborts before any call if the estimate exceeds the cap (exit 2), re-checks before each call, and stops a run whose actual spending exceeds the cap after any call (`aborted_budget`, exit 3). A failed leakage check exits 4. A live (paid) provider runs only with the explicit `--allow-live` flag (otherwise exit 5) |
 | Performance and load | no: manual | depends |
 
 ## 10. Thresholds
