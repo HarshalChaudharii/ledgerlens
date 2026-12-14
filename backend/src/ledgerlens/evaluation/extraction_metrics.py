@@ -145,6 +145,15 @@ def _same_code_score(gold: InvoiceLine, predicted: InvoiceLine, strict_weight: i
     )
 
 
+def _fully_transcribed(gold: InvoiceLine, predicted: InvoiceLine) -> bool:
+    """Every line field equal, including description (normalised) and line_tax (even absent)."""
+    return (
+        all(getattr(gold, name) == getattr(predicted, name) for name in STRICT_LINE_FIELDS)
+        and gold.line_tax == predicted.line_tax
+        and normalise_text(gold.description) == normalise_text(predicted.description)
+    )
+
+
 def _similarity(gold: str, predicted: str) -> Fraction:
     a, b = normalise_text(gold), normalise_text(predicted)
     total = len(a) + len(b)
@@ -167,13 +176,24 @@ def _assign(
     return [(gold[a], predicted[b]) for a, b in min_cost_assignment(cost)]
 
 
-def align_lines(gold: Sequence[InvoiceLine], predicted: Sequence[InvoiceLine]) -> list[LinePair]:
+def align_lines(
+    gold: Sequence[InvoiceLine],
+    predicted: Sequence[InvoiceLine],
+    *,
+    prefer_full_transcription: bool = False,
+) -> list[LinePair]:
     """Alignment happens before scoring (EVALUATION section 5).
 
     1. Lines with the same ``item_code`` pair one-to-one, by assignment maximising, in order:
        the number of strictly correct pairs; then the number of equal strict values (qty,
        unit_price, tax_rate, line_net, and line_tax when gold prints it); then closeness in
        order of appearance.
+
+       With ``prefer_full_transcription`` (secondary diagnostics only), pairings that tie on
+       both financial criteria are further ranked by the number of fully transcribed pairs
+       (description and line_tax included) *before* order of appearance. This tier can only
+       break financial ties: it never overrides a better strict or equal-values pairing, and
+       the primary metrics never use it.
     2. Every line still unpaired (its code is absent on the other side, or surplus within a code)
        is paired by assignment on normalised description similarity. Only pairs with similarity
        >= 0.8 count; the others stay unaligned.
@@ -186,6 +206,16 @@ def align_lines(gold: Sequence[InvoiceLine], predicted: Sequence[InvoiceLine]) -
         # Exceeds the largest possible total of equal values over all pairs of this code.
         strict_weight = _MAX_EQUAL * min(len(g), len(p)) + 1
         score = [[_same_code_score(gold[i], predicted[j], strict_weight) for j in p] for i in g]
+        if prefer_full_transcription:
+            # Exceeds the largest possible number of fully transcribed pairs of this code.
+            tier = min(len(g), len(p)) + 1
+            score = [
+                [
+                    score[a][b] * tier + _fully_transcribed(gold[i], predicted[j])
+                    for b, j in enumerate(p)
+                ]
+                for a, i in enumerate(g)
+            ]
         pairs += [LinePair(i, j, "item_code") for i, j in _assign(g, p, score)]
 
     paired_gold = {pair.gold for pair in pairs}

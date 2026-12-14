@@ -85,7 +85,7 @@ def test_differences_are_reported_per_run_and_between_runs(
 
     result = compare(good, bad, load_verified_dataset_gold(toy, (good, bad)))
 
-    # The rules baseline omits notes/service_period (unscored fields): visible only here.
+    # The rules baseline does not extract notes (an unscored field): visible only here.
     good_diffs = {
         (d["doc_id"], d["field"], d["kind"]) for d in result["differences_vs_gold"]["good"]
     }

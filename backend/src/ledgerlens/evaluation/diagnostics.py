@@ -1,8 +1,9 @@
 """Secondary extraction diagnostics, reported separately from the primary metrics.
 
 The primary metrics (``extraction_metrics``, EVALUATION section 5) are unchanged. These
-diagnostics answer two further questions, using the primary scorer's line alignment and
-normalisation so that both views pair the same lines:
+diagnostics answer two further questions, using the primary scorer's line alignment (plus a
+full-transcription tie-break that only resolves financially equivalent pairings) and its
+normalisation:
 
 1. **Unsupported optional-field predictions:** an optional field (``supplier_tax_id``,
    ``service_period``, ``notes``, or a line's ``line_tax``) that the prediction fills although
@@ -107,7 +108,9 @@ def diagnose(doc_id: str, gold: Invoice, predicted: Invoice | None) -> DocumentD
         if (diff := _compare(name, g, p)) is not None:
             differences.append(diff)
 
-    pairs = align_lines(gold.lines, predicted.lines)  # the primary scorer's alignment
+    # The primary alignment, with one extra tie-break: among financially equivalent pairings,
+    # prefer fully transcribed pairs before order of appearance.
+    pairs = align_lines(gold.lines, predicted.lines, prefer_full_transcription=True)
     for pair in pairs:
         gl, pl = gold.lines[pair.gold], predicted.lines[pair.predicted]
         opportunities += gl.line_tax is None

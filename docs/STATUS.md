@@ -19,6 +19,15 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-14 Review corrections: baseline note and diagnostic tie-break (Claude Code)
+
+- **Baseline documentation:** GPT found that the rules baseline extracts `service_period` correctly (3/3 applicable prototype invoices) and `notes` on 0/4. This was re-verified against the current code; the earlier "never extracts notes/service_period" statement is corrected.
+- **Secondary diagnostic alignment:**
+  - **The problem:** two same-code lines with identical financial fields (A/East and A/West, each 1 × 150.00), predicted in reverse order, tie on every primary criterion and fall back to position. Diagnostics therefore reported two false description substitutions.
+  - **The fix:** `align_lines(..., prefer_full_transcription=True)` adds a tie-break below both financial tiers and above position. Only diagnostics use it, so primary scoring is unchanged.
+  - **Tests:** a regression test (confirmed failing on the old code), plus a test that a description can never override a better financial pairing.
+- **Verification:** pytest 243 passed; ruff and mypy are clean. The rules-prototype primary metrics are byte-identical to the committed result, and the mini-vs-luna comparison regenerates unchanged.
+
 ### 2026-12-14 Comparison review corrections: secondary diagnostics (Claude Code)
 
 GPT reviewed `67bbb69` and accepted the experiment. It reproduced the metrics, the byte-identical comparison and all 16 request hashes.
@@ -34,7 +43,7 @@ GPT reviewed `67bbb69` and accepted the experiment. It reproduced the metrics, t
   - dataset documents, ground truth and fingerprint are verified against both runs' recorded hashes;
   - the configuration variables that differ are reported.
 - **Results:** `comparison.*` regenerated, and the README and learning note 03 corrected; the run artifacts are unchanged. Full transcription match: mini 1/8, luna 7/8.
-- **New finding:** the rules baseline never extracts `notes`/`service_period` (unscored fields). Only the full transcription diagnostic shows it.
+- **New finding** (corrected 2026-12-14, below): the rules baseline does not extract `notes` (0/4 applicable prototype invoices). It does extract `service_period` (3/3). Both are unscored fields, and only the full transcription diagnostic shows this.
 - **Verification:** pytest 241 passed; ruff and mypy are clean.
 
 ### 2026-12-14 M2: first live runs, gpt-5.4-mini vs gpt-6-luna (Claude Code)

@@ -108,3 +108,34 @@ def test_schema_failure_contributes_no_opportunities() -> None:
     assert report.full_transcription_matches == 1
     assert report.full_transcription_match_rate == 0.5
     assert report.unsupported_optional_rate == 0.0
+
+
+def test_reordered_duplicate_code_lines_are_not_reported_as_substitutions() -> None:
+    # GPT review: two lines with the same code and identical financial fields, differing only in
+    # description, predicted in reverse order. The primary alignment ties on every financial
+    # criterion and falls back to position; diagnostics must prefer the fully transcribed pairing.
+    east = line("A", "150.00", description="East")
+    west = line("A", "150.00", description="West")
+    gold = inv([east, west], subtotal="300.00", tax_total="54.00", total="354.00")
+    predicted = inv([west, east], subtotal="300.00", tax_total="54.00", total="354.00")
+
+    diagnostics = diagnose("d", gold, predicted)
+
+    assert diagnostics.differences == ()
+    assert score_document("d", gold, predicted).exact_match  # primary result unchanged
+
+
+def test_description_never_overrides_a_better_financial_pairing() -> None:
+    # Gold A/East 100.00 and A/West 200.00. The prediction swaps the descriptions but keeps the
+    # amounts in place: financial equivalence must win, so the descriptions are the errors.
+    gold = inv([line("A", "100.00", description="East"), line("A", "200.00", description="West")])
+    predicted = inv(
+        [line("A", "100.00", description="West"), line("A", "200.00", description="East")]
+    )
+
+    kinds = [(d.field, d.kind) for d in diagnose("d", gold, predicted).differences]
+
+    assert kinds == [
+        ("lines[0].description", "substitution"),
+        ("lines[1].description", "substitution"),
+    ]
