@@ -165,3 +165,26 @@ def test_two_column_line_is_split_at_a_punctuated_label() -> None:
 
     assert fields["supplier_name"] == "Konkan Safety Equipment Co"
     assert fields["invoice_number"] == "KSE/2026/7437"
+
+
+def test_parse_rate_ignores_the_callers_decimal_context() -> None:
+    # Regression (GPT review of M2 step 4): under precision 3, "18.25%" became "0.182".
+    from decimal import localcontext
+
+    with localcontext() as ctx:
+        ctx.prec = 3
+        assert parse_rate("18.25%") == "0.1825"
+
+
+@pytest.mark.parametrize("text", ["18.255%", "1000%", "-5%"])
+def test_parse_rate_passes_out_of_bound_values_to_the_schema(text: str) -> None:
+    assert parse_rate(text) == text.removesuffix("%")  # the schema then rejects it
+
+
+def test_known_limitation_numeric_item_code_reads_as_row_number() -> None:
+    # Documented baseline ambiguity, kept on purpose: an optional leading row number cannot be
+    # told apart from a numeric item code. This test pins the behaviour so a change is visible.
+    fields = extract_fields("1234 Steel bolt 1 100.00 18% 100.00\n")
+
+    assert fields["lines"][0]["item_code"] == "Steel"
+    assert fields["lines"][0]["description"] == "bolt"

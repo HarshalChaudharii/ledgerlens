@@ -34,7 +34,8 @@ _TEXT_HEADER_FIELDS = frozenset({"invoice_number", "supplier_name", "supplier_ta
 STRICT_LINE_FIELDS = ("item_code", "qty", "unit_price", "tax_rate", "line_net")
 """``line_tax`` is also strict, but only when the gold line has it."""
 LINE_FIELDS = (*STRICT_LINE_FIELDS, "description", "line_tax")
-_TIE_BREAK_FIELDS = ("qty", "unit_price", "line_net")
+_COMPARED_FIELDS = ("qty", "unit_price", "tax_rate", "line_net")
+_MAX_EQUAL = len(_COMPARED_FIELDS) + 1  # + line_tax
 
 DESCRIPTION_THRESHOLD = Fraction(4, 5)
 _SIMILARITY_SCALE = 10**6
@@ -129,8 +130,19 @@ def _score_header_field(gold: object, predicted: object) -> Counts:
 # --- line alignment -------------------------------------------------------------------------
 
 
-def _equal_tie_break_values(gold: InvoiceLine, predicted: InvoiceLine) -> int:
-    return sum(getattr(gold, name) == getattr(predicted, name) for name in _TIE_BREAK_FIELDS)
+def _equal_strict_values(gold: InvoiceLine, predicted: InvoiceLine) -> int:
+    """Equal strict values besides the shared code; line_tax counts only when gold prints it."""
+    equal = sum(bool(getattr(gold, name) == getattr(predicted, name)) for name in _COMPARED_FIELDS)
+    if gold.line_tax is not None:
+        equal += gold.line_tax == predicted.line_tax
+    return equal
+
+
+def _same_code_score(gold: InvoiceLine, predicted: InvoiceLine, strict_weight: int) -> int:
+    """Lexicographic: a fully correct pair outweighs any total of equal values."""
+    return int(_strictly_equal(gold, predicted)) * strict_weight + _equal_strict_values(
+        gold, predicted
+    )
 
 
 def _similarity(gold: str, predicted: str) -> Fraction:
@@ -158,8 +170,10 @@ def _assign(
 def align_lines(gold: Sequence[InvoiceLine], predicted: Sequence[InvoiceLine]) -> list[LinePair]:
     """Alignment happens before scoring (EVALUATION section 5).
 
-    1. Lines with the same ``item_code`` pair one-to-one, by assignment maximising the number of
-       equal values among qty, unit_price and line_net; remaining ties by order of appearance.
+    1. Lines with the same ``item_code`` pair one-to-one, by assignment maximising, in order:
+       the number of strictly correct pairs; then the number of equal strict values (qty,
+       unit_price, tax_rate, line_net, and line_tax when gold prints it); then closeness in
+       order of appearance.
     2. Every line still unpaired (its code is absent on the other side, or surplus within a code)
        is paired by assignment on normalised description similarity. Only pairs with similarity
        >= 0.8 count; the others stay unaligned.
@@ -169,7 +183,9 @@ def align_lines(gold: Sequence[InvoiceLine], predicted: Sequence[InvoiceLine]) -
     for code in codes:
         g = [i for i, line in enumerate(gold) if line.item_code == code]
         p = [j for j, line in enumerate(predicted) if line.item_code == code]
-        score = [[_equal_tie_break_values(gold[i], predicted[j]) for j in p] for i in g]
+        # Exceeds the largest possible total of equal values over all pairs of this code.
+        strict_weight = _MAX_EQUAL * min(len(g), len(p)) + 1
+        score = [[_same_code_score(gold[i], predicted[j], strict_weight) for j in p] for i in g]
         pairs += [LinePair(i, j, "item_code") for i, j in _assign(g, p, score)]
 
     paired_gold = {pair.gold for pair in pairs}

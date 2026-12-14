@@ -17,8 +17,8 @@ From those counts:
 - **F1** = 2PR / (P + R), the harmonic mean.
 
 **Why not plain accuracy?** True negatives are meaningless here: there are infinitely many values the model *didn't* output. P and R separate two failure modes that matter differently in finance:
-- low precision means invented or wrong values, which is dangerous;
-- low recall means missing values, which only costs manual work.
+- low precision means invented or wrong values, which can flow silently into matching;
+- low recall means missing values. That isn't harmless: a missing PO reference blocks matching, and a missing invoice line understates the amount checked against the PO and receipt, so an omission can be financially significant too.
 
 **How one field is scored** (`_score_header_field`):
 
@@ -26,9 +26,11 @@ From those counts:
 |---|---|---|---|
 | Correct value | 1 | 0 | 0 |
 | Wrong value (substitution) | 0 | 1 | 1 |
-| Missing value (omission) | 0 | 0 | 1 |
+| Missing value of an **optional** field (omission) | 0 | 0 | 1 |
 | Value for a field gold lacks (hallucination) | 0 | 1 | 0 |
 | Whole document failed the schema | 0 | 0 | 1 per gold field |
+
+**Omission depends on the field.** Only optional fields can be missing from a parsed prediction; among the scored header fields, that's `supplier_tax_id`. A missing **required** field, such as `total` or `po_ref`, fails the schema, and then the *whole document* scores as missed: one FN per gold field and line. So omitting one required field costs far more than omitting an optional one.
 
 A substitution costs **both** an FP (a wrong value was asserted) and an FN (the true value was missed), so wrong answers are penalised more than abstaining. That's a deliberate push towards "omit rather than guess".
 
@@ -87,13 +89,15 @@ Micro is dominated by documents with many fields. Macro gives every document, or
 - **total exact match:** the predicted total equals the printed total;
 - **document exact match:** no header FP or FN, and every line strictly correct.
 
-**Why.** It's closer to business impact than F1. In accounts payable, an invoice with *one* wrong amount still needs a human. F1 = 0.97 can coexist with only 70% of invoices being fully right. F1 shows *how much* is wrong; exact match shows *how many documents* are touch-free.
+**Why.** F1 can hide how errors are spread. A high field F1 can coexist with many documents each containing one error. F1 shows *how much* is wrong; document exact match shows *how many documents* were extracted completely correctly **on the scored fields**.
+
+**What it does not measure.** It covers only the specified scored fields: the header fields and the strict line fields. It ignores `description`, `notes` and `service_period`. It is **not** a measure of touch-free processing or business automation. Whether an invoice needs a human also depends on arithmetic validation, matching and exceptions, none of which this metric sees. Claiming an "automation rate" would need its own end-to-end measurement.
 
 **Limitations.** It's harsh and coarse: one trivial difference fails the whole document. Its meaning depends entirely on the normalisation rules. Description isn't strict, so a description typo doesn't break document exact match.
 
 **Code.** `score_document` (`total_match`, `exact_match`) and `aggregate` (`total_exact_match_rate`, `document_exact_match_rate`).
 
-**Interview question.** *Your field F1 is 0.98. Is the system ready?* "Not necessarily. I'd check document exact match and the total exact-match rate, because errors spread across documents mean most invoices still need review."
+**Interview question.** *Your field F1 is 0.98. Is the system ready?* "Not necessarily. I'd check document exact match and the total exact-match rate, because errors spread across documents can leave many invoices with at least one wrong field. Even those only cover extraction; readiness also depends on validation and matching results end to end."
 
 ---
 
@@ -111,7 +115,7 @@ Micro is dominated by documents with many fields. Macro gives every document, or
 ```mermaid
 flowchart TB
     start["gold lines, predicted lines"] --> s1["1. group by identical item_code"]
-    s1 --> a1["assignment within each code:<br/>maximise equal values among qty, unit_price, line_net;<br/>ties broken by order of appearance"]
+    s1 --> a1["assignment within each code, maximising in order:<br/>1. strictly correct pairs<br/>2. equal strict values (line_tax only if gold has it)<br/>3. order of appearance"]
     a1 --> left["all still-unpaired lines"]
     left --> s2["2. assignment on description similarity<br/>(normalised; SequenceMatcher ratio)"]
     s2 --> keep{"similarity >= 0.8?"}
@@ -130,13 +134,15 @@ flowchart TB
 
 **Worked example** (a test). Gold has two lines with code `A`: (qty 10, ₹5.00, net 50.00) and (20, ₹7.00, 140.00). The prediction lists them swapped, with the second price wrong: (20, ₹7.50, 150.00), then (10, ₹5.00, 50.00).
 - **Pairing by position:** both pairs are wrong, giving TP 0, FP 2, FN 2.
-- **Value-based assignment:** gold 0 pairs with predicted 1 (3 equal values), and gold 1 with predicted 0 (only qty equal). Result: TP 1, FP 1, FN 1, which is the truth: one line right, one wrong.
+- **Value-based assignment:** gold 0 pairs with predicted 1 (a strictly correct pair), and gold 1 with predicted 0 (only qty and rate equal). Result: TP 1, FP 1, FN 1, which is the truth: one line right, one wrong.
+
+**A bug found in review (fixed 2026-12-14).** The first objective counted equal values only among `qty`, `unit_price` and `line_net`. Two lines `A`, qty 1, ₹100, net ₹100 at **5%** and at **18%**, predicted exactly but in reversed order, tied on that score. Position then broke the tie, which cross-paired them: TP 0, FP 2, FN 2 for a perfect extraction. The objective now compares *every* strict field (`tax_rate` included, `line_tax` when gold prints it), and puts fully correct pairs first. Lesson: an alignment objective must see every field that decides correctness, or ties get resolved arbitrarily.
 
 **The similarity threshold** is exact. SequenceMatcher's ratio is 2·matches / total characters, kept as a `Fraction`, so 0.8 is compared without float error:
 - `"abcde"` vs `"abcdz"` = 2·4/10 = 0.80: aligned (the boundary test);
 - `"hex bolt m8"` vs `"hex bolt m9"` = 0.909: aligned.
 
-**Design subtlety.** Alignment must not use the values being scored, or it would favour pairings that *look* correct and inflate scores. The spec allows qty, price and net **only as a tie-break within the same code**, where the pairing would otherwise be arbitrary.
+**Design subtlety.** Using the scored values to align can inflate scores, because the scorer picks pairings that *look* correct. So values are used **only among lines that share an item code**. Those lines are interchangeable identifications of "the A lines", and any one-to-one pairing between them is equally legitimate, so choosing the most consistent pairing is fair. Across different codes, and in the description fallback, values are never used.
 
 **Limitations.**
 - A threshold of 0.8 can align two genuinely different but similarly named items ("Bolt M8" vs "Bolt M10").
@@ -172,10 +178,11 @@ optimal: (0,1)=2 + (1,0)=2               ->   4
 - **Several priorities in one integer cost:**
 
   ```
-  cost = -score × weight + |a − b|      where weight = n·m + 1
+  score = strict × (5·k + 1) + equal_values     k = min(n, m); equal_values ≤ 5 per pair
+  cost  = -score × weight + |a − b|              weight = n·m + 1
   ```
 
-  `weight` exceeds any possible total displacement, so a higher score always wins, and the position difference only breaks ties. That's how "maximise equal values, ties by order of appearance" becomes a single minimisation.
+  Each multiplier exceeds the largest possible total of the term below it: a strictly correct pair outweighs any total of equal values, which in turn outweighs any total displacement. That's how "strict matches, then equal values, then order of appearance" becomes a single integer minimisation.
 - **Hand-written (~50 lines) instead of SciPy's `linear_sum_assignment`**, to avoid a large dependency for one function. In exchange, it must be tested. `test_assignment.py` compares it with brute force over all permutations on 40 random matrices, including rectangular ones and negative costs.
 
 **Alternatives.** SciPy (battle-tested, but a heavy dependency). Brute force (factorial time; fine for at most about 8 lines). Greedy (fast, wrong). An integer-programming solver (overkill).
@@ -200,7 +207,12 @@ optimal: (0,1)=2 + (1,0)=2               ->   4
 **Why.** A number alone ("the LLM gets 0.95 F1") says nothing. The baseline answers whether the LLM is worth its cost and latency, and on which inputs. The plan (EVALUATION §7) compares rules against a multimodal LLM, both scored by the same provider-independent metrics.
 
 **How our baseline behaves.**
-- **It never guesses.** Its output is untrusted and parsed by the same schema as any extractor's. A required field the rules can't find is omitted, so the document is a schema failure, not a guess.
+- **Its heuristics can be wrong, not just incomplete.** Its output is untrusted and parsed by the same schema as any extractor's. A field whose label isn't found is omitted: a missing optional field is just missing, and a missing required field fails the document. But the rules can also produce *wrong* values:
+  - the supplier name is "the first line that isn't a title";
+  - for header fields, the first line with a known label wins;
+  - one row regex reads line items, and its optional leading row number is ambiguous with a numeric item code. `1234 Steel bolt 1 100.00 18% 100.00` is read as row 1234 with item code `Steel`.
+
+  These limits are documented and pinned by a test, not engineered away. The baseline should stay simple.
 - **A real bug surfaced during testing.** When a supplier has no tax id, two columns share one baseline and the text layer merges them: `Sahyadri Packaging Works Invoice No: SPW/2026/2001`. Fix: a general rule that a label ending in ":" or "." starts a new field segment. A regression test covers it.
 
 **Measured** (inspection only; prototype stage, not a benchmark claim):

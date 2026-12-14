@@ -182,3 +182,9 @@ def test_dataset_refuses_to_overwrite(tmp_path: Path) -> None:
 def test_count_is_bounded(count: int) -> None:
     with pytest.raises(ValueError, match="count"):
         generate(seed=1, count=count)
+
+
+def test_rate_format_ignores_the_callers_decimal_context() -> None:
+    with localcontext() as ctx:
+        ctx.prec = 3
+        assert format_rate(Decimal("0.1825")) == "18.25%"

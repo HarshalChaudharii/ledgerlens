@@ -194,7 +194,8 @@ Sorting makes the hash independent of write order. JSON is written with `sort_ke
 | Label influence | Pipeline behaviour changes with labels | **Perturbation test**: flip the scorer-only labels; model-visible requests must be byte-identical (by hash) | Planned (M2 step 5) |
 | Tuning on test | Rules or prompts adjusted on held-out data | Held-out split touched only at the final benchmark | Planned (M6) |
 | Contamination | LLM trained on a public dataset | Note it for FATURA v2; rely on unseen synthetic templates too | Planned |
-| Author correlation | Same author writes data and system | Held-out set authored by Codex | Planned |
+
+**Not leakage, but a related validity threat: correlated errors.** When one author writes both the data and the system, no answers flow to the system. But shared assumptions can make the system look right on data built with the same blind spots. Leakage *inflates* scores through information flow; correlated errors inflate them through *shared bias*. Different mechanism, different control: an independently authored held-out set (Codex, planned) and an independent dataset (FATURA v2, planned). See §2.
 
 ```mermaid
 flowchart LR
@@ -210,7 +211,7 @@ flowchart LR
     gt --> score
 ```
 
-**Honest status.** Today isolation is **structural only**: separate folders, a bytes-only interface and neutral names. The *enforced* checks belong to the harness (step 5). The GPT review's finding 4 says exactly this.
+**Honest status.** Today isolation is **structural only**: separate folders and a bytes-only interface. The prototype's file names are **not** neutral, since their parity reveals the template (see the table). The *enforced* checks belong to the harness (step 5). The GPT review's finding 4 says exactly this.
 
 **Interview questions.**
 - *What's evaluation leakage, and how did you guard against it?* "Any route from labels to the system under test. Beyond separating files, I found a subtle one: our file names' parity revealed the template. The planned harness enforces isolation and runs a perturbation test. If flipping the labels changes even one byte of what the model sees, that's leakage."

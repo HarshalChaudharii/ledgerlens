@@ -298,3 +298,53 @@ def test_prototype_ground_truth_scores_perfectly_against_itself() -> None:
     assert report.header.f1 == report.lines.f1 == report.document_exact_match_rate == 1.0
     assert report.lines.tp == 26  # the line count the GPT review checked
     assert report.validation_outcomes == {"valid": 7, "rounding_warning": 1, "invalid": 0}
+
+
+# --- regressions: repeated item codes (GPT review of M2 step 3) ------------------------------
+
+RATE_5 = line("A", "Item", 1, "100.00", "100.00", rate="0.05", line_tax="5.00")
+RATE_18 = line("A", "Item", 1, "100.00", "100.00", rate="0.18", line_tax="18.00")
+
+
+@pytest.mark.parametrize("with_line_tax", [True, False])
+def test_same_code_lines_differing_only_in_rate_align_correctly(with_line_tax: bool) -> None:
+    # qty, price and net are equal across both lines, so the old objective tied and fell back
+    # to position: TP 0, FP 2, FN 2 for a prediction that is exactly right, only reversed.
+    lines = [RATE_5, RATE_18]
+    if not with_line_tax:
+        lines = [{k: v for k, v in x.items() if k != "line_tax"} for x in lines]
+    gold = inv(lines, subtotal="200.00", tax_total="23.00", total="223.00")
+    predicted = inv(lines[::-1], subtotal="200.00", tax_total="23.00", total="223.00")
+
+    score = score_document("d", gold, predicted)
+
+    assert score.lines == Counts(tp=2)
+    assert [(p.gold, p.predicted) for p in score.alignment] == [(0, 1), (1, 0)]
+
+
+def test_strict_matches_take_priority_over_total_equal_values() -> None:
+    # Documents the priority order: fully correct pairs first, then equal values, then order.
+    # Note: random search (260k cases) found no input where maximising equal strict values alone
+    # loses a strict match, so this case is not a discriminating regression; the decisive one is
+    # the rate test above. The strict-first term makes the priority hold by construction.
+    g0 = line("A", "Item", 1, "10.00", "10.00", rate="0.05")
+    g1 = line("A", "Item", 2, "10.00", "20.00", rate="0.18")
+    g2 = line("A", "Item", 3, "10.00", "30.00", rate="0.12")
+    p1 = line("A", "Item", 2, "10.00", "20.00", rate="0.05")  # wrong rate
+    p2 = line("A", "Item", 3, "10.00", "30.00", rate="0.05")  # wrong rate
+    gold = inv([g0, g1, g2], subtotal="60.00")
+    predicted = inv([g0, p1, p2], subtotal="60.00")
+
+    score = score_document("d", gold, predicted)
+
+    assert score.lines == Counts(tp=1, fp=2, fn=2)
+    assert [(p.gold, p.predicted) for p in score.alignment] == [(0, 0), (1, 1), (2, 2)]
+
+
+def test_gold_without_line_tax_ignores_predicted_line_tax_when_aligning() -> None:
+    plain_5 = {k: v for k, v in RATE_5.items() if k != "line_tax"}
+    plain_18 = {k: v for k, v in RATE_18.items() if k != "line_tax"}
+    gold = inv([plain_5, plain_18], subtotal="200.00", tax_total="23.00", total="223.00")
+    predicted = inv([RATE_18, RATE_5], subtotal="200.00", tax_total="23.00", total="223.00")
+
+    assert score_document("d", gold, predicted).lines == Counts(tp=2)

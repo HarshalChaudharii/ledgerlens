@@ -42,7 +42,7 @@ Only the Python that LedgerLens relies on for **correctness**: types, immutable 
 
 ## 2. Dataclasses
 
-**What.** `@dataclass(frozen=True)` generates `__init__`, `__repr__` and `__eq__` from the annotated fields. `frozen=True` makes instances immutable and hashable.
+**What.** `@dataclass(frozen=True)` generates `__init__`, `__repr__` and `__eq__` from the annotated fields. `frozen=True` blocks assignment to fields and generates `__hash__`. The hash only *works* if every field is hashable: hashing a frozen instance that holds a `list` or `dict` raises `TypeError`.
 
 **Why.** Internal results (issues, counts, line pairs) need **value semantics** and immutability, without hand-written boilerplate.
 
@@ -59,13 +59,13 @@ Only the Python that LedgerLens relies on for **correctness**: types, immutable 
 | Use for | Trusted values we construct | **Untrusted** input at a boundary |
 | In LedgerLens | `Issue`, `ValidationResult`, `Counts`, `LinePair`, `Expected` | `Invoice`, `InvoiceLine` |
 
-**Limitations.** `frozen` is **shallow**: a `list` field can still be mutated in place. A Codex review found exactly this. `Invoice.lines` was a list, so `parsed.lines.clear()` produced an invoice with zero lines, bypassing the "at least one line" rule. Fix: `tuple[InvoiceLine, ...]`. (`Invoice` is a Pydantic model, but the frozen-is-shallow rule is the same.)
+**Limitations.** `frozen` is **shallow**: a `list` field can still be mutated in place. A Codex review found exactly this. `Invoice.lines` was a list, so `parsed.lines.clear()` produced an invoice with zero lines, bypassing the "at least one line" rule. Fix: `tuple[InvoiceLine, ...]`. (`Invoice` is a Pydantic model, but the frozen-is-shallow rule is the same.) Hashability follows the fields: `Counts` (ints only) can be a dict key or a set member, but our `DocumentScore` holds `dict` fields, so `hash(score)` raises `TypeError` even though the dataclass is frozen.
 
 **Code.** [`validation.py`](../../backend/src/ledgerlens/extraction/validation.py) (`Issue`, `ValidationResult`), [`extraction_metrics.py`](../../backend/src/ledgerlens/evaluation/extraction_metrics.py) (`Counts`, `Tally`, `LinePair`).
 
 **Interview questions.**
 - *Why not plain dicts for results?* "Dicts have no schema and no type checking, and a typo in a key is a silent bug. Frozen dataclasses give typed, immutable, comparable values for almost no cost."
-- *Is a frozen object fully immutable?* "Only shallowly. Mutable containers inside it can still change, so I use tuples for collections in frozen models."
+- *Is a frozen object fully immutable?* "Only shallowly. Mutable containers inside it can still change, and it's only hashable if all its fields are. So I use tuples for collections in frozen models."
 
 **Self-check.**
 1. Why do our tests compare `Counts` objects with `==`, and why would that fail for JS objects?

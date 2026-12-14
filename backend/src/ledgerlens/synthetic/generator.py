@@ -78,7 +78,7 @@ def _round(value: Decimal) -> Decimal:
 
 @dataclass(frozen=True)
 class GeneratedInvoice:
-    doc_id: str  # neutral id used for file names, so names reveal nothing about the content
+    doc_id: str  # file-name id: reveals no field values (but see TEMPLATES: parity -> template)
     template: str
     invoice: Invoice  # the ground truth: exactly what the rendered document prints
     expected: "Expected"

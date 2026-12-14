@@ -86,7 +86,12 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
 
   For example, 7 correct header fields plus 1 wrong total gives P = 7/8, R = 7/8 and F1 = 0.875.
 - **Line items: alignment.** Alignment happens *before* scoring and never uses the values being scored for correctness, apart from tie-breaking within a code:
-  1. **Same `item_code`:** lines are paired one-to-one. When a code appears more than once in a document, the lines sharing it are paired by Hungarian assignment, maximising the number of equal values among `qty`, `unit_price` and `line_net`; remaining ties go by order of appearance.
+  1. **Same `item_code`:** lines are paired one-to-one. When a code appears more than once in a document, the lines sharing it are paired by Hungarian assignment, maximising in this order:
+     1. the number of strictly correct pairs;
+     2. the number of equal strict values (`qty`, `unit_price`, `tax_rate`, `line_net`, and `line_tax` only when gold prints it);
+     3. closeness in order of appearance.
+
+     *(Revised 2026-12-14 after review: the earlier objective ignored `tax_rate` and `line_tax`, so two same-code lines differing only in rate could be cross-paired.)*
   2. **Leftover lines** (a missing or unmatched code): Hungarian assignment on normalised description similarity. A pair counts only if similarity ≥ 0.8; otherwise the lines stay unaligned.
 - **Strict line-item F1.** The strict fields are `item_code`, `qty`, `unit_price`, `tax_rate` and `line_net`. `line_tax` is optional and compared only when the gold line has it. `description` is never strict; it is scored only per field.
 

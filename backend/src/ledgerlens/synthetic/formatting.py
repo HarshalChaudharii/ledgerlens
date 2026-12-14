@@ -1,7 +1,7 @@
 """How values are printed on rendered documents. Ground truth always keeps the normalised form."""
 
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 
 def _split(amount: Decimal) -> tuple[str, str]:
@@ -31,7 +31,8 @@ def format_western(amount: Decimal) -> str:
 
 def format_rate(rate: Decimal) -> str:
     """A fraction as a percentage without trailing zeros: 0.18 -> "18%", 0.1825 -> "18.25%"."""
-    percent = (rate * 100).normalize()
+    with localcontext(prec=28, rounding=ROUND_HALF_UP):  # never the caller's precision
+        percent = (rate * 100).normalize()
     return f"{percent:f}%"
 
 

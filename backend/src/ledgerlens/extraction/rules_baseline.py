@@ -5,13 +5,21 @@ lexicon was written for the development templates T1-T2, so it is expected to de
 layouts and on scans without a text layer; that gap is what the comparison measures.
 
 The output is an untrusted raw dict in the extractor-output shape. Callers parse it with
-``validate_raw`` like any other extractor output; a required field the rules cannot find is
-simply left out, so the document fails the schema instead of receiving a guessed value.
+``validate_raw`` like any other extractor output. A field whose label is not found is left out:
+an optional field is then simply missing, while a missing required field fails the whole document
+at the schema.
+
+The rules are heuristics, so they can also produce *wrong* values, not only missing ones:
+- supplier name: the first line that is not a document title, minus a trailing title word;
+- header fields: the first line starting with a known label wins;
+- line items: one row regex. An optional leading row number is ambiguous with a numeric item
+  code: "1234 Steel bolt 1 100.00 18% 100.00" is read as row 1234 with item code "Steel".
+These are known limitations, deliberately not engineered away: the baseline should stay simple.
 """
 
 import re
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Any
 
 import pypdfium2 as pdfium
@@ -76,9 +84,21 @@ def parse_amount(text: str) -> str:
     return re.sub(rf"^{_CURRENCY}", "", text.strip()).replace(",", "")
 
 
+_PERCENT_RE = re.compile(r"\d{1,3}(\.\d{1,2})?")  # a fraction with at most 4 decimals
+
+
 def parse_rate(text: str) -> str:
-    """ "18%" -> "0.18", "18.25%" -> "0.1825"; scaleb is exact, independent of the context."""
-    return format(Decimal(text.strip().rstrip("%")).scaleb(-2), "f")
+    """ "18%" -> "0.18", "18.25%" -> "0.1825".
+
+    Bounded and context-independent: scaleb rounds to the *current* Decimal precision, so it runs
+    in a fixed local context. A percentage outside the bound is passed through unchanged, so the
+    schema rejects it rather than the baseline silently rounding it.
+    """
+    percent = text.strip().removesuffix("%")
+    if not _PERCENT_RE.fullmatch(percent):
+        return percent
+    with localcontext(prec=28, rounding=ROUND_HALF_UP):
+        return format(Decimal(percent).scaleb(-2), "f")
 
 
 def parse_date(text: str) -> str | None:
