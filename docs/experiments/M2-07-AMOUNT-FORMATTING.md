@@ -163,6 +163,7 @@ The **unit** is one printed money value of one base invoice, identified by the i
   - Breakdowns, with counts and percentages: by model, pipeline, format, range, field type, template and invoice.
 - **Raw transcription** (B only; A is not penalised for not copying). Each model string is compared with the printed string: `exact`, or `number_exact` (equal once an INR prefix is ignored), `mismatch`, `missing` or `unavailable`.
 - **Normalisation:** rejected values, rejection rate, reasons and affected documents. These are counted from *every* normalisation record, independent of line alignment, so a rejected amount on an extra or misidentified line still counts. Such a rejection is also listed in `monetary-errors.csv` as `rejected_unaligned`. *(Corrected after the GPT review of `5d4a6f2`.)*
+- **Record integrity** *(added after GPT's review of `c742e10`)*: before analysis, each run's predictions must cover the planned invoices exactly once, in the recorded order, match the manifest's count and the plan's identity, and reproduce the saved primary metrics. Otherwise the analysis refuses to run.
 - **Which runs are measured:** only `completed` runs. A run that stopped early (`aborted_budget`, or refused before any call) is no evidence of model performance. It is excluded from every accuracy, paired, consistency and cost-quality figure, and reported separately with its status, calls, spending and reason. Inside completed runs, provider errors, schema failures and normalisation rejections still count. *(Added after the GPT review.)*
 - **Paired analysis**, on the same field identity in the same model and round:
   - **Categories:** both correct, both wrong, first wrong / second right, first right / second wrong, and missing (either side without a value).
@@ -171,7 +172,7 @@ The **unit** is one printed money value of one base invoice, identified by the i
     - within each pipeline: Indian vs ungrouped, Western vs ungrouped, and Indian vs Western restricted to differing strings;
     - within each format: A vs B.
 - **Consistency** (Mini, 3 rounds), per condition and value:
-  - categories: identical and correct, identical and wrong (the same wrong value), varies, or missing (any round without a value);
+  - categories: identical and correct, identical and wrong (the same wrong value), varies, or missing (any round without a value). "Same" means numerically equal (`7.0` = `7.00`), with exact-string (*lexical*) counts reported alongside. *(Corrected after GPT's review of `c742e10`; the first analysis compared strings.)*;
   - accuracy per round, mean, minimum and maximum.
 - **Cost and latency** per run and per model × condition:
   - tokens, confirmed and unconfirmed cost;
@@ -319,6 +320,9 @@ The series exits with 0 when the phase finished, 3 when it stopped early, 6 when
 - **Why this is a deviation:** the design says a started run is never retried. This re-runs a condition that has no usable results, so that every condition has three rounds. The interrupted run contributes no measurements, and it is reported in `runs_interrupted_and_replaced`.
 - **Provenance note:** all 21 Phase 3 runs before the interruption record `git_dirty: true` at commit `242a4f1`.
   - The cause: while they ran, I edited `amount_analysis.py` and its tests, which were committed later as `3235e33`. The manifest reads the git state when each run finishes.
-  - Why the executed code is still `242a4f1`: the series process never imports `amount_analysis`, and it had loaded its modules before the first edit.
+  - **What the evidence supports:** the 432 saved request hashes match the committed request implementation, as GPT reconstructed independently. Every run's primary metrics reproduce exactly from its predictions. The series process does not import `amount_analysis`.
+  - **What it cannot prove:** that every source file executed during those runs was identical to `242a4f1`.
   - The remaining runs start from a clean, committed tree.
-- **Lesson recorded:** a crash loses a running run's completed responses, because predictions are written only when the run ends. This is a known harness limitation; it is not changed during the experiment.
+- **Lesson recorded, and fixed after the experiment:** the crash lost the running run's completed responses, because predictions were written only when a run ended.
+  - The harness now journals each finished call to `predictions.partial.jsonl` before settling it, and the runner reconciles an interrupted run's journal against the ledger in both directions.
+  - This applies to future runs. The historical interrupted run has no journal, and its lost responses are not reconstructed.

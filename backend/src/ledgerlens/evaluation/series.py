@@ -48,6 +48,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ledgerlens.evaluation.budget import BudgetExceeded, cost_usd, load_pricing
 from ledgerlens.evaluation.harness import (
+    PARTIAL_PREDICTIONS,
     LiveCallsNotAllowed,
     RunConfig,
     execute,
@@ -316,12 +317,18 @@ def reconcile(series_dir: Path, events: list[dict[str, Any]], ledger: SeriesLedg
 
     - every call in a finished run's ``predictions.jsonl`` must be settled in the ledger at the
       same cost and cost basis, and their sum must equal the run manifest's ``cost_usd``;
-    - a run that started but never finished must have left calls in the ledger;
+    - a run that started but never finished must have left calls in the ledger. If it was
+      started with a journal (``"journal": true`` in its start event), every call in its
+      ``predictions.partial.jsonl`` must be in the ledger (settled at the same cost, or still
+      reserved), and every call the ledger settled for it must be in the journal: the harness
+      writes the journal before it settles. A run started before journals existed (the one
+      interrupted M2 step 7 run) can only be checked for having any ledger entry;
     - every run directory, and every ledger call, must belong to a run that ``runs.jsonl``
       records as started (else ``runs.jsonl`` itself was cut short).
     """
     problems: list[str] = []
     started = {e["run_id"] for e in events if e["event"] == "start"}
+    journaled = {e["run_id"] for e in events if e["event"] == "start" and e.get("journal")}
     ends = {e["run_id"]: e for e in events if e["event"] == "end"}
     settled = ledger.settled
     for run_id in sorted(started):
@@ -329,6 +336,8 @@ def reconcile(series_dir: Path, events: list[dict[str, Any]], ledger: SeriesLedg
         if end is None:
             if not any(c.startswith(f"{run_id}/") for c in ledger.call_ids):
                 problems.append(f"{run_id} started, never finished, and has no ledger entries")
+            elif run_id in journaled:
+                problems += _reconcile_journal(series_dir / "runs" / run_id, run_id, ledger)
             continue
         if not end.get("run_dir"):
             continue  # refused before any call
@@ -360,6 +369,34 @@ def reconcile(series_dir: Path, events: list[dict[str, Any]], ledger: SeriesLedg
         ]
     orphans = sorted({c.split("/", 1)[0] for c in ledger.call_ids} - started)
     problems += [f"ledger has calls for {r}, which has no start record" for r in orphans]
+    return problems
+
+
+def _reconcile_journal(run_dir: Path, run_id: str, ledger: SeriesLedger) -> list[str]:
+    """An interrupted run's journal against the ledger, in both directions."""
+    journal = run_dir / PARTIAL_PREDICTIONS
+    rows = (
+        [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines() if line]
+        if journal.exists()
+        else []
+    )
+    settled = ledger.settled
+    reserved = set(ledger.unsettled)
+    problems = []
+    recorded = set()
+    for row in rows:
+        call_id = f"{run_id}/{row['doc_id']}"
+        recorded.add(call_id)
+        if call_id in settled:
+            if settled[call_id] != (Decimal(row["cost_usd"]), row["cost_basis"]):
+                problems.append(f"{call_id}: the ledger and the journal disagree on cost")
+        elif call_id not in reserved:  # a crash between journal and settle leaves a reservation
+            problems.append(f"{call_id}: in the journal but not in the ledger")
+    problems += [
+        f"{c}: settled in the ledger but missing from the journal"
+        for c in sorted(settled)
+        if c.startswith(f"{run_id}/") and c not in recorded
+    ]
     return problems
 
 
@@ -466,7 +503,7 @@ def run_phase(
             "order_seed": config.order_seed,
             **{k: v for k, v in asdict(run).items() if k != "document_order"},
         }
-        _append(events_file, {"event": "start", "run_id": run.run_id})
+        _append(events_file, {"event": "start", "run_id": run.run_id, "journal": True})
         try:
             run_dir = execute(
                 run_config(config, run),

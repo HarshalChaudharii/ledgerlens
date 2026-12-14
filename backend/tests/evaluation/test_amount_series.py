@@ -22,6 +22,7 @@ import openai
 import pytest
 
 from ledgerlens.evaluation.amount_analysis import (
+    ArtifactError,
     analyse,
     pair_category,
     write_outputs,
@@ -526,12 +527,13 @@ def test_identically_printed_values_and_repeated_wrong_values(
             "round": 1,
             "doc_id": t2,
             "value": "1.5",
+            "forms": ["1.5"],
             "fields": 2 * lines,
         }
     ]
     write_outputs(result, tmp_path / "out")
     markdown = (tmp_path / "out" / "comparison.md").read_text("utf-8")
-    assert f"| mini-r1-a1 | mini A1 (indian) | 1 | {t2} | `1.5` | {2 * lines} |" in markdown
+    assert f"| mini-r1-a1 | mini A1 (indian) | 1 | {t2} | `1.5` | `1.5` | {2 * lines} |" in markdown
 
 
 @pytest.mark.parametrize(
@@ -831,3 +833,186 @@ def test_an_interrupted_run_is_replaced_and_completes_the_design(
     model, _, fmt = (original["model_label"], None, original["amount_format"])
     key = f"{model}|{original['pipeline']}|{fmt}"
     assert analysis["consistency"][key]["rounds"] == [1, 2, 3]
+
+
+# --- numerical vs lexical equality (GPT review of c742e10) -------------------------------------
+
+
+def test_numerically_equal_wrong_values_count_as_identical(setup: Any, dataset_dir: Path) -> None:
+    """``7.0`` and ``7.00`` are the same amount: identical numerically, different lexically."""
+    templates = json.loads((dataset_dir / "manifest.json").read_text("utf-8"))["templates"]
+    t1 = next(d for d, t in templates.items() if t == "T1")
+    t2 = next(d for d, t in templates.items() if t == "T2")
+    rounds: Counter[str] = Counter()
+
+    def total_as(doc: str) -> Fault:
+        def edit(answer: dict[str, Any]) -> None:
+            rounds[doc] += 1
+            answer["total"] = "7.0" if rounds[doc] == 2 else "7.00"
+
+        return edit
+
+    def degenerate(answer: dict[str, Any]) -> None:  # one wrong amount, two spellings
+        for i, line in enumerate(answer["lines"]):
+            line["unit_price"] = line["line_net"] = "1.5" if i % 2 else "1.50"
+
+    faults = {
+        ("gpt-5.4-mini", "A", "western", t1): total_as(t1),
+        ("gpt-5.4-mini", "A", "indian", t2): degenerate,
+    }
+    config, endpoint = setup(faults)
+    factory = _client_factory(endpoint)
+    run_phase(config, "pilot", allow_live=True, client_factory=factory)
+    run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    result = analyse(
+        config.parent.parent / "runs" / "series", config.parent.parent / "datasets" / "dev"
+    )
+    c = result["consistency"]["mini|A|western"]
+    assert (c["identical_wrong"], c["varies"]) == (1, 0)
+    assert (c["lexical"]["identical_wrong"], c["lexical"]["varies"]) == (0, 1)
+    lines = len(
+        json.loads((dataset_dir / "indian" / "ground_truth" / f"{t2}.json").read_text())["invoice"][
+            "lines"
+        ]
+    )
+    repeated = [r for r in result["repeated_values"] if r["run_id"] == "mini-r1-a1"]
+    assert len(repeated) == 1
+    assert repeated[0]["fields"] == 2 * lines  # both spellings counted as one amount
+    assert repeated[0]["forms"] == (["1.5", "1.50"] if lines > 1 else ["1.50"])
+
+
+# --- artefact integrity (GPT review of c742e10) -------------------------------------------------
+
+
+def _completed_series(setup: Any) -> tuple[Path, Path]:
+    config, endpoint = setup()
+    run_phase(config, "pilot", allow_live=True, client_factory=_client_factory(endpoint))
+    return config.parent.parent / "runs" / "series", config.parent.parent / "datasets" / "dev"
+
+
+def _rows(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines()]
+
+
+def _write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def _edit_manifest(run_dir: Path, **changes: Any) -> None:
+    manifest = json.loads((run_dir / "manifest.json").read_text("utf-8"))
+    for key, value in changes.items():
+        if key == "series":
+            manifest["series"] = {**manifest["series"], **value}
+        else:
+            manifest[key] = value
+    (run_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def test_a_duplicate_prediction_is_refused_not_silently_resolved(setup: Any) -> None:
+    series, dataset = _completed_series(setup)
+    predictions = series / "runs" / "luna-r1-a1" / "predictions.jsonl"
+    rows = _rows(predictions)
+    _write_rows(predictions, [*rows, rows[0]])  # a second record for one invoice
+    with pytest.raises(ArtifactError, match="duplicate predictions"):
+        analyse(series, dataset)
+
+
+@pytest.mark.parametrize(
+    ("tamper", "message"),
+    [
+        ("drop_prediction", "predictions, but the manifest records"),
+        ("reorder_predictions", "differs from the manifest's document order"),
+        ("unexpected_invoice", "invoices differ from the plan"),
+        ("wrong_condition", "condition is"),
+        ("wrong_metrics", "differs from a recomputation"),
+    ],
+)
+def test_inconsistent_run_records_are_refused(setup: Any, tamper: str, message: str) -> None:
+    series, dataset = _completed_series(setup)
+    run_dir = series / "runs" / "mini-r1-b2"
+    predictions = run_dir / "predictions.jsonl"
+    rows = _rows(predictions)
+    if tamper == "drop_prediction":
+        _write_rows(predictions, rows[:-1])
+    elif tamper == "reorder_predictions":
+        _write_rows(predictions, rows[::-1])
+    elif tamper == "unexpected_invoice":  # consistent with the manifest, not with the plan
+        rows[-1]["doc_id"] = "doc-9999"
+        _write_rows(predictions, rows)
+        _edit_manifest(run_dir, document_order=[r["doc_id"] for r in rows])
+    elif tamper == "wrong_condition":
+        _edit_manifest(run_dir, series={"condition": "B3"})
+    else:
+        metrics = json.loads((run_dir / "metrics.json").read_text("utf-8"))
+        metrics["document_exact_match_rate"] = 0.5
+        (run_dir / "metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+    with pytest.raises(ArtifactError, match=message):
+        analyse(series, dataset)
+
+
+# --- incremental persistence of an interrupted run (GPT review of c742e10) ----------------------
+
+
+def _killed_mid_run(setup: Any) -> tuple[Path, Endpoint, Callable[[], openai.OpenAI], str]:
+    config, endpoint, factory = _pilot_with_endpoint(setup)
+    endpoint.kill_at = endpoint.requests + 4  # the 2nd call of the repeats' 2nd run
+    with pytest.raises(Killed):
+        run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    series, _ = _paths(config)
+    return config, endpoint, factory, _interrupted(series)
+
+
+def test_an_interrupted_run_keeps_its_completed_responses(setup: Any) -> None:
+    config, _, _, lost = _killed_mid_run(setup)
+    series, dataset = _paths(config)
+    run_dir = series / "runs" / lost
+    journal = _rows(run_dir / "predictions.partial.jsonl")
+    assert len(journal) == 1 and journal[0]["error"] is None and journal[0]["raw"]
+    assert not (run_dir / "manifest.json").exists()  # incomplete: never scored
+    ledger = SeriesLedger.open(series / "ledger.jsonl", Decimal("1.00"))
+    settled = ledger.settled[f"{lost}/{journal[0]['doc_id']}"]
+    assert settled == (Decimal(journal[0]["cost_usd"]), journal[0]["cost_basis"])
+    assert len(ledger.unsettled) == 1  # the call in flight stays charged at its estimate
+    analysis = analyse(series, dataset)
+    assert lost not in {r["run_id"] for r in analysis["runs"]}
+    # A completed run leaves no journal behind.
+    assert not list((series / "runs").glob("*-r1-*/predictions.partial.jsonl"))
+
+
+def test_a_truncated_ledger_is_caught_for_an_interrupted_run(setup: Any) -> None:
+    config, endpoint, factory, lost = _killed_mid_run(setup)
+    series, _ = _paths(config)
+    ledger = series / "ledger.jsonl"
+    lines = ledger.read_text("utf-8").splitlines()
+    # The run's completed call (reserve + settle) is lost; its in-flight reservation remains,
+    # so the old "any ledger entry" check passed while spending went missing.
+    tail = [json.loads(line) for line in lines[-3:]]
+    assert [e["event"] for e in tail] == ["reserve", "settle", "reserve"]
+    assert all(e["call_id"].startswith(f"{lost}/") for e in tail)
+    ledger.write_text("\n".join([*lines[:-3], lines[-1]]) + "\n", encoding="utf-8")
+    _refused_without_a_call(config, endpoint, factory, "in the journal but not in the ledger")
+
+
+def test_an_interrupted_run_whose_journal_and_ledger_disagree_is_refused(setup: Any) -> None:
+    config, endpoint, factory, lost = _killed_mid_run(setup)
+    series, _ = _paths(config)
+    journal = series / "runs" / lost / "predictions.partial.jsonl"
+    rows = _rows(journal)
+    _write_rows(journal, [{**rows[0], "cost_usd": "0.5"}])
+    _refused_without_a_call(config, endpoint, factory, "disagree on cost")
+    journal.unlink()  # the journal itself lost: the ledger's settled call has no record
+    _refused_without_a_call(config, endpoint, factory, "missing from the journal")
+
+
+def test_a_crash_between_journal_and_settlement_is_accepted(setup: Any) -> None:
+    """The journal is written before the ledger settles; the reservation still charges it."""
+    config, _endpoint, factory, lost = _killed_mid_run(setup)
+    series, _ = _paths(config)
+    ledger = SeriesLedger.open(series / "ledger.jsonl", Decimal("1.00"))
+    (in_flight,) = ledger.unsettled
+    journal = series / "runs" / lost / "predictions.partial.jsonl"
+    rows = _rows(journal)
+    _write_rows(journal, [*rows, {**rows[0], "doc_id": in_flight.split("/", 1)[1]}])
+    _with_replacements(config, [lost])
+    result = run_phase(config, "repeats", allow_live=True, client_factory=factory)
+    assert result.stopped is None and lost in result.skipped  # never retried under its own id

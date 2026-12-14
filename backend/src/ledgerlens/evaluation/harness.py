@@ -14,10 +14,16 @@ metrics), plus ``diagnostics.json`` and ``differences.jsonl`` (secondary diagnos
 prompt returns amounts as printed (Pipeline B) also writes ``normalisation.jsonl``: every money
 value's original and normalised form, or why it was rejected. ``predictions.jsonl`` always keeps
 the model's raw output.
+
+While a run is in progress, each finished call is appended (fsynced) to
+``predictions.partial.jsonl`` before its cost is settled. The journal is removed once the
+manifest is written, so its presence marks a run that was interrupted: its responses stay
+available for inspection, and it is never scored or resumed.
 """
 
 import json
 import math
+import os
 import subprocess
 import tempfile
 import time
@@ -277,8 +283,13 @@ def predict(
     order: Sequence[str] | None = None,
     ledger: SeriesLedger | None = None,
     run_id: str = "",
+    journal: Path | None = None,
 ) -> PredictionRun:
     """Phase 1. Raises BudgetExceeded *before any call* if the estimate exceeds the cap.
+
+    With a ``journal`` path, every finished call is appended to it (fsynced) *before* its cost
+    is settled, so a process that dies mid-run leaves its completed responses on disk and the
+    ledger's settled calls can be checked against them. Nothing is ever retried from it.
 
     Spending is checked before each call (against its estimate) and again after each charge,
     including the last call: a run whose actual spending exceeds the cap is ``aborted_budget``.
@@ -330,6 +341,8 @@ def predict(
                 )
             prediction = replace(prediction, started_at=started_at)
             run.predictions.append(prediction)
+            if journal is not None:
+                _append_durably(journal, prediction_row(prediction))
             budget.charge(prediction.cost_usd)
             if ledger is not None:
                 ledger.settle(call_id, prediction.cost_usd, prediction.cost_basis)
@@ -559,6 +572,22 @@ def _jsonl(rows: Sequence[dict[str, Any]]) -> bytes:
     return "".join(json.dumps(r, sort_keys=True, default=str) + "\n" for r in rows).encode()
 
 
+def prediction_row(prediction: Prediction) -> dict[str, Any]:
+    """One prediction as written to ``predictions.jsonl`` (and to the partial journal)."""
+    return {**asdict(prediction), "usage": asdict(prediction.usage)}
+
+
+PARTIAL_PREDICTIONS = "predictions.partial.jsonl"  # the journal of a run still in progress
+
+
+def _append_durably(path: Path, row: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("ab") as handle:
+        handle.write(_jsonl([row]))
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
 def _provider_settings(provider: ExtractionProvider) -> dict[str, Any]:
     if isinstance(provider, OpenAIProvider):
         return {
@@ -625,7 +654,9 @@ def execute(
         raise FileExistsError(f"refusing to overwrite an earlier run: {run_dir}")
 
     clock = time.perf_counter()
-    # BudgetExceeded: nothing written
+    # BudgetExceeded: nothing written. Each finished call goes to the journal at once, so a
+    # crash keeps the responses already received (the run then has no manifest: incomplete).
+    journal = run_dir / PARTIAL_PREDICTIONS
     run = predict(
         dataset,
         provider,
@@ -634,9 +665,10 @@ def execute(
         order=order,
         ledger=ledger,
         run_id=series["run_id"] if series else config.experiment,
+        journal=journal,
     )
     duration = time.perf_counter() - clock
-    run_dir.mkdir(parents=True, exist_ok=False)  # never overwrite an earlier run
+    run_dir.mkdir(parents=True, exist_ok=True)  # new: checked above, or made by the journal
     checks = leakage_checks(dataset, run, provider, pricing, cap)
     status = run_status(run, checks)
 
@@ -695,7 +727,7 @@ def execute(
         manifest["series"] = series
 
     (run_dir / "predictions.jsonl").write_bytes(
-        _jsonl([{**asdict(p), "usage": asdict(p.usage)} for p in run.predictions])
+        _jsonl([prediction_row(p) for p in run.predictions])
     )
     if mode == "raw":  # what Python did to every transcribed amount (no ground truth involved)
         (run_dir / "normalisation.jsonl").write_bytes(_jsonl(normalisation_rows(run, mode)))
@@ -732,4 +764,5 @@ def execute(
             )
         )
     (run_dir / "manifest.json").write_bytes(_json_file(manifest))
+    journal.unlink(missing_ok=True)  # the run's records are complete: the journal is superseded
     return run_dir

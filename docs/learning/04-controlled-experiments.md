@@ -135,7 +135,10 @@ The compact outline per concept is: what it is → why → LedgerLens example �
   - Mini A's accuracy moved between rounds: Indian 28.5%, 35.8% and 37.7%; Western 70.9%, 70.9% and 64.2%.
   - Every condition that was perfect in round 1 for Mini (B and ungrouped) stayed perfect.
   - Luna made its first and only error in round 3 (Pipeline A, Indian). One round would have called Luna "error-free".
-- **A practical lesson:** a long paid run can be interrupted, here by the agent session ending. The harness writes predictions only at run end, so the interrupted run's answers were lost. Its spending was not lost: the ledger recorded it, and the call that was in flight stayed charged at its estimate.
+- **A practical lesson:** a long paid run can be interrupted, here by the agent session ending.
+  - **What was lost:** the harness then wrote predictions only at run end, so the interrupted run's 5 completed answers were lost.
+  - **What was kept:** its spending. The ledger recorded it, and the call that was in flight stayed charged at its estimate.
+  - **The fix:** every finished call is now journaled to disk before its cost is settled (concept 16).
 
 ## 10. Consistency vs accuracy
 
@@ -147,7 +150,7 @@ The compact outline per concept is: what it is → why → LedgerLens example �
 - **Why it matters:** a model can be consistently wrong, which is the same wrong value every round. That calls for a different fix than one that is inconsistent.
 - **LedgerLens example:** each value is categorised as identical and correct, identical and wrong, varies, or missing. Per-round accuracy is reported with its mean, minimum and maximum.
 - **Measured (Mini A, Indian):**
-  - 77 of 151 values were wrong in all three rounds, but only 12 came back with the same wrong value each time.
+  - 77 of 151 values were wrong in all three rounds, but only 17 came back with the same wrong *amount* each time. Comparing exact strings gives 12 (concept 15).
   - So the model was consistently *wrong* but not consistently wrong *in the same way*.
   - Where Mini was accurate, it was also perfectly consistent.
 - **Self-check:** which category suggests a systematic input problem rather than randomness?
@@ -203,3 +206,55 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - Pooled counts are therefore shown together with per-invoice signs, and no p-values or confidence intervals are claimed.
 - **Interview question:** *"You had 151 values per condition; why not run a significance test?"* Because the independent units number 12. A test on 151 would greatly overstate certainty.
 - **Self-check:** what is the unit of independence in this experiment, and what would make a later study confirmatory?
+
+## 15. Numerical vs lexical equality
+
+**Status:** Implemented (after GPT's review of the final results).
+
+- **What:**
+  - *Numerical* equality asks whether two values are the same number. `Decimal("7.0") == Decimal("7.00")` is true.
+  - *Lexical* equality asks whether two strings are the same: `"7.0" != "7.00"`.
+- **Why it matters:** a measurement must use the equality that matches its question.
+  - "Did the model return the same *amount*?" is numerical. That is the financially meaningful question.
+  - "Did it return the same *output*?" is lexical. That is what matters for reproducing an output exactly.
+- **What happened:**
+  - The first consistency analysis compared strings.
+  - On one value, Mini A returned `7.00`, `7.0` and `7.00`. That was counted as *varying*, though it was the same wrong amount three times.
+  - Numerically, Mini A Indian has 17 values *identical and wrong*, not 12, and Western has 1, not 0. The conclusion (Mini A is inconsistent) held, but a specific claim ("no Western wrong value repeated") was wrong.
+- **Where:** `amount_analysis.amount` and `consistency`, which reports both, and `repeated_values`, which groups numerically and lists the strings seen.
+- **Self-check:** accuracy scoring already compared amounts as `Decimal`. Why did that not protect the consistency analysis?
+
+## 16. Experimental artefact integrity
+
+**Status:** Implemented.
+
+- **What:** an analysis should refuse records that contradict each other rather than silently pick one.
+- **What happened:**
+  - Predictions were loaded into a dictionary keyed by invoice id, so a duplicate record silently replaced the first.
+  - GPT showed that one inserted duplicate turned Luna's 150/151 into 151/151, while the stored document metrics still said 11/12.
+- **The checks now made before analysis** (`amount_analysis.check_run`):
+  - every planned invoice appears exactly once;
+  - the count matches the manifest;
+  - the order matches the recorded order;
+  - the run's identity (condition, model, round, prompt) matches the plan;
+  - the primary metrics are recomputed from the predictions and must equal `metrics.json`.
+- **Crash persistence** (`predictions.partial.jsonl`):
+  - Each finished paid call is written to disk before its cost is settled.
+  - An interrupted run keeps its responses for inspection, and the series ledger is reconciled against them in both directions.
+  - It is never scored and never retried automatically.
+- **Self-check:** why write the journal *before* settling the ledger, and not after?
+
+## 17. Provenance and what it can prove
+
+**Status:** Recorded for the M2 step 7 runs.
+
+- **What:** provenance (commit, dirty flag, request hashes, served model) supports a claim about what ran. It proves only as much as it records.
+- **LedgerLens example:**
+  - 21 runs record `git_dirty: true`, because analysis code was edited while they ran.
+  - **What the evidence supports:**
+    - the 432 saved request hashes match the committed request code;
+    - the metrics reproduce exactly;
+    - the series process does not import the edited file.
+  - **What it cannot prove:** that every executed source file matched the commit. A dirty flag says *something* differed, not what or when.
+- **The rule that follows:** never edit the working tree while paid runs execute. Commit first, so the flag stays clean and the claim stays simple.
+- **Interview question:** *"How do you know your results came from the code you say they did?"*

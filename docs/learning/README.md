@@ -33,20 +33,23 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 18 | Run provenance and budget control | M2 step 5 | **High** | Implemented | [02 §7](02-synthetic-data.md#7-run-provenance-and-budget-control) | [ ] |
 | 19 | Controlled model comparison | M2 step 6 | **High** | Implemented; measured on the prototype (one run per model) | [03 §7](03-evaluation-metrics.md#7-controlled-model-comparison-and-costquality-trade-offs) | [ ] |
 | 20 | Cost–quality trade-offs (cost per correct document) | M2 step 6 | **High** | Measured on the prototype (inspection only) | [03 §7](03-evaluation-metrics.md#7-controlled-model-comparison-and-costquality-trade-offs) | [ ] |
-| 21 | Controlled experiments | M2 step 7 | **High** | Implemented (design + runner); no live run yet | [04 §1](04-controlled-experiments.md#1-controlled-experiments) | [ ] |
+| 21 | Controlled experiments | M2 step 7 | **High** | Implemented and run (36 runs, 3 rounds) | [04 §1](04-controlled-experiments.md#1-controlled-experiments) | [ ] |
 | 22 | Independent, dependent and controlled variables | M2 step 7 | **High** | Implemented | [04 §2](04-controlled-experiments.md#2-independent-dependent-and-controlled-variables) | [ ] |
 | 23 | Hypothesis-driven error analysis | M2 step 7 | **High** | Implemented (H1–H5 fixed before any run) | [04 §3](04-controlled-experiments.md#3-hypothesis-driven-error-analysis) | [ ] |
 | 24 | Factorial design | M2 step 7 | Medium | Implemented | [04 §4](04-controlled-experiments.md#4-factorial-design) | [ ] |
 | 25 | Paired evaluation | M2 step 7 | **High** | Implemented | [04 §5](04-controlled-experiments.md#5-paired-evaluation) | [ ] |
 | 26 | Deterministic post-processing of LLM output | M2 step 7 | **High** | Implemented | [04 §6](04-controlled-experiments.md#6-deterministic-post-processing) | [ ] |
 | 27 | Limits of LLM numerical extraction | M2 step 7 | **High** | Measured over 3 rounds (exploratory) | [04 §7](04-controlled-experiments.md#7-limits-of-llm-numerical-extraction) | [ ] |
-| 28 | Raw vs semantic correctness | M2 step 7 | Medium | Implemented; measured on the pilot | [04 §8](04-controlled-experiments.md#8-raw-vs-semantic-correctness) | [ ] |
+| 28 | Raw vs semantic correctness | M2 step 7 | Medium | Measured over 3 rounds | [04 §8](04-controlled-experiments.md#8-raw-vs-semantic-correctness) | [ ] |
 | 29 | Inference variability | M2 step 7 | **High** | Measured over 3 rounds | [04 §9](04-controlled-experiments.md#9-inference-variability) | [ ] |
 | 30 | Consistency vs accuracy | M2 step 7 | Medium | Measured over 3 rounds | [04 §10](04-controlled-experiments.md#10-consistency-vs-accuracy) | [ ] |
 | 31 | Development vs held-out data | M2 step 7 | **High** | Development split implemented; held-out planned | [04 §11](04-controlled-experiments.md#11-development-vs-held-out-data) | [ ] |
 | 32 | Confounding | M2 step 7 | **High** | Implemented (prototype confound removed) | [04 §12](04-controlled-experiments.md#12-confounding) | [ ] |
 | 33 | Cost–quality trade-offs in a multi-run series | M2 step 7 | **High** | Measured over 3 rounds | [04 §13](04-controlled-experiments.md#13-costquality-trade-offs) | [ ] |
 | 34 | Sample size and pseudoreplication | M2 step 7 | **High** | Implemented (analysis rules) | [04 §14](04-controlled-experiments.md#14-sample-size-and-pseudoreplication) | [ ] |
+| 35 | Numerical vs lexical equality | M2 step 7 | **High** | Implemented | [04 §15](04-controlled-experiments.md#15-numerical-vs-lexical-equality) | [ ] |
+| 36 | Experimental artefact integrity and crash persistence | M2 step 7 | **High** | Implemented | [04 §16](04-controlled-experiments.md#16-experimental-artefact-integrity) | [ ] |
+| 37 | Provenance and what it can prove | M2 step 7 | Medium | Recorded | [04 §17](04-controlled-experiments.md#17-provenance-and-what-it-can-prove) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

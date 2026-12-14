@@ -2503,6 +2503,12 @@
       ],
       "identical_correct": 150,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 150,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 1
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2529,6 +2535,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2555,6 +2567,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2581,6 +2599,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2607,6 +2631,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2633,6 +2663,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2658,7 +2694,13 @@
         0.37748344370860926
       ],
       "identical_correct": 36,
-      "identical_wrong": 12,
+      "identical_wrong": 17,
+      "lexical": {
+        "identical_correct": 36,
+        "identical_wrong": 12,
+        "missing": 0,
+        "varies": 103
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2666,7 +2708,7 @@
         3
       ],
       "values": 151,
-      "varies": 103,
+      "varies": 98,
       "wrong_in_rounds": {
         "0": 36,
         "1": 8,
@@ -2685,6 +2727,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2710,7 +2758,13 @@
         0.6423841059602649
       ],
       "identical_correct": 92,
-      "identical_wrong": 0,
+      "identical_wrong": 1,
+      "lexical": {
+        "identical_correct": 92,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 59
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2718,7 +2772,7 @@
         3
       ],
       "values": 151,
-      "varies": 59,
+      "varies": 58,
       "wrong_in_rounds": {
         "0": 92,
         "1": 4,
@@ -2737,6 +2791,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2763,6 +2823,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -2789,6 +2855,12 @@
       ],
       "identical_correct": 151,
       "identical_wrong": 0,
+      "lexical": {
+        "identical_correct": 151,
+        "identical_wrong": 0,
+        "missing": 0,
+        "varies": 0
+      },
       "missing": 0,
       "rounds": [
         1,
@@ -5767,6 +5839,9 @@
       "condition": "A1",
       "doc_id": "doc-0006",
       "fields": 10,
+      "forms": [
+        "1.5"
+      ],
       "model": "mini",
       "round": 1,
       "run_id": "mini-r1-a1",
@@ -5777,6 +5852,9 @@
       "condition": "A1",
       "doc_id": "doc-0006",
       "fields": 5,
+      "forms": [
+        "1.00"
+      ],
       "model": "mini",
       "round": 2,
       "run_id": "mini-r2-a1",
@@ -5787,6 +5865,9 @@
       "condition": "A2",
       "doc_id": "doc-0006",
       "fields": 5,
+      "forms": [
+        "1.00"
+      ],
       "model": "mini",
       "round": 2,
       "run_id": "mini-r2-a2",

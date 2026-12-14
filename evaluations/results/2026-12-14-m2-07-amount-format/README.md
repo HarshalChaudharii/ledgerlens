@@ -8,6 +8,13 @@
 - **Design and pre-registered hypotheses:** `docs/experiments/M2-07-AMOUNT-FORMATTING.md`. Its §14 records the two deviations.
 - **The pilot alone:** `../2026-12-14-m2-07-amount-format-pilot/`. Its round-1 figures are reproduced exactly here.
 
+**Corrected after GPT's review of `c742e10`:**
+- GPT reproduced the 432 request hashes, the 36 primary metric reports, all 5,436 monetary observations and the spending.
+- **Consistency now compares amounts numerically.** `7.0` and `7.00` are the same amount; the earlier analysis compared strings. This changed §5 and §9 (H5). Exact-string counts are kept as *lexical* consistency.
+- **Integrity checks before analysis:** the analysis now refuses run records that are inconsistent (duplicates, a wrong count or order, a wrong identity), and it recomputes every run's primary metrics. All 36 runs pass.
+- **Provenance:** the git provenance claim in §0 is qualified.
+- **Unchanged:** monetary accuracy, the paired comparisons, costs and both CSV files, all regenerated from the saved predictions.
+
 **How to read this file:**
 - **Exploratory.** 12 independent invoices and no significance claims. Pooled counts are clustered by invoice, so the per-invoice signs are the more honest summary.
 - **Measured** marks numbers read from the saved artefacts.
@@ -33,8 +40,18 @@
 
 ## 0. Execution and integrity (measured)
 
-**Runs:**
-- All 36 runs completed, with 0 provider errors, 0 schema failures and 0 normalisation rejections.
+**Runs and calls:**
+
+| Count | What |
+|---|---|
+| 37 | run attempts: 36 planned, plus the replacement of the interrupted one |
+| 36 | completed runs, the only ones measured |
+| 432 | evaluated responses (36 runs × 12 invoices) |
+| 5 | further calls that settled, but whose responses were lost with the interrupted run |
+| 1 | unsettled call, in flight at the interruption |
+| **438** | **call reservations in the ledger** (432 + 5 + 1) |
+
+- The 36 completed runs had 0 provider errors, 0 schema failures and 0 normalisation rejections.
 - The leakage check `scorer_only_paths_untouched` passed in all 36 runs. The perturbation check is skipped by design for live providers.
 
 **Served models:**
@@ -56,10 +73,12 @@
 | 21 Phase 3 runs before the interruption | `242a4f1` | dirty |
 | 3 resumed runs | `351b020` | clean |
 
-- **Why the 21 runs are marked dirty:** I edited the analysis code and its test while they ran.
-- **Why the executed code is still `242a4f1`:**
-  - the series process never imports that module;
-  - it had loaded its code before the first edit (design §14).
+- **Why the 21 runs are marked dirty:** I edited the analysis code (`amount_analysis.py`) and its test while they ran.
+- **What the evidence supports:**
+  - all 432 saved request hashes match the committed request implementation, as GPT reconstructed independently;
+  - every run's primary metrics reproduce exactly from its saved predictions;
+  - the series process does not import the edited module.
+- **What it cannot prove:** that every source file executed during the 21 dirty runs was identical to `242a4f1`. A dirty tree records only that something differed, not what or when.
 
 **Unchanged throughout:** prompts, schemas, normaliser, scoring and dataset. Pipeline A's prompt and schema hashes are pinned by a test.
 
@@ -119,7 +138,10 @@ The T1 gap seen in the pilot persists across rounds. It is not explained.
 | Western: A → B | +29.1 pp, 10 / 0 / 2 | +29.1 pp, 11 / 0 / 1 | +35.8 pp, 11 / 0 / 1 |
 | Ungrouped: A → B | 0, all equal | 0, all equal | 0, all equal |
 
-- In 36 invoice-level A → B comparisons, Pipeline B was **never worse** on any invoice.
+- **Invoice-level A → B comparisons per model:**
+  - 36 per format (12 invoices × 3 rounds);
+  - 108 across all three formats.
+- In all 108 of Mini's, Pipeline B was **never worse** than A on any invoice. The same holds for Luna.
 - In Pipeline B, every format comparison is 0 pp in every round.
 
 ## 4. Pipeline B: transcription and normalisation (measured)
@@ -133,21 +155,27 @@ The T1 gap seen in the pilot persists across rounds. It is not explained.
 
 Each value is classified across its 3 rounds:
 - **identical correct:** right in every round;
-- **identical wrong:** wrong in every round, with the same wrong value;
+- **identical wrong:** wrong in every round, with the same wrong amount;
 - **varies:** anything else.
 
-| Condition | Identical correct | Identical wrong | Varies | Wrong in 0 / 1 / 2 / 3 rounds |
-|---|---|---|---|---|
-| Mini A Indian | 36 | 12 | 103 | 36 / 8 / 30 / 77 |
-| Mini A Western | 92 | 0 | 59 | 92 / 4 / 27 / 28 |
-| Luna A Indian | 150 | 0 | 1 | 150 / 1 / 0 / 0 |
-| All 9 other conditions | 151 | 0 | 0 | 151 / 0 / 0 / 0 |
+"Same" means **numerically equal**: `7.0`, `7.00` and `7` are one amount. *Lexical* consistency, by exact string, is shown alongside. It matters for reproducing an output, not for its financial meaning.
+
+| Condition | Identical correct | Identical wrong | Varies | Identical wrong / varies, lexical | Wrong in 0 / 1 / 2 / 3 rounds |
+|---|---|---|---|---|---|
+| Mini A Indian | 36 | **17** | **98** | 12 / 103 | 36 / 8 / 30 / 77 |
+| Mini A Western | 92 | **1** | **58** | 0 / 59 | 92 / 4 / 27 / 28 |
+| Luna A Indian | 150 | 0 | 1 | 0 / 1 | 150 / 1 / 0 / 0 |
+| All 9 other conditions | 151 | 0 | 0 | 0 / 0 | 151 / 0 / 0 / 0 |
+
+An example of the difference: on doc-0004, Western, `lines[1].line_tax`, Mini A returned `7.00`, `7.0` and `7.00`. That is one wrong amount, but three strings of two kinds.
 
 **Correctness is fairly stable. The wrong values are not.**
-- **Mini A Indian:** 77 values were wrong in every round, but only 12 came back with the same wrong value all three times.
-  - Of the other 65, 52 had two distinct wrong values and 13 had three.
-  - Pairs of rounds that agree on a wrong value: 101.
-- **Mini A Western:** 28 values were wrong in every round, and none came back with the same wrong value all three times (19 had two distinct wrong values, 9 had three).
+- **Mini A Indian:** 77 values were wrong in every round, but only 17 came back with the same wrong amount all three times.
+  - Of the other 60, 49 had two distinct wrong amounts and 11 had three.
+  - Pairs of rounds that agree on a wrong amount: 113 (101 by exact string).
+- **Mini A Western:** 28 values were wrong in every round. 1 came back with the same wrong amount all three times, 19 had two distinct wrong amounts and 8 had three.
+  - Pairs of rounds that agree: 38 (26 by exact string).
+- **Error patterns (§6) and repeated values:** these already compared amounts numerically, so they are unchanged.
 
 ## 6. Error patterns across rounds (measured, from `monetary-errors.csv`)
 
@@ -240,7 +268,7 @@ Each value is classified across its 3 rounds:
 | **H2** Indian and Western differ where their strings differ | **Supported for Mini A in every round** (Indian worse). | +70.8 / +68.8 / +66.7 pp. Invoices better: 10 / 9 / 8, worse: 0 / 1 / 0. |
 | **H3** Pipeline B reduces errors | **Supported for Mini on grouped formats in every round.** No measurable effect for Luna. | B was 100% in every run, with no invoice worse than A. For Luna, B removed its single Pipeline A error, which is too little to call an effect. |
 | **H4** The effects differ between the models | **Supported.** | Mini A shows large format effects. Luna shows one error in 2,718 values. |
-| **H5** Repeated runs of Mini are not fully consistent | **Supported, for Pipeline A on grouped formats only.** | Mini A: 103 Indian and 59 Western values *vary*, and per-round accuracy spans 9.2 pp (Indian) and 6.7 pp (Western). Every Mini B condition and Mini A ungrouped were identical in all 3 rounds, 0 values varying. |
+| **H5** Repeated runs of Mini are not fully consistent | **Supported, for Pipeline A on grouped formats only.** | Mini A: 98 Indian and 58 Western values *vary* (numerically), and per-round accuracy spans 9.2 pp (Indian) and 6.7 pp (Western). Every Mini B condition and Mini A ungrouped were identical in all 3 rounds, 0 values varying. |
 
 ## 10. Interpretation (hypotheses, not established causes)
 
@@ -303,7 +331,14 @@ Each value is classified across its 3 rounds:
   - One interrupted run was replaced (design §14).
   - Neither change alters any prompt, schema, criterion or dataset.
 - **Harness:**
-  - Predictions are written only when a run finishes, so a crash loses that run's completed responses. Their spending is still recorded.
+  - **The interruption, as it happened:** predictions were written only when a run finished, so the crash lost `mini-r3-b1`'s 5 completed responses. Their spending is in the ledger, and those responses are not reconstructed.
+  - **Fixed for future runs:**
+    - each finished call is now written to `predictions.partial.jsonl` (fsynced) before its cost is settled;
+    - an interrupted run's journal is reconciled against the ledger in both directions;
+    - it is never scored and never retried.
+  - **Remaining crash limitations:**
+    - the call in flight at a crash is known only from its ledger reservation, so a ledger cut short by exactly that one reservation is not detectable;
+    - the one historical interrupted run has no journal, so for it only the presence of ledger entries can be checked.
   - The 21 runs marked dirty are explained in §0.
 - **Unexplained:** the template T1 gap, the decimal digits of prefix-preserving errors, and doc-0006's degenerate outputs.
 - **Model drift:** Luna is an unpinned alias. Its served model id was constant across all runs, but that does not prove the weights were.

@@ -19,6 +19,35 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-14 M2 step 7: GPT review of the final results, offline corrections (Claude Code)
+
+GPT reviewed `c742e10`. It reproduced the 432 request hashes, the 36 primary metric reports, the 5,436 monetary observations, the 2,718 raw transcriptions and the spending ($0.546434 confirmed, $0.024752 unconfirmed). The primary results were accepted. Corrections, all offline (no paid calls):
+
+- **Numerical consistency.**
+  - `consistency` and `repeated_values` now compare amounts as `Decimal` (`7.0` = `7.00`), with exact-string (*lexical*) counts kept separately.
+  - Mini A Indian is now 36 / 17 / 98 (identical correct / identical wrong / varies), and Western 92 / 1 / 58. Both match GPT's recomputation.
+  - The earlier "12 identical wrong" (this log, Phase 3 entry) and "none repeated in Western" were string-based.
+- **Artefact integrity.**
+  - Before analysis, every run is checked:
+    - each planned invoice appears exactly once;
+    - the count matches the manifest;
+    - the order matches the recorded order;
+    - the identity matches the plan;
+    - the primary metrics, recomputed from the predictions, equal `metrics.json`.
+  - All 36 real runs and the 12 pilot runs pass.
+- **Crash persistence.**
+  - The harness journals each finished call to `predictions.partial.jsonl` (fsynced) before settling it, and removes the journal once the manifest is written.
+  - The series runner reconciles an interrupted run's journal against the ledger in both directions. That catches GPT's 402 → 397 truncation for future runs.
+  - Incomplete runs are never scored or retried.
+  - The historical interrupted run has no journal. Its lost responses are not reconstructed.
+- **Documentation.**
+  - The dirty-tree claim is qualified: the request hashes and metrics reproduce, but that cannot prove every executed file matched the commit.
+  - The call counts are stated: 37 attempts, 36 completed, 432 evaluated, 5 lost-but-settled, 1 unsettled, 438 reservations.
+  - The comparisons are counted as 36 per format and 108 per model.
+- **Learning notes:** concepts 15–17 were added to note 04 (numerical vs lexical equality, artefact integrity, provenance).
+- **Regenerated:** `comparison.json` and `comparison.md`. Only `consistency` and `repeated_values` changed. Monetary accuracy, pairings, costs and both CSV files are identical.
+- **Tests:** 389 pass. The 11 new tests fail on the previous code.
+
 ### 2026-12-14 M2 step 7 Phase 3 and final analysis (Claude Code)
 
 - **Executed:**

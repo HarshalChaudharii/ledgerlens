@@ -48,18 +48,20 @@ import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
 from ledgerlens.evaluation.diagnostics import diagnose
-from ledgerlens.evaluation.extraction_metrics import score_document
+from ledgerlens.evaluation.extraction_metrics import aggregate, score_document
 from ledgerlens.evaluation.harness import (
     load_dataset,
     load_verified_gold,
     normalise_output,
+    parse_output,
     percentile,
     read_verified,
+    report_to_dict,
 )
 from ledgerlens.evaluation.openai_provider import amount_mode
 from ledgerlens.extraction.schema import Invoice, InvoiceLine
@@ -155,9 +157,60 @@ class RunData:
         return info
 
 
+class ArtifactError(ValueError):
+    """A run's saved records are inconsistent with each other or with the plan."""
+
+
+IDENTITY = ("run_id", "phase", "round", "model_label", "model", "pipeline", "amount_format")
+IDENTITY_MORE = ("condition", "prompt_version", "run_cap_usd", "position")
+
+
+def check_run(
+    run_id: str, manifest: dict[str, Any], rows: list[dict[str, Any]], planned: dict[str, Any]
+) -> None:
+    """Refuse a run whose records disagree: every prediction once, in the recorded order, the
+    count the manifest gives, and the identity the plan gives. A completed run must hold
+    exactly the planned invoices; an incomplete one a prefix of them."""
+    where = f"{run_id}: "
+    ids = [r["doc_id"] for r in rows]
+    duplicates = sorted({d for d in ids if ids.count(d) > 1})
+    if duplicates:
+        raise ArtifactError(where + f"duplicate predictions for {', '.join(duplicates)}")
+    if len(rows) != manifest["documents_attempted"]:
+        raise ArtifactError(
+            where + f"{len(rows)} predictions, but the manifest records "
+            f"{manifest['documents_attempted']}"
+        )
+    if ids != manifest["document_order"]:
+        raise ArtifactError(where + "prediction order differs from the manifest's document order")
+    expected = planned["document_order"]
+    if manifest["status"] == "completed":
+        if ids != expected:
+            missing = sorted(set(expected) - set(ids))
+            unexpected = sorted(set(ids) - set(expected))
+            raise ArtifactError(
+                where + f"invoices differ from the plan (missing {missing or 'none'}, "
+                f"unexpected {unexpected or 'none'}, or out of order)"
+            )
+    elif ids != expected[: len(ids)]:
+        raise ArtifactError(where + "invoices are not a prefix of the planned order")
+    series = manifest.get("series") or {}
+    for key in (*IDENTITY, *IDENTITY_MORE):
+        if series.get(key) != planned.get(key):
+            raise ArtifactError(
+                where + f"{key} is {series.get(key)!r}, but the plan says {planned.get(key)!r}"
+            )
+    if (manifest["model"]["model"], manifest["prompt_version"]) != (
+        planned["model"],
+        planned["prompt_version"],
+    ):
+        raise ArtifactError(where + "model or prompt version differs from the plan")
+
+
 def load_runs(series_dir: Path) -> tuple[list[RunData], list[str], list[dict[str, Any]]]:
     """Runs with an end event and a run directory; planned runs never started; and runs that
-    ended without a run directory (refused before any call)."""
+    ended without a run directory (refused before any call). Every loaded run passes
+    ``check_run``: inconsistent records are refused, never silently resolved."""
     plan = json.loads((series_dir / "plan.json").read_text(encoding="utf-8"))
     events_file = series_dir / "runs.jsonl"
     events = (
@@ -180,6 +233,7 @@ def load_runs(series_dir: Path) -> tuple[list[RunData], list[str], list[dict[str
             for line in (directory / "predictions.jsonl").read_text(encoding="utf-8").splitlines()
             if line
         ]
+        check_run(planned["run_id"], manifest, rows, planned)
         runs.append(RunData(planned["run_id"], manifest, {r["doc_id"]: r for r in rows}))
     not_run = [e for e in events if e["event"] == "end" and not e.get("run_dir")]
     finished = set(ended) | {e["run_id"] for e in not_run}
@@ -594,8 +648,30 @@ def summarise_pairs(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
 # --- consistency (repeated rounds) ----------------------------------------------------------
 
 
+def amount(value: str | None) -> Decimal | None:
+    """A predicted money string as a number, for *numerical* comparison (``7.0`` == ``7.00``).
+    Lexical comparison (the exact string) is kept separately where it is reported."""
+    if value is None:
+        return None
+    try:
+        number = Decimal(value)
+    except InvalidOperation:
+        return None
+    return number if number.is_finite() else None
+
+
+def _category(values: Sequence[Outcome], same: Callable[[Outcome], object]) -> str:
+    if len({same(v) for v in values}) != 1:
+        return "varies"
+    return "identical_correct" if values[0].status == "correct" else "identical_wrong"
+
+
 def consistency(outcomes: Sequence[Outcome]) -> dict[str, dict[str, Any]]:
-    """Per model x condition with more than one round: how each value behaves across rounds."""
+    """Per model x condition with more than one round: how each value behaves across rounds.
+
+    *Identical* means numerically equal (``7.0`` and ``7.00`` are the same amount). The same
+    categories by exact string are reported under ``lexical``.
+    """
     result = {}
     for key, group in _group(outcomes, "model", "pipeline", "amount_format").items():
         rounds = sorted({o.round for o in group})
@@ -605,19 +681,18 @@ def consistency(outcomes: Sequence[Outcome]) -> dict[str, dict[str, Any]]:
         for o in group:
             by_field[(o.doc_id, o.field_id)][o.round] = o
         categories: Counter[str] = Counter()
+        lexical: Counter[str] = Counter()
         wrong_rounds: Counter[int] = Counter()  # values with every round scored: rounds wrong
         for per_round in by_field.values():
             values = [per_round.get(r) for r in rounds]
-            if all(v is not None and v.status in ("correct", "incorrect") for v in values):
-                wrong_rounds[sum(v is not None and v.status == "incorrect" for v in values)] += 1
-            if any(v is None or v.status not in ("correct", "incorrect") for v in values):
+            scored = [v for v in values if v is not None and v.status in ("correct", "incorrect")]
+            if len(scored) != len(rounds):
                 categories["missing"] += 1
-            elif len({v.predicted for v in values if v is not None}) == 1:
-                first = values[0]
-                status = first.status if first is not None else ""
-                categories["identical_correct" if status == "correct" else "identical_wrong"] += 1
-            else:
-                categories["varies"] += 1
+                lexical["missing"] += 1
+                continue
+            wrong_rounds[sum(v.status == "incorrect" for v in scored)] += 1
+            categories[_category(scored, lambda v: amount(v.predicted))] += 1
+            lexical[_category(scored, lambda v: v.predicted)] += 1
         accuracies = [tally(o for o in group if o.round == r)["accuracy"] for r in rounds]
         valid = [a for a in accuracies if a is not None]
         result[_key(key)] = {
@@ -625,6 +700,10 @@ def consistency(outcomes: Sequence[Outcome]) -> dict[str, dict[str, Any]]:
             "values": len(by_field),
             **{
                 c: categories.get(c, 0)
+                for c in ("identical_correct", "identical_wrong", "varies", "missing")
+            },
+            "lexical": {
+                c: lexical.get(c, 0)
                 for c in ("identical_correct", "identical_wrong", "varies", "missing")
             },
             "wrong_in_rounds": {str(k): wrong_rounds.get(k, 0) for k in range(len(rounds) + 1)},
@@ -681,14 +760,21 @@ REPEATED_VALUE_MIN = 5  # one wrong value in at least this many money fields of 
 
 
 def repeated_values(outcomes: Sequence[Outcome]) -> list[dict[str, Any]]:
-    """Invoices where one wrong value fills several money fields (e.g. every line price
-    returned as ``1.5``): a degenerate output rather than independent misreadings."""
+    """Invoices where one wrong amount fills several money fields (e.g. every line price
+    returned as ``1.5``): a degenerate output rather than independent misreadings. Amounts are
+    compared numerically; ``forms`` lists the strings that were returned for it."""
     rows = []
     for (run_id, doc_id), group in sorted(_group(outcomes, "run_id", "doc_id").items()):
-        wrong = Counter(o.predicted for o in group if o.status == "incorrect")
-        for value, count in sorted(wrong.items(), key=lambda item: (-item[1], str(item[0]))):
+        forms: dict[Decimal, Counter[str]] = defaultdict(Counter)
+        for o in group:
+            number = amount(o.predicted)
+            if o.status == "incorrect" and number is not None and o.predicted is not None:
+                forms[number][o.predicted] += 1
+        for _number, strings in sorted(forms.items(), key=lambda i: (-i[1].total(), i[0])):
+            count = strings.total()
             if count >= REPEATED_VALUE_MIN:
                 first = group[0]
+                value = strings.most_common(1)[0][0]
                 rows.append(
                     {
                         "run_id": run_id,
@@ -698,6 +784,7 @@ def repeated_values(outcomes: Sequence[Outcome]) -> list[dict[str, Any]]:
                         "round": first.round,
                         "doc_id": doc_id,
                         "value": value,
+                        "forms": sorted(strings),
                         "fields": count,
                     }
                 )
@@ -768,6 +855,17 @@ def cost_quality(
 # --- the whole analysis ---------------------------------------------------------------------
 
 
+def recompute_primary(run: RunData, variant: Variant) -> dict[str, Any]:
+    """The run's primary metrics, recomputed from its saved predictions as the harness would."""
+    mode = amount_mode(run.manifest["prompt_version"])
+    scores = [
+        score_document(doc_id, variant.golds[doc_id], parse_output(p["raw"], p["error"], mode))
+        for doc_id, p in run.predictions.items()
+    ]
+    recomputed: dict[str, Any] = json.loads(json.dumps(report_to_dict(aggregate(scores))))
+    return recomputed
+
+
 def _condition(run: RunData) -> str:
     s = run.series
     return f"{s['model_label']}|{s['pipeline']}|{s['amount_format']}"
@@ -814,11 +912,16 @@ def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
         unsupported += u
         documents += d
         normalisation += n
-        # Primary metrics: the harness's own metrics.json (written only for a completed run).
+        # Primary metrics: the harness's own metrics.json (written only for a completed run),
+        # checked against a recomputation from the saved predictions.
         metrics_file = series_dir / "runs" / run.run_id / "metrics.json"
-        primary = (
-            json.loads(metrics_file.read_text(encoding="utf-8")) if metrics_file.exists() else None
-        )
+        if not metrics_file.exists():
+            raise ArtifactError(f"{run.run_id}: a completed run has no metrics.json")
+        primary = json.loads(metrics_file.read_text(encoding="utf-8"))
+        if primary != recompute_primary(run, variant):
+            raise ArtifactError(
+                f"{run.run_id}: metrics.json differs from a recomputation from its predictions"
+            )
         run_rows.append(
             {
                 "run_id": run.run_id,
@@ -834,9 +937,7 @@ def analyse(series_dir: Path, dataset_root: Path) -> dict[str, Any]:
                 "monetary": tally(o),
                 "raw_transcription": raw_tally(o) if run.series["pipeline"] == "B" else None,
                 "unsupported_values": len(u),
-                "primary": None
-                if primary is None
-                else {
+                "primary": {
                     "header_f1": primary["header"]["f1"],
                     "line_f1": primary["lines"]["f1"],
                     "document_exact_match_rate": primary["document_exact_match_rate"],
@@ -1128,16 +1229,21 @@ def to_markdown(result: dict[str, Any]) -> str:
         "",
         "## Consistency across rounds",
         "",
+        "Identical = numerically equal across rounds (`7.0` = `7.00`); the two *by string* "
+        "columns count exact strings instead.",
+        "",
         "| Model | Pipeline | Format | Values | Identical correct | Identical wrong | Varies "
-        "| Missing | Accuracy per round | Mean | Min | Max |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Missing | Identical wrong, by string | Varies, by string | Accuracy per round | Mean "
+        "| Min | Max |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for key, c in result["consistency"].items():
         model, pipeline, fmt = key.split("|")
         rounds = ", ".join(_pct(a) for a in c["accuracy_per_round"])
         out.append(
             f"| {model} | {pipeline} | {fmt} | {c['values']} | {c['identical_correct']} | "
-            f"{c['identical_wrong']} | {c['varies']} | {c['missing']} | {rounds} | "
+            f"{c['identical_wrong']} | {c['varies']} | {c['missing']} | "
+            f"{c['lexical']['identical_wrong']} | {c['lexical']['varies']} | {rounds} | "
             f"{_pct(c['accuracy_mean'])} | {_pct(c['accuracy_min'])} | {_pct(c['accuracy_max'])} |"
         )
     if result["consistency"]:
@@ -1173,14 +1279,15 @@ def to_markdown(result: dict[str, Any]) -> str:
         "",
         f"## One wrong value repeated in {REPEATED_VALUE_MIN}+ money fields of an invoice",
         "",
-        "| Run | Condition | Round | Invoice | Value | Fields |",
-        "|---|---|---|---|---|---|",
+        "| Run | Condition | Round | Invoice | Value | Strings returned | Fields |",
+        "|---|---|---|---|---|---|---|",
     ]
     out += [
         f"| {r['run_id']} | {r['model']} {r['condition']} ({r['amount_format']}) | {r['round']} "
-        f"| {r['doc_id']} | `{r['value']}` | {r['fields']} |"
+        f"| {r['doc_id']} | `{r['value']}` | {', '.join(f'`{f}`' for f in r['forms'])} "
+        f"| {r['fields']} |"
         for r in result["repeated_values"]
-    ] or ["| none | | | | | |"]
+    ] or ["| none | | | | | | |"]
     out += [
         "",
         "## Cost, latency and failures (per model x condition)",
