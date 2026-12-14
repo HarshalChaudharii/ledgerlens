@@ -1,6 +1,6 @@
 # M2 step 8: development-scale extraction comparison
 
-**Status:** offline implementation complete. Tesseract 5.5.3 is installed, and rules-v2 has been tuned on the tuning set (§4.1). It is a **freeze candidate pending GPT review**. The development runs have **not** been made. The paid Luna run is **not authorised**.
+**Status:** rules-v2 is **frozen** at commit `df0e9a3` (GPT-approved, §4.1). Its single development run is done (§8): 45/50 exact, no silent corruption. The paid Luna run is **not authorised** yet, so the comparison itself (§4 step 5) is pending.
 
 ## 1. Research question
 
@@ -79,7 +79,20 @@ The OCR repairs never apply to a text layer.
 
 **The one remaining error is genuine OCR:** on a degraded T1 scan (doc-0014), Tesseract reads a line tax `1,192.50` as `4,192.50`. The arithmetic validation reports that document `invalid`, so the error is caught rather than silent. It is not "repaired": rules may not change values to satisfy the arithmetic.
 
-**Freeze candidate:** `rules_sha256 = 8f63407286c63f59285c7cc42aa8b92292eb89edc10661cf3c900048b15f3157`. It covers `rules_v2.py`, `rules_baseline.py` and `ocr.py`. It becomes the frozen version once GPT accepts the commit that records it. After the development run, rules-v2 is not changed for this comparison.
+**Frozen (GPT-approved, 2026-12-15):**
+- commit `df0e9a3df16bd2cfa283d9da9466d73ec8c894cb`;
+- `rules_sha256 = 8f63407286c63f59285c7cc42aa8b92292eb89edc10661cf3c900048b15f3157`, covering `rules_v2.py`, `rules_baseline.py` and `ocr.py`.
+
+Before the development run, the fingerprint was recomputed at the clean HEAD and matched; the run manifest records the same value. rules-v2 is not changed for this comparison, and its development failures are reported, not fixed (§8).
+
+### 4.2 Limitation: OCR-specific repair heuristics
+
+The three OCR-only repairs of §4.1 encode conventions of the four synthetic templates:
+- `LETTERS-DIGITS` codes with digits only after the hyphen (`TNR-O7` becomes `TNR-07`);
+- a leading single character, or a number of one to three digits, being a row number that can be dropped;
+- `|{}[]` at token ends being table-border debris.
+
+They are reasonable for T1–T4. On unfamiliar invoices, they could corrupt legitimate product codes or descriptions: a code whose digit part really contains `O` or `I`, a description that starts with a single letter, or text with real brackets. The development set cannot measure this, because it uses the same templates; there, no repair corrupted a value (item codes 166/166). **It is to be measured on unseen templates** (the Codex-authored held-out split), not by further tuning on the tuning set.
 
 ## 5. Measurements
 
@@ -139,3 +152,24 @@ These come from `compare --extraction`, which re-scores every run with the prima
   The expected figure comes from step 7's measured Luna Pipeline B rate: run `luna-r1-b1`, 12 documents, $0.003297, which is $0.000275 per document, or $0.014 for 50. Scans carry no text layer, so their input is mostly image tokens, and their pages are larger when rotated; that may move the figure either way.
 
 **Not authorised yet.**
+
+## 8. Result: rules + OCR on development (one run, 2026-12-15)
+
+Full record, artifacts and failure analysis: `evaluations/results/2026-12-15-m2-08-rules-dev/`. This is one arm only, with no comparison yet.
+
+| Metric | Value |
+|---|---|
+| Document exact match | 45/50 (digital 30/30, clean scan 7/10, degraded scan 8/10) |
+| Monetary accuracy | 554/594 |
+| Total correct | 47/50 |
+| Header F1 / strict line F1 | 0.968 / 0.959 |
+| Schema failures | 3 |
+| Silent corruption | 0 of 5 documents with a money error |
+| Latency P50 / P95 | 0.019 s / 2.834 s |
+
+**All five failures are OCR misreads on scans**, and none is silent:
+- a space or lost comma inside Indian digit grouping (3 documents: two schema failures and one merged row flagged `invalid`);
+- `1` read as `4` (1 document, flagged `invalid`);
+- an impossible date (1 document, a schema failure).
+
+Full-transcription match is 21/50, mainly because rules-v2 has no rule for the optional `notes` field.

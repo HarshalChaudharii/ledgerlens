@@ -261,7 +261,7 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
 
 ## 18. Tuning, freezing and adaptive overfitting
 
-**Status:** Implemented for M2 step 8. Rules-v2 is tuned, and is a freeze candidate pending review.
+**Status:** Implemented and applied for M2 step 8. Rules-v2 was frozen at `df0e9a3` and evaluated once on development (2026-12-15). Its failures are reported, not fixed.
 
 - **What:** every time you look at results and change the system, you fit it a little to that data. A separate **tuning** set absorbs that fitting. The system is then **frozen** and evaluated once on development data it was not adjusted on.
 - **Why:**
@@ -299,3 +299,19 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - Isolating it needs the same invoices in every quality, as step 7 did for amount formats.
 - **The rule that follows:** report every group with its denominator, call it descriptive, and make no causal claim.
 - **Interview question:** *"Your OCR baseline scores 30 points lower on scans. Is that the effect of scanning?"*
+
+## 21. Heuristics that the development set cannot validate
+
+**Status:** Recorded (M2 step 8). It will be measured on the held-out split.
+
+- **What:** a repair rule learnt from examples (for instance, "an `O` in a code's digits is a misread `0`") encodes an assumption about the documents. A test set drawn from the same distribution as the examples **cannot falsify** that assumption. It only shows that the assumption holds where it was already true.
+- **LedgerLens example:**
+  - rules-v2 has three OCR-only repairs: item-code O→0 and I/l→1, dropping a leading single character as a row number, and stripping `|{}[]`.
+  - On development, item codes are 166/166 correct. But development uses the same four templates, whose codes follow the convention.
+  - On an unfamiliar invoice, a real code like `MODEL-IO5` or a description starting with `A` could be silently changed.
+- **What to do instead:**
+  - document the assumption next to the result;
+  - measure it on data the rule's author did not shape (unseen templates);
+  - prefer repairs whose failure is detectable. A changed amount breaks the arithmetic validation, so it is caught; a changed code or description breaks nothing, so it is not.
+- **Related outcome:** on development, every OCR error either failed the schema or broke the arithmetic, so silent corruption was 0 of 5. That is a property of money fields with an arithmetic check, not of text fields.
+- **Self-check:** why is "0 corrupted item codes on development" weak evidence that the code repair is safe?

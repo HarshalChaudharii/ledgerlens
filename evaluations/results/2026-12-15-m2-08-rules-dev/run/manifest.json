@@ -1,0 +1,119 @@
+{
+  "amount_mode": "normalised",
+  "budget_message": null,
+  "budget_usd": "0",
+  "config_file": "m2-08-rules-dev.toml",
+  "cost_unconfirmed_usd": "0.000000",
+  "cost_usd": "0.000000",
+  "dataset": {
+    "name": "synthetic-invoices",
+    "sha256": "10dd64f48ef0f97841fca0b405fe980c853dcd30a33fc26a5062e5311bf58c09",
+    "split": "development",
+    "version": "dev-extraction-v1"
+  },
+  "document_order": [
+    "doc-0001",
+    "doc-0002",
+    "doc-0003",
+    "doc-0004",
+    "doc-0005",
+    "doc-0006",
+    "doc-0007",
+    "doc-0008",
+    "doc-0009",
+    "doc-0010",
+    "doc-0011",
+    "doc-0012",
+    "doc-0013",
+    "doc-0014",
+    "doc-0015",
+    "doc-0016",
+    "doc-0017",
+    "doc-0018",
+    "doc-0019",
+    "doc-0020",
+    "doc-0021",
+    "doc-0022",
+    "doc-0023",
+    "doc-0024",
+    "doc-0025",
+    "doc-0026",
+    "doc-0027",
+    "doc-0028",
+    "doc-0029",
+    "doc-0030",
+    "doc-0031",
+    "doc-0032",
+    "doc-0033",
+    "doc-0034",
+    "doc-0035",
+    "doc-0036",
+    "doc-0037",
+    "doc-0038",
+    "doc-0039",
+    "doc-0040",
+    "doc-0041",
+    "doc-0042",
+    "doc-0043",
+    "doc-0044",
+    "doc-0045",
+    "doc-0046",
+    "doc-0047",
+    "doc-0048",
+    "doc-0049",
+    "doc-0050"
+  ],
+  "documents_attempted": 50,
+  "duration_s": 39.639,
+  "estimated_tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "experiment": "m2-08-rules-dev",
+  "git_commit": "df0e9a3df16bd2cfa283d9da9466d73ec8c894cb",
+  "git_dirty": false,
+  "latency_s": {
+    "p50": 0.01895409999997355,
+    "p95": 2.833811799995601
+  },
+  "leakage_checks": {
+    "label_perturbation_invariant": {
+      "reason": null,
+      "status": "passed"
+    },
+    "scorer_only_paths_untouched": {
+      "reason": null,
+      "status": "passed"
+    }
+  },
+  "model": {
+    "model": "rules-ocr-baseline",
+    "provider": "rules",
+    "served_models": [],
+    "temperature": null
+  },
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "rules-v2",
+  "provider_errors": 0,
+  "provider_settings": {
+    "dpi": 300,
+    "language": "eng",
+    "ocr_engine": "tesseract",
+    "oem": 1,
+    "omp_thread_limit": 1,
+    "psm": 3,
+    "rules_sha256": "8f63407286c63f59285c7cc42aa8b92292eb89edc10661cf3c900048b15f3157",
+    "tesseract_version": "tesseract v5.5.3.20260724",
+    "text_source": "the PDF text layer if any page has one, otherwise Tesseract OCR",
+    "timeout_s": 120.0,
+    "traineddata_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+  },
+  "seed": 20261215,
+  "series_limit_reached": false,
+  "started_at": "2026-12-14T19:10:42.317622+00:00",
+  "status": "completed",
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

@@ -15,6 +15,7 @@ from ledgerlens.evaluation.compare import (
     main,
     mcnemar_p,
     money_values,
+    report,
 )
 from ledgerlens.evaluation.harness import RunConfig, execute
 from ledgerlens.evaluation.providers import ReplayProvider, RulesBaselineProvider
@@ -257,6 +258,73 @@ def test_cli_writes_the_extraction_section(runs: tuple[Path, Path], tmp_path: Pa
     first = hashlib.sha256((out / "comparison.json").read_bytes()).hexdigest()
     assert main([*args, "--labels", "rules-v1", "gold", "--extraction"]) == 0
     assert hashlib.sha256((out / "comparison.json").read_bytes()).hexdigest() == first
+
+
+# --- single-run report ----------------------------------------------------------------------
+
+
+def test_single_run_report_matches_the_two_run_comparison(runs: tuple[Path, Path]) -> None:
+    rules_dir, gold_dir = runs
+    a, b = load_run(rules_dir, "rules-v1"), load_run(gold_dir, "gold")
+    gold = load_verified_dataset_gold(TUNING, (a, b))
+    meta = load_metadata(TUNING)
+    pair = compare(a, b, gold, meta)
+    single = report(a, gold, meta)
+
+    assert single["overall"] == pair["extraction"]["overall"]["rules-v1"]
+    assert single["run"] == pair["runs"]["rules-v1"]
+    for grouping, cells in pair["extraction"]["breakdowns"].items():
+        for value, cell in cells.items():
+            assert single["breakdowns"][grouping][value]["run"] == cell["runs"]["rules-v1"]
+    assert single["provenance"]["prompt_version"] == a.manifest["prompt_version"]
+    assert single["provenance"]["leakage_checks"] == a.manifest["leakage_checks"]
+    assert single["reproducibility"]["saved_score_rows_reproduced"] == 16
+
+    docs = single["per_document"]
+    assert len(docs) == 16
+    assert docs["doc-0001"]["groups"]["quality"] == "degraded_scan"
+    failing = [d for d, x in docs.items() if not x["exact_match"]]
+    assert failing and all(docs[d]["differences"] for d in failing)
+    assert sum(x["money_total"] for x in docs.values()) == 207
+    assert sum(x["money_correct"] for x in docs.values()) == single["overall"]["money_correct"]
+    every = len(pair["differences_vs_gold"]["rules-v1"])
+    assert sum(len(x["differences"]) for x in docs.values()) == every
+
+    perfect = report(b, gold, meta)
+    assert all(x["exact_match"] and not x["differences"] for x in perfect["per_document"].values())
+
+
+def test_single_run_report_refuses_a_saved_score_that_does_not_reproduce(
+    runs: tuple[Path, Path], tmp_path: Path
+) -> None:
+    copy = _copy_run(runs[0], tmp_path / "copy")
+    _rewrite(copy / "scores.jsonl", lambda rows: [{**rows[0], "exact_match": True}, *rows[1:]])
+    run = load_run(copy, "rules-v1")
+    gold = load_verified_dataset_gold(TUNING, (run,))
+    with pytest.raises(ValueError, match="does not reproduce"):
+        report(run, gold, load_metadata(TUNING))
+
+
+def test_cli_writes_a_single_run_report(runs: tuple[Path, Path], tmp_path: Path) -> None:
+    out = tmp_path / "report"
+    args = [str(runs[0]), "--dataset", str(TUNING), "--out", str(out), "--labels", "rules-v1"]
+    assert main(args) == 0
+    assert not (out / "comparison.json").exists()
+    markdown = (out / "report.md").read_text("utf-8")
+    assert "# Extraction report: rules-v1" in markdown
+    assert "### By quality" in markdown and "Documents that are not an exact match" in markdown
+    assert "Every difference from gold" in markdown
+    first = hashlib.sha256((out / "report.json").read_bytes()).hexdigest()
+    assert main(args) == 0
+    assert hashlib.sha256((out / "report.json").read_bytes()).hexdigest() == first
+
+
+def test_cli_needs_one_label_per_run(runs: tuple[Path, Path], tmp_path: Path) -> None:
+    args = [str(runs[0]), "--dataset", str(TUNING), "--out", str(tmp_path / "x")]
+    with pytest.raises(SystemExit):
+        main([*args, "--labels", "a", "b"])
+    with pytest.raises(SystemExit):
+        main([str(runs[0]), str(runs[1]), *args[1:], "--labels", "a"])
 
 
 # --- step-8 configurations ------------------------------------------------------------------

@@ -14,6 +14,10 @@ deterministic normalisation as in the harness, so a rejected amount is a schema 
 The report also lists which experimental configuration variables differ between the runs.
 Writes ``comparison.json`` and ``comparison.md``.
 
+With only RUN_A, writes a single-run report instead (``report.json`` and ``report.md``): the same
+metrics, breakdowns and integrity checks, without the paired comparison, and every document that
+is not an exact match with all its differences from gold.
+
 The extraction comparison (M2 step 8) adds, from the same saved outputs:
 
 - **monetary accuracy**: every money value the gold prints (subtotal, tax_total, total, and each
@@ -420,6 +424,19 @@ def group_summary(
     }
 
 
+def group_documents(
+    doc_ids: Sequence[str], meta: dict[str, DocumentMeta]
+) -> dict[str, dict[str, list[str]]]:
+    """grouping -> value -> the documents with that value, for every grouping in ``meta``."""
+    result = {}
+    for grouping in GROUPINGS:
+        values = sorted({m.groups[grouping] for m in meta.values() if grouping in m.groups})
+        result[grouping] = {
+            value: [d for d in doc_ids if meta[d].groups.get(grouping) == value] for value in values
+        }
+    return result
+
+
 def extraction_comparison(
     a: Run,
     b: Run,
@@ -428,21 +445,19 @@ def extraction_comparison(
     meta: dict[str, DocumentMeta],
 ) -> dict[str, Any]:
     doc_ids = sorted(gold)
-    breakdowns: dict[str, Any] = {}
-    for grouping in GROUPINGS:
-        values = sorted({m.groups[grouping] for m in meta.values() if grouping in m.groups})
-        breakdowns[grouping] = {
+    breakdowns: dict[str, Any] = {
+        grouping: {
             value: {
-                "documents": [d for d in doc_ids if meta[d].groups.get(grouping) == value],
+                "documents": ids,
+                "runs": {
+                    run.label: group_summary(run, scored[run.label], ids, meta) for run in (a, b)
+                },
+                "paired": paired(scored[a.label], scored[b.label], ids),
             }
-            for value in values
+            for value, ids in cells.items()
         }
-        for cell in breakdowns[grouping].values():
-            ids = cell["documents"]
-            cell["runs"] = {
-                run.label: group_summary(run, scored[run.label], ids, meta) for run in (a, b)
-            }
-            cell["paired"] = paired(scored[a.label], scored[b.label], ids)
+        for grouping, cells in group_documents(doc_ids, meta).items()
+    }
     return {
         "overall": {
             run.label: group_summary(run, scored[run.label], doc_ids, meta) for run in (a, b)
@@ -494,6 +509,65 @@ def compare(
             }
             for doc_id, field, x, y in between_runs(diag_a, diag_b)
         ],
+    }
+
+
+# --- single-run report ----------------------------------------------------------------------
+
+PROVENANCE_KEYS = (*CONFIG_KEYS, "status", "experiment", "config_file", "seed", "started_at")
+
+
+def report(run: Run, gold: dict[str, Invoice], meta: dict[str, DocumentMeta]) -> dict[str, Any]:
+    """Every metric of the extraction comparison for one run, without a second run to pair with.
+
+    ``gold`` must come from ``load_verified_dataset_gold`` for this run. The same integrity checks
+    apply: the run is re-scored from its saved predictions and must reproduce every saved score
+    row and its ``metrics.json``.
+    """
+    scored = rescore(run, gold)
+    diagnostics = diagnose_run(run, gold)
+    doc_ids = sorted(gold)
+    differences: dict[str, list[dict[str, Any]]] = {d.doc_id: [] for d in diagnostics}
+    for doc in diagnostics:
+        differences[doc.doc_id] = [asdict(x) for x in doc.differences]
+    return {
+        "label": run.label,
+        "dataset": run.manifest["dataset"],
+        "provenance": {key: _lookup(run.manifest, key) for key in PROVENANCE_KEYS}
+        | {
+            "provider_settings": run.manifest.get("provider_settings"),
+            "leakage_checks": run.manifest["leakage_checks"],
+        },
+        "reproducibility": {
+            "saved_score_rows_reproduced": len(doc_ids),
+            "metrics_json_reproduced": True,
+        },
+        "run": summary(run, diagnostics),
+        "overall": group_summary(run, scored, doc_ids, meta),
+        "breakdowns": {
+            grouping: {
+                value: {"documents": ids, "run": group_summary(run, scored, ids, meta)}
+                for value, ids in cells.items()
+            }
+            for grouping, cells in group_documents(doc_ids, meta).items()
+        },
+        "per_document": {
+            d: {
+                "groups": meta[d].groups if d in meta else {},
+                "expected_validation": meta[d].expected_validation if d in meta else None,
+                **{
+                    k: run.scores[d][k]
+                    for k in ("exact_match", "total_match", "schema_failure", "validation_outcome")
+                },
+                "lines": run.scores[d]["lines"],
+                "money_correct": sum(scored.money[d].values()),
+                "money_total": len(scored.money[d]),
+                "latency_s": run.predictions[d]["latency_s"],
+                "error": run.predictions[d].get("error"),
+                "differences": differences[d],
+            }
+            for d in doc_ids
+        },
     }
 
 
@@ -693,30 +767,115 @@ def extraction_markdown(
     return out
 
 
+def report_markdown(r: dict[str, Any]) -> str:
+    """The single-run report: provenance, primary metrics, breakdowns, and every failure."""
+    run, label = r["run"], r["label"]
+    out = [f"# Extraction report: {label}", "", "## Provenance", ""]
+    out += [f"- `{k}`: {_fmt(v)}" for k, v in r["provenance"].items() if k != "provider_settings"]
+    settings = r["provenance"]["provider_settings"] or {}
+    out += [f"- `provider_settings.{k}`: {_fmt(v)}" for k, v in settings.items()]
+    rep = r["reproducibility"]
+    out += [
+        "",
+        f"Re-scored from the saved predictions: {rep['saved_score_rows_reproduced']} saved score "
+        "rows and `metrics.json` reproduced exactly.",
+        "",
+        "## Primary metrics (EVALUATION §5)",
+        "",
+        f"| Metric | {label} |",
+        "|---|---|",
+    ]
+    out += [f"| {name} | {_fmt(f(run))} |" for name, f in PRIMARY_ROWS]
+    out += ["", f"| Diagnostic | {label} |", "|---|---|"]
+    out += [f"| {name} | {_fmt(f(run))} |" for name, f in SECONDARY_ROWS]
+    out += ["", f"| Extraction metric | {label} |", "|---|---|"]
+    out += [f"| {name} | {_fmt(f(r['overall']))} |" for name, f in GROUP_ROWS]
+    silent = r["overall"]["silent_corruption_documents"]
+    out += ["", f"Silently corrupted documents: {', '.join(silent) if silent else 'none'}."]
+    out += ["", "| Header field F1 | value |", "|---|---|"]
+    out += [f"| {k} | {_fmt(v)} |" for k, v in run["header_by_field_f1"].items()]
+    out += ["", "| Line field accuracy | correct / total |", "|---|---|"]
+    out += [f"| {k} | {v['correct']}/{v['total']} |" for k, v in run["line_field_accuracy"].items()]
+    out += [
+        "",
+        "## Breakdowns",
+        "",
+        "Descriptive: each group holds different invoices, so a difference between groups is "
+        "not the isolated effect of the grouping variable.",
+    ]
+    for grouping, cells in r["breakdowns"].items():
+        names = list(cells)
+        out += ["", f"### By {grouping}", "", f"| {grouping} | " + " | ".join(names) + " |"]
+        out.append("|---|" + "---|" * len(names))
+        out += [
+            f"| {name} | " + " | ".join(_fmt(f(cells[n]["run"])) for n in names) + " |"
+            for name, f in GROUP_ROWS
+        ]
+    failing = {d: x for d, x in r["per_document"].items() if not x["exact_match"]}
+    out += ["", f"## Documents that are not an exact match ({len(failing)})", ""]
+    out += [
+        "| Document | Template | Quality | Format | Schema failure | Validation (expected) "
+        "| Money correct | Lines TP/FP/FN |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for d, x in failing.items():
+        g, lines = x["groups"], x["lines"]
+        out.append(
+            f"| {d} | {_fmt(g.get('template'))} | {_fmt(g.get('quality'))} | "
+            f"{_fmt(g.get('amount_format'))} | {x['schema_failure']} | "
+            f"{_fmt(x['validation_outcome'])} ({_fmt(x['expected_validation'])}) | "
+            f"{x['money_correct']}/{x['money_total']} | "
+            f"{lines['tp']}/{lines['fp']}/{lines['fn']} |"
+        )
+    out += ["", "## Every difference from gold (scorer-aligned, by gold line index)", ""]
+    out += ["| Document | Field | Gold | Predicted | Kind |", "|---|---|---|---|---|"]
+    for d, x in r["per_document"].items():
+        out += [
+            f"| {d} | {e['field']} | {_fmt(e['gold'])} | {_fmt(e['predicted'])} | {e['kind']} |"
+            for e in x["differences"]
+        ]
+    return "\n".join(out) + "\n"
+
+
+def _write(out: Path, stem: str, result: dict[str, Any], markdown: str) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{stem}.json").write_bytes(
+        (json.dumps(result, indent=2, sort_keys=True, default=str) + "\n").encode()
+    )
+    (out / f"{stem}.md").write_bytes(markdown.encode())
+    print(f"wrote {out / f'{stem}.md'}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m ledgerlens.evaluation.compare")
     parser.add_argument("run_a", type=Path)
-    parser.add_argument("run_b", type=Path)
+    parser.add_argument(
+        "run_b", type=Path, nargs="?", help="omit for a single-run report (report.json/.md)"
+    )
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--labels", nargs=2, metavar=("A", "B"), help="default: the model ids")
+    parser.add_argument(
+        "--labels", nargs="+", metavar="LABEL", help="one per run; default: the model ids"
+    )
     parser.add_argument(
         "--extraction",
         action="store_true",
         help="add the extraction comparison: monetary accuracy, paired tests, breakdowns",
     )
     args = parser.parse_args(argv)
-    labels = args.labels or (None, None)
-    a, b = load_run(args.run_a, labels[0]), load_run(args.run_b, labels[1])
-    gold = load_verified_dataset_gold(args.dataset, (a, b))
+    runs = [args.run_a] if args.run_b is None else [args.run_a, args.run_b]
+    labels = args.labels or [None] * len(runs)
+    if len(labels) != len(runs):
+        parser.error(f"--labels needs {len(runs)} value(s), one per run")
+    loaded = [load_run(path, label) for path, label in zip(runs, labels, strict=True)]
+    gold = load_verified_dataset_gold(args.dataset, tuple(loaded))
+    if len(loaded) == 1:  # the single-run report always includes the extraction metrics
+        result = report(loaded[0], gold, load_metadata(args.dataset))
+        _write(args.out, "report", result, report_markdown(result))
+        return 0
     meta = load_metadata(args.dataset) if args.extraction else None
-    result = compare(a, b, gold, meta)
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "comparison.json").write_bytes(
-        (json.dumps(result, indent=2, sort_keys=True, default=str) + "\n").encode()
-    )
-    (args.out / "comparison.md").write_bytes(to_markdown(result).encode())
-    print(f"wrote {args.out / 'comparison.md'}")
+    result = compare(loaded[0], loaded[1], gold, meta)
+    _write(args.out, "comparison", result, to_markdown(result))
     return 0
 
 
