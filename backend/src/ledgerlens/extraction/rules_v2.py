@@ -18,8 +18,20 @@ and the heuristics can produce wrong values as well as missing ones.
 Known heuristics (deliberately simple):
 - a line that follows an item row, matches no row and no label, and does not end with "." is a
   wrapped continuation of that row's description;
-- a label is recognised at the start of a line or of a tab-separated OCR segment, ignoring case;
+- a label is recognised at the start of a line or of a tab-separated OCR segment, ignoring case.
+  OCR separates a label from its value by a column gap (a tab), so a segment that *is* exactly a
+  label is joined with the next segment, once, provided that segment is not itself a label and,
+  for a money label, looks like an amount. This allows several label/value pairs on one row
+  (T4 prints its totals box beside the header fields) without gluing unrelated columns;
 - the supplier name is the first segment that is not a document title.
+
+OCR-only repairs (never applied to a text layer, where they could only corrupt exact text):
+- an item code shaped ``LETTERS-DIGITS`` has O read as 0 and I/l read as 1 in its digit part
+  (Tesseract reads "TNR-07" as "TNR-O7");
+- before an OCR line is matched as an item row, table-border debris is removed (``|``, ``{``,
+  ``}``, ``[``, ``]`` at either end of a token, as in "667,531.26}" or "3. |"), and a leading
+  row-number token is dropped: 1-3 digits with an optional dot, or a single misread character
+  (a row number "4" read as "A").
 """
 
 import re
@@ -73,6 +85,12 @@ _ALL_LABELS = sorted(
     reverse=True,
 )
 _PUNCTUATED = [label for label in _ALL_LABELS if label[-1] in ":."]
+_LABEL_KIND = {
+    label.lower(): kind
+    for kind, group in (("text", TEXT_LABELS), ("amount", AMOUNT_LABELS))
+    for labels in group.values()
+    for label in labels
+}
 _SPLIT_RE = re.compile(r"\s+(?=(?:" + "|".join(map(re.escape, _PUNCTUATED)) + "))")
 
 _TAIL = rf"(?P<net>{_AMOUNT})(?:\s+(?P<tax>{_AMOUNT}))?$"
@@ -140,20 +158,62 @@ def _is_label(segment: str) -> bool:
     )
 
 
-def _row(line: str) -> re.Match[str] | None:
-    flat = " ".join(line.split())  # OCR column tabs are ordinary spaces inside a row
+_BORDER = "|{}[]"
+_ROW_NUMBER = re.compile(r"\d{1,3}\.?|\S", re.ASCII)
+
+
+def clean_ocr_row(line: str) -> str:
+    """An OCR line as a row candidate: border debris and a leading row number removed."""
+    tokens = [token.strip(_BORDER) for token in line.split()]
+    tokens = [token for token in tokens if token]
+    if len(tokens) > 1 and _ROW_NUMBER.fullmatch(tokens[0]):
+        tokens = tokens[1:]
+    return " ".join(tokens)
+
+
+def _row(line: str, *, ocr: bool = False) -> re.Match[str] | None:
+    # OCR column tabs are ordinary spaces inside a row
+    flat = clean_ocr_row(line) if ocr else " ".join(line.split())
     for pattern in ROW_PATTERNS:
         if m := pattern.match(flat):
             return m
     return None
 
 
+def _bare_label(segment: str) -> str | None:
+    """ "text" or "amount" when the segment is exactly a label (case ignored), else None."""
+    return _LABEL_KIND.get(" ".join(segment.split()).lower())
+
+
+def _pair_labels(parts: list[str]) -> list[str]:
+    """Join each bare label with the value segment that follows it (see the module docstring)."""
+    paired = []
+    index = 0
+    while index < len(parts):
+        part, kind = parts[index], _bare_label(parts[index])
+        value = parts[index + 1] if index + 1 < len(parts) else None
+        joinable = (
+            kind is not None
+            and value is not None
+            and not _is_label(value)
+            and (kind == "text" or re.fullmatch(_CURRENCY + _AMOUNT, value) is not None)
+        )
+        if joinable:
+            paired.append(f"{part} {value}")
+            index += 2
+        else:
+            paired.append(part)
+            index += 1
+    return paired
+
+
 def _segments(line: str) -> list[str]:
-    """A non-item line split at OCR column gaps (tabs) and before punctuated labels."""
+    """A non-item line split at OCR column gaps (tabs) and before punctuated labels, with each
+    bare label joined to its value."""
     parts = []
     for column in line.split("\t"):
         parts += [p.strip() for p in _SPLIT_RE.split(column.strip()) if p.strip()]
-    return parts
+    return _pair_labels(parts)
 
 
 def _supplier_name(segments: list[str]) -> str | None:
@@ -169,9 +229,20 @@ def _supplier_name(segments: list[str]) -> str | None:
     return None
 
 
-def _item(m: re.Match[str]) -> dict[str, Any]:
+_OCR_CODE = re.compile(r"(?P<prefix>[A-Z]+-)(?P<digits>[0-9OIl]+)", re.ASCII)
+_OCR_DIGITS = str.maketrans({"O": "0", "I": "1", "l": "1"})
+
+
+def repair_ocr_code(code: str) -> str:
+    """ "TNR-O7" -> "TNR-07": letters misread in the digit part of a LETTERS-DIGITS code."""
+    if m := _OCR_CODE.fullmatch(code):
+        return m["prefix"] + m["digits"].translate(_OCR_DIGITS)
+    return code
+
+
+def _item(m: re.Match[str], *, ocr: bool) -> dict[str, Any]:
     item: dict[str, Any] = {
-        "item_code": m["code"],
+        "item_code": repair_ocr_code(m["code"]) if ocr else m["code"],
         "description": m["description"],
         "qty": int(m["qty"]),
         "unit_price": parse_amount(m["unit_price"]),
@@ -183,8 +254,9 @@ def _item(m: re.Match[str]) -> dict[str, Any]:
     return item
 
 
-def extract_fields(text: str) -> dict[str, Any]:
-    """Apply the rules to text (a text layer or rebuilt OCR lines). Unvalidated raw output."""
+def extract_fields(text: str, *, ocr: bool = False) -> dict[str, Any]:
+    """Apply the rules to text (a text layer, or rebuilt OCR lines with ``ocr=True``, which
+    enables the OCR-only repairs). Unvalidated raw output."""
     result: dict[str, Any] = {}
     items: list[dict[str, Any]] = []
     header_segments: list[str] = []
@@ -193,8 +265,8 @@ def extract_fields(text: str) -> dict[str, Any]:
         line = raw.strip()
         if not line:
             continue
-        if m := _row(line):
-            items.append(_item(m))
+        if m := _row(line, ocr=ocr):
+            items.append(_item(m, ocr=ocr))
             continuing = True
             continue
         segments = _segments(line)
@@ -250,5 +322,5 @@ def document_text(pdf_bytes: bytes, tesseract: Tesseract | None) -> tuple[str, s
 
 def extract_invoice(pdf_bytes: bytes, tesseract: Tesseract | None) -> dict[str, Any]:
     """The v2 baseline: PDF bytes in, raw extractor output out. It sees nothing else."""
-    text, _ = document_text(pdf_bytes, tesseract)
-    return extract_fields(text)
+    text, source = document_text(pdf_bytes, tesseract)
+    return extract_fields(text, ocr=source == "ocr")

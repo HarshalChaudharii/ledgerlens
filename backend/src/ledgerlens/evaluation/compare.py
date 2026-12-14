@@ -21,16 +21,23 @@ The extraction comparison (M2 step 8) adds, from the same saved outputs:
   prediction has the equal value, on the line the primary scorer aligned to it. A schema
   failure gets none right;
 - **paired comparison** of the two runs on the same documents: concordant and discordant
-  document exact matches with an exact two-sided McNemar (binomial) p-value, and the same for
-  each money value;
+  counts for document exact match and total match, each with an exact two-sided McNemar
+  (binomial) p-value, and the same counts for money values *without* a p-value: the values of
+  one invoice are correlated (one OCR failure loses all of them), so a test that treats them as
+  independent observations would overstate the evidence;
 - **validation**: the predicted arithmetic outcome against the generator's expected outcome, and
   *silent corruption*: documents with a wrong money value whose prediction still validates;
 - **breakdowns** by the dataset manifest's per-document ``template``, ``quality`` and
   ``amount_format`` (scorer-side metadata, when present). They are descriptive: the groups hold
   different invoices.
 
-Every breakdown is recomputed with the primary scorer from the saved predictions, and the
-recomputation over all documents must equal each run's ``metrics.json``, or nothing is written.
+Integrity, checked before anything is written:
+- each run's predictions and scores hold every dataset document exactly once: a duplicate,
+  missing or unexpected document id is refused;
+- every document is re-scored with the primary scorer from the saved prediction; the result must
+  equal both its saved ``scores.jsonl`` row and, aggregated, the run's ``metrics.json``;
+- the grouping metadata is taken from the hash-verified ground truth; a dataset manifest entry
+  that disagrees with it is refused.
 """
 
 import argparse
@@ -64,6 +71,7 @@ from ledgerlens.evaluation.harness import (
     percentile,
     read_verified,
     report_to_dict,
+    score_row,
 )
 from ledgerlens.evaluation.openai_provider import amount_mode
 from ledgerlens.extraction.schema import Invoice
@@ -100,8 +108,24 @@ class Run:
 
 
 def _jsonl(path: Path) -> dict[str, dict[str, Any]]:
+    """Rows keyed by document id. A duplicate id is refused, never silently overwritten."""
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
-    return {row["doc_id"]: row for row in rows}
+    keyed: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if row["doc_id"] in keyed:
+            raise ValueError(f"{path.name}: duplicate document id {row['doc_id']!r}")
+        keyed[row["doc_id"]] = row
+    return keyed
+
+
+def check_documents(run: Run, expected: set[str]) -> None:
+    """The run's predictions and scores cover exactly the dataset's documents."""
+    for name, rows in (("predictions", run.predictions), ("scores", run.scores)):
+        missing, unexpected = expected - set(rows), set(rows) - expected
+        if missing or unexpected:
+            raise ValueError(
+                f"{run.label} {name}: missing {sorted(missing)}, unexpected {sorted(unexpected)}"
+            )
 
 
 def load_run(directory: Path, label: str | None = None) -> Run:
@@ -127,7 +151,10 @@ def load_verified_dataset_gold(dataset: Path, runs: tuple[Run, ...]) -> dict[str
             raise ValueError(
                 f"{run.label} was run on dataset {recorded[:12]}, not on {loaded.sha256[:12]}"
             )
-    return load_verified_gold(loaded, verify_documents=True)
+    gold = load_verified_gold(loaded, verify_documents=True)
+    for run in runs:
+        check_documents(run, set(gold))
+    return gold
 
 
 def _lookup(manifest: dict[str, Any], dotted: str) -> Any:
@@ -228,7 +255,11 @@ class DocumentMeta:
 
 
 def load_metadata(dataset: Path) -> dict[str, DocumentMeta]:
-    """Per-document scorer-side metadata. Ground truth is read only through its verified hash."""
+    """Per-document scorer-side metadata, from the hash-verified ground truth.
+
+    The manifest's own copies of template/quality/format are not covered by the dataset hash, so
+    they are only cross-checked: any disagreement with the ground truth is refused.
+    """
     manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
     result = {}
     for entry in manifest["documents"]:
@@ -236,7 +267,13 @@ def load_metadata(dataset: Path) -> dict[str, DocumentMeta]:
             read_verified(dataset / entry["ground_truth"], entry["ground_truth_sha256"])
         )
         expected = truth.get("expected", {}).get("validation_outcome")
-        groups = {k: str(entry[k]) for k in GROUPINGS if k in entry}
+        groups = {k: str(truth[k]) for k in GROUPINGS if k in truth}
+        for key, value in groups.items():
+            if key in entry and str(entry[key]) != value:
+                raise ValueError(
+                    f"{entry['id']}: manifest {key} {entry[key]!r} disagrees with the "
+                    f"verified ground truth {value!r}"
+                )
         result[entry["id"]] = DocumentMeta(groups, expected)
     return result
 
@@ -274,12 +311,16 @@ class Scored:
 
 
 def rescore(run: Run, gold: dict[str, Invoice]) -> Scored:
-    """Re-score; the result must reproduce the run's own ``metrics.json`` exactly."""
+    """Re-score; each document must reproduce its saved score row, and the whole the run's own
+    ``metrics.json``, exactly."""
+    check_documents(run, set(gold))
     scores, money = {}, {}
     for doc_id in sorted(gold):
         predicted = parsed(run, doc_id)
         scores[doc_id] = score_document(doc_id, gold[doc_id], predicted)
         money[doc_id] = money_values(gold[doc_id], predicted)
+        if score_row(scores[doc_id]) != run.scores[doc_id]:
+            raise ValueError(f"{run.label}: {doc_id} does not reproduce its saved score")
     recomputed = report_to_dict(aggregate(list(scores.values())))
     if recomputed != run.metrics:
         raise ValueError(f"{run.label}: re-scoring does not reproduce its metrics.json")
@@ -299,30 +340,41 @@ def mcnemar_p(only_a: int, only_b: int) -> float | None:
     return min(1.0, 2 * tail)
 
 
-def _paired(a: Sequence[bool], b: Sequence[bool]) -> dict[str, Any]:
+def _paired(a: Sequence[bool], b: Sequence[bool], *, test: bool) -> dict[str, Any]:
+    """Concordant and discordant counts; the exact McNemar p-value only when ``test`` (that is,
+    when the paired observations are independent units: documents, not values within them)."""
     pairs = list(zip(a, b, strict=True))
     only_a = sum(x and not y for x, y in pairs)
     only_b = sum(y and not x for x, y in pairs)
-    return {
+    counts: dict[str, Any] = {
         "n": len(pairs),
         "both_correct": sum(x and y for x, y in pairs),
         "only_a": only_a,
         "only_b": only_b,
         "neither": sum(not x and not y for x, y in pairs),
-        "mcnemar_exact_p": mcnemar_p(only_a, only_b),
     }
+    if test:
+        counts["mcnemar_exact_p"] = mcnemar_p(only_a, only_b)
+    return counts
 
 
 def paired(a: Scored, b: Scored, doc_ids: Sequence[str]) -> dict[str, Any]:
     keys = [(d, k) for d in doc_ids for k in a.money[d]]
     return {
         "document_exact_match": _paired(
-            [a.scores[d].exact_match for d in doc_ids], [b.scores[d].exact_match for d in doc_ids]
+            [a.scores[d].exact_match for d in doc_ids],
+            [b.scores[d].exact_match for d in doc_ids],
+            test=True,
         ),
         "total_match": _paired(
-            [a.scores[d].total_match for d in doc_ids], [b.scores[d].total_match for d in doc_ids]
+            [a.scores[d].total_match for d in doc_ids],
+            [b.scores[d].total_match for d in doc_ids],
+            test=True,
         ),
-        "money_values": _paired([a.money[d][k] for d, k in keys], [b.money[d][k] for d, k in keys]),
+        # values within one invoice are correlated: counts only, no test
+        "money_values": _paired(
+            [a.money[d][k] for d, k in keys], [b.money[d][k] for d, k in keys], test=False
+        ),
     }
 
 
@@ -369,9 +421,12 @@ def group_summary(
 
 
 def extraction_comparison(
-    a: Run, b: Run, gold: dict[str, Invoice], meta: dict[str, DocumentMeta]
+    a: Run,
+    b: Run,
+    scored: dict[str, Scored],
+    gold: dict[str, Invoice],
+    meta: dict[str, DocumentMeta],
 ) -> dict[str, Any]:
-    scored = {a.label: rescore(a, gold), b.label: rescore(b, gold)}
     doc_ids = sorted(gold)
     breakdowns: dict[str, Any] = {}
     for grouping in GROUPINGS:
@@ -406,8 +461,9 @@ def compare(
     (from ``load_metadata``) adds the extraction comparison."""
     if a.label == b.label:
         raise ValueError(f"both runs are labelled {a.label!r}: pass distinct labels")
+    scored = {a.label: rescore(a, gold), b.label: rescore(b, gold)}  # integrity, always
     diag_a, diag_b = diagnose_run(a, gold), diagnose_run(b, gold)
-    extra = {} if meta is None else {"extraction": extraction_comparison(a, b, gold, meta)}
+    extra = {} if meta is None else {"extraction": extraction_comparison(a, b, scored, gold, meta)}
     return extra | {
         "dataset": a.manifest["dataset"],
         "configuration": configuration(a, b),
@@ -554,7 +610,7 @@ def _pct(numerator: int, denominator: int) -> str:
 def _paired_line(name: str, p: dict[str, Any], la: str, lb: str) -> str:
     return (
         f"| {name} | {p['n']} | {p['both_correct']} | {p['only_a']} | {p['only_b']} | "
-        f"{p['neither']} | {_fmt(p['mcnemar_exact_p'])} |"
+        f"{p['neither']} | {_fmt(p['mcnemar_exact_p']) if 'mcnemar_exact_p' in p else 'n/a'} |"
     )
 
 
@@ -596,6 +652,10 @@ def extraction_markdown(
     header = f"| Paired ({la} = A, {lb} = B) | n | both | only A | only B | neither | exact p |"
     out += ["", header, "|---|---|---|---|---|---|---|"]
     out += [_paired_line(k, v, la, lb) for k, v in x["paired"].items()]
+    out += [
+        "",
+        "Money values are counted without a test: values within one invoice are correlated.",
+    ]
     out += [
         "",
         "Breakdowns are descriptive: each group holds different invoices, so a difference "

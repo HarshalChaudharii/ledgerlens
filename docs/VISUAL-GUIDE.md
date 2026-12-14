@@ -120,7 +120,7 @@ flowchart TB
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
     extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)<br/>rules_baseline.py (v1) + rules_v2.py + ocr.py"]
-    tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>mocked in tests; real runs pending install"]
+    tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]
     synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
     db["db session / SQLAlchemy engine"]
@@ -150,10 +150,10 @@ flowchart TB
     classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
     class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai,synth done
     class feat,db planned
-    class tess deferred
+    class tess done
 ```
 
-NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders. `extraction/` (M2 step 1) is pure domain code so far, with no router and no database. Tesseract (M2 step 8) is shown as configured-but-not-run: the wrapper and its mocked tests exist, and the real engine has not yet run on the dev machine.
+NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders. `extraction/` (M2 step 1) is pure domain code so far, with no router and no database. Tesseract (M2 step 8) is a system program, verified on the dev machine against the tuning scans. CI does not install it, so its integration test is skipped there.
 
 ## 5. Docker, PostgreSQL and pgvector
 

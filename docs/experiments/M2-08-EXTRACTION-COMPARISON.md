@@ -1,6 +1,6 @@
 # M2 step 8: development-scale extraction comparison
 
-**Status:** design and offline implementation complete. The free rules + OCR runs wait for Tesseract to be installed (`docs/OCR-SETUP.md`). The paid Luna run is **not authorised**.
+**Status:** offline implementation complete. Tesseract 5.5.3 is installed, and rules-v2 has been tuned on the tuning set (§4.1). It is a **freeze candidate pending GPT review**. The development runs have **not** been made. The paid Luna run is **not authorised**.
 
 ## 1. Research question
 
@@ -43,7 +43,7 @@
    - commit the rules;
    - record `rules_sha256` (in every rules-v2 run manifest) and the commit here;
    - push for review.
-3. **Evaluate rules + OCR on development (free):** run `m2-08-rules-dev.toml` once.
+3. **Evaluate rules + OCR on development (free):** run `m2-08-rules-dev.toml` once. Its manifest's `rules_sha256` must equal the frozen value (§4.1).
 4. **Evaluate Luna on development (paid, only after approval):** run `m2-08-luna-dev.toml` once, with `--allow-live` and a $0.20 cap. The conservative upper bound is $0.1435; the expected actual cost is about $0.015–0.025.
 5. **Compare (offline):**
 
@@ -54,6 +54,32 @@
 **After step 3,** neither approach is changed in response to development failures before the comparison is complete. A later change creates a new version and a new run, and the development result of the frozen version stays reported.
 
 **Both systems see exactly the same 50 document files,** and nothing else: no file names, ids, templates, formats or quality labels.
+
+### 4.1 Tuning record (tuning set only)
+
+**First real-OCR run (before tuning).** GPT ran Tesseract 5.5.0 on two tuning scans, and this run used Tesseract 5.5.3 on all eight. Every scan failed the schema, while every digital document was exact. The cause was the parsing, not OCR: in the rebuilt text a label is separated from its value by a column gap (a tab), and the rules expected both in one segment.
+
+**Changes made, each from tuning documents only:**
+
+| Change | Seen on |
+|---|---|
+| A segment that is exactly a known label is joined with the following segment. That segment must not itself be a label, and for a money label it must look like an amount. This also handles T4's two label/value pairs per row | all 8 scans |
+| OCR-only item-code repair (O → 0 and I/l → 1 in the digit part of a `LETTERS-DIGITS` code) | `TNR-O7`, tuning doc-0001 |
+| OCR-only row cleaning: table-border debris removed (`667,531.26}`, `3. \|`) and a misread leading row number dropped (`A` for `4`) | doc-0014 and doc-0011 |
+
+The OCR repairs never apply to a text layer.
+
+**Unchanged:** Tesseract settings (`--psm 3`, 300 dpi), line-reconstruction thresholds, labels and row patterns.
+
+**Result on the tuning set** (run `20261214T184710Z-m2-08-rules-tuning`, not committed; `runs/` is git-ignored):
+- 15 of 16 documents are exact;
+- header F1 1.0, and the total is correct on all 16;
+- strict lines: 62 TP, 1 FP, 1 FN;
+- both leakage checks passed, including the perturbation check, which needs identical OCR output on repeat.
+
+**The one remaining error is genuine OCR:** on a degraded T1 scan (doc-0014), Tesseract reads a line tax `1,192.50` as `4,192.50`. The arithmetic validation reports that document `invalid`, so the error is caught rather than silent. It is not "repaired": rules may not change values to satisfy the arithmetic.
+
+**Freeze candidate:** `rules_sha256 = 8f63407286c63f59285c7cc42aa8b92292eb89edc10661cf3c900048b15f3157`. It covers `rules_v2.py`, `rules_baseline.py` and `ocr.py`. It becomes the frozen version once GPT accepts the commit that records it. After the development run, rules-v2 is not changed for this comparison.
 
 ## 5. Measurements
 
@@ -72,7 +98,15 @@ These come from `compare --extraction`, which re-scores every run with the prima
 - the predicted outcome against the generator's expected outcome;
 - **silent corruption:** documents with a wrong money value whose prediction still validates as `valid`.
 
-**Paired comparison** (same documents): both correct, only A, only B and neither, for document exact match, total match and money values, with an exact two-sided McNemar p-value. The p-values are descriptive: no multiplicity correction, and this is development data.
+**Paired comparison** (same documents): both correct, only A, only B and neither, for document exact match, total match and money values.
+- An exact two-sided McNemar p-value is reported for **document exact match and total match only**, where the paired units are documents.
+- Money values get **counts only**. The values within one invoice are correlated (one failed OCR page loses all of them), so a test treating 594 values as independent would overstate the evidence.
+- The p-values are descriptive: no multiplicity correction, and this is development data.
+
+**Integrity checks** (`compare`, before anything is written):
+- a duplicate, missing or unexpected document id in a run's predictions or scores is refused;
+- every document is re-scored, and must equal its saved `scores.jsonl` row and, aggregated, `metrics.json`;
+- template, quality and format come from the hash-verified ground truth, and a disagreeing manifest entry is refused.
 
 **Breakdowns** by template, quality and amount format (all descriptive, see §6), with every denominator shown.
 

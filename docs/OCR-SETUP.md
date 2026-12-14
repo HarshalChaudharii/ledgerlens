@@ -22,7 +22,7 @@ cd backend
 uv run pytest tests/extraction/test_ocr_and_rules_v2.py -W error   # the integration test now runs instead of being skipped
 ```
 
-The integration test OCRs a clean tuning scan twice and requires identical output.
+The integration test OCRs all 8 tuning scans. It requires exact header fields, totals and item codes, and identical output on a repeat. It was verified with 5.5.3; another build may read some characters differently.
 
 ## How it is run
 

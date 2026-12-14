@@ -160,6 +160,9 @@ def test_extraction_comparison_on_the_tuning_set(runs: tuple[Path, Path]) -> Non
     assert pairs["mcnemar_exact_p"] == mcnemar_p(0, pairs["only_b"])
     money = x["paired"]["money_values"]
     assert money["n"] == 207 and money["only_a"] == 0
+    # values within an invoice are correlated: counts only, never a pooled test
+    assert "mcnemar_exact_p" not in money
+    assert "mcnemar_exact_p" in x["paired"]["total_match"]
 
 
 def test_comparison_refuses_runs_whose_metrics_do_not_reproduce(
@@ -173,6 +176,74 @@ def test_comparison_refuses_runs_whose_metrics_do_not_reproduce(
     )
     with pytest.raises(ValueError, match="does not reproduce"):
         compare(tampered, b, gold, load_metadata(TUNING))
+
+
+def _copy_run(source: Path, target: Path) -> Path:
+    import shutil
+
+    shutil.copytree(source, target)
+    return target
+
+
+def _rewrite(path: Path, edit: Any) -> None:
+    rows = [json.loads(line) for line in path.read_text("utf-8").splitlines() if line]
+    rows = edit(rows)
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("file", "edit", "message"),
+    [
+        ("predictions.jsonl", lambda rows: [*rows, rows[0]], "duplicate document id"),
+        ("scores.jsonl", lambda rows: [*rows, rows[3]], "duplicate document id"),
+        ("predictions.jsonl", lambda rows: rows[1:], "missing"),
+        ("scores.jsonl", lambda rows: rows[:-1], "missing"),
+        (
+            "predictions.jsonl",
+            lambda rows: [*rows, {**rows[0], "doc_id": "doc-9999"}],
+            "unexpected",
+        ),
+    ],
+)
+def test_comparison_refuses_duplicate_missing_or_unexpected_documents(
+    runs: tuple[Path, Path], tmp_path: Path, file: str, edit: Any, message: str
+) -> None:
+    rules_dir, gold_dir = runs
+    copy = _copy_run(rules_dir, tmp_path / "copy")
+    _rewrite(copy / file, edit)
+    with pytest.raises(ValueError, match=message):
+        a, b = load_run(copy, "rules-v1"), load_run(gold_dir, "gold")
+        compare(a, b, load_verified_dataset_gold(TUNING, (a, b)), load_metadata(TUNING))
+
+
+def test_comparison_refuses_a_saved_score_that_does_not_reproduce(
+    runs: tuple[Path, Path], tmp_path: Path
+) -> None:
+    rules_dir, gold_dir = runs
+    copy = _copy_run(rules_dir, tmp_path / "copy")
+
+    def flip(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        # flip one document's saved verdict; metrics.json is left untouched and still matches
+        failed = next(r for r in rows if not r["exact_match"])
+        return [{**r, "validation_outcome": "valid"} if r is failed else r for r in rows]
+
+    _rewrite(copy / "scores.jsonl", flip)
+    a, b = load_run(copy, "rules-v1"), load_run(gold_dir, "gold")
+    with pytest.raises(ValueError, match="does not reproduce its saved score"):
+        compare(a, b, load_verified_dataset_gold(TUNING, (a, b)))
+
+
+def test_grouping_metadata_must_agree_with_the_verified_ground_truth(tmp_path: Path) -> None:
+    import shutil
+
+    dataset = tmp_path / "tuning"
+    shutil.copytree(TUNING, dataset)
+    manifest = json.loads((dataset / "manifest.json").read_text("utf-8"))
+    assert load_metadata(dataset)["doc-0001"].groups["quality"] == "degraded_scan"
+    manifest["documents"][0]["quality"] = "digital"  # the manifest is not hash-covered
+    (dataset / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="disagrees with the verified ground truth"):
+        load_metadata(dataset)
 
 
 def test_cli_writes_the_extraction_section(runs: tuple[Path, Path], tmp_path: Path) -> None:

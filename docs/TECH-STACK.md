@@ -26,12 +26,12 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (448 tests + 1 skipped without Tesseract) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (466 tests, including the real-Tesseract test) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
 | Synthetic PDFs | fpdf2 (LGPL-3.0; pulls fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
 | Images | Pillow (MIT-CMU), main dependency | 13.0.0 | Implemented · Verified (seeded scans, OCR page images) |
-| OCR engine | Tesseract (Apache-2.0), system install via the command line, [ADR-0005](decisions/0005-tesseract-ocr-baseline.md) | 5.x (5.5.3 planned) | Implemented with mocked tests · **Not yet run** (not installed on the dev machine) |
+| OCR engine | Tesseract (Apache-2.0), system install via the command line, [ADR-0005](decisions/0005-tesseract-ocr-baseline.md) | 5.5.3 (UB Mannheim build 20260724) | Implemented · Verified (mocked tests + real-engine integration test on the 8 tuning scans) |
 | Frontend runtime | Node.js | 22.13.1 (engines: `^22.13.0 \|\| >=24`) | Verified |
 | JS package manager | pnpm | 10.26.0 | Verified |
 | Frontend framework | Next.js (App Router, Turbopack) | 16.5.1 | Implemented · Verified |
@@ -119,7 +119,10 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **What:** the open-source OCR engine, used by the rules-v2 baseline for image-only PDFs ([ADR-0005](decisions/0005-tesseract-ocr-baseline.md)). It is called through `subprocess` with an argument list, no shell, a timeout, `-l eng` and `OMP_THREAD_LIMIT=1`. Its version and language-data hash are recorded per run.
 - **Where:** `backend/src/ledgerlens/extraction/ocr.py`. Install and verify with `docs/OCR-SETUP.md`.
 - **Node analogy:** shelling out to a CLI with `child_process.execFile` (never `exec`).
-- **Status:** Implemented with mocked tests (no Tesseract needed). **Not yet run against the real engine:** it is not installed on the dev machine yet. Its integration test is skipped until it is.
+- **Status:** Implemented · Verified.
+  - The mocked tests run everywhere.
+  - On the dev machine, with Tesseract 5.5.3 installed, the integration test OCRs all 8 tuning scans and requires exact header fields, totals and item codes, plus repeatable output.
+  - Where Tesseract is absent, as in CI, that test is skipped.
 
 ### pypdfium2
 - **What:** Python bindings for PDFium, Chrome's PDF engine, shipped as prebuilt wheels. It reads the text layer of digital PDFs for the rule-based extraction baseline, and rasterises pages for the synthetic scans and for OCR.

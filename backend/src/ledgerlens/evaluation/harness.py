@@ -581,6 +581,19 @@ def _jsonl(rows: Sequence[dict[str, Any]]) -> bytes:
     return "".join(json.dumps(r, sort_keys=True, default=str) + "\n" for r in rows).encode()
 
 
+def score_row(s: DocumentScore) -> dict[str, Any]:
+    """One document's primary score as written to ``scores.jsonl``."""
+    return {
+        "doc_id": s.doc_id,
+        "schema_failure": s.schema_failure,
+        "header": asdict(s.header),
+        "lines": asdict(s.lines),
+        "total_match": s.total_match,
+        "exact_match": s.exact_match,
+        "validation_outcome": s.validation_outcome,
+    }
+
+
 def prediction_row(prediction: Prediction) -> dict[str, Any]:
     """One prediction as written to ``predictions.jsonl`` (and to the partial journal)."""
     return {**asdict(prediction), "usage": asdict(prediction.usage)}
@@ -745,22 +758,7 @@ def execute(
     if status == "completed":  # benchmark metrics only for a valid, complete run
         report, scores = score(dataset, run, mode)
         (run_dir / "metrics.json").write_bytes(_json_file(report_to_dict(report)))
-        (run_dir / "scores.jsonl").write_bytes(
-            _jsonl(
-                [
-                    {
-                        "doc_id": s.doc_id,
-                        "schema_failure": s.schema_failure,
-                        "header": asdict(s.header),
-                        "lines": asdict(s.lines),
-                        "total_match": s.total_match,
-                        "exact_match": s.exact_match,
-                        "validation_outcome": s.validation_outcome,
-                    }
-                    for s in scores
-                ]
-            )
-        )
+        (run_dir / "scores.jsonl").write_bytes(_jsonl([score_row(s) for s in scores]))
         diagnostics = diagnose_run(dataset, run, mode)
         (run_dir / "diagnostics.json").write_bytes(
             _json_file(diagnostics_to_dict(aggregate_diagnostics(diagnostics)))

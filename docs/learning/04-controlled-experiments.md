@@ -261,7 +261,7 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
 
 ## 18. Tuning, freezing and adaptive overfitting
 
-**Status:** Implemented for M2 step 8 (tuning set and procedure). The freeze itself happens once Tesseract is installed.
+**Status:** Implemented for M2 step 8. Rules-v2 is tuned, and is a freeze candidate pending review.
 
 - **What:** every time you look at results and change the system, you fit it a little to that data. A separate **tuning** set absorbs that fitting. The system is then **frozen** and evaluated once on development data it was not adjusted on.
 - **Why:**
@@ -282,9 +282,9 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
 
 - **What:** when two systems are scored on the same documents, the informative cases are the **discordant** ones: A right and B wrong, or B right and A wrong. McNemar's test asks whether those two counts differ more than chance would allow. The exact version treats the discordant pairs as fair coin flips: a binomial with p = 0.5.
 - **Why:** comparing two overall rates ignores the pairing. Two systems that are both right on the same 40 documents carry no evidence of a difference, however large the sample.
-- **LedgerLens example:** `compare --extraction` reports both, only A, only B and neither, for document exact match, total match and each money value, with the exact two-sided p-value. It is computed with `math.comb`, so no statistics library is needed.
+- **LedgerLens example:** `compare --extraction` reports both, only A, only B and neither, for document exact match, total match and money values. The exact two-sided p-value is given for the two document-level outcomes only. It is computed with `math.comb`, so no statistics library is needed.
 - **Limits:**
-  - Money values within one invoice are not independent (pseudoreplication, §14). Their p-value is descriptive.
+  - Money values within one invoice are not independent (pseudoreplication, §14): one failed OCR page makes all 15 of an invoice's values wrong together. So they get counts only, and no p-value. A first version pooled them into one test; GPT's review removed it.
   - Many breakdowns mean many tests, and no multiplicity correction is applied at development stage.
 - **Self-check:** with 0 vs 5 discordant documents, the exact p is 2 × (1/2)⁵ = 0.0625. Why is that not significant at 0.05, even though one system never loses?
 

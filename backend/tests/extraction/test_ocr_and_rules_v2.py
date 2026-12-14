@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from PIL import Image
 
+from ledgerlens.evaluation.extraction_metrics import HEADER_FIELDS
 from ledgerlens.evaluation.providers import RulesOcrProvider, rules_v2_sha256
 from ledgerlens.extraction import ocr, rules_v2
 from ledgerlens.extraction.ocr import (
@@ -23,6 +24,7 @@ from ledgerlens.extraction.ocr import (
     parse_tsv,
     rebuild_lines,
 )
+from ledgerlens.extraction.schema import Invoice
 from ledgerlens.extraction.validation import validate_raw
 
 REPO = Path(__file__).resolve().parents[3]
@@ -360,6 +362,122 @@ def test_rules_v2_run_fails_before_any_document_without_tesseract(
     assert not (tmp_path / "runs").exists()
 
 
+# Verbatim rebuilt OCR text (tabs shown as \t) from real Tesseract 5.5.3 runs on tuning scans.
+OCR_T1_DOC_0003 = (
+    "TAX INVOICE\n"
+    "Narmada Electricals and Controls\tInvoice No:\tNEC/2026/2345\n"
+    "Tax ID: SYN-TX-73390\tInvoice Date:\t17-08-2026\n"
+    "PO Ref:\tPO-1903\n"
+    "Period:\tQ1 2026\n"
+    "# Item Code Description\tQty\tRate Tax %\tNet\tTax\n"
+    "1 TAPE-09\tPacking tape, 48 mm\t87\t47.75\t18%\t4,154.25\t747.77\n"
+    "Subtotal\t8,78,846.70\n"
+    "Tax\t1,15,259.77\n"
+    "Total (INR)\t9,94,106.47\n"
+)
+OCR_T4_DOC_0001 = (
+    "Sahyadri Packaging Works\tInvoice / Bill of Supply\n"
+    "Tax registration SYN-TX-84512\n"
+    "Reference\tSPW/2026/0883\tAmount due\t40,36,872.55\n"
+    "Issue date\tJuly 30, 2026\tNet value\t34,48,553.89\n"
+    "Order reference\tPO-1477\tGST total\t5,88,318.66\n"
+    "Billing period\tFebruary 2026\n"
+    "Item\tDetails\tUnits\tPrice\tGST\tNet amount\n"
+    "TNR-O7\tLaser toner cartridge, black, high yield of approximately\t498\t4,763.76\t18%"
+    "\t23,72,352.48\n"
+    "9,000 pages, compatible remanufactured\n"
+)
+
+
+def test_ocr_labels_separated_from_their_values_by_a_column_gap() -> None:
+    raw = rules_v2.extract_fields(OCR_T1_DOC_0003, ocr=True)
+    assert {k: raw.get(k) for k in ("invoice_number", "invoice_date", "po_ref")} == {
+        "invoice_number": "NEC/2026/2345",
+        "invoice_date": "2026-08-17",
+        "po_ref": "PO-1903",
+    }
+    assert (raw["subtotal"], raw["tax_total"], raw["total"]) == (
+        "878846.70",
+        "115259.77",
+        "994106.47",
+    )
+    assert raw["supplier_name"] == "Narmada Electricals and Controls"
+    assert raw["supplier_tax_id"] == "SYN-TX-73390"
+    assert raw["service_period"] == "Q1 2026"
+    assert [line["item_code"] for line in raw["lines"]] == ["TAPE-09"]
+
+
+def test_several_label_value_pairs_on_one_ocr_row() -> None:
+    raw = rules_v2.extract_fields(OCR_T4_DOC_0001, ocr=True)
+    assert {
+        k: raw[k]
+        for k in ("invoice_number", "invoice_date", "po_ref", "subtotal", "tax_total", "total")
+    } == {
+        "invoice_number": "SPW/2026/0883",
+        "invoice_date": "2026-07-30",
+        "po_ref": "PO-1477",
+        "subtotal": "3448553.89",
+        "tax_total": "588318.66",
+        "total": "4036872.55",
+    }
+    assert raw["service_period"] == "February 2026"
+    # the header row's bare "GST" is not glued to "Net amount" as a tax total
+    (line,) = raw["lines"]
+    assert line["item_code"] == "TNR-07"  # OCR-only repair of the misread O
+    assert line["description"].endswith("approximately 9,000 pages, compatible remanufactured")
+
+
+@pytest.mark.parametrize(
+    ("segments", "expected"),
+    [
+        (["Invoice No:", "A-1", "Total", "1,000.00"], ["Invoice No: A-1", "Total 1,000.00"]),
+        (["GST", "Net amount"], ["GST", "Net amount"]),  # a money label needs an amount
+        (["Reference", "Amount due", "9.00"], ["Reference", "Amount due 9.00"]),  # label, label
+        (["Dated", "30 Oct 2026", "PO-1"], ["Dated 30 Oct 2026", "PO-1"]),  # joined once only
+        (["Supplier Ltd", "Invoice"], ["Supplier Ltd", "Invoice"]),  # no label: never joined
+    ],
+)
+def test_bare_labels_join_only_their_own_value(segments: list[str], expected: list[str]) -> None:
+    assert rules_v2._segments("\t".join(segments)) == expected
+
+
+def test_ocr_rows_drop_border_debris_and_misread_row_numbers() -> None:
+    rows = [
+        "1 BOOT-04\tSafety boots, steel toe\t327\t2,041.38\t18%\t667,531.26} 120,155.63",
+        "3. | PPR-06\tA4 copier paper, 75 gsm (ream)\t263\t305.60\t12%\t80,372.80\t9,644.74",
+        "A\tLED panel light, 36 W\tLED-12\t12%\t282\t933.52\t263,252.64 31,590.32",
+    ]
+    lines = rules_v2.extract_fields("\n".join(rows), ocr=True)["lines"]
+    assert [(x["item_code"], x["description"], x["line_net"]) for x in lines] == [
+        ("BOOT-04", "Safety boots, steel toe", "667531.26"),
+        ("PPR-06", "A4 copier paper, 75 gsm (ream)", "80372.80"),
+        ("LED-12", "LED panel light, 36 W", "263252.64"),
+    ]
+
+
+def test_ocr_repairs_never_touch_a_text_layer() -> None:
+    row = "TNR-O7 Laser toner cartridge 1 10.00 18% 10.00"
+    assert rules_v2.extract_fields(row)["lines"][0]["item_code"] == "TNR-O7"
+    assert rules_v2.extract_fields(row, ocr=True)["lines"][0]["item_code"] == "TNR-07"
+    assert rules_v2.repair_ocr_code("WIRE-1l") == "WIRE-11"
+    assert rules_v2.repair_ocr_code("A4-PAPER") == "A4-PAPER"  # not LETTERS-DIGITS
+
+
+def test_the_fingerprint_covers_every_module_the_rules_depend_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ledgerlens.extraction import rules_baseline
+
+    original = rules_v2_sha256()
+    for module in (rules_v2, rules_baseline, ocr):
+        changed = tmp_path / f"{module.__name__}.py"
+        changed.write_bytes(Path(str(module.__file__)).read_bytes() + b"# changed\n")
+        with monkeypatch.context() as patch:
+            patch.setattr(module, "__file__", str(changed))
+            assert rules_v2_sha256() != original, module.__name__
+    assert rules_v2_sha256() == original
+
+
 # --- integration (only where Tesseract is installed) ----------------------------------------
 
 
@@ -373,10 +491,25 @@ def _installed() -> Tesseract | None:
 
 
 @pytest.mark.skipif(_installed() is None, reason="Tesseract 5 with eng data is not installed")
-def test_tesseract_reads_a_clean_tuning_scan() -> None:
+def test_tesseract_and_rules_v2_extract_the_tuning_scans() -> None:
+    """Real OCR on every tuning scan (tuning data only). Header fields and totals must be exact;
+    line items must have the gold codes. Individual OCR digit errors in line values are allowed
+    (Tesseract misreads one line tax on a degraded scan), so lines are not asserted exactly."""
     tesseract = _installed()
     assert tesseract is not None
-    _, document = _documents("clean_scan")[0]
-    text = ocr.ocr_pdf(document, tesseract)
-    assert text.strip()
-    assert ocr.ocr_pdf(document, tesseract) == text  # repeatable
+    manifest = json.loads((TUNING / "manifest.json").read_text("utf-8"))
+    scans = [e for e in manifest["documents"] if e["quality"] != "digital"]
+    assert len(scans) == 8
+    for entry in scans:
+        document = (TUNING / entry["document"]).read_bytes()
+        gold = Invoice.model_validate(
+            json.loads((TUNING / entry["ground_truth"]).read_text("utf-8"))["invoice"]
+        )
+        text, source = rules_v2.document_text(document, tesseract)
+        assert source == "ocr"
+        parsed, result = validate_raw(rules_v2.extract_invoice(document, tesseract))
+        assert parsed is not None, (entry["id"], result.issues)
+        for name in HEADER_FIELDS:
+            assert getattr(parsed, name) == getattr(gold, name), (entry["id"], name)
+        assert [x.item_code for x in parsed.lines] == [x.item_code for x in gold.lines]
+        assert ocr.ocr_pdf(document, tesseract) == text, entry["id"]  # repeatable

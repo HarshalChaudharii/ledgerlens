@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-from ledgerlens.extraction import ocr, rules_v2
+from ledgerlens.extraction import ocr, rules_baseline, rules_v2
 from ledgerlens.extraction.ocr import Tesseract, TesseractInfo, find_executable
 from ledgerlens.extraction.rules_baseline import extract_invoice
 
@@ -99,9 +99,10 @@ class RulesBaselineProvider:
 
 
 def rules_v2_sha256() -> str:
-    """Fingerprint of the v2 rules and OCR code, proving which frozen version produced a run."""
+    """Fingerprint of the v2 rules, the v1 helpers they import (parse_amount, parse_rate,
+    pdf_text) and the OCR code: proves which frozen version produced a run."""
     digest = hashlib.sha256()
-    for module in (rules_v2, ocr):
+    for module in (rules_v2, rules_baseline, ocr):
         source = Path(str(module.__file__)).read_bytes().replace(b"\r\n", b"\n")
         digest.update(module.__name__.encode() + b"\0" + source + b"\0")
     return digest.hexdigest()
