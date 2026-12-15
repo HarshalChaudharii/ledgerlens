@@ -22,6 +22,7 @@ from ledgerlens.evaluation.fatura import (
 
 PAYLOAD = b"not really a zip, just bytes to verify" * 100
 MD5 = hashlib.md5(PAYLOAD, usedforsecurity=False).hexdigest()
+SHA256 = hashlib.sha256(PAYLOAD).hexdigest()
 
 
 def _opener(data: bytes, calls: list[str]) -> fatura.Opener:
@@ -39,7 +40,7 @@ def _never(url: str) -> BinaryIO:
 def test_downloads_verifies_and_then_reuses(tmp_path: Path) -> None:
     calls: list[str] = []
     archive, found, downloaded = ensure_archive(
-        tmp_path, size=len(PAYLOAD), md5=MD5, opener=_opener(PAYLOAD, calls)
+        tmp_path, size=len(PAYLOAD), md5=MD5, sha256=SHA256, opener=_opener(PAYLOAD, calls)
     )
     assert downloaded and calls == [fatura.ARCHIVE_URL]
     assert archive.read_bytes() == PAYLOAD
@@ -47,7 +48,7 @@ def test_downloads_verifies_and_then_reuses(tmp_path: Path) -> None:
     assert not (tmp_path / "FATURA2.zip.part").exists()
 
     again, found_again, downloaded_again = ensure_archive(
-        tmp_path, size=len(PAYLOAD), md5=MD5, opener=_never
+        tmp_path, size=len(PAYLOAD), md5=MD5, sha256=SHA256, opener=_never
     )
     assert (again, found_again, downloaded_again) == (archive, found, False)
 
@@ -59,7 +60,9 @@ def test_downloads_verifies_and_then_reuses(tmp_path: Path) -> None:
 )
 def test_a_download_that_does_not_verify_leaves_nothing(tmp_path: Path, served: bytes) -> None:
     with pytest.raises(FaturaError, match="does not verify"):
-        ensure_archive(tmp_path, size=len(PAYLOAD), md5=MD5, opener=_opener(served, []))
+        ensure_archive(
+            tmp_path, size=len(PAYLOAD), md5=MD5, sha256=SHA256, opener=_opener(served, [])
+        )
     assert list(tmp_path.iterdir()) == []
 
 
@@ -69,8 +72,16 @@ def test_an_existing_archive_that_does_not_verify_is_refused_not_overwritten(
     existing = tmp_path / "FATURA2.zip"
     existing.write_bytes(b"something else")
     with pytest.raises(FaturaError, match="does not verify"):
-        ensure_archive(tmp_path, size=len(PAYLOAD), md5=MD5, opener=_never)
+        ensure_archive(tmp_path, size=len(PAYLOAD), md5=MD5, sha256=SHA256, opener=_never)
     assert existing.read_bytes() == b"something else"
+
+
+def test_an_archive_with_the_right_md5_but_another_sha256_is_refused(tmp_path: Path) -> None:
+    existing = tmp_path / "FATURA2.zip"
+    existing.write_bytes(PAYLOAD)
+    with pytest.raises(FaturaError, match="does not verify"):
+        ensure_archive(tmp_path, size=len(PAYLOAD), md5=MD5, sha256="0" * 64, opener=_never)
+    assert existing.read_bytes() == PAYLOAD
 
 
 def test_downloads_only_from_zenodo() -> None:

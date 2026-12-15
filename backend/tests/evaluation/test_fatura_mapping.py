@@ -95,10 +95,16 @@ def test_arithmetic(annotation: dict[str, Any], outcome: str) -> None:
     assert fm.arithmetic(annotation) == outcome
 
 
-def _jpeg(colour: str) -> bytes:
+def _jpeg(colour: str, size: tuple[int, int] = (60, 80)) -> bytes:
     out = io.BytesIO()
-    Image.new("RGB", (6, 8), colour).save(out, "JPEG")
+    Image.new("RGB", size, colour).save(out, "JPEG")
     return out.getvalue()
+
+
+def _truncated() -> bytes:
+    full = io.BytesIO()
+    Image.effect_noise((60, 80), 64).convert("RGB").save(full, "JPEG")
+    return full.getvalue()[: len(full.getvalue()) // 2]
 
 
 def _annotation(template: int, instance: int) -> dict[str, Any]:
@@ -124,6 +130,7 @@ def _archive(
     *,
     drop: str | None = None,
     extra: dict[str, bytes] | None = None,
+    replace: dict[str, bytes] | None = None,
     annotate: dict[str, Any] | None = None,
 ) -> zipfile.ZipFile:
     path = tmp_path / "FATURA2.zip"
@@ -139,9 +146,9 @@ def _archive(
                     f"{fm.VARIANTS['white']}{stem}.jpg": _jpeg("white"),
                     f"{fm.VARIANTS['coloured']}{stem}.jpg": _jpeg("lavender"),
                 }
-                for name, data in members.items():
+                for name, original in members.items():
                     if name != drop:
-                        zf.writestr(name, data)
+                        zf.writestr(name, (replace or {}).get(name, original))
         for name, data in (extra or {}).items():
             zf.writestr(name, data)
     return zipfile.ZipFile(path)
@@ -178,7 +185,7 @@ def test_verify_reports_availability_constancy_gaps_and_pairs(tmp_path: Path) ->
         2,
         [2],
     )
-    assert report["image_pairs"] == {"same size": 4}
+    assert report["image_pairs"] == {"fully_decoded_pairs_by_size": {"60x80": 4}}
     fields = report["fields"]
     assert fields["NUMBER"]["normalised"] == 4
     assert fields["SUB_TOTAL"]["annotated_invoices"] == 3
@@ -195,6 +202,78 @@ def test_verify_reports_availability_constancy_gaps_and_pairs(tmp_path: Path) ->
     assert report["undecided_classes"] == []
     assert report["arithmetic"] == {"consistent": 3, "incomplete": 1}  # 100 + 5 = 105
     assert report["templates_with_all_required_mapped_fields"] == []  # no PO, no TAX
+    assert report["invoices_with_all_required_fields"] == {
+        "annotated": 0,
+        "normalised": 0,
+        "by_template": {},
+    }
+    assert "counts as zero" in report["definitions"]["arithmetic"]
+
+
+def _complete(template: int, instance: int) -> dict[str, Any]:
+    """Every required header field annotated; template 1 instance 1 has a mislabelled date."""
+    date = "Due Date : 08-Mar-2020" if (template, instance) == (1, 1) else "Date: 20-Mar-2008"
+    return {
+        "DATE": _box(date),
+        "PO_NUMBER": _box("PO Number :74"),
+        "TAX": _box("TAX:VAT (5.00%): 5.00 $"),
+        "SUB_TOTAL": _box("SUB_TOTAL : 100.00 $"),
+    }
+
+
+def test_required_field_coverage_counts_invoices_not_templates(tmp_path: Path) -> None:
+    replace = {
+        f"{fm.ANNOTATIONS}{InvoiceId(t, i).stem}.json": json.dumps(
+            _annotation(t, i) | _complete(t, i)
+        ).encode()
+        for t, i in ((1, 0), (1, 1), (2, 0))  # Template2_Instance1 keeps its gaps
+    }
+    with _archive(tmp_path, replace=replace) as zf:
+        report = fm.verify(zf)
+    # template 2 has every field *somewhere* (instance 0); instance 1 lacks PO, TAX, SUB_TOTAL
+    assert report["templates_with_all_required_mapped_fields"] == [1, 2]
+    assert report["invoices_with_all_required_fields"] == {
+        "annotated": 3,
+        "normalised": 2,  # the mislabelled date is refused
+        "by_template": {
+            "1": {"annotated": 2, "normalised": 1},
+            "2": {"annotated": 1, "normalised": 1},
+        },
+    }
+
+
+def test_a_truncated_jpeg_is_rejected(tmp_path: Path) -> None:
+    name = f"{fm.VARIANTS['coloured']}Template1_Instance1.jpg"
+    with _archive(tmp_path, replace={name: _truncated()}) as zf:
+        assert fm.verify(zf)["invoices"] == 4  # annotations alone do not decode images
+        with pytest.raises(fm.ImageCheckError, match=r"Template1_Instance1\.jpg: not a complete"):
+            fm.verify(zf, images=True)
+
+
+def test_verify_alone_would_not_catch_the_truncation() -> None:
+    # the regression GPT reproduced: Image.verify() accepts this file; only load() fails
+    with Image.open(io.BytesIO(_truncated())) as image:
+        image.verify()
+    with pytest.raises(fm.ImageCheckError, match="not a complete JPEG"):
+        fm.decode_jpeg(_truncated(), "x.jpg")
+
+
+def test_a_pair_with_different_sizes_is_rejected(tmp_path: Path) -> None:
+    name = f"{fm.VARIANTS['coloured']}Template2_Instance0.jpg"
+    with (
+        _archive(tmp_path, replace={name: _jpeg("lavender", (61, 80))}) as zf,
+        pytest.raises(fm.ImageCheckError, match="background sizes differ"),
+    ):
+        fm.verify(zf, images=True)
+
+
+def test_a_non_jpeg_or_oversized_image_is_rejected() -> None:
+    png = io.BytesIO()
+    Image.new("RGB", (6, 8)).save(png, "PNG")
+    with pytest.raises(fm.ImageCheckError, match="not a complete JPEG"):
+        fm.decode_jpeg(png.getvalue(), "x.jpg")
+    with pytest.raises(fm.ImageCheckError, match="out of bounds"):
+        fm.decode_jpeg(_jpeg("white", (fm.MAX_IMAGE_SIDE + 1, 2)), "x.jpg")
 
 
 def test_an_unknown_class_is_reported_as_undecided(tmp_path: Path) -> None:
@@ -202,11 +281,20 @@ def test_an_unknown_class_is_reported_as_undecided(tmp_path: Path) -> None:
         assert fm.verify(zf)["undecided_classes"] == ["VENDOR_IBAN"]
 
 
+def test_cli_refuses_an_unofficial_archive_unless_told(tmp_path: Path) -> None:
+    _archive(tmp_path).close()
+    out = tmp_path / "out"
+    assert fm.main(["--archive", str(tmp_path / "FATURA2.zip"), "--out", str(out)]) == 3
+    assert not out.exists()
+
+
 def test_cli_writes_a_deterministic_report(tmp_path: Path) -> None:
     _archive(tmp_path).close()
     out = tmp_path / "out"
-    args = ["--archive", str(tmp_path / "FATURA2.zip"), "--out", str(out)]
+    args = ["--archive", str(tmp_path / "FATURA2.zip"), "--out", str(out), "--unofficial"]
     assert fm.main(args) == 0
+    archive = json.loads((out / "verification.json").read_text("utf-8"))["archive"]
+    assert archive["official"] is False and len(archive["sha256"]) == 64
     first = (out / "verification.json").read_bytes()
     assert fm.main(args) == 0
     assert (out / "verification.json").read_bytes() == first

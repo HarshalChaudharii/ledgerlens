@@ -8,8 +8,8 @@ rendered on a white and on a coloured background. It is the external extraction 
 EVALUATION §3. The archive is downloaded by this script into a git-ignored folder and never
 committed.
 
-- **Checksum:** the archive must match the size and MD5 that Zenodo publishes for the record;
-  a SHA-256 is computed as well and recorded in the provenance.
+- **Checksum:** the archive must match the size and MD5 that Zenodo publishes for the record,
+  and the SHA-256 recorded from the first verified download (``ARCHIVE_SHA256``).
 - **Reuse:** an existing archive is reused only if it verifies. One that does not is refused, not
   overwritten: deleting it is left to the user.
 - **Atomic download:** bytes go to a ``.part`` file, which is renamed only after verification.
@@ -35,6 +35,8 @@ ARCHIVE_NAME = "FATURA2.zip"
 ARCHIVE_URL = f"https://zenodo.org/records/{RECORD_ID}/files/{ARCHIVE_NAME}?download=1"
 ARCHIVE_SIZE = 690_717_658
 ARCHIVE_MD5 = "4c9404462f22c5241eb1a290a02eb2a2"  # published by Zenodo for the record
+# computed from the verified download (2026-12-15); pins the archive's identity beyond MD5
+ARCHIVE_SHA256 = "984e3812b8b7c632e668a2dd92afab5ae44631face24efe53e543910e5fca474"
 ATTRIBUTION = (
     "FATURA Dataset by Mahmoud Limam, Marwa Dhiaf and Yousri Kessentini (Digital Research "
     f"Center of Sfax), Zenodo, doi:{DOI}, licensed CC BY 4.0; paper: arXiv:2311.11856."
@@ -74,11 +76,11 @@ def digests(path: Path) -> Digests:
     return Digests(size, md5.hexdigest(), sha256.hexdigest())
 
 
-def _check(found: Digests, size: int, md5: str, where: Path) -> None:
-    if (found.size, found.md5) != (size, md5):
+def _check(found: Digests, size: int, md5: str, sha256: str, where: Path) -> None:
+    if (found.size, found.md5, found.sha256) != (size, md5, sha256):
         raise FaturaError(
-            f"{where.name} does not verify: size {found.size}, md5 {found.md5}; "
-            f"expected size {size}, md5 {md5}"
+            f"{where.name} does not verify: size {found.size}, md5 {found.md5}, "
+            f"sha256 {found.sha256}; expected size {size}, md5 {md5}, sha256 {sha256}"
         )
 
 
@@ -96,13 +98,14 @@ def ensure_archive(
     url: str = ARCHIVE_URL,
     size: int = ARCHIVE_SIZE,
     md5: str = ARCHIVE_MD5,
+    sha256: str = ARCHIVE_SHA256,
     opener: Opener = _urlopen,
 ) -> tuple[Path, Digests, bool]:
     """(archive path, its digests, whether it was downloaded now). Reuses a verified archive."""
     archive = directory / ARCHIVE_NAME
     if archive.exists():
         found = digests(archive)
-        _check(found, size, md5, archive)  # refuse, never overwrite, an archive that fails
+        _check(found, size, md5, sha256, archive)  # refuse, never overwrite, an archive that fails
         return archive, found, False
     directory.mkdir(parents=True, exist_ok=True)
     part = archive.with_name(archive.name + ".part")
@@ -115,7 +118,7 @@ def ensure_archive(
             out.write(chunk)
     found = digests(part)
     try:
-        _check(found, size, md5, part)
+        _check(found, size, md5, sha256, part)
     except FaturaError:
         part.unlink()
         raise

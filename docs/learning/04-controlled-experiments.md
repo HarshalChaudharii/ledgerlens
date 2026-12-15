@@ -344,4 +344,9 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - Printed totals do not add up, so a metric built on arithmetic validation does not transfer.
 - **Sampling units:** a white and a coloured image of the same invoice are one sample, and invoices from one template share a layout and some fixed text. Key every file by the invoice id, and report per template. Otherwise the effective sample size is overstated (pseudoreplication, §14).
 - **Untrusted downloads:** verify the published checksum, never extract blindly (path traversal, symlinks, zip bombs), and keep the data out of Git.
+- **Checking a file is not reading it.**
+  - Pillow's `Image.verify()` checks a file's structure without decoding it, so a truncated JPEG passes (GPT reproduced this).
+  - Only `Image.load()` decodes every pixel.
+  - Likewise, "the template has the field" is weaker than "this invoice has every field at once": 2 templates against 400 invoices here.
+  - State exactly what a check covers.
 - **Self-check:** why is supplier-name accuracy on 6,800 FATURA invoices evidence from only 34 values?

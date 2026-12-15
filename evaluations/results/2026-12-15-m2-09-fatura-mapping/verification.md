@@ -1,9 +1,12 @@
 # FATURA v2 mapping verification
 
 - Invoices: 10000 (50 templates x [200] instances); archive members: 50012
-- Pairing: each invoice: exactly one annotation, one white and one coloured image. Image pairs: {'same size': 10000}
-- Arithmetic (SUB_TOTAL + taxes - DISCOUNT = TOTAL, within 0.02): {'inconsistent': 5589, 'consistent': 8, 'incomplete': 4403}
-- Templates with every required mapped header field: [5, 6]
+- Pairing: each invoice: exactly one annotation, one white and one coloured image. Image pairs: {'fully_decoded_pairs_by_size': {'595x841': 10000}}
+- Archive: {'official': True, 'size': 690717658, 'md5': '4c9404462f22c5241eb1a290a02eb2a2', 'sha256': '984e3812b8b7c632e668a2dd92afab5ae44631face24efe53e543910e5fca474'}
+- Arithmetic (annotated values only): {'consistent': 8, 'incomplete': 4403, 'inconsistent': 5589}
+  (uses only annotated values: SUB_TOTAL + TAX + every GST(r%) - DISCOUNT against TOTAL, within 0.02; a tax or discount that is not annotated counts as zero; 'incomplete' when SUB_TOTAL or TOTAL is not annotated. 'inconsistent' does not by itself prove that the printed arithmetic is wrong: an unannotated charge, tax or discount, or a different tax base, could explain it)
+- Templates with every required field annotated somewhere in the template: [5, 6] (templates in which every required field's class is annotated on at least one invoice; the invoices need not be the same ones)
+- Invoices with every required field at once: 400 annotated, 400 normalised, by template {'5': {'annotated': 200, 'normalised': 200}, '6': {'annotated': 200, 'normalised': 200}} (required: invoice_date, invoice_number, po_ref, subtotal, supplier_name, tax_total, total)
 - Classes without a decision: none
 
 ## Mapped fields

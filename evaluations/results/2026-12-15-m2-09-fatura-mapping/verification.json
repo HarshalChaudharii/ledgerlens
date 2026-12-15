@@ -1,4 +1,10 @@
 {
+  "archive": {
+    "md5": "4c9404462f22c5241eb1a290a02eb2a2",
+    "official": true,
+    "sha256": "984e3812b8b7c632e668a2dd92afab5ae44631face24efe53e543910e5fca474",
+    "size": 690717658
+  },
   "archive_members": 50012,
   "arithmetic": {
     "consistent": 8,
@@ -265,6 +271,11 @@
       "templates": 20
     }
   },
+  "definitions": {
+    "arithmetic": "uses only annotated values: SUB_TOTAL + TAX + every GST(r%) - DISCOUNT against TOTAL, within 0.02; a tax or discount that is not annotated counts as zero; 'incomplete' when SUB_TOTAL or TOTAL is not annotated. 'inconsistent' does not by itself prove that the printed arithmetic is wrong: an unannotated charge, tax or discount, or a different tax base, could explain it",
+    "invoices_with_all_required_fields": "annotated: invoices on which every required field's class is annotated at once; normalised: of those, invoices on which every one of those values also normalises",
+    "templates_with_all_required_mapped_fields": "templates in which every required field's class is annotated on at least one invoice; the invoices need not be the same ones"
+  },
   "fields": {
     "DATE": {
       "annotated_invoices": 9800,
@@ -453,13 +464,38 @@
     }
   },
   "image_pairs": {
-    "same size": 10000
+    "fully_decoded_pairs_by_size": {
+      "595x841": 10000
+    }
   },
   "invoices": 10000,
   "invoices_per_template": [
     200
   ],
+  "invoices_with_all_required_fields": {
+    "annotated": 400,
+    "by_template": {
+      "5": {
+        "annotated": 200,
+        "normalised": 200
+      },
+      "6": {
+        "annotated": 200,
+        "normalised": 200
+      }
+    },
+    "normalised": 400
+  },
   "pairing": "each invoice: exactly one annotation, one white and one coloured image",
+  "required_targets": [
+    "invoice_date",
+    "invoice_number",
+    "po_ref",
+    "subtotal",
+    "supplier_name",
+    "tax_total",
+    "total"
+  ],
   "templates": 50,
   "templates_with_all_required_mapped_fields": [
     5,

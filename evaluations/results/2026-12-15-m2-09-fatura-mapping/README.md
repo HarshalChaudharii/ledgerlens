@@ -11,7 +11,7 @@
 | Record | Zenodo record 10371464, DOI [10.5281/zenodo.10371464](https://doi.org/10.5281/zenodo.10371464), published 2023-12-13; the only version of concept DOI 10.5281/zenodo.8261507 |
 | File | `FATURA2.zip`, 690,717,658 bytes |
 | MD5 (published by Zenodo) | `4c9404462f22c5241eb1a290a02eb2a2`: verified |
-| SHA-256 (computed here) | `984e3812b8b7c632e668a2dd92afab5ae44631face24efe53e543910e5fca474` |
+| SHA-256 (recorded from the first verified download; now also required) | `984e3812b8b7c632e668a2dd92afab5ae44631face24efe53e543910e5fca474` |
 | Dataset licence | **CC BY 4.0** (Zenodo record metadata) |
 | Paper | arXiv:2311.11856, "FATURA: A Multi-Layout Invoice Image Dataset for Document Analysis and Understanding". The paper itself is CC BY-NC-SA 4.0, a different licence from the dataset's. Only the dataset is used. |
 | Downloaded | 2026-12-15, by `python -m ledgerlens.evaluation.fatura download` |
@@ -29,16 +29,21 @@ uv run python -m ledgerlens.evaluation.fatura_mapping --images --out ../evaluati
 ```
 
 **What the download script does:**
-- It downloads only from `https://zenodo.org/`, writes to a `.part` file, and renames it only after the size and MD5 match.
+- It downloads only from `https://zenodo.org/`, writes to a `.part` file, and renames it only after the size, the published MD5 and the recorded SHA-256 all match.
 - An existing archive is reused only if it verifies. One that does not is refused, never overwritten.
 - The archive is never extracted. Every member name is checked first (no absolute path, drive, `..`, backslash or symlink), and member sizes, the total size and compression ratios are bounded.
 
-**The verification:** it reads the annotations in place, over all 10,000 invoices, and with `--images` it decodes all 20,000 images. It is deterministic: two runs gave byte-identical files.
+**The verification:**
+- It first checks the archive's identity (size, MD5 and SHA-256), refuses to write a report for any other archive, and records the identity in `verification.json`. Test fixtures need an explicit `--unofficial`.
+- It reads the annotations in place, over all 10,000 invoices. With `--images`, it **fully decodes every pixel** of all 20,000 images (`Image.load()`, with truncated images not tolerated). It rejects a corrupt or non-JPEG image, a side over 4,096 px, or a white/coloured pair of different sizes.
+- It is deterministic: two runs gave byte-identical files.
+
+*The first version (`84350cc`) used `Image.verify()` only, which GPT showed accepts a truncated JPEG. The report was regenerated after the fix, with the same result: all 10,000 pairs decode at 595 × 841.*
 
 | File | sha256 |
 |---|---|
-| `verification.json` | `aefd4230aaacf80e7ce68630effa70fb5868b4e3b2efb85c507b78baa591b6a1` |
-| `verification.md` | `862af12566c2208fb450532208266e2b47c43eddc8f05eb10353ba798fa7a51c` |
+| `verification.json` | `bc2c1625347a93483774e51792898a82c0160124fbfe414d0352ced44ad35a53` |
+| `verification.md` | `ac01c2495bad153190245021b5e517b4a2b89c8fd047a13178f7a267b84dc813` |
 
 ## Archive structure (observed)
 
@@ -58,7 +63,7 @@ invoices_dataset_final/
 
 ## Background variants
 
-- **One invoice, two images.** The white and coloured images of `Template{T}_Instance{I}` share **one** annotation file. The verification shows that every invoice has exactly one annotation, one white and one coloured image, and that each pair decodes at the same size (10,000 of 10,000).
+- **One invoice, two images.** The white and coloured images of `Template{T}_Instance{I}` share **one** annotation file. The verification shows that every invoice has exactly one annotation, one white and one coloured image, and that each pair fully decodes at the same size (10,000 of 10,000, all 595 × 841).
 - **Same content.** The crops viewed (below) show identical content in both.
 - **Background colour is per template.** The record states that the colour "varies across templates but not across instances", so the colour identifies the template.
 - **Enforced in code.** `fatura_mapping.invoice_index` keys every file by the invoice id `(template, instance)` and refuses an archive where either image or the annotation is missing. The sampling unit is the invoice, so a white and a coloured image can never count as two samples. The template id is preserved for per-template reporting (EVALUATION §3).
@@ -124,15 +129,36 @@ Every one of the 35 classes found is either mapped or excluded with a reason. A 
 - The white and coloured crops showed the same content.
 - The crops are not committed: they contain dataset images.
 
-**Arithmetic:** subtotal + taxes − discount = total within 0.02 on only **8 of 5,597** invoices that have both a subtotal and a total; 5,589 are inconsistent, and 4,403 lack one of the two. Template 1 shows this in the printed image too: `1074.24 + 48.40 − 11.28 ≠ 1077.74`. The paper states only that the total matches the sum of the product amounts, and the products are not annotated with text, so that claim could not be checked.
+**Arithmetic (a diagnostic on annotated values only):** `SUB_TOTAL` + `TAX` + every `GST(r%)` − `DISCOUNT` is compared with `TOTAL`, within 0.02.
+- **Missing terms count as zero:** a tax or discount that is not annotated counts as zero, and an invoice without an annotated `SUB_TOTAL` or `TOTAL` is "incomplete".
+- **Result:** 8 consistent and 5,589 inconsistent, out of the 5,597 invoices that have both; 4,403 are incomplete.
+- **What "inconsistent" does not prove:** that the printed arithmetic is wrong. An unannotated charge, tax or discount, or a different tax base, could explain a given case.
+- **One case checked in full:** `Template1_Instance7`, by viewing the whole lower half of the image. Its item amounts sum exactly to the printed subtotal (1074.24), and the summary prints only subtotal, discount 11.28, tax 48.40 and total 1077.74, with no other charge. That printed arithmetic is inconsistent: 1074.24 − 11.28 + 48.40 = 1111.36.
+- **Other invoices** were not checked against their images.
+- **The paper** states only that the total matches the sum of the product amounts; products are not annotated with text, so that claim was not checked across the dataset.
 
-## Incompatibilities with the evaluation plan (reported; the plan is not changed here)
+## Decision: ADR-0006
+
+After GPT's review, the incompatibilities below are resolved by [ADR-0006](../../../docs/decisions/0006-fatura-header-only-contract.md):
+- The strict `Invoice` schema and the frozen pipelines stay unchanged.
+- A future FATURA benchmark uses a separately versioned, nullable, header-only extraction contract for the eight mapped fields.
+- Only verified annotated fields are scored; unannotated and rejected annotations are unknown.
+- The extractor never sees the annotation mask.
+- No line-item scoring and no arithmetic validation on FATURA.
+- Results are reported per field and per template.
+
+The contract is **not implemented yet**.
+
+## Incompatibilities with the evaluation plan (found in step 9)
 
 EVALUATION §3 plans FATURA as "a subset sampled by invoice, using white backgrounds, header fields only, where the annotations map to our schema". The mapping supports that, field by field. Four findings constrain *how* it can be used. They need a decision before any FATURA extraction run:
 
-1. **Arithmetic validation is not meaningful on FATURA.** Printed totals almost never reconcile, so the validation outcome, "validation = expected" and money-based silent corruption cannot be measured on FATURA. Only field-level transcription accuracy can be.
+1. **Arithmetic validation is not meaningful on FATURA.** The annotated totals reconcile on only 8 of 5,597 invoices (and in a fully viewed case the printed arithmetic is itself inconsistent), so the validation outcome, "validation = expected" and money-based silent corruption cannot be measured on FATURA. Only field-level transcription accuracy can be.
 2. **The frozen pipelines' strict schema does not fit FATURA.**
-   - `Invoice` requires `invoice_number`, `invoice_date`, `supplier_name`, `po_ref`, `subtotal`, `tax_total`, `total` and at least one line. Only **2 of 50 templates (5 and 6)** annotate every required header field, and `PO_NUMBER` appears in only 7.
+   - `Invoice` requires `invoice_number`, `invoice_date`, `supplier_name`, `po_ref`, `subtotal`, `tax_total`, `total` and at least one line.
+   - **Per invoice:** only **400 of 10,000** individual invoices annotate every required header field at once, and all 400 also normalise. They are exactly the 200 of template 5 and the 200 of template 6.
+   - **Per template:** the same two templates (5 and 6) are the only ones where every required field is annotated on *some* invoice, which is a weaker condition.
+   - `PO_NUMBER` appears in only 7 templates.
    - On the rest, a correct extractor must either fail the schema (rules-v2 fails closed) or fill a field the invoice does not print.
    - So running the frozen pipelines unchanged would mostly measure schema failures, not transcription. A FATURA run needs a header-only output with optional fields. That would be a new, separately evaluated extraction version: not a change to the frozen ones.
 3. **Some fields have far fewer independent values than invoices.**

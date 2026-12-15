@@ -315,15 +315,39 @@ _PRINTED = {
 }
 
 
-def _pair_sizes(white: bytes, coloured: bytes) -> str:
-    from PIL import Image
+MAX_IMAGE_SIDE = 4096  # FATURA pages are 595 x 841; bounds memory before decoding
 
-    sizes = []
-    for data in (white, coloured):
-        with Image.open(io.BytesIO(data)) as image:
-            image.verify()
-            sizes.append(image.size)
-    return "same size" if sizes[0] == sizes[1] else "different sizes"
+
+class ImageCheckError(ValueError):
+    """An image that is not a complete JPEG within bounds, or a pair whose sizes differ."""
+
+
+def decode_jpeg(data: bytes, name: str) -> tuple[int, int]:
+    """Decode every pixel (``load``, not only ``verify``), so a truncated file is rejected."""
+    from PIL import Image, ImageFile
+
+    if ImageFile.LOAD_TRUNCATED_IMAGES:
+        raise ImageCheckError("PIL.ImageFile.LOAD_TRUNCATED_IMAGES must be False")
+    try:
+        with Image.open(io.BytesIO(data), formats=["JPEG"]) as image:
+            width, height = image.size
+            if not (0 < width <= MAX_IMAGE_SIDE and 0 < height <= MAX_IMAGE_SIDE):
+                raise ImageCheckError(f"{name}: size {width}x{height} out of bounds")
+            image.load()
+    except ImageCheckError:
+        raise
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        raise ImageCheckError(f"{name}: not a complete JPEG ({error})") from error
+    return width, height
+
+
+def decode_pair(members: dict[str, str], images: dict[str, bytes]) -> str:
+    """Both backgrounds of one invoice, fully decoded; their sizes must be equal."""
+    sizes = {v: decode_jpeg(images[v], members[v]) for v in VARIANTS}
+    if len(set(sizes.values())) != 1:
+        raise ImageCheckError(f"{members['white']}: background sizes differ: {sizes}")
+    width, height = sizes["white"]
+    return f"{width}x{height}"
 
 
 def verify(archive: zipfile.ZipFile, *, images: bool = False) -> dict[str, Any]:
@@ -399,8 +423,18 @@ def verify(archive: zipfile.ZipFile, *, images: bool = False) -> dict[str, Any]:
     pairs: Counter[str] = Counter()
     if images:
         for members in index.values():
-            white, coloured = (fatura.read_member(archive, members[v]) for v in VARIANTS)
-            pairs[_pair_sizes(white, coloured)] += 1
+            data = {v: fatura.read_member(archive, members[v]) for v in VARIANTS}
+            pairs[decode_pair(members, data)] += 1
+
+    # per invoice: every required header field annotated, and every one normalised, at once
+    required = [m for m in MAPPING if m.target in REQUIRED_TARGETS]
+    coverage: dict[int, Counter[str]] = {t: Counter() for t in sorted(per_template)}
+    for invoice, annotation in annotations.items():
+        texts = [annotated_text(annotation, m.source) for m in required]
+        if all(x is not None for x in texts):
+            coverage[invoice.template]["annotated"] += 1
+            if all(m.normalise(x) is not None for m, x in zip(required, texts, strict=True) if x):
+                coverage[invoice.template]["normalised"] += 1
     return {
         "archive_members": len(names),
         "invoices": len(index),
@@ -408,21 +442,53 @@ def verify(archive: zipfile.ZipFile, *, images: bool = False) -> dict[str, Any]:
         "invoices_per_template": sorted(set(per_template.values())),
         "background_variants": sorted(VARIANTS),
         "pairing": "each invoice: exactly one annotation, one white and one coloured image",
-        "image_pairs": dict(pairs) if images else "not checked (run with --images)",
+        "image_pairs": (
+            {"fully_decoded_pairs_by_size": dict(sorted(pairs.items()))}
+            if images
+            else "not checked (run with --images)"
+        ),
         "classes": classes,
         "undecided_classes": sorted(
             c for c, x in classes.items() if x["mapped_to"] is None and x["excluded"] is None
         ),
         "fields": fields,
         "unmapped_targets": UNMAPPED_TARGETS,
+        "required_targets": sorted(REQUIRED_TARGETS),
         "templates_with_all_required_mapped_fields": sorted(
-            t
-            for t in per_template
-            if all(by_class[m.source][t] for m in MAPPING if m.target in REQUIRED_TARGETS)
+            t for t in per_template if all(by_class[m.source][t] for m in required)
         ),
-        "arithmetic": dict(Counter(arithmetic(a) for a in annotations.values())),
+        "invoices_with_all_required_fields": {
+            "annotated": sum(c["annotated"] for c in coverage.values()),
+            "normalised": sum(c["normalised"] for c in coverage.values()),
+            "by_template": {
+                str(t): {"annotated": c["annotated"], "normalised": c["normalised"]}
+                for t, c in coverage.items()
+                if c["annotated"]
+            },
+        },
+        "arithmetic": dict(sorted(Counter(arithmetic(a) for a in annotations.values()).items())),
         "unannotated_where_the_template_has_the_field": unannotated,
+        "definitions": DEFINITIONS,
     }
+
+
+DEFINITIONS = {
+    "templates_with_all_required_mapped_fields": (
+        "templates in which every required field's class is annotated on at least one invoice; "
+        "the invoices need not be the same ones"
+    ),
+    "invoices_with_all_required_fields": (
+        "annotated: invoices on which every required field's class is annotated at once; "
+        "normalised: of those, invoices on which every one of those values also normalises"
+    ),
+    "arithmetic": (
+        "uses only annotated values: SUB_TOTAL + TAX + every GST(r%) - DISCOUNT against TOTAL, "
+        "within 0.02; a tax or discount that is not annotated counts as zero; 'incomplete' when "
+        "SUB_TOTAL or TOTAL is not annotated. 'inconsistent' does not by itself prove that the "
+        "printed arithmetic is wrong: an unannotated charge, tax or discount, or a different tax "
+        "base, could explain it"
+    ),
+}
 
 
 # Invoice fields LedgerLens' schema requires (lines aside, which FATURA does not annotate)
@@ -445,9 +511,17 @@ def to_markdown(report: dict[str, Any]) -> str:
         f"{report['invoices_per_template']} instances); archive members: "
         f"{report['archive_members']}",
         f"- Pairing: {report['pairing']}. Image pairs: {report['image_pairs']}",
-        f"- Arithmetic (SUB_TOTAL + taxes - DISCOUNT = TOTAL, within 0.02): {report['arithmetic']}",
-        "- Templates with every required mapped header field: "
-        f"{report['templates_with_all_required_mapped_fields']}",
+        f"- Archive: {report['archive']}",
+        f"- Arithmetic (annotated values only): {report['arithmetic']}",
+        f"  ({report['definitions']['arithmetic']})",
+        "- Templates with every required field annotated somewhere in the template: "
+        f"{report['templates_with_all_required_mapped_fields']} "
+        f"({report['definitions']['templates_with_all_required_mapped_fields']})",
+        "- Invoices with every required field at once: "
+        f"{report['invoices_with_all_required_fields']['annotated']} annotated, "
+        f"{report['invoices_with_all_required_fields']['normalised']} normalised, by template "
+        f"{report['invoices_with_all_required_fields']['by_template']} "
+        f"(required: {', '.join(report['required_targets'])})",
         f"- Classes without a decision: {report['undecided_classes'] or 'none'}",
         "",
         "## Mapped fields",
@@ -492,6 +566,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--archive", type=Path, default=fatura.DEFAULT_DIR / fatura.ARCHIVE_NAME)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--images", action="store_true", help="also decode every image pair")
+    parser.add_argument(
+        "--unofficial",
+        action="store_true",
+        help="for test fixtures: do not require the official archive's size, MD5 and SHA-256",
+    )
     args = parser.parse_args(argv)
     if not args.archive.exists():
         print(
@@ -499,8 +578,28 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    with zipfile.ZipFile(args.archive) as archive:
-        report = verify(archive, images=args.images)
+    found = fatura.digests(args.archive)
+    official = (found.size, found.md5, found.sha256) == (
+        fatura.ARCHIVE_SIZE,
+        fatura.ARCHIVE_MD5,
+        fatura.ARCHIVE_SHA256,
+    )
+    if not official and not args.unofficial:
+        print(
+            f"{args.archive} is not the official FATURA archive (size {found.size}, "
+            f"sha256 {found.sha256}): refusing to write an official report",
+            file=sys.stderr,
+        )
+        return 3
+    with zipfile.ZipFile(args.archive) as zf:
+        report = {
+            "archive": {
+                "official": official,
+                "size": found.size,
+                "md5": found.md5,
+                "sha256": found.sha256,
+            }
+        } | verify(zf, images=args.images)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "verification.json").write_bytes(
         (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()

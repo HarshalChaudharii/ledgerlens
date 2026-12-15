@@ -49,10 +49,17 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
     - Line items are not annotated with text.
     - A missing annotation counts as unknown, not as absent.
     - The unit is the invoice `(template, instance)`, with both background images nested under it (`fatura_mapping.invoice_index`).
-  - **Open before any FATURA extraction run** (findings of step 9; the plan is unchanged until decided):
-    - Printed totals do not reconcile (8 of 5,597 invoices do), so validation outcomes and money-based silent corruption are not measurable on FATURA; only field-level transcription is.
-    - The frozen pipelines' strict `Invoice` schema requires fields that most FATURA templates do not print (all required header fields are annotated in only 2 of 50 templates; `PO_NUMBER` in 7). A FATURA run therefore needs a header-only output with optional fields, as a new, separately evaluated extraction version.
+  - **How FATURA is scored: [ADR-0006](decisions/0006-fatura-header-only-contract.md)** (decided 2026-12-15, not implemented yet). Step 9 found that:
+    - only 400 of 10,000 invoices annotate every field the strict `Invoice` schema requires;
+    - annotated totals reconcile on 8 of 5,597 invoices;
     - `supplier_name` and `supplier_tax_id` are constant per template.
+
+    The decision:
+    - A future FATURA benchmark uses a separately versioned, nullable, header-only extraction contract for the eight mapped fields; the strict schema and the frozen pipelines are unchanged.
+    - Only verified annotated fields are scored; unannotated and rejected annotations are unknown.
+    - The extractor never sees the annotation mask.
+    - No line-item scoring and no arithmetic validation on FATURA.
+    - Results are reported per field and per template.
   - It is synthetic too, so it shows generalisation to **unseen layouts, not real-world performance**. Claims say so.
 - CORD (Indonesian) and SROIE (licence not stated) are excluded.
 
