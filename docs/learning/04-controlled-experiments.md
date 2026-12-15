@@ -315,3 +315,16 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - prefer repairs whose failure is detectable. A changed amount breaks the arithmetic validation, so it is caught; a changed code or description breaks nothing, so it is not.
 - **Related outcome:** on development, every OCR error either failed the schema or broke the arithmetic, so silent corruption was 0 of 5. That is a property of money fields with an arithmetic check, not of text fields.
 - **Self-check:** why is "0 corrupted item codes on development" weak evidence that the code repair is safe?
+
+## 22. Conditional vs end-to-end accuracy, and errors validation cannot see
+
+**Status:** Measured (M2 step 8 comparison).
+
+- **End-to-end accuracy** counts every printed value: a document the system refuses (schema failure) gets none right. **Conditional accuracy** counts only the documents the system accepted.
+  - rules-ocr was 554/594 end to end but 554/558 conditional. When it produces an invoice, its money values are almost always right; its weakness is refusing scans.
+  - Report both, and keep the end-to-end figure primary: a refusal still costs a human review.
+- **Silent errors outside the arithmetic:**
+  - Arithmetic validation catches a wrong amount, because the sums stop adding up.
+  - It cannot catch a wrong date, code or name. Luna returned `03/05/2026` as 5 March instead of 3 May, and the invoice still validated.
+  - A "silent corruption" metric defined on money alone would report 0 here. The date error is reported separately.
+- **Self-check:** why can a system with lower end-to-end accuracy be the safer one to automate?

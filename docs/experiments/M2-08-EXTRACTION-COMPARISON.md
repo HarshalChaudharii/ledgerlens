@@ -1,6 +1,6 @@
 # M2 step 8: development-scale extraction comparison
 
-**Status:** rules-v2 is **frozen** at commit `df0e9a3` (GPT-approved, §4.1). Its single development run is done (§8): 45/50 exact, no silent corruption. The paid Luna run is **not authorised** yet, so the comparison itself (§4 step 5) is pending.
+**Status:** complete (2026-12-15). rules-v2 was frozen at `df0e9a3` and run once (§8). Luna Pipeline B was run once with user authorisation, for $0.019178. The paired comparison is in §9 and `evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/`.
 
 ## 1. Research question
 
@@ -155,7 +155,7 @@ These come from `compare --extraction`, which re-scores every run with the prima
 
 ## 8. Result: rules + OCR on development (one run, 2026-12-15)
 
-Full record, artifacts and failure analysis: `evaluations/results/2026-12-15-m2-08-rules-dev/`. This is one arm only, with no comparison yet.
+Full record, artifacts and failure analysis: `evaluations/results/2026-12-15-m2-08-rules-dev/`. This is one arm; the comparison is in §9.
 
 | Metric | Value |
 |---|---|
@@ -174,3 +174,31 @@ Full record, artifacts and failure analysis: `evaluations/results/2026-12-15-m2-
 - an impossible date (1 document, a schema failure).
 
 Full-transcription match is 21/50, mainly because rules-v2 has no rule for the optional `notes` field.
+
+## 9. Result: paired comparison on development (2026-12-15)
+
+Full record, per-document changes and artifacts: `evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/`. Luna was one paid run: 109,706 input + 16,398 output tokens, **$0.019178** against a $0.1435 upper bound and a $0.20 cap.
+
+| | rules-ocr | luna-b |
+|---|---|---|
+| Document exact match | 45/50 | 49/50 |
+| Digital / scanned exact | 30/30 / 15/20 | 29/30 / 20/20 |
+| Monetary accuracy (primary) | 554/594 | 594/594 |
+| Monetary accuracy, schema-valid (secondary) | 554/558 | 594/594 |
+| Full transcription (secondary) | 21/50 | 46/50 |
+| Schema failures | 3 | 0 |
+| Silent corruption (money) | 0 | 0 |
+| Latency P50 / P95 | 0.019 s / 2.834 s | 4.611 s / 8.070 s |
+
+**Pre-specified exact McNemar tests:**
+- document exact match: 1 vs 5 discordant, **p = 0.219**;
+- total match: 0 vs 3 discordant, **p = 0.250**.
+
+Neither is significant at 0.05. The direction favours Luna, but 50 invoices do not establish a difference.
+
+**Reading:**
+- Luna fixed all five baseline failures. All were OCR misreads on scans, four of them in Indian digit grouping.
+- Luna regressed on one digital document. It swapped day and month in an ambiguous `03/05/2026` date, and the document still validated. That is a **silent field error** outside the money arithmetic, which the money-only silent-corruption metric does not count.
+- On digital PDFs, the free text-layer rules were at least as accurate and about 350× faster. Luna's advantage on this set is confined to scans.
+
+This motivates, but does not yet justify, routing by document type. Hybrid routing is **not** implemented, and it would need its own pre-registered evaluation on held-out data.

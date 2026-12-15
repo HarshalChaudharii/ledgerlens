@@ -1,0 +1,597 @@
+{"doc_id": "doc-0001", "field": "subtotal", "normalised": "1809994.54", "original": "Rs. 1,809,994.54", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0001", "field": "tax_total", "normalised": "324468.05", "original": "Rs. 324,468.05", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0001", "field": "total", "normalised": "2134462.59", "original": "Rs. 2,134,462.59", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0001", "field": "lines[0].unit_price", "normalised": "398.69", "original": "398.69", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0001", "field": "lines[0].line_net", "normalised": "109639.75", "original": "109,639.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0001", "field": "lines[1].unit_price", "normalised": "3603.66", "original": "3,603.66", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0001", "field": "lines[1].line_net", "normalised": "1690116.54", "original": "1,690,116.54", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0001", "field": "lines[2].unit_price", "normalised": "40.15", "original": "40.15", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0001", "field": "lines[2].line_net", "normalised": "10238.25", "original": "10,238.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0002", "field": "subtotal", "normalised": "194856.66", "original": "1,94,856.66", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0002", "field": "tax_total", "normalised": "31892.44", "original": "31,892.44", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0002", "field": "total", "normalised": "226749.10", "original": "2,26,749.10", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0002", "field": "lines[0].unit_price", "normalised": "142.17", "original": "142.17", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0002", "field": "lines[0].line_net", "normalised": "53029.41", "original": "53,029.41", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0002", "field": "lines[1].unit_price", "normalised": "372.25", "original": "372.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0002", "field": "lines[1].line_net", "normalised": "141827.25", "original": "1,41,827.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "subtotal", "normalised": "1144816.02", "original": "Rs. 1,144,816.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "tax_total", "normalised": "110625.38", "original": "Rs. 110,625.38", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "total", "normalised": "1255441.40", "original": "Rs. 1,255,441.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[0].unit_price", "normalised": "54.69", "original": "54.69", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[0].line_net", "normalised": "4265.82", "original": "4,265.82", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[1].unit_price", "normalised": "445.56", "original": "445.56", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[1].line_net", "normalised": "44556.00", "original": "44,556.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[2].unit_price", "normalised": "2423.15", "original": "2,423.15", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[2].line_net", "normalised": "142965.85", "original": "142,965.85", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[3].unit_price", "normalised": "1271.09", "original": "1,271.09", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[3].line_net", "normalised": "546568.70", "original": "546,568.70", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[4].unit_price", "normalised": "934.39", "original": "934.39", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0003", "field": "lines[4].line_net", "normalised": "406459.65", "original": "406,459.65", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "subtotal", "normalised": "422334.52", "original": "INR 4,22,334.52", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "tax_total", "normalised": "69961.27", "original": "INR 69,961.27", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "total", "normalised": "492295.79", "original": "INR 4,92,295.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[0].unit_price", "normalised": "1995.25", "original": "1,995.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[0].line_net", "normalised": "365130.75", "original": "3,65,130.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[0].line_tax", "normalised": "65723.54", "original": "65,723.54", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[1].unit_price", "normalised": "37.56", "original": "37.56", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[1].line_net", "normalised": "16038.12", "original": "16,038.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[1].line_tax", "normalised": "801.91", "original": "801.91", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[2].unit_price", "normalised": "23.05", "original": "23.05", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[2].line_net", "normalised": "4402.55", "original": "4,402.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[2].line_tax", "normalised": "792.46", "original": "792.46", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[3].unit_price", "normalised": "842.01", "original": "842.01", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[3].line_net", "normalised": "25260.30", "original": "25,260.30", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[3].line_tax", "normalised": "1263.02", "original": "1,263.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[4].unit_price", "normalised": "29.80", "original": "29.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[4].line_net", "normalised": "11502.80", "original": "11,502.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0004", "field": "lines[4].line_tax", "normalised": "1380.34", "original": "1,380.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "subtotal", "normalised": "47225.70", "original": "47,225.70", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "tax_total", "normalised": "8500.63", "original": "8,500.63", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "total", "normalised": "55726.33", "original": "55,726.33", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "lines[0].unit_price", "normalised": "62.45", "original": "62.45", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "lines[0].line_net", "normalised": "4683.75", "original": "4,683.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "lines[0].line_tax", "normalised": "843.08", "original": "843.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "lines[1].unit_price", "normalised": "203.55", "original": "203.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "lines[1].line_net", "normalised": "42541.95", "original": "42,541.95", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0005", "field": "lines[1].line_tax", "normalised": "7657.55", "original": "7,657.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "subtotal", "normalised": "1128522.89", "original": "11,28,522.89", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "tax_total", "normalised": "169343.90", "original": "1,69,343.90", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "total", "normalised": "1297866.79", "original": "12,97,866.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[0].unit_price", "normalised": "46.65", "original": "46.65", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[0].line_net", "normalised": "23091.75", "original": "23,091.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[0].line_tax", "normalised": "4156.52", "original": "4,156.52", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[1].unit_price", "normalised": "24.64", "original": "24.64", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[1].line_net", "normalised": "1872.64", "original": "1,872.64", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[1].line_tax", "normalised": "337.08", "original": "337.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[2].unit_price", "normalised": "82.75", "original": "82.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[2].line_net", "normalised": "15226.00", "original": "15,226.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[2].line_tax", "normalised": "1827.12", "original": "1,827.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[3].unit_price", "normalised": "2289.78", "original": "2,289.78", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[3].line_net", "normalised": "540388.08", "original": "5,40,388.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[3].line_tax", "normalised": "97269.85", "original": "97,269.85", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[4].unit_price", "normalised": "1100.29", "original": "1,100.29", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[4].line_net", "normalised": "547944.42", "original": "5,47,944.42", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0006", "field": "lines[4].line_tax", "normalised": "65753.33", "original": "65,753.33", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0007", "field": "subtotal", "normalised": "30491.20", "original": "30,491.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0007", "field": "tax_total", "normalised": "3658.94", "original": "3,658.94", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0007", "field": "total", "normalised": "34150.14", "original": "34,150.14", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0007", "field": "lines[0].unit_price", "normalised": "80.24", "original": "80.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0007", "field": "lines[0].line_net", "normalised": "30491.20", "original": "30,491.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "subtotal", "normalised": "445115.81", "original": "4,45,115.81", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "tax_total", "normalised": "52811.22", "original": "52,811.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "total", "normalised": "497927.03", "original": "4,97,927.03", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "lines[0].unit_price", "normalised": "34.23", "original": "34.23", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "lines[0].line_net", "normalised": "5716.41", "original": "5,716.41", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "lines[1].unit_price", "normalised": "1326.76", "original": "1,326.76", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "lines[1].line_net", "normalised": "425889.96", "original": "4,25,889.96", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "lines[2].unit_price", "normalised": "45.64", "original": "45.64", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0008", "field": "lines[2].line_net", "normalised": "13509.44", "original": "13,509.44", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "subtotal", "normalised": "256499.86", "original": "Rs. 256,499.86", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "tax_total", "normalised": "33746.25", "original": "Rs. 33,746.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "total", "normalised": "290246.11", "original": "Rs. 290,246.11", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[0].unit_price", "normalised": "388.96", "original": "388.96", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[0].line_net", "normalised": "149749.60", "original": "149,749.60", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[1].unit_price", "normalised": "1037.34", "original": "1,037.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[1].line_net", "normalised": "60165.72", "original": "60,165.72", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[2].unit_price", "normalised": "51.22", "original": "51.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[2].line_net", "normalised": "9168.38", "original": "9,168.38", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[3].unit_price", "normalised": "63.91", "original": "63.91", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[3].line_net", "normalised": "8308.30", "original": "8,308.30", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[4].unit_price", "normalised": "21.53", "original": "21.53", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[4].line_net", "normalised": "5210.26", "original": "5,210.26", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[5].unit_price", "normalised": "74.68", "original": "74.68", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0009", "field": "lines[5].line_net", "normalised": "23897.60", "original": "23,897.60", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "subtotal", "normalised": "61601.94", "original": "61,601.94", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "tax_total", "normalised": "3709.31", "original": "3,709.31", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "total", "normalised": "65311.25", "original": "65,311.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[0].unit_price", "normalised": "817.43", "original": "817.43", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[0].line_net", "normalised": "47410.94", "original": "47,410.94", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[0].line_tax", "normalised": "2370.55", "original": "2,370.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[1].unit_price", "normalised": "199.22", "original": "199.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[1].line_net", "normalised": "11156.32", "original": "11,156.32", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[1].line_tax", "normalised": "1338.76", "original": "1,338.76", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[2].unit_price", "normalised": "53.24", "original": "53.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[2].line_net", "normalised": "3034.68", "original": "3,034.68", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0010", "field": "lines[2].line_tax", "normalised": "0.00", "original": "0.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "subtotal", "normalised": "611558.75", "original": "611,558.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "tax_total", "normalised": "95654.51", "original": "95,654.51", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "total", "normalised": "707213.26", "original": "707,213.26", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[0].unit_price", "normalised": "282.73", "original": "282.73", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[0].line_net", "normalised": "25728.43", "original": "25,728.43", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[1].unit_price", "normalised": "1090.93", "original": "1,090.93", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[1].line_net", "normalised": "195276.47", "original": "195,276.47", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[2].unit_price", "normalised": "309.14", "original": "309.14", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[2].line_net", "normalised": "126129.12", "original": "126,129.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[3].unit_price", "normalised": "35.87", "original": "35.87", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[3].line_net", "normalised": "8967.50", "original": "8,967.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[4].unit_price", "normalised": "1258.41", "original": "1,258.41", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0011", "field": "lines[4].line_net", "normalised": "255457.23", "original": "255,457.23", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "subtotal", "normalised": "626485.43", "original": "INR 6,26,485.43", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "tax_total", "normalised": "111504.47", "original": "INR 1,11,504.47", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "total", "normalised": "737989.90", "original": "INR 7,37,989.90", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[0].unit_price", "normalised": "71.11", "original": "71.11", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[0].line_net", "normalised": "21048.56", "original": "21,048.56", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[0].line_tax", "normalised": "2525.83", "original": "2,525.83", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[1].unit_price", "normalised": "2482.33", "original": "2,482.33", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[1].line_net", "normalised": "434407.75", "original": "4,34,407.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[1].line_tax", "normalised": "78193.40", "original": "78,193.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[2].unit_price", "normalised": "2672.33", "original": "2,672.33", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[2].line_net", "normalised": "171029.12", "original": "1,71,029.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0012", "field": "lines[2].line_tax", "normalised": "30785.24", "original": "30,785.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "subtotal", "normalised": "1425871.91", "original": "INR 14,25,871.91", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "tax_total", "normalised": "246165.81", "original": "INR 2,46,165.81", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "total", "normalised": "1672037.72", "original": "INR 16,72,037.72", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[0].unit_price", "normalised": "139.54", "original": "139.54", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[0].line_net", "normalised": "25117.20", "original": "25,117.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[0].line_tax", "normalised": "3014.06", "original": "3,014.06", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[1].unit_price", "normalised": "1215.38", "original": "1,215.38", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[1].line_net", "normalised": "54692.10", "original": "54,692.10", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[1].line_tax", "normalised": "2734.61", "original": "2,734.61", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[2].unit_price", "normalised": "303.89", "original": "303.89", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[2].line_net", "normalised": "37682.36", "original": "37,682.36", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[2].line_tax", "normalised": "6782.82", "original": "6,782.82", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[3].unit_price", "normalised": "2791.33", "original": "2,791.33", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[3].line_net", "normalised": "1297968.45", "original": "12,97,968.45", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[3].line_tax", "normalised": "233634.32", "original": "2,33,634.32", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[4].unit_price", "normalised": "77.70", "original": "77.70", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[4].line_net", "normalised": "10411.80", "original": "10,411.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0013", "field": "lines[4].line_tax", "normalised": "0.00", "original": "0.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "subtotal", "normalised": "202106.79", "original": "INR 2,02,106.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "tax_total", "normalised": "20339.00", "original": "INR 20,339.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "total", "normalised": "222445.79", "original": "INR 2,22,445.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[0].unit_price", "normalised": "35.68", "original": "35.68", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[0].line_net", "normalised": "16163.04", "original": "16,163.04", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[0].line_tax", "normalised": "1939.56", "original": "1,939.56", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[1].unit_price", "normalised": "40.77", "original": "40.77", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[1].line_net", "normalised": "14147.19", "original": "14,147.19", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[1].line_tax", "normalised": "707.36", "original": "707.36", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[2].unit_price", "normalised": "83.72", "original": "83.72", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[2].line_net", "normalised": "24362.52", "original": "24,362.52", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[2].line_tax", "normalised": "0.00", "original": "0.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[3].unit_price", "normalised": "1365.13", "original": "1,365.13", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[3].line_net", "normalised": "147434.04", "original": "1,47,434.04", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0014", "field": "lines[3].line_tax", "normalised": "17692.08", "original": "17,692.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0015", "field": "subtotal", "normalised": "347571.25", "original": "347,571.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0015", "field": "tax_total", "normalised": "41708.55", "original": "41,708.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0015", "field": "total", "normalised": "389279.80", "original": "389,279.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0015", "field": "lines[0].unit_price", "normalised": "1186.25", "original": "1,186.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0015", "field": "lines[0].line_net", "normalised": "347571.25", "original": "347,571.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0015", "field": "lines[0].line_tax", "normalised": "41708.55", "original": "41,708.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "subtotal", "normalised": "221232.31", "original": "2,21,232.31", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "tax_total", "normalised": "28251.92", "original": "28,251.92", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "total", "normalised": "249484.23", "original": "2,49,484.23", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[0].unit_price", "normalised": "162.29", "original": "162.29", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[0].line_net", "normalised": "28400.75", "original": "28,400.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[0].line_tax", "normalised": "5112.14", "original": "5,112.14", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[1].unit_price", "normalised": "852.79", "original": "852.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[1].line_net", "normalised": "158618.94", "original": "1,58,618.94", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[1].line_tax", "normalised": "19034.27", "original": "19,034.27", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[2].unit_price", "normalised": "94.51", "original": "94.51", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[2].line_net", "normalised": "34212.62", "original": "34,212.62", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0016", "field": "lines[2].line_tax", "normalised": "4105.51", "original": "4,105.51", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0017", "field": "subtotal", "normalised": "68882.28", "original": "68,882.28", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0017", "field": "tax_total", "normalised": "12398.81", "original": "12,398.81", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0017", "field": "total", "normalised": "81281.09", "original": "81,281.09", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0017", "field": "lines[0].unit_price", "normalised": "167.19", "original": "167.19", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0017", "field": "lines[0].line_net", "normalised": "68882.28", "original": "68,882.28", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "subtotal", "normalised": "115375.49", "original": "115,375.49", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "tax_total", "normalised": "16929.75", "original": "16,929.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "total", "normalised": "132305.24", "original": "132,305.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[0].unit_price", "normalised": "71.53", "original": "71.53", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[0].line_net", "normalised": "12088.57", "original": "12,088.57", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[0].line_tax", "normalised": "2175.94", "original": "2,175.94", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[1].unit_price", "normalised": "113.42", "original": "113.42", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[1].line_net", "normalised": "41511.72", "original": "41,511.72", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[1].line_tax", "normalised": "4981.41", "original": "4,981.41", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[2].unit_price", "normalised": "227.30", "original": "227.30", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[2].line_net", "normalised": "39322.90", "original": "39,322.90", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[2].line_tax", "normalised": "7078.12", "original": "7,078.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[3].unit_price", "normalised": "236.34", "original": "236.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[3].line_net", "normalised": "22452.30", "original": "22,452.30", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0018", "field": "lines[3].line_tax", "normalised": "2694.28", "original": "2,694.28", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "subtotal", "normalised": "276658.96", "original": "276,658.96", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "tax_total", "normalised": "37535.28", "original": "37,535.28", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "total", "normalised": "314194.24", "original": "314,194.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[0].unit_price", "normalised": "87.02", "original": "87.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[0].line_net", "normalised": "5830.34", "original": "5,830.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[0].line_tax", "normalised": "699.64", "original": "699.64", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[1].unit_price", "normalised": "1825.25", "original": "1,825.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[1].line_net", "normalised": "107689.75", "original": "107,689.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[1].line_tax", "normalised": "19384.16", "original": "19,384.16", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[2].unit_price", "normalised": "12.36", "original": "12.36", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[2].line_net", "normalised": "2163.00", "original": "2,163.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[2].line_tax", "normalised": "389.34", "original": "389.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[3].unit_price", "normalised": "1288.55", "original": "1,288.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[3].line_net", "normalised": "32213.75", "original": "32,213.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[3].line_tax", "normalised": "1610.69", "original": "1,610.69", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[4].unit_price", "normalised": "281.14", "original": "281.14", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[4].line_net", "normalised": "128762.12", "original": "128,762.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0019", "field": "lines[4].line_tax", "normalised": "15451.45", "original": "15,451.45", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "subtotal", "normalised": "465358.73", "original": "4,65,358.73", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "tax_total", "normalised": "63822.44", "original": "63,822.44", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "total", "normalised": "529181.17", "original": "5,29,181.17", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "lines[0].unit_price", "normalised": "75.24", "original": "75.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "lines[0].line_net", "normalised": "2482.92", "original": "2,482.92", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "lines[1].unit_price", "normalised": "1775.52", "original": "1,775.52", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "lines[1].line_net", "normalised": "324920.16", "original": "3,24,920.16", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "lines[2].unit_price", "normalised": "338.75", "original": "338.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "lines[2].line_net", "normalised": "132451.25", "original": "1,32,451.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "lines[3].unit_price", "normalised": "13.20", "original": "13.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0020", "field": "lines[3].line_net", "normalised": "5504.40", "original": "5,504.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "subtotal", "normalised": "610826.55", "original": "INR 610,826.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "tax_total", "normalised": "107675.05", "original": "INR 107,675.05", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "total", "normalised": "718501.60", "original": "INR 718,501.60", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[0].unit_price", "normalised": "176.03", "original": "176.03", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[0].line_net", "normalised": "29220.98", "original": "29,220.98", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[0].line_tax", "normalised": "3506.52", "original": "3,506.52", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[1].unit_price", "normalised": "2148.25", "original": "2,148.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[1].line_net", "normalised": "500542.25", "original": "500,542.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[1].line_tax", "normalised": "90097.61", "original": "90,097.61", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[2].unit_price", "normalised": "198.87", "original": "198.87", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[2].line_net", "normalised": "72388.68", "original": "72,388.68", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[2].line_tax", "normalised": "13029.96", "original": "13,029.96", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[3].unit_price", "normalised": "83.41", "original": "83.41", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[3].line_net", "normalised": "8674.64", "original": "8,674.64", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0021", "field": "lines[3].line_tax", "normalised": "1040.96", "original": "1,040.96", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "subtotal", "normalised": "381577.42", "original": "INR 3,81,577.42", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "tax_total", "normalised": "63656.29", "original": "INR 63,656.29", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "total", "normalised": "445233.71", "original": "INR 4,45,233.71", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[0].unit_price", "normalised": "340.55", "original": "340.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[0].line_net", "normalised": "144733.75", "original": "1,44,733.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[0].line_tax", "normalised": "26052.08", "original": "26,052.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[1].unit_price", "normalised": "61.06", "original": "61.06", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[1].line_net", "normalised": "25645.20", "original": "25,645.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[1].line_tax", "normalised": "0.00", "original": "0.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[2].unit_price", "normalised": "58.62", "original": "58.62", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[2].line_net", "normalised": "6858.54", "original": "6,858.54", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[2].line_tax", "normalised": "823.02", "original": "823.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[3].unit_price", "normalised": "279.07", "original": "279.07", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[3].line_net", "normalised": "120000.10", "original": "1,20,000.10", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[3].line_tax", "normalised": "21600.02", "original": "21,600.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[4].unit_price", "normalised": "69.29", "original": "69.29", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[4].line_net", "normalised": "23350.73", "original": "23,350.73", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[4].line_tax", "normalised": "4203.13", "original": "4,203.13", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[5].unit_price", "normalised": "2032.97", "original": "2,032.97", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[5].line_net", "normalised": "60989.10", "original": "60,989.10", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0022", "field": "lines[5].line_tax", "normalised": "10978.04", "original": "10,978.04", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "subtotal", "normalised": "149792.50", "original": "149,792.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "tax_total", "normalised": "19375.06", "original": "19,375.06", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "total", "normalised": "169167.56", "original": "169,167.56", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "lines[0].unit_price", "normalised": "68.75", "original": "68.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "lines[0].line_net", "normalised": "32931.25", "original": "32,931.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "lines[1].unit_price", "normalised": "247.25", "original": "247.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "lines[1].line_net", "normalised": "104092.25", "original": "104,092.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "lines[2].unit_price", "normalised": "56.50", "original": "56.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0023", "field": "lines[2].line_net", "normalised": "12769.00", "original": "12,769.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0024", "field": "subtotal", "normalised": "146249.25", "original": "Rs. 1,46,249.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0024", "field": "tax_total", "normalised": "26324.87", "original": "Rs. 26,324.87", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0024", "field": "total", "normalised": "172574.12", "original": "Rs. 1,72,574.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0024", "field": "lines[0].unit_price", "normalised": "328.65", "original": "328.65", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0024", "field": "lines[0].line_net", "normalised": "146249.25", "original": "1,46,249.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0024", "field": "lines[0].line_tax", "normalised": "26324.87", "original": "Rs. 26,324.87", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "subtotal", "normalised": "596025.44", "original": "596,025.44", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "tax_total", "normalised": "100927.74", "original": "100,927.74", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "total", "normalised": "696953.18", "original": "696,953.18", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[0].unit_price", "normalised": "287.83", "original": "287.83", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[0].line_net", "normalised": "128084.35", "original": "128,084.35", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[1].unit_price", "normalised": "85.13", "original": "85.13", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[1].line_net", "normalised": "12514.11", "original": "12,514.11", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[2].unit_price", "normalised": "1028.52", "original": "1,028.52", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[2].line_net", "normalised": "372324.24", "original": "372,324.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[3].unit_price", "normalised": "23.66", "original": "23.66", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[3].line_net", "normalised": "4779.32", "original": "4,779.32", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[4].unit_price", "normalised": "231.27", "original": "231.27", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[4].line_net", "normalised": "70768.62", "original": "70,768.62", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[5].unit_price", "normalised": "88.88", "original": "88.88", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0025", "field": "lines[5].line_net", "normalised": "7554.80", "original": "7,554.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0026", "field": "subtotal", "normalised": "9152.75", "original": "INR 9,152.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0026", "field": "tax_total", "normalised": "1647.50", "original": "INR 1,647.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0026", "field": "total", "normalised": "10800.25", "original": "INR 10,800.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0026", "field": "lines[0].unit_price", "normalised": "295.25", "original": "295.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0026", "field": "lines[0].line_net", "normalised": "9152.75", "original": "9,152.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0026", "field": "lines[0].line_tax", "normalised": "1647.50", "original": "1,647.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0027", "field": "subtotal", "normalised": "668982.32", "original": "Rs. 668,982.32", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0027", "field": "tax_total", "normalised": "119406.00", "original": "Rs. 119,406.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0027", "field": "total", "normalised": "788388.32", "original": "Rs. 788,388.32", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0027", "field": "lines[0].unit_price", "normalised": "1461.16", "original": "1,461.16", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0027", "field": "lines[0].line_net", "normalised": "663366.64", "original": "663,366.64", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0027", "field": "lines[1].unit_price", "normalised": "50.14", "original": "50.14", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0027", "field": "lines[1].line_net", "normalised": "5615.68", "original": "5,615.68", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "subtotal", "normalised": "1467050.60", "original": "14,67,050.60", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "tax_total", "normalised": "191402.17", "original": "1,91,402.17", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "total", "normalised": "1658452.77", "original": "16,58,452.77", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[0].unit_price", "normalised": "306.30", "original": "306.30", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[0].line_net", "normalised": "134772.00", "original": "1,34,772.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[0].line_tax", "normalised": "24258.96", "original": "24,258.96", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[1].unit_price", "normalised": "1021.39", "original": "1,021.39", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[1].line_net", "normalised": "176700.47", "original": "1,76,700.47", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[1].line_tax", "normalised": "8835.02", "original": "8,835.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[2].unit_price", "normalised": "1680.05", "original": "1,680.05", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[2].line_net", "normalised": "828264.65", "original": "8,28,264.65", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[2].line_tax", "normalised": "99391.76", "original": "99,391.76", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[3].unit_price", "normalised": "989.39", "original": "989.39", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[3].line_net", "normalised": "151376.67", "original": "1,51,376.67", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[3].line_tax", "normalised": "27247.80", "original": "27,247.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[4].unit_price", "normalised": "412.03", "original": "412.03", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[4].line_net", "normalised": "175936.81", "original": "1,75,936.81", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0028", "field": "lines[4].line_tax", "normalised": "31668.63", "original": "31,668.63", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "subtotal", "normalised": "2002269.21", "original": "Rs. 2,002,269.21", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "tax_total", "normalised": "358823.04", "original": "Rs. 358,823.04", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "total", "normalised": "2361092.25", "original": "Rs. 2,361,092.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[0].unit_price", "normalised": "4810.21", "original": "4,810.21", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[0].line_net", "normalised": "1967375.89", "original": "1,967,375.89", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[1].unit_price", "normalised": "229.58", "original": "229.58", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[1].line_net", "normalised": "9642.36", "original": "9,642.36", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[2].unit_price", "normalised": "297.38", "original": "297.38", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[2].line_net", "normalised": "15166.38", "original": "15,166.38", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[3].unit_price", "normalised": "28.40", "original": "28.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[3].line_net", "normalised": "1278.00", "original": "1,278.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[4].unit_price", "normalised": "41.29", "original": "41.29", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[4].line_net", "normalised": "8381.87", "original": "8,381.87", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[5].unit_price", "normalised": "12.87", "original": "12.87", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0029", "field": "lines[5].line_net", "normalised": "424.71", "original": "424.71", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0030", "field": "subtotal", "normalised": "8536.51", "original": "8,536.51", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0030", "field": "tax_total", "normalised": "1024.38", "original": "1,024.38", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0030", "field": "total", "normalised": "9560.89", "original": "9,560.89", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0030", "field": "lines[0].unit_price", "normalised": "47.69", "original": "47.69", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0030", "field": "lines[0].line_net", "normalised": "8536.51", "original": "8,536.51", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0031", "field": "subtotal", "normalised": "5697.00", "original": "5,697.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0031", "field": "tax_total", "normalised": "1025.46", "original": "1,025.46", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0031", "field": "total", "normalised": "6722.46", "original": "6,722.46", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0031", "field": "lines[0].unit_price", "normalised": "37.98", "original": "37.98", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0031", "field": "lines[0].line_net", "normalised": "5697.00", "original": "5,697.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "subtotal", "normalised": "35949.07", "original": "Rs. 35,949.07", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "tax_total", "normalised": "4353.51", "original": "Rs. 4,353.51", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "total", "normalised": "40302.58", "original": "Rs. 40,302.58", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "lines[0].unit_price", "normalised": "26.41", "original": "26.41", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "lines[0].line_net", "normalised": "660.25", "original": "660.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "lines[1].unit_price", "normalised": "127.62", "original": "127.62", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "lines[1].line_net", "normalised": "20546.82", "original": "20,546.82", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "lines[2].unit_price", "normalised": "42.00", "original": "42.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0032", "field": "lines[2].line_net", "normalised": "14742.00", "original": "14,742.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "subtotal", "normalised": "308801.91", "original": "3,08,801.91", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "tax_total", "normalised": "55584.35", "original": "55,584.35", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "total", "normalised": "364386.26", "original": "3,64,386.26", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[0].unit_price", "normalised": "346.29", "original": "346.29", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[0].line_net", "normalised": "77915.25", "original": "77,915.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[0].line_tax", "normalised": "14024.75", "original": "14,024.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[1].unit_price", "normalised": "57.58", "original": "57.58", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[1].line_net", "normalised": "24068.44", "original": "24,068.44", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[1].line_tax", "normalised": "4332.32", "original": "4,332.32", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[2].unit_price", "normalised": "2110.39", "original": "2,110.39", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[2].line_net", "normalised": "206818.22", "original": "2,06,818.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0033", "field": "lines[2].line_tax", "normalised": "37227.28", "original": "37,227.28", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0034", "field": "subtotal", "normalised": "23647.50", "original": "Rs. 23,647.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0034", "field": "tax_total", "normalised": "1182.38", "original": "Rs. 1,182.38", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0034", "field": "total", "normalised": "24829.88", "original": "Rs. 24,829.88", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0034", "field": "lines[0].unit_price", "normalised": "63.06", "original": "63.06", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0034", "field": "lines[0].line_net", "normalised": "23647.50", "original": "23,647.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0034", "field": "lines[0].line_tax", "normalised": "1182.38", "original": "Rs. 1,182.38", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "subtotal", "normalised": "683713.86", "original": "6,83,713.86", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "tax_total", "normalised": "115018.93", "original": "1,15,018.93", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "total", "normalised": "798732.79", "original": "7,98,732.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[0].unit_price", "normalised": "2729.75", "original": "2,729.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[0].line_net", "normalised": "537760.75", "original": "5,37,760.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[0].line_tax", "normalised": "96796.94", "original": "96,796.94", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[1].unit_price", "normalised": "265.45", "original": "265.45", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[1].line_net", "normalised": "78307.75", "original": "78,307.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[1].line_tax", "normalised": "9396.93", "original": "9,396.93", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[2].unit_price", "normalised": "151.20", "original": "151.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[2].line_net", "normalised": "11793.60", "original": "11,793.60", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[2].line_tax", "normalised": "2122.85", "original": "2,122.85", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[3].unit_price", "normalised": "118.33", "original": "118.33", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[3].line_net", "normalised": "55851.76", "original": "55,851.76", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0035", "field": "lines[3].line_tax", "normalised": "6702.21", "original": "6,702.21", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "subtotal", "normalised": "439538.89", "original": "Rs. 4,39,538.89", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "tax_total", "normalised": "70409.85", "original": "Rs. 70,409.85", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "total", "normalised": "509948.74", "original": "Rs. 5,09,948.74", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[0].unit_price", "normalised": "1293.95", "original": "1,293.95", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[0].line_net", "normalised": "239380.75", "original": "2,39,380.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[1].unit_price", "normalised": "92.02", "original": "92.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[1].line_net", "normalised": "37452.14", "original": "37,452.14", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[2].unit_price", "normalised": "278.94", "original": "278.94", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[2].line_net", "normalised": "8926.08", "original": "8,926.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[3].unit_price", "normalised": "1265.33", "original": "1,265.33", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[3].line_net", "normalised": "39225.23", "original": "39,225.23", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[4].unit_price", "normalised": "1527.30", "original": "1,527.30", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[4].line_net", "normalised": "100801.80", "original": "1,00,801.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[5].unit_price", "normalised": "69.11", "original": "69.11", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0036", "field": "lines[5].line_net", "normalised": "13752.89", "original": "13,752.89", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "subtotal", "normalised": "616341.70", "original": "INR 616,341.70", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "tax_total", "normalised": "110941.51", "original": "INR 110,941.51", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "total", "normalised": "727283.21", "original": "INR 727,283.21", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "lines[0].unit_price", "normalised": "2104.60", "original": "2,104.60", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "lines[0].line_net", "normalised": "519836.20", "original": "519,836.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "lines[0].line_tax", "normalised": "93570.52", "original": "93,570.52", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "lines[1].unit_price", "normalised": "353.50", "original": "353.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "lines[1].line_net", "normalised": "96505.50", "original": "96,505.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0037", "field": "lines[1].line_tax", "normalised": "17370.99", "original": "17,370.99", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "subtotal", "normalised": "141365.89", "original": "1,41,365.89", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "tax_total", "normalised": "24441.39", "original": "24,441.39", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "total", "normalised": "165807.28", "original": "1,65,807.28", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "lines[0].unit_price", "normalised": "229.33", "original": "229.33", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "lines[0].line_net", "normalised": "16741.09", "original": "16,741.09", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "lines[0].line_tax", "normalised": "2008.93", "original": "2,008.93", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "lines[1].unit_price", "normalised": "2186.40", "original": "2,186.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "lines[1].line_net", "normalised": "124624.80", "original": "1,24,624.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0038", "field": "lines[1].line_tax", "normalised": "22432.46", "original": "22,432.46", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "subtotal", "normalised": "414350.61", "original": "Rs. 4,14,350.61", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "tax_total", "normalised": "32608.54", "original": "Rs. 32,608.54", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "total", "normalised": "446959.15", "original": "Rs. 4,46,959.15", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "lines[0].unit_price", "normalised": "1422.70", "original": "1,422.70", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "lines[0].line_net", "normalised": "130888.40", "original": "1,30,888.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "lines[1].unit_price", "normalised": "1211.04", "original": "1,211.04", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "lines[1].line_net", "normalised": "259162.56", "original": "2,59,162.56", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "lines[2].unit_price", "normalised": "64.16", "original": "64.16", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "lines[2].line_net", "normalised": "17130.72", "original": "17,130.72", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "lines[3].unit_price", "normalised": "65.77", "original": "65.77", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0039", "field": "lines[3].line_net", "normalised": "7168.93", "original": "7,168.93", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "subtotal", "normalised": "1660534.12", "original": "1,660,534.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "tax_total", "normalised": "233469.83", "original": "233,469.83", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "total", "normalised": "1894003.95", "original": "1,894,003.95", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[0].unit_price", "normalised": "1091.74", "original": "1,091.74", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[0].line_net", "normalised": "474906.90", "original": "474,906.90", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[0].line_tax", "normalised": "23745.35", "original": "23,745.35", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[1].unit_price", "normalised": "158.03", "original": "158.03", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[1].line_net", "normalised": "61473.67", "original": "61,473.67", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[1].line_tax", "normalised": "7376.84", "original": "7,376.84", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[2].unit_price", "normalised": "972.27", "original": "972.27", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[2].line_net", "normalised": "466689.60", "original": "466,689.60", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[2].line_tax", "normalised": "84004.13", "original": "84,004.13", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[3].unit_price", "normalised": "261.22", "original": "261.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[3].line_net", "normalised": "40227.88", "original": "40,227.88", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[3].line_tax", "normalised": "7241.02", "original": "7,241.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[4].unit_price", "normalised": "375.81", "original": "375.81", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[4].line_net", "normalised": "180012.99", "original": "180,012.99", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[4].line_tax", "normalised": "32402.34", "original": "32,402.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[5].unit_price", "normalised": "2230.73", "original": "2,230.73", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[5].line_net", "normalised": "437223.08", "original": "437,223.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0040", "field": "lines[5].line_tax", "normalised": "78700.15", "original": "78,700.15", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "subtotal", "normalised": "112786.12", "original": "1,12,786.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "tax_total", "normalised": "12712.22", "original": "12,712.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "total", "normalised": "125498.34", "original": "1,25,498.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[0].unit_price", "normalised": "1632.08", "original": "1,632.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[0].line_net", "normalised": "8160.40", "original": "8,160.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[1].unit_price", "normalised": "38.95", "original": "38.95", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[1].line_net", "normalised": "6115.15", "original": "6,115.15", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[2].unit_price", "normalised": "111.88", "original": "111.88", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[2].line_net", "normalised": "11971.16", "original": "11,971.16", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[3].unit_price", "normalised": "66.37", "original": "66.37", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[3].line_net", "normalised": "2322.95", "original": "2,322.95", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[4].unit_price", "normalised": "40.08", "original": "40.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[4].line_net", "normalised": "15150.24", "original": "15,150.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[5].unit_price", "normalised": "288.98", "original": "288.98", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0041", "field": "lines[5].line_net", "normalised": "69066.22", "original": "69,066.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "subtotal", "normalised": "172673.97", "original": "INR 172,673.97", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "tax_total", "normalised": "29644.11", "original": "INR 29,644.11", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "total", "normalised": "202318.08", "original": "INR 202,318.08", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[0].unit_price", "normalised": "17.82", "original": "17.82", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[0].line_net", "normalised": "4116.42", "original": "4,116.42", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[0].line_tax", "normalised": "740.96", "original": "740.96", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[1].unit_price", "normalised": "162.95", "original": "162.95", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[1].line_net", "normalised": "23953.65", "original": "23,953.65", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[1].line_tax", "normalised": "2874.44", "original": "2,874.44", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[2].unit_price", "normalised": "300.02", "original": "300.02", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[2].line_net", "normalised": "131408.76", "original": "131,408.76", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[2].line_tax", "normalised": "23653.58", "original": "23,653.58", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[3].unit_price", "normalised": "74.13", "original": "74.13", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[3].line_net", "normalised": "13195.14", "original": "13,195.14", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0042", "field": "lines[3].line_tax", "normalised": "2375.13", "original": "2,375.13", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "subtotal", "normalised": "1111661.39", "original": "Rs. 1,111,661.39", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "tax_total", "normalised": "158086.34", "original": "Rs. 158,086.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "total", "normalised": "1269747.73", "original": "Rs. 1,269,747.73", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "lines[0].unit_price", "normalised": "225.93", "original": "225.93", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "lines[0].line_net", "normalised": "39537.75", "original": "39,537.75", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "lines[1].unit_price", "normalised": "1660.32", "original": "1,660.32", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "lines[1].line_net", "normalised": "371911.68", "original": "371,911.68", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "lines[2].unit_price", "normalised": "1804.67", "original": "1,804.67", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0043", "field": "lines[2].line_net", "normalised": "700211.96", "original": "700,211.96", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0044", "field": "subtotal", "normalised": "6428.19", "original": "6,428.19", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0044", "field": "tax_total", "normalised": "0.00", "original": "0.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0044", "field": "total", "normalised": "6428.19", "original": "6,428.19", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0044", "field": "lines[0].unit_price", "normalised": "45.59", "original": "45.59", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0044", "field": "lines[0].line_net", "normalised": "6428.19", "original": "6,428.19", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0044", "field": "lines[0].line_tax", "normalised": "0.00", "original": "0.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "subtotal", "normalised": "2260817.57", "original": "INR 2,260,817.57", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "tax_total", "normalised": "406947.17", "original": "INR 406,947.17", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "total", "normalised": "2667764.74", "original": "INR 2,667,764.74", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[0].unit_price", "normalised": "362.85", "original": "362.85", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[0].line_net", "normalised": "129537.45", "original": "129,537.45", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[0].line_tax", "normalised": "23316.74", "original": "23,316.74", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[1].unit_price", "normalised": "3474.00", "original": "3,474.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[1].line_net", "normalised": "1236744.00", "original": "1,236,744.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[1].line_tax", "normalised": "222613.92", "original": "222,613.92", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[2].unit_price", "normalised": "1351.79", "original": "1,351.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[2].line_net", "normalised": "429869.22", "original": "429,869.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[2].line_tax", "normalised": "77376.46", "original": "77,376.46", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[3].unit_price", "normalised": "297.76", "original": "297.76", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[3].line_net", "normalised": "72951.20", "original": "72,951.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[3].line_tax", "normalised": "13131.22", "original": "13,131.22", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[4].unit_price", "normalised": "20.10", "original": "20.10", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[4].line_net", "normalised": "8844.00", "original": "8,844.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[4].line_tax", "normalised": "1591.92", "original": "1,591.92", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[5].unit_price", "normalised": "1235.07", "original": "1,235.07", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[5].line_net", "normalised": "382871.70", "original": "382,871.70", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0045", "field": "lines[5].line_tax", "normalised": "68916.91", "original": "68,916.91", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "subtotal", "normalised": "980028.58", "original": "INR 980,028.58", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "tax_total", "normalised": "135339.29", "original": "INR 135,339.29", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "total", "normalised": "1115367.87", "original": "INR 1,115,367.87", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[0].unit_price", "normalised": "205.95", "original": "205.95", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[0].line_net", "normalised": "40160.25", "original": "40,160.25", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[0].line_tax", "normalised": "7228.85", "original": "7,228.85", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[1].unit_price", "normalised": "1122.80", "original": "1,122.80", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[1].line_net", "normalised": "50526.00", "original": "50,526.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[1].line_tax", "normalised": "2526.30", "original": "2,526.30", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[2].unit_price", "normalised": "245.72", "original": "245.72", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[2].line_net", "normalised": "38823.76", "original": "38,823.76", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[2].line_tax", "normalised": "4658.85", "original": "4,658.85", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[3].unit_price", "normalised": "1232.88", "original": "1,232.88", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[3].line_net", "normalised": "314384.40", "original": "314,384.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[3].line_tax", "normalised": "56589.19", "original": "56,589.19", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[4].unit_price", "normalised": "1249.73", "original": "1,249.73", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[4].line_net", "normalised": "536134.17", "original": "536,134.17", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0046", "field": "lines[4].line_tax", "normalised": "64336.10", "original": "64,336.10", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "subtotal", "normalised": "508709.50", "original": "Rs. 5,08,709.50", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "tax_total", "normalised": "91069.29", "original": "Rs. 91,069.29", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "total", "normalised": "599778.79", "original": "Rs. 5,99,778.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[0].unit_price", "normalised": "288.69", "original": "288.69", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[0].line_net", "normalised": "125580.15", "original": "1,25,580.15", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[1].unit_price", "normalised": "2833.54", "original": "2,833.54", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[1].line_net", "normalised": "342858.34", "original": "3,42,858.34", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[2].unit_price", "normalised": "26.73", "original": "26.73", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[2].line_net", "normalised": "9435.69", "original": "9,435.69", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[3].unit_price", "normalised": "224.51", "original": "224.51", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[3].line_net", "normalised": "8306.87", "original": "8,306.87", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[4].unit_price", "normalised": "66.85", "original": "66.85", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0047", "field": "lines[4].line_net", "normalised": "22528.45", "original": "22,528.45", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0048", "field": "subtotal", "normalised": "731823.99", "original": "INR 7,31,823.99", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0048", "field": "tax_total", "normalised": "36591.20", "original": "INR 36,591.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0048", "field": "total", "normalised": "768415.19", "original": "INR 7,68,415.19", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0048", "field": "lines[0].unit_price", "normalised": "1484.43", "original": "1,484.43", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0048", "field": "lines[0].line_net", "normalised": "731823.99", "original": "7,31,823.99", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0048", "field": "lines[0].line_tax", "normalised": "36591.20", "original": "36,591.20", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "subtotal", "normalised": "219151.36", "original": "219,151.36", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "tax_total", "normalised": "10557.12", "original": "10,557.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "total", "normalised": "229708.48", "original": "229,708.48", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[0].unit_price", "normalised": "69.56", "original": "69.56", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[0].line_net", "normalised": "10573.12", "original": "10,573.12", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[0].line_tax", "normalised": "0.00", "original": "0.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[1].unit_price", "normalised": "754.88", "original": "754.88", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[1].line_net", "normalised": "207592.00", "original": "207,592.00", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[1].line_tax", "normalised": "10379.60", "original": "10,379.60", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[2].unit_price", "normalised": "14.72", "original": "14.72", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[2].line_net", "normalised": "986.24", "original": "986.24", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0049", "field": "lines[2].line_tax", "normalised": "177.52", "original": "177.52", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "subtotal", "normalised": "809607.82", "original": "Rs. 809,607.82", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "tax_total", "normalised": "141585.79", "original": "Rs. 141,585.79", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "total", "normalised": "951193.61", "original": "Rs. 951,193.61", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[0].unit_price", "normalised": "210.55", "original": "210.55", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[0].line_net", "normalised": "69060.40", "original": "69,060.40", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[1].unit_price", "normalised": "342.31", "original": "342.31", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[1].line_net", "normalised": "115016.16", "original": "115,016.16", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[2].unit_price", "normalised": "1296.84", "original": "1,296.84", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[2].line_net", "normalised": "483721.32", "original": "483,721.32", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[3].unit_price", "normalised": "325.59", "original": "325.59", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[3].line_net", "normalised": "119165.94", "original": "119,165.94", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[4].unit_price", "normalised": "75.48", "original": "75.48", "reason": null, "status": "normalised"}
+{"doc_id": "doc-0050", "field": "lines[4].line_net", "normalised": "22644.00", "original": "22,644.00", "reason": null, "status": "normalised"}
