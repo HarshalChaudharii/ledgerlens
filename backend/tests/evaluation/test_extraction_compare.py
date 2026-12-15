@@ -294,6 +294,40 @@ def test_single_run_report_matches_the_two_run_comparison(runs: tuple[Path, Path
     assert all(x["exact_match"] and not x["differences"] for x in perfect["per_document"].values())
 
 
+def test_conditional_money_accuracy_excludes_schema_failures(runs: tuple[Path, Path]) -> None:
+    rules_dir, gold_dir = runs
+    a, b = load_run(rules_dir, "rules-v1"), load_run(gold_dir, "gold")
+    gold = load_verified_dataset_gold(TUNING, (a, b))
+    meta = load_metadata(TUNING)
+    for run in (a, b):
+        r = report(run, gold, meta)
+        docs = r["per_document"].values()
+        valid = [x for x in docs if not x["schema_failure"]]
+        overall = r["overall"]
+        # the primary end-to-end figure is unchanged: every printed value counts
+        assert overall["money_total"] == 207
+        assert overall["money_total_schema_valid"] == sum(x["money_total"] for x in valid)
+        assert overall["money_correct_schema_valid"] == sum(x["money_correct"] for x in valid)
+        # a schema failure gets no value right, so excluding it loses no correct value
+        assert overall["money_correct_schema_valid"] == overall["money_correct"]
+    assert report(a, gold, meta)["overall"]["money_total_schema_valid"] < 207
+
+
+DEV_RULES = REPO / "evaluations" / "results" / "2026-12-15-m2-08-rules-dev"
+DEV = REPO / "evaluations" / "datasets" / "synthetic-invoices" / "dev-extraction-v1"
+
+
+def test_committed_rules_dev_run_conditional_money_accuracy() -> None:
+    run = load_run(DEV_RULES / "run", "rules-v2")
+    r = report(run, load_verified_dataset_gold(DEV, (run,)), load_metadata(DEV))
+    overall = r["overall"]
+    assert (overall["money_correct"], overall["money_total"]) == (554, 594)
+    assert (overall["money_correct_schema_valid"], overall["money_total_schema_valid"]) == (
+        554,
+        558,
+    )
+
+
 def test_single_run_report_refuses_a_saved_score_that_does_not_reproduce(
     runs: tuple[Path, Path], tmp_path: Path
 ) -> None:

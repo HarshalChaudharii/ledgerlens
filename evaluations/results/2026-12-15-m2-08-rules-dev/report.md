@@ -69,6 +69,7 @@ Re-scored from the saved predictions: 50 saved score rows and `metrics.json` rep
 | Documents exact | 45/50 (90.0%) |
 | Total correct | 47/50 (94.0%) |
 | Money values correct | 554/594 (93.3%) |
+| Money correct, schema-valid only (secondary) | 554/558 (99.3%) |
 | Header F1 / line F1 | 0.968 / 0.959 |
 | Schema failures | 3/50 (6.0%) |
 | Provider errors | 0 |
@@ -110,6 +111,7 @@ Descriptive: each group holds different invoices, so a difference between groups
 | Documents exact | 11/13 (84.6%) | 13/13 (100.0%) | 10/12 (83.3%) | 11/12 (91.7%) |
 | Total correct | 11/13 (84.6%) | 13/13 (100.0%) | 11/12 (91.7%) | 12/12 (100.0%) |
 | Money values correct | 147/177 (83.1%) | 139/139 (100.0%) | 166/174 (95.4%) | 102/104 (98.1%) |
+| Money correct, schema-valid only (secondary) | 147/147 (100.0%) | 139/139 (100.0%) | 166/168 (98.8%) | 102/104 (98.1%) |
 | Header F1 / line F1 | 0.916 / 0.905 | 1.000 / 1.000 | 0.957 / 0.945 | 1.000 / 0.985 |
 | Schema failures | 2/13 (15.4%) | 0/13 (0.0%) | 1/12 (8.3%) | 0/12 (0.0%) |
 | Provider errors | 0 | 0 | 0 | 0 |
@@ -124,6 +126,7 @@ Descriptive: each group holds different invoices, so a difference between groups
 | Documents exact | 7/10 (70.0%) | 8/10 (80.0%) | 30/30 (100.0%) |
 | Total correct | 8/10 (80.0%) | 9/10 (90.0%) | 30/30 (100.0%) |
 | Money values correct | 70/90 (77.8%) | 123/143 (86.0%) | 361/361 (100.0%) |
+| Money correct, schema-valid only (secondary) | 70/72 (97.2%) | 123/125 (98.4%) | 361/361 (100.0%) |
 | Header F1 / line F1 | 0.887 / 0.884 | 0.947 / 0.894 | 1.000 / 1.000 |
 | Schema failures | 2/10 (20.0%) | 1/10 (10.0%) | 0/30 (0.0%) |
 | Provider errors | 0 | 0 | 0 |
@@ -138,6 +141,7 @@ Descriptive: each group holds different invoices, so a difference between groups
 | Documents exact | 21/25 (84.0%) | 24/25 (96.0%) |
 | Total correct | 22/25 (88.0%) | 25/25 (100.0%) |
 | Money values correct | 258/296 (87.2%) | 296/298 (99.3%) |
+| Money correct, schema-valid only (secondary) | 258/260 (99.2%) | 296/298 (99.3%) |
 | Header F1 / line F1 | 0.934 / 0.938 | 1.000 / 0.978 |
 | Schema failures | 3/25 (12.0%) | 0/25 (0.0%) |
 | Provider errors | 0 | 0 |

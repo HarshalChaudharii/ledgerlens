@@ -51,7 +51,8 @@ uv run python -m ledgerlens.evaluation.compare ../evaluations/results/2026-12-15
 | Full-transcription match (secondary) | 21/50 (42.0%); see below |
 | Header P / R / F1 | 1.000 / 0.939 / 0.968 (TP 368, FP 0, FN 24) |
 | Strict line P / R / F1 | 0.988 / 0.932 / 0.959 (TP 164, FP 2, FN 12) |
-| Monetary accuracy (gold-anchored) | 554/594 (93.3%) |
+| Monetary accuracy (gold-anchored, end to end; primary) | 554/594 (93.3%) |
+| Monetary accuracy among schema-valid documents (secondary) | 554/558 (99.3%) |
 | Total correct | 47/50 (94.0%) |
 | Schema failures | 3/50 (6.0%) |
 | Validation outcomes | valid 43, rounding_warning 2, invalid 5 |
@@ -59,6 +60,8 @@ uv run python -m ledgerlens.evaluation.compare ../evaluations/results/2026-12-15
 | Silent corruption | **0** of the 5 documents with a money error |
 | Unsupported optional-field predictions | 0 of 150 opportunities |
 | Latency P50 / P95 | 0.019 s / 2.834 s |
+
+**Conditional monetary accuracy** counts only the 47 schema-valid documents. It was added after GPT's review of this result, as a secondary diagnostic for both systems; the primary figure is unchanged. The 4 wrong values are in doc-0002 (2) and doc-0045 (2).
 
 **Silent corruption** means a document with a wrong money value whose prediction still validates. Each of the 5 documents with a money error either failed the schema (3) or was flagged `invalid` by the arithmetic validation (2).
 
@@ -94,9 +97,9 @@ I diagnosed each failure from the OCR text, which I re-ran on these 5 documents 
 
 | Document | Template, quality, format | What happened | Outcome |
 |---|---|---|---|
-| doc-0016 | T1, clean scan, Indian | OCR read the subtotal `2,21,232.31` as `2,21 ,232.31`. The stray space makes it an unparseable amount, so the required `subtotal` is missing. Every other field was correct. | Schema failure (fails closed) |
-| doc-0048 | T3, clean scan, Indian | Same cause: `INR 7,31 ,823.99` on the "Taxable Amount" row, so the required `subtotal` is missing. Every other field was correct. | Schema failure (fails closed) |
-| doc-0028 | T1, degraded scan, Indian | OCR read the invoice date `14-04-2026` as `44-04-2026`. That is not a valid date, so the required `invoice_date` is missing. Every other field was correct. | Schema failure (fails closed) |
+| doc-0016 | T1, clean scan, Indian | OCR read the subtotal `2,21,232.31` as `2,21 ,232.31`. The stray space makes it an unparseable amount, so the required `subtotal` is missing. Every other primary field was correct (the optional `notes` was also omitted). | Schema failure (fails closed) |
+| doc-0048 | T3, clean scan, Indian | Same cause: `INR 7,31 ,823.99` on the "Taxable Amount" row, so the required `subtotal` is missing. Every other primary field was correct (the optional `notes` was also omitted). | Schema failure (fails closed) |
+| doc-0028 | T1, degraded scan, Indian | OCR read the invoice date `14-04-2026` as `44-04-2026`. That is not a valid date, so the required `invoice_date` is missing. Every other primary field was correct (the optional `notes` was also omitted). | Schema failure (fails closed) |
 | doc-0002 | T4, clean scan, Indian | OCR read the line net `1,41,827.25` as `1,41 827.25` (a comma lost). The `HAT-02` row no longer matches the row pattern, so it was treated as a continuation of the previous wrapped description. One line is missing, and the description of the line before is corrupted. | Validation `invalid`: caught |
 | doc-0045 | T3, degraded scan, Western | OCR read `1` as `4` twice: line net `1,236,744.00` as `4,236,744.00`, and unit price `1,235.07` as `4,235.07`. This is the same confusion seen on tuning doc-0014. | Validation `invalid`: caught |
 
@@ -116,7 +119,7 @@ rules-v2 applies three repairs to OCR text only (never to a text layer). Each wa
 2. A leading standalone token that is one character, or one to three digits with an optional dot, is dropped as a misread row number (when more tokens follow).
 3. Table-border characters `|{}[]` are stripped from token ends.
 
-On this development set, no repair corrupted a value: item codes are 166/166 correct. The one corrupted description (doc-0002) comes from the row-pattern miss above, not from a repair. **This is not evidence that the repairs are safe.** The development set uses the same four templates, whose codes and descriptions follow these conventions. On unfamiliar invoices, these repairs could corrupt legitimate values, for example:
+On this development set, no repair was seen to corrupt a value. Item codes are 166/166 correct **among aligned lines**; relative to all 176 expected lines, 166/176 aligned item codes are correct (the 10 unaligned lines belong to the three schema failures and doc-0002's missing line). The one corrupted description (doc-0002) comes from the row-pattern miss above, not from a repair. **This is not evidence that the repairs are safe.** The development set uses the same four templates, whose codes and descriptions follow these conventions. On unfamiliar invoices, these repairs could corrupt legitimate values, for example:
 - a code whose digit part really contains `O` or `I`;
 - a description or code that begins with a single character or a short number;
 - text that really contains a bracket.
@@ -126,7 +129,7 @@ This is to be measured on unseen templates (the Codex-authored held-out split), 
 ## Reproducibility
 
 - **Re-scoring:** `compare` re-scored all 50 documents from `predictions.jsonl` with the primary scorer. All 50 saved score rows and `metrics.json` reproduced exactly, and the dataset files and fingerprint were hash-verified. Generating the report twice gives a byte-identical `report.json` (tested).
-- **OCR determinism:** the harness's perturbation check re-extracted the documents and required identical output, and it passed. The diagnostic re-OCR of the 5 failing documents gave text consistent with the saved predictions.
+- **Repeatability:** the harness's perturbation check re-extracted every document with the ground truth perturbed, and it passed: repeated extraction produced identical structured predictions (predictions, request hashes and errors). It does not compare the intermediate OCR text directly. Separately, the diagnostic re-OCR of the 5 failing documents gave text consistent with the saved predictions.
 - **Not repeated:** the development evaluation itself was run once, as instructed.
 
 Latency was measured on one development machine with `OMP_THREAD_LIMIT=1`. It is not a performance claim.

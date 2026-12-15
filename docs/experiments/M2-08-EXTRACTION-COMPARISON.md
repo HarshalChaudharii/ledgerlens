@@ -75,7 +75,7 @@ The OCR repairs never apply to a text layer.
 - 15 of 16 documents are exact;
 - header F1 1.0, and the total is correct on all 16;
 - strict lines: 62 TP, 1 FP, 1 FN;
-- both leakage checks passed, including the perturbation check, which needs identical OCR output on repeat.
+- both leakage checks passed, including the perturbation check: repeated extraction produced identical structured predictions under ground-truth perturbation (it compares predictions, not the intermediate OCR text).
 
 **The one remaining error is genuine OCR:** on a degraded T1 scan (doc-0014), Tesseract reads a line tax `1,192.50` as `4,192.50`. The arithmetic validation reports that document `invalid`, so the error is caught rather than silent. It is not "repaired": rules may not change values to satisfy the arithmetic.
 
@@ -92,7 +92,7 @@ The three OCR-only repairs of §4.1 encode conventions of the four synthetic tem
 - a leading single character, or a number of one to three digits, being a row number that can be dropped;
 - `|{}[]` at token ends being table-border debris.
 
-They are reasonable for T1–T4. On unfamiliar invoices, they could corrupt legitimate product codes or descriptions: a code whose digit part really contains `O` or `I`, a description that starts with a single letter, or text with real brackets. The development set cannot measure this, because it uses the same templates; there, no repair corrupted a value (item codes 166/166). **It is to be measured on unseen templates** (the Codex-authored held-out split), not by further tuning on the tuning set.
+They are reasonable for T1–T4. On unfamiliar invoices, they could corrupt legitimate product codes or descriptions: a code whose digit part really contains `O` or `I`, a description that starts with a single letter, or text with real brackets. The development set cannot measure this, because it uses the same templates; there, no repair was seen to corrupt a value (item codes 166/166 among aligned lines; 166/176 of all expected lines). **It is to be measured on unseen templates** (the Codex-authored held-out split), not by further tuning on the tuning set.
 
 ## 5. Measurements
 
@@ -105,7 +105,7 @@ These come from `compare --extraction`, which re-scores every run with the prima
 - per-field F1 and accuracy;
 - unsupported optional-field predictions and full-transcription match.
 
-**Monetary accuracy:** each printed gold money value counts once (594 in the development set). It is correct only if it is equal on the scorer-aligned line, and a schema failure gets none right.
+**Monetary accuracy:** each printed gold money value counts once (594 in the development set). It is correct only if it is equal on the scorer-aligned line, and a schema failure gets none right. This end-to-end figure is the primary one. **Conditional monetary accuracy** (secondary, added 2026-12-15 after GPT's review of the rules result, before the Luna run) counts the same values over schema-valid documents only; it shows how accurate a system is when it does produce an invoice.
 
 **Arithmetic validation:**
 - the predicted outcome against the generator's expected outcome;
@@ -160,7 +160,8 @@ Full record, artifacts and failure analysis: `evaluations/results/2026-12-15-m2-
 | Metric | Value |
 |---|---|
 | Document exact match | 45/50 (digital 30/30, clean scan 7/10, degraded scan 8/10) |
-| Monetary accuracy | 554/594 |
+| Monetary accuracy (primary, end to end) | 554/594 |
+| Monetary accuracy, schema-valid documents (secondary) | 554/558 |
 | Total correct | 47/50 |
 | Header F1 / strict line F1 | 0.968 / 0.959 |
 | Schema failures | 3 |

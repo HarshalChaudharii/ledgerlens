@@ -20,10 +20,12 @@ is not an exact match with all its differences from gold.
 
 The extraction comparison (M2 step 8) adds, from the same saved outputs:
 
-- **monetary accuracy**: every money value the gold prints (subtotal, tax_total, total, and each
-  gold line's unit_price, line_net and line_tax) counts once; it is correct only if the
-  prediction has the equal value, on the line the primary scorer aligned to it. A schema
-  failure gets none right;
+- **monetary accuracy** (primary, end to end): every money value the gold prints (subtotal,
+  tax_total, total, and each gold line's unit_price, line_net and line_tax) counts once; it is
+  correct only if the prediction has the equal value, on the line the primary scorer aligned to
+  it. A schema failure gets none right. A secondary diagnostic restricts the same count to
+  schema-valid predictions (conditional monetary accuracy); it never replaces the end-to-end
+  figure;
 - **paired comparison** of the two runs on the same documents: concordant and discordant
   counts for document exact match and total match, each with an exact two-sided McNemar
   (binomial) p-value, and the same counts for money values *without* a p-value: the values of
@@ -388,6 +390,10 @@ def group_summary(
     """The primary metrics, monetary accuracy, validation and latency over ``doc_ids``."""
     report = report_to_dict(aggregate([scored.scores[d] for d in doc_ids]))
     money = [v for d in doc_ids for v in scored.money[d].values()]
+    # secondary: the same values, restricted to schema-valid predictions (conditional accuracy)
+    valid_money = [
+        v for d in doc_ids if not scored.scores[d].schema_failure for v in scored.money[d].values()
+    ]
     money_wrong = [d for d in doc_ids if not all(scored.money[d].values())]
     silent = [
         d
@@ -414,6 +420,9 @@ def group_summary(
         "money_correct": sum(money),
         "money_total": len(money),
         "money_accuracy": _rate(sum(money), len(money)),
+        "money_correct_schema_valid": sum(valid_money),
+        "money_total_schema_valid": len(valid_money),
+        "money_accuracy_schema_valid": _rate(sum(valid_money), len(valid_money)),
         "validation_outcomes": report["validation_outcomes"],
         "validation_matches_expected": len(agree),
         "validation_expected_known": len(with_expected),
@@ -692,6 +701,10 @@ GROUP_ROWS: list[Row] = [
     ("Documents exact", lambda g: _pct(g["documents_exact"], g["documents"])),
     ("Total correct", lambda g: _pct(g["documents_total_match"], g["documents"])),
     ("Money values correct", lambda g: _pct(g["money_correct"], g["money_total"])),
+    (
+        "Money correct, schema-valid only (secondary)",
+        lambda g: _pct(g["money_correct_schema_valid"], g["money_total_schema_valid"]),
+    ),
     ("Header F1 / line F1", lambda g: f"{_fmt(g['header_f1'])} / {_fmt(g['line_f1'])}"),
     ("Schema failures", lambda g: _pct(g["schema_failures"], g["documents"])),
     ("Provider errors", lambda g: g["provider_errors"]),

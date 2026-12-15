@@ -307,7 +307,7 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
 - **What:** a repair rule learnt from examples (for instance, "an `O` in a code's digits is a misread `0`") encodes an assumption about the documents. A test set drawn from the same distribution as the examples **cannot falsify** that assumption. It only shows that the assumption holds where it was already true.
 - **LedgerLens example:**
   - rules-v2 has three OCR-only repairs: item-code O→0 and I/l→1, dropping a leading single character as a row number, and stripping `|{}[]`.
-  - On development, item codes are 166/166 correct. But development uses the same four templates, whose codes follow the convention.
+  - On development, item codes are 166/166 correct among aligned lines (166/176 of all expected lines). But development uses the same four templates, whose codes follow the convention.
   - On an unfamiliar invoice, a real code like `MODEL-IO5` or a description starting with `A` could be silently changed.
 - **What to do instead:**
   - document the assumption next to the result;
