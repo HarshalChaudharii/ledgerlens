@@ -26,7 +26,13 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (4 tests) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (549 tests by default, including the real-Tesseract test, plus 2 `reference_env` tests run by `pnpm run check:reference`) |
+| PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
+| LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
+| Synthetic PDFs | fpdf2 (LGPL-3.0; pulls fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
+| Embedded dataset fonts | Liberation Sans 2.1.5 Regular/Bold/Italic (SIL OFL 1.1), vendored and hash-pinned in `synthetic/fonts/`, [ADR-0007](decisions/0007-self-contained-dataset-rendering.md) | 2.1.5 (official upstream release) | Implemented · Verified on Windows; Linux verification pending (GPT) |
+| Images | Pillow (MIT-CMU), main dependency | 13.0.0 | Implemented · Verified (seeded scans, OCR page images) |
+| OCR engine | Tesseract (Apache-2.0), system install via the command line, [ADR-0005](decisions/0005-tesseract-ocr-baseline.md) | 5.5.3 (UB Mannheim build 20260724) | Implemented · Verified (mocked tests + real-engine integration test on the 8 tuning scans) |
 | Frontend runtime | Node.js | 22.13.1 (engines: `^22.13.0 \|\| >=24`) | Verified |
 | JS package manager | pnpm | 10.26.0 | Verified |
 | Frontend framework | Next.js (App Router, Turbopack) | 16.5.1 | Implemented · Verified |
@@ -41,7 +47,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
 | ORM, migrations, driver | SQLAlchemy 2, Alembic, psycopg 3 | none | **Planned** (M3, [ADR-0003](decisions/0003-defer-database-layer.md) / [ADR-0004](decisions/0004-applied-ai-scope.md)) |
 | Frontend data and UI | TanStack Query, shadcn/ui, OpenAPI-generated types | none | **Planned** (when the first real endpoints exist) |
-| AI stack | Multimodal LLM, OCR baseline, embeddings, BM25, reranker, agent loop | none | **Planned** (M2 extraction, M4 retrieval, M5 agent; providers chosen by measurement) |
+| AI stack | embeddings, BM25, reranker, agent loop | none | **Planned** (M4 retrieval, M5 agent; providers chosen by measurement) |
 
 ---
 
@@ -97,6 +103,41 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Where:** `backend/src/ledgerlens/core/logging.py`. `LEDGERLENS_LOG_JSON=false` switches to human-readable output.
 - **Node analogy:** a minimal `pino`.
 - **Status:** Implemented · Verified (regression test `tests/test_logging.py`).
+
+### fpdf2 (uv dependency group `eval`)
+- **What:** a pure-Python PDF writer. It renders the synthetic invoices as digital PDFs with a real text layer, and wraps the synthetic scans' JPEGs (embedded verbatim) in image-only PDFs. It pulls in fonttools.
+- **Where:** `backend/src/ledgerlens/synthetic/render.py`. It lives in the `eval` dependency group (installed by default through `[tool.uv] default-groups`), so the API never depends on it.
+- **Why this one:** small and pure Python, with type hints, and output that is byte-reproducible with a fixed creation date. LGPL-3.0 is fine for an unmodified library dependency.
+- **Status:** Implemented · Verified (`tests/synthetic/`).
+
+### Pillow
+- **What:** the standard Python imaging library. It degrades the synthetic scans (rotation with an enlarged canvas, blur, contrast, seeded additive noise, JPEG) and writes the PNG page images given to OCR.
+- **Where:** `backend/src/ledgerlens/synthetic/scan.py`, `backend/src/ledgerlens/extraction/ocr.py`. It was transitive through fpdf2 and is now a **direct main dependency** (M2 step 8), because product-side OCR code imports it.
+- **Reproducibility:** no global random state, and `Image.effect_noise` is not used because it takes no seed. The scan bytes depend on the Pillow/libjpeg version, which `uv.lock` pins and each dataset manifest records.
+- **Status:** Implemented · Verified (`tests/synthetic/test_extraction_dataset.py`, including a cross-process reproduction test).
+
+### Tesseract (system program, not a Python package)
+- **What:** the open-source OCR engine, used by the rules-v2 baseline for image-only PDFs ([ADR-0005](decisions/0005-tesseract-ocr-baseline.md)). It is called through `subprocess` with an argument list, no shell, a timeout, `-l eng` and `OMP_THREAD_LIMIT=1`. Its version and language-data hash are recorded per run.
+- **Where:** `backend/src/ledgerlens/extraction/ocr.py`. Install and verify with `docs/OCR-SETUP.md`.
+- **Node analogy:** shelling out to a CLI with `child_process.execFile` (never `exec`).
+- **Status:** Implemented · Verified.
+  - The mocked tests run everywhere.
+  - On the dev machine, with Tesseract 5.5.3 installed, the integration test OCRs all 8 tuning scans and requires exact header fields, totals and item codes, plus repeatable output.
+  - Where Tesseract is absent, as in CI, that test is skipped.
+
+### pypdfium2
+- **What:** Python bindings for PDFium, Chrome's PDF engine, shipped as prebuilt wheels. It reads the text layer of digital PDFs for the rule-based extraction baseline, and rasterises pages for the synthetic scans and for OCR.
+- **Where:** `backend/src/ledgerlens/extraction/rules_baseline.py`. It's a main dependency, because extraction is product code. It ships no type information, so mypy ignores missing imports for it (`[[tool.mypy.overrides]]`).
+- **Status:** Implemented · Verified (`tests/extraction/test_rules_baseline.py`).
+- **Fonts (ADR-0007):** PDFium draws a non-embedded font with a substitute from the host. The v1 datasets' scans therefore regenerate byte for byte only on the Windows reference host, checked by `pnpm run check:reference`. New datasets embed the pinned Liberation Sans fonts.
+
+### openai (OpenAI Python SDK)
+- **What:** the official client for the OpenAI API. LedgerLens uses the **Responses API** with a PDF `input_file` (the API passes the model both the text layer and page images) and **strict Structured Outputs** (a JSON schema mirroring `Invoice`).
+- **Where:** `backend/src/ledgerlens/evaluation/openai_provider.py` (`OpenAIProvider`, `make_client`, `EXTRACTION_SCHEMA`, `PROMPT`). The key is `OPENAI_API_KEY`, read as a `SecretStr` from the environment or the git-ignored `backend/.env` (template: `backend/.env.example`).
+- **Why this one:** the native SDK, as requested; it sits behind the provider-independent `ExtractionProvider` protocol, so metrics, budget and leakage checks are unchanged.
+- **Safety:** SDK retries are disabled (`max_retries=0`) so the harness accounts for every attempt; `max_output_tokens` bounds each call; `store=False`; a run with this provider needs the explicit `--allow-live` CLI flag. Tests use the real SDK over `httpx2.MockTransport` with a fake key and a socket guard: no network, no cost.
+- **Node analogy:** the `openai` npm package; `httpx2.MockTransport` ≈ `nock` / `msw` for HTTP mocking.
+- **Status:** Implemented · Verified with mocked HTTP in tests; two user-approved live prototype runs on 2026-12-14 (gpt-5.4-mini, gpt-6-luna). The M2 step 7 series (Pipeline B prompt `openai-extract-raw-v1`) ran its user-approved pilot and repeats on 2026-12-14 (438 calls, $0.546434 confirmed; results in `evaluations/results/2026-12-14-m2-07-amount-format/`).
 
 ### Ruff
 - **What:** a linter and formatter in one tool, written in Rust.

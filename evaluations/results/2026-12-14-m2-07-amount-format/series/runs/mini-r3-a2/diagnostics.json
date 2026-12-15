@@ -1,0 +1,10 @@
+{
+  "definition": "Secondary diagnostics; primary metrics unchanged. Opportunities = optional slots gold lacks (optional header fields + aligned lines without gold line_tax), schema failures excluded. Full transcription match = no difference of any kind on all printed fields, all lines aligned, no unsupported value.",
+  "documents": 12,
+  "full_transcription_match_rate": 0.08333333333333333,
+  "full_transcription_matches": 1,
+  "scored_documents": 12,
+  "unsupported_optional_opportunities": 41,
+  "unsupported_optional_predictions": 0,
+  "unsupported_optional_rate": 0.0
+}

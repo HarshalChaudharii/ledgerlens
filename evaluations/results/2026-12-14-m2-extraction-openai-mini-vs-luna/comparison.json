@@ -1,0 +1,1244 @@
+{
+  "configuration": {
+    "differs": {
+      "budget_usd": [
+        "0.30",
+        "0.10"
+      ],
+      "model.model": [
+        "gpt-5.4-mini",
+        "gpt-6-luna"
+      ],
+      "model.served_models": [
+        [
+          "gpt-5.4-mini-2026-03-17"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ]
+    },
+    "identical": {
+      "dataset.sha256": "2c96cc6541b07ecc59f73f78cc43b30ba8aeb176c2a75a4dbe3108973302df15",
+      "dataset.split": "prototype",
+      "git_commit": "b92b9e0c6491685707a00b874225ccbcdb6b08ee",
+      "git_dirty": false,
+      "model.provider": "openai",
+      "model.temperature": null,
+      "pricing_table": "pricing.toml@2026-12-14",
+      "prompt_version": "openai-extract-v1",
+      "provider_settings.detail": "high",
+      "provider_settings.max_output_tokens": 4000,
+      "provider_settings.prompt_sha256": "8124375aa6056855923c91d8f6688ea16bd5df7d00b84d3921e233e3b6bc658e",
+      "provider_settings.reasoning_effort": "none",
+      "provider_settings.schema_sha256": "f1d3ab4bd196d87cd3d0a89d373b69564465263b4ff6aefac2ef6e05797014e5"
+    }
+  },
+  "dataset": {
+    "name": "synthetic-invoices",
+    "sha256": "2c96cc6541b07ecc59f73f78cc43b30ba8aeb176c2a75a4dbe3108973302df15",
+    "split": "prototype",
+    "version": "v0-prototype"
+  },
+  "differences_between_runs": [
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[0].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_net",
+        "gold": "115967.18",
+        "kind": "substitution",
+        "predicted": "1.15"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[0].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_tax",
+        "gold": "20874.09",
+        "kind": "substitution",
+        "predicted": "20.00"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[1].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_net",
+        "gold": "91966.40",
+        "kind": "substitution",
+        "predicted": "91.40"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[1].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_tax",
+        "gold": "4598.32",
+        "kind": "substitution",
+        "predicted": "4.59"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[1].unit_price",
+      "gpt-5.4-mini": {
+        "field": "lines[1].unit_price",
+        "gold": "1149.58",
+        "kind": "substitution",
+        "predicted": "1.15"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[2].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[2].line_net",
+        "gold": "231274.80",
+        "kind": "substitution",
+        "predicted": "2.31"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[2].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[2].line_tax",
+        "gold": "41629.46",
+        "kind": "substitution",
+        "predicted": "41.00"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[3].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[3].line_net",
+        "gold": "96701.15",
+        "kind": "substitution",
+        "predicted": "96.70"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[3].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[3].line_tax",
+        "gold": "11604.14",
+        "kind": "substitution",
+        "predicted": "11.60"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "lines[4].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[4].line_net",
+        "gold": "17044.47",
+        "kind": "substitution",
+        "predicted": "17.04"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "subtotal",
+      "gpt-5.4-mini": {
+        "field": "subtotal",
+        "gold": "552954.00",
+        "kind": "substitution",
+        "predicted": "5.52"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "tax_total",
+      "gpt-5.4-mini": {
+        "field": "tax_total",
+        "gold": "78706.01",
+        "kind": "substitution",
+        "predicted": "78.01"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0001",
+      "field": "total",
+      "gpt-5.4-mini": {
+        "field": "total",
+        "gold": "631660.01",
+        "kind": "substitution",
+        "predicted": "6.31"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0002",
+      "field": "lines[0].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_net",
+        "gold": "2926.53",
+        "kind": "substitution",
+        "predicted": "2"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0002",
+      "field": "lines[1].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_net",
+        "gold": "1056386.10",
+        "kind": "substitution",
+        "predicted": "1"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0002",
+      "field": "lines[1].unit_price",
+      "gpt-5.4-mini": {
+        "field": "lines[1].unit_price",
+        "gold": "2286.55",
+        "kind": "substitution",
+        "predicted": "2"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0002",
+      "field": "lines[2].unit_price",
+      "gpt-5.4-mini": {
+        "field": "lines[2].unit_price",
+        "gold": "2441.20",
+        "kind": "substitution",
+        "predicted": "2"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0002",
+      "field": "lines[3].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[3].line_net",
+        "gold": "8236.54",
+        "kind": "substitution",
+        "predicted": "8"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0003",
+      "field": "lines[0].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_net",
+        "gold": "10826.75",
+        "kind": "substitution",
+        "predicted": "10.26"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0003",
+      "field": "lines[0].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_tax",
+        "gold": "1948.82",
+        "kind": "substitution",
+        "predicted": "1.94"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0003",
+      "field": "lines[1].unit_price",
+      "gpt-5.4-mini": {
+        "field": "lines[1].unit_price",
+        "gold": "1789.62",
+        "kind": "substitution",
+        "predicted": "1.00"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0004",
+      "field": "lines[0].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_net",
+        "gold": "80972.64",
+        "kind": "substitution",
+        "predicted": "80.00"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0004",
+      "field": "lines[0].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "0.64"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0004",
+      "field": "lines[1].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_net",
+        "gold": "26103.35",
+        "kind": "substitution",
+        "predicted": "26.00"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0004",
+      "field": "lines[1].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "0.35"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0004",
+      "field": "lines[2].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[2].line_net",
+        "gold": "11407.68",
+        "kind": "substitution",
+        "predicted": "11.00"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0004",
+      "field": "lines[2].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[2].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "0.68"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0005",
+      "field": "lines[0].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_net",
+        "gold": "128759.40",
+        "kind": "substitution",
+        "predicted": "1.28"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0005",
+      "field": "lines[0].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_tax",
+        "gold": "15451.13",
+        "kind": "substitution",
+        "predicted": "15.13"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0005",
+      "field": "lines[1].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_net",
+        "gold": "46885.65",
+        "kind": "substitution",
+        "predicted": "46.88"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0005",
+      "field": "lines[1].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_tax",
+        "gold": "8439.42",
+        "kind": "substitution",
+        "predicted": "8.43"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0005",
+      "field": "subtotal",
+      "gpt-5.4-mini": {
+        "field": "subtotal",
+        "gold": "175645.05",
+        "kind": "substitution",
+        "predicted": "1.75"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0005",
+      "field": "tax_total",
+      "gpt-5.4-mini": {
+        "field": "tax_total",
+        "gold": "23890.55",
+        "kind": "substitution",
+        "predicted": "23.89"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0005",
+      "field": "total",
+      "gpt-5.4-mini": {
+        "field": "total",
+        "gold": "199535.60",
+        "kind": "substitution",
+        "predicted": "1.99"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0006",
+      "field": "lines[0].line_tax",
+      "gpt-5.4-mini": null,
+      "gpt-6-luna": {
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "27251.06"
+      }
+    },
+    {
+      "doc_id": "doc-0006",
+      "field": "lines[0].unit_price",
+      "gpt-5.4-mini": {
+        "field": "lines[0].unit_price",
+        "gold": "4091.75",
+        "kind": "substitution",
+        "predicted": "4.91"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "lines[0].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_net",
+        "gold": "360373.20",
+        "kind": "substitution",
+        "predicted": "3.60"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "lines[0].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[0].line_tax",
+        "gold": "64867.18",
+        "kind": "substitution",
+        "predicted": "64.87"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "lines[0].unit_price",
+      "gpt-5.4-mini": {
+        "field": "lines[0].unit_price",
+        "gold": "1424.40",
+        "kind": "substitution",
+        "predicted": "1.42"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "lines[1].line_net",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_net",
+        "gold": "26655.28",
+        "kind": "substitution",
+        "predicted": "26.66"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "lines[1].line_tax",
+      "gpt-5.4-mini": {
+        "field": "lines[1].line_tax",
+        "gold": "3198.63",
+        "kind": "substitution",
+        "predicted": "3.20"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "subtotal",
+      "gpt-5.4-mini": {
+        "field": "subtotal",
+        "gold": "387028.48",
+        "kind": "substitution",
+        "predicted": "3.87"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "tax_total",
+      "gpt-5.4-mini": {
+        "field": "tax_total",
+        "gold": "68065.81",
+        "kind": "substitution",
+        "predicted": "68.07"
+      },
+      "gpt-6-luna": null
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "total",
+      "gpt-5.4-mini": {
+        "field": "total",
+        "gold": "455094.29",
+        "kind": "substitution",
+        "predicted": "4.55"
+      },
+      "gpt-6-luna": null
+    }
+  ],
+  "differences_vs_gold": {
+    "gpt-5.4-mini": [
+      {
+        "doc_id": "doc-0001",
+        "field": "subtotal",
+        "gold": "552954.00",
+        "kind": "substitution",
+        "predicted": "5.52"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "tax_total",
+        "gold": "78706.01",
+        "kind": "substitution",
+        "predicted": "78.01"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "total",
+        "gold": "631660.01",
+        "kind": "substitution",
+        "predicted": "6.31"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[0].line_net",
+        "gold": "115967.18",
+        "kind": "substitution",
+        "predicted": "1.15"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[0].line_tax",
+        "gold": "20874.09",
+        "kind": "substitution",
+        "predicted": "20.00"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[1].unit_price",
+        "gold": "1149.58",
+        "kind": "substitution",
+        "predicted": "1.15"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[1].line_net",
+        "gold": "91966.40",
+        "kind": "substitution",
+        "predicted": "91.40"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[1].line_tax",
+        "gold": "4598.32",
+        "kind": "substitution",
+        "predicted": "4.59"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[2].line_net",
+        "gold": "231274.80",
+        "kind": "substitution",
+        "predicted": "2.31"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[2].line_tax",
+        "gold": "41629.46",
+        "kind": "substitution",
+        "predicted": "41.00"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[3].line_net",
+        "gold": "96701.15",
+        "kind": "substitution",
+        "predicted": "96.70"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[3].line_tax",
+        "gold": "11604.14",
+        "kind": "substitution",
+        "predicted": "11.60"
+      },
+      {
+        "doc_id": "doc-0001",
+        "field": "lines[4].line_net",
+        "gold": "17044.47",
+        "kind": "substitution",
+        "predicted": "17.04"
+      },
+      {
+        "doc_id": "doc-0002",
+        "field": "lines[0].line_net",
+        "gold": "2926.53",
+        "kind": "substitution",
+        "predicted": "2"
+      },
+      {
+        "doc_id": "doc-0002",
+        "field": "lines[1].unit_price",
+        "gold": "2286.55",
+        "kind": "substitution",
+        "predicted": "2"
+      },
+      {
+        "doc_id": "doc-0002",
+        "field": "lines[1].line_net",
+        "gold": "1056386.10",
+        "kind": "substitution",
+        "predicted": "1"
+      },
+      {
+        "doc_id": "doc-0002",
+        "field": "lines[2].unit_price",
+        "gold": "2441.20",
+        "kind": "substitution",
+        "predicted": "2"
+      },
+      {
+        "doc_id": "doc-0002",
+        "field": "lines[3].line_net",
+        "gold": "8236.54",
+        "kind": "substitution",
+        "predicted": "8"
+      },
+      {
+        "doc_id": "doc-0003",
+        "field": "lines[0].line_net",
+        "gold": "10826.75",
+        "kind": "substitution",
+        "predicted": "10.26"
+      },
+      {
+        "doc_id": "doc-0003",
+        "field": "lines[0].line_tax",
+        "gold": "1948.82",
+        "kind": "substitution",
+        "predicted": "1.94"
+      },
+      {
+        "doc_id": "doc-0003",
+        "field": "lines[1].unit_price",
+        "gold": "1789.62",
+        "kind": "substitution",
+        "predicted": "1.00"
+      },
+      {
+        "doc_id": "doc-0004",
+        "field": "lines[0].line_net",
+        "gold": "80972.64",
+        "kind": "substitution",
+        "predicted": "80.00"
+      },
+      {
+        "doc_id": "doc-0004",
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "0.64"
+      },
+      {
+        "doc_id": "doc-0004",
+        "field": "lines[1].line_net",
+        "gold": "26103.35",
+        "kind": "substitution",
+        "predicted": "26.00"
+      },
+      {
+        "doc_id": "doc-0004",
+        "field": "lines[1].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "0.35"
+      },
+      {
+        "doc_id": "doc-0004",
+        "field": "lines[2].line_net",
+        "gold": "11407.68",
+        "kind": "substitution",
+        "predicted": "11.00"
+      },
+      {
+        "doc_id": "doc-0004",
+        "field": "lines[2].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "0.68"
+      },
+      {
+        "doc_id": "doc-0005",
+        "field": "subtotal",
+        "gold": "175645.05",
+        "kind": "substitution",
+        "predicted": "1.75"
+      },
+      {
+        "doc_id": "doc-0005",
+        "field": "tax_total",
+        "gold": "23890.55",
+        "kind": "substitution",
+        "predicted": "23.89"
+      },
+      {
+        "doc_id": "doc-0005",
+        "field": "total",
+        "gold": "199535.60",
+        "kind": "substitution",
+        "predicted": "1.99"
+      },
+      {
+        "doc_id": "doc-0005",
+        "field": "lines[0].line_net",
+        "gold": "128759.40",
+        "kind": "substitution",
+        "predicted": "1.28"
+      },
+      {
+        "doc_id": "doc-0005",
+        "field": "lines[0].line_tax",
+        "gold": "15451.13",
+        "kind": "substitution",
+        "predicted": "15.13"
+      },
+      {
+        "doc_id": "doc-0005",
+        "field": "lines[1].line_net",
+        "gold": "46885.65",
+        "kind": "substitution",
+        "predicted": "46.88"
+      },
+      {
+        "doc_id": "doc-0005",
+        "field": "lines[1].line_tax",
+        "gold": "8439.42",
+        "kind": "substitution",
+        "predicted": "8.43"
+      },
+      {
+        "doc_id": "doc-0006",
+        "field": "lines[0].unit_price",
+        "gold": "4091.75",
+        "kind": "substitution",
+        "predicted": "4.91"
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "subtotal",
+        "gold": "387028.48",
+        "kind": "substitution",
+        "predicted": "3.87"
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "tax_total",
+        "gold": "68065.81",
+        "kind": "substitution",
+        "predicted": "68.07"
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "total",
+        "gold": "455094.29",
+        "kind": "substitution",
+        "predicted": "4.55"
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "lines[0].unit_price",
+        "gold": "1424.40",
+        "kind": "substitution",
+        "predicted": "1.42"
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "lines[0].line_net",
+        "gold": "360373.20",
+        "kind": "substitution",
+        "predicted": "3.60"
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "lines[0].line_tax",
+        "gold": "64867.18",
+        "kind": "substitution",
+        "predicted": "64.87"
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "lines[1].line_net",
+        "gold": "26655.28",
+        "kind": "substitution",
+        "predicted": "26.66"
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "lines[1].line_tax",
+        "gold": "3198.63",
+        "kind": "substitution",
+        "predicted": "3.20"
+      }
+    ],
+    "gpt-6-luna": [
+      {
+        "doc_id": "doc-0006",
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "27251.06"
+      }
+    ]
+  },
+  "per_document": {
+    "doc-0001": {
+      "gpt-5.4-mini": {
+        "exact_match": false,
+        "lines": {
+          "fn": 5,
+          "fp": 5,
+          "tp": 0
+        },
+        "schema_failure": false,
+        "total_match": false,
+        "validation_outcome": "invalid"
+      },
+      "gpt-6-luna": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0002": {
+      "gpt-5.4-mini": {
+        "exact_match": false,
+        "lines": {
+          "fn": 4,
+          "fp": 4,
+          "tp": 0
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "invalid"
+      },
+      "gpt-6-luna": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "rounding_warning"
+      }
+    },
+    "doc-0003": {
+      "gpt-5.4-mini": {
+        "exact_match": false,
+        "lines": {
+          "fn": 2,
+          "fp": 2,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "invalid"
+      },
+      "gpt-6-luna": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0004": {
+      "gpt-5.4-mini": {
+        "exact_match": false,
+        "lines": {
+          "fn": 3,
+          "fp": 3,
+          "tp": 0
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "invalid"
+      },
+      "gpt-6-luna": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0005": {
+      "gpt-5.4-mini": {
+        "exact_match": false,
+        "lines": {
+          "fn": 2,
+          "fp": 2,
+          "tp": 0
+        },
+        "schema_failure": false,
+        "total_match": false,
+        "validation_outcome": "invalid"
+      },
+      "gpt-6-luna": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0006": {
+      "gpt-5.4-mini": {
+        "exact_match": false,
+        "lines": {
+          "fn": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "invalid"
+      },
+      "gpt-6-luna": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0007": {
+      "gpt-5.4-mini": {
+        "exact_match": false,
+        "lines": {
+          "fn": 2,
+          "fp": 2,
+          "tp": 0
+        },
+        "schema_failure": false,
+        "total_match": false,
+        "validation_outcome": "invalid"
+      },
+      "gpt-6-luna": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0008": {
+      "gpt-5.4-mini": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "gpt-6-luna": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    }
+  },
+  "runs": {
+    "gpt-5.4-mini": {
+      "cost_per_exact_document_usd": "0.015871",
+      "cost_per_invoice_usd": "0.001984",
+      "cost_unconfirmed_usd": "0.000000",
+      "cost_usd": "0.015871",
+      "differences_by_kind": {
+        "substitution": 40,
+        "unsupported": 3
+      },
+      "document_exact_match_rate": 0.125,
+      "documents": 8,
+      "documents_exact": 1,
+      "estimated_tokens": {
+        "input": 70958,
+        "output": 32000
+      },
+      "header": {
+        "f1": 0.8524590163934426,
+        "fn": 9,
+        "fp": 9,
+        "precision": 0.8524590163934426,
+        "recall": 0.8524590163934426,
+        "tp": 52
+      },
+      "header_by_field_f1": {
+        "invoice_date": 1.0,
+        "invoice_number": 1.0,
+        "po_ref": 1.0,
+        "subtotal": 0.625,
+        "supplier_name": 1.0,
+        "supplier_tax_id": 1.0,
+        "tax_total": 0.625,
+        "total": 0.625
+      },
+      "latency_s": {
+        "p50": 2.9521251000114717,
+        "p95": 7.363929300016025
+      },
+      "line_field_accuracy": {
+        "description": {
+          "correct": 26,
+          "total": 26
+        },
+        "item_code": {
+          "correct": 26,
+          "total": 26
+        },
+        "line_net": {
+          "correct": 10,
+          "total": 26
+        },
+        "line_tax": {
+          "correct": 6,
+          "total": 18
+        },
+        "qty": {
+          "correct": 26,
+          "total": 26
+        },
+        "tax_rate": {
+          "correct": 26,
+          "total": 26
+        },
+        "unit_price": {
+          "correct": 20,
+          "total": 26
+        }
+      },
+      "lines": {
+        "f1": 0.2692307692307692,
+        "fn": 19,
+        "fp": 19,
+        "precision": 0.2692307692307692,
+        "recall": 0.2692307692307692,
+        "tp": 7
+      },
+      "model": "gpt-5.4-mini",
+      "provider_errors": 0,
+      "schema_failure_rate": 0.0,
+      "secondary_diagnostics": {
+        "definition": "Secondary diagnostics; primary metrics unchanged. Opportunities = optional slots gold lacks (optional header fields + aligned lines without gold line_tax), schema failures excluded. Full transcription match = no difference of any kind on all printed fields, all lines aligned, no unsupported value.",
+        "documents": 8,
+        "full_transcription_match_rate": 0.125,
+        "full_transcription_matches": 1,
+        "scored_documents": 8,
+        "unsupported_optional_opportunities": 23,
+        "unsupported_optional_predictions": 3,
+        "unsupported_optional_rate": 0.13043478260869565
+      },
+      "served_models": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "tokens": {
+        "input": 8577,
+        "output": 2097
+      },
+      "total_exact_match_rate": 0.625,
+      "validation_outcomes": {
+        "invalid": 7,
+        "rounding_warning": 0,
+        "valid": 1
+      }
+    },
+    "gpt-6-luna": {
+      "cost_per_exact_document_usd": "0.000240",
+      "cost_per_invoice_usd": "0.000240",
+      "cost_unconfirmed_usd": "0.000000",
+      "cost_usd": "0.001923",
+      "differences_by_kind": {
+        "unsupported": 1
+      },
+      "document_exact_match_rate": 1.0,
+      "documents": 8,
+      "documents_exact": 8,
+      "estimated_tokens": {
+        "input": 70958,
+        "output": 32000
+      },
+      "header": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 61
+      },
+      "header_by_field_f1": {
+        "invoice_date": 1.0,
+        "invoice_number": 1.0,
+        "po_ref": 1.0,
+        "subtotal": 1.0,
+        "supplier_name": 1.0,
+        "supplier_tax_id": 1.0,
+        "tax_total": 1.0,
+        "total": 1.0
+      },
+      "latency_s": {
+        "p50": 2.5182588000025135,
+        "p95": 6.780045499996049
+      },
+      "line_field_accuracy": {
+        "description": {
+          "correct": 26,
+          "total": 26
+        },
+        "item_code": {
+          "correct": 26,
+          "total": 26
+        },
+        "line_net": {
+          "correct": 26,
+          "total": 26
+        },
+        "line_tax": {
+          "correct": 15,
+          "total": 16
+        },
+        "qty": {
+          "correct": 26,
+          "total": 26
+        },
+        "tax_rate": {
+          "correct": 26,
+          "total": 26
+        },
+        "unit_price": {
+          "correct": 26,
+          "total": 26
+        }
+      },
+      "lines": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 26
+      },
+      "model": "gpt-6-luna",
+      "provider_errors": 0,
+      "schema_failure_rate": 0.0,
+      "secondary_diagnostics": {
+        "definition": "Secondary diagnostics; primary metrics unchanged. Opportunities = optional slots gold lacks (optional header fields + aligned lines without gold line_tax), schema failures excluded. Full transcription match = no difference of any kind on all printed fields, all lines aligned, no unsupported value.",
+        "documents": 8,
+        "full_transcription_match_rate": 0.875,
+        "full_transcription_matches": 7,
+        "scored_documents": 8,
+        "unsupported_optional_opportunities": 23,
+        "unsupported_optional_predictions": 1,
+        "unsupported_optional_rate": 0.043478260869565216
+      },
+      "served_models": [
+        "gpt-6-luna"
+      ],
+      "tokens": {
+        "input": 8577,
+        "output": 2134
+      },
+      "total_exact_match_rate": 1.0,
+      "validation_outcomes": {
+        "invalid": 0,
+        "rounding_warning": 1,
+        "valid": 7
+      }
+    }
+  }
+}

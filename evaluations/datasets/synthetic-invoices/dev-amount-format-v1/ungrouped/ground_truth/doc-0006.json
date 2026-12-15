@@ -1,0 +1,145 @@
+{
+  "amount_format": "ungrouped",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "133780.83",
+    "tax_method": "per_line",
+    "tax_total": "12013.12",
+    "total": "145793.95",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-02-03",
+    "invoice_number": "KSE/2026/2276",
+    "lines": [
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "6639.75",
+        "qty": 5,
+        "tax_rate": "0.18",
+        "unit_price": "1327.95"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "34928.19",
+        "qty": 33,
+        "tax_rate": "0.05",
+        "unit_price": "1058.43"
+      },
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "7161.00",
+        "qty": 105,
+        "tax_rate": "0.18",
+        "unit_price": "68.20"
+      },
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "34623.60",
+        "qty": 430,
+        "tax_rate": "0.05",
+        "unit_price": "80.52"
+      },
+      {
+        "description": "A4 copier paper, 75 gsm (ream)",
+        "item_code": "PPR-06",
+        "line_net": "50428.29",
+        "qty": 187,
+        "tax_rate": "0.12",
+        "unit_price": "269.67"
+      }
+    ],
+    "po_ref": "PO-1435",
+    "subtotal": "133780.83",
+    "supplier_name": "Konkan Safety Equipment Co",
+    "tax_total": "12013.12",
+    "total": "145793.95"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "1327.95",
+      "text": "1327.95",
+      "value": "1327.95"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "6639.75",
+      "text": "6639.75",
+      "value": "6639.75"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1058.43",
+      "text": "1058.43",
+      "value": "1058.43"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "34928.19",
+      "text": "34928.19",
+      "value": "34928.19"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "68.20",
+      "text": "68.20",
+      "value": "68.20"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "7161.00",
+      "text": "7161.00",
+      "value": "7161.00"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "80.52",
+      "text": "80.52",
+      "value": "80.52"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "34623.60",
+      "text": "34623.60",
+      "value": "34623.60"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "269.67",
+      "text": "269.67",
+      "value": "269.67"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "50428.29",
+      "text": "50428.29",
+      "value": "50428.29"
+    },
+    {
+      "field": "subtotal",
+      "number": "133780.83",
+      "text": "Rs. 133780.83",
+      "value": "133780.83"
+    },
+    {
+      "field": "tax_total",
+      "number": "12013.12",
+      "text": "Rs. 12013.12",
+      "value": "12013.12"
+    },
+    {
+      "field": "total",
+      "number": "145793.95",
+      "text": "Rs. 145793.95",
+      "value": "145793.95"
+    }
+  ],
+  "template": "T2"
+}

@@ -1,0 +1,45 @@
+{
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "118483.67",
+    "tax_method": "per_line",
+    "tax_total": "15880.25",
+    "total": "134363.92",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-10-30",
+    "invoice_number": "NEC/2026/3304",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "80972.64",
+        "qty": 232,
+        "tax_rate": "0.18",
+        "unit_price": "349.02"
+      },
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "26103.35",
+        "qty": 455,
+        "tax_rate": "0.05",
+        "unit_price": "57.37"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "11407.68",
+        "qty": 272,
+        "tax_rate": "0",
+        "unit_price": "41.94"
+      }
+    ],
+    "po_ref": "PO-1586",
+    "subtotal": "118483.67",
+    "supplier_name": "Narmada Electricals and Controls",
+    "tax_total": "15880.25",
+    "total": "134363.92"
+  }
+}

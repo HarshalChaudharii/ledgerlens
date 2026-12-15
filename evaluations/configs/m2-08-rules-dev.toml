@@ -1,0 +1,12 @@
+# M2 step 8: the rule-based baseline v2 (text layer, else Tesseract OCR) on the DEVELOPMENT set.
+# Free (local). Run only after the rules are frozen on the tuning set; never adjust them after
+# looking at these results (docs/experiments/M2-08-EXTRACTION-COMPARISON.md).
+#   cd backend && uv run python -m ledgerlens.evaluation --config ../evaluations/configs/m2-08-rules-dev.toml
+experiment = "m2-08-rules-dev"
+dataset = "../datasets/synthetic-invoices/dev-extraction-v1"
+split = "development"
+provider = "rules"
+model = "rules-ocr-baseline"
+prompt_version = "rules-v2"
+budget_usd = "0"
+pricing = "pricing.toml"

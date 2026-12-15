@@ -1,0 +1,183 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      1
+    ],
+    "subtotal": "1425871.91",
+    "tax_method": "per_line",
+    "tax_total": "246165.81",
+    "total": "1672037.72",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-11-29",
+    "invoice_number": "AIS/2026/1994",
+    "lines": [
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "25117.20",
+        "line_tax": "3014.06",
+        "qty": 180,
+        "tax_rate": "0.12",
+        "unit_price": "139.54"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "54692.10",
+        "line_tax": "2734.61",
+        "qty": 45,
+        "tax_rate": "0.05",
+        "unit_price": "1215.38"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "37682.36",
+        "line_tax": "6782.82",
+        "qty": 124,
+        "tax_rate": "0.18",
+        "unit_price": "303.89"
+      },
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "1297968.45",
+        "line_tax": "233634.32",
+        "qty": 465,
+        "tax_rate": "0.18",
+        "unit_price": "2791.33"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "10411.80",
+        "line_tax": "0.00",
+        "qty": 134,
+        "tax_rate": "0",
+        "unit_price": "77.70"
+      }
+    ],
+    "notes": "Please quote the invoice number with your payment.",
+    "po_ref": "PO-1833",
+    "subtotal": "1425871.91",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "246165.81",
+    "total": "1672037.72"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "139.54",
+      "text": "139.54",
+      "value": "139.54"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "25,117.20",
+      "text": "25,117.20",
+      "value": "25117.20"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "3,014.06",
+      "text": "3,014.06",
+      "value": "3014.06"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1,215.38",
+      "text": "1,215.38",
+      "value": "1215.38"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "54,692.10",
+      "text": "54,692.10",
+      "value": "54692.10"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "2,734.61",
+      "text": "2,734.61",
+      "value": "2734.61"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "303.89",
+      "text": "303.89",
+      "value": "303.89"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "37,682.36",
+      "text": "37,682.36",
+      "value": "37682.36"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "6,782.82",
+      "text": "6,782.82",
+      "value": "6782.82"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "2,791.33",
+      "text": "2,791.33",
+      "value": "2791.33"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "12,97,968.45",
+      "text": "12,97,968.45",
+      "value": "1297968.45"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "2,33,634.32",
+      "text": "2,33,634.32",
+      "value": "233634.32"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "77.70",
+      "text": "77.70",
+      "value": "77.70"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "10,411.80",
+      "text": "10,411.80",
+      "value": "10411.80"
+    },
+    {
+      "field": "lines[4].line_tax",
+      "number": "0.00",
+      "text": "0.00",
+      "value": "0.00"
+    },
+    {
+      "field": "subtotal",
+      "number": "14,25,871.91",
+      "text": "INR 14,25,871.91",
+      "value": "1425871.91"
+    },
+    {
+      "field": "tax_total",
+      "number": "2,46,165.81",
+      "text": "INR 2,46,165.81",
+      "value": "246165.81"
+    },
+    {
+      "field": "total",
+      "number": "16,72,037.72",
+      "text": "INR 16,72,037.72",
+      "value": "1672037.72"
+    }
+  ],
+  "quality": "digital",
+  "template": "T3"
+}

@@ -1,0 +1,166 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "2005448.77",
+    "tax_method": "invoice_level",
+    "tax_total": "342012.31",
+    "total": "2347461.08",
+    "validation_outcome": "rounding_warning"
+  },
+  "invoice": {
+    "invoice_date": "2026-04-14",
+    "invoice_number": "NEC/2026/0824",
+    "lines": [
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "37138.50",
+        "qty": 405,
+        "tax_rate": "0.12",
+        "unit_price": "91.70"
+      },
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "169718.23",
+        "qty": 121,
+        "tax_rate": "0.12",
+        "unit_price": "1402.63"
+      },
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "229.08",
+        "qty": 6,
+        "tax_rate": "0.18",
+        "unit_price": "38.18"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "21700.48",
+        "qty": 328,
+        "tax_rate": "0",
+        "unit_price": "66.16"
+      },
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "1756270.34",
+        "qty": 391,
+        "tax_rate": "0.18",
+        "unit_price": "4491.74"
+      },
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "20392.14",
+        "qty": 447,
+        "tax_rate": "0.05",
+        "unit_price": "45.62"
+      }
+    ],
+    "notes": "Please quote the invoice number with your payment.",
+    "po_ref": "PO-1672",
+    "service_period": "January 2026",
+    "subtotal": "2005448.77",
+    "supplier_name": "Narmada Electricals and Controls",
+    "tax_total": "342012.32",
+    "total": "2347461.09"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "91.70",
+      "text": "91.70",
+      "value": "91.70"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "37,138.50",
+      "text": "37,138.50",
+      "value": "37138.50"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1,402.63",
+      "text": "1,402.63",
+      "value": "1402.63"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "1,69,718.23",
+      "text": "1,69,718.23",
+      "value": "169718.23"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "38.18",
+      "text": "38.18",
+      "value": "38.18"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "229.08",
+      "text": "229.08",
+      "value": "229.08"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "66.16",
+      "text": "66.16",
+      "value": "66.16"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "21,700.48",
+      "text": "21,700.48",
+      "value": "21700.48"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "4,491.74",
+      "text": "4,491.74",
+      "value": "4491.74"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "17,56,270.34",
+      "text": "17,56,270.34",
+      "value": "1756270.34"
+    },
+    {
+      "field": "lines[5].unit_price",
+      "number": "45.62",
+      "text": "45.62",
+      "value": "45.62"
+    },
+    {
+      "field": "lines[5].line_net",
+      "number": "20,392.14",
+      "text": "20,392.14",
+      "value": "20392.14"
+    },
+    {
+      "field": "subtotal",
+      "number": "20,05,448.77",
+      "text": "Rs. 20,05,448.77",
+      "value": "2005448.77"
+    },
+    {
+      "field": "tax_total",
+      "number": "3,42,012.32",
+      "text": "Rs. 3,42,012.32",
+      "value": "342012.32"
+    },
+    {
+      "field": "total",
+      "number": "23,47,461.09",
+      "text": "Rs. 23,47,461.09",
+      "value": "2347461.09"
+    }
+  ],
+  "quality": "digital",
+  "template": "T2"
+}

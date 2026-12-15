@@ -1,0 +1,116 @@
+{
+  "amount_mode": "raw",
+  "budget_message": null,
+  "budget_usd": "0.20",
+  "config_file": "m2-08-luna-dev.toml",
+  "cost_unconfirmed_usd": "0.000000",
+  "cost_usd": "0.019178",
+  "dataset": {
+    "name": "synthetic-invoices",
+    "sha256": "10dd64f48ef0f97841fca0b405fe980c853dcd30a33fc26a5062e5311bf58c09",
+    "split": "development",
+    "version": "dev-extraction-v1"
+  },
+  "document_order": [
+    "doc-0001",
+    "doc-0002",
+    "doc-0003",
+    "doc-0004",
+    "doc-0005",
+    "doc-0006",
+    "doc-0007",
+    "doc-0008",
+    "doc-0009",
+    "doc-0010",
+    "doc-0011",
+    "doc-0012",
+    "doc-0013",
+    "doc-0014",
+    "doc-0015",
+    "doc-0016",
+    "doc-0017",
+    "doc-0018",
+    "doc-0019",
+    "doc-0020",
+    "doc-0021",
+    "doc-0022",
+    "doc-0023",
+    "doc-0024",
+    "doc-0025",
+    "doc-0026",
+    "doc-0027",
+    "doc-0028",
+    "doc-0029",
+    "doc-0030",
+    "doc-0031",
+    "doc-0032",
+    "doc-0033",
+    "doc-0034",
+    "doc-0035",
+    "doc-0036",
+    "doc-0037",
+    "doc-0038",
+    "doc-0039",
+    "doc-0040",
+    "doc-0041",
+    "doc-0042",
+    "doc-0043",
+    "doc-0044",
+    "doc-0045",
+    "doc-0046",
+    "doc-0047",
+    "doc-0048",
+    "doc-0049",
+    "doc-0050"
+  ],
+  "documents_attempted": 50,
+  "duration_s": 235.971,
+  "estimated_tokens": {
+    "input": 435358,
+    "output": 200000
+  },
+  "experiment": "m2-08-luna-dev",
+  "git_commit": "fdab5108c4e2a19dd7e04362d472c278666bb502",
+  "git_dirty": false,
+  "latency_s": {
+    "p50": 4.610650200018426,
+    "p95": 8.069560899981298
+  },
+  "leakage_checks": {
+    "label_perturbation_invariant": {
+      "reason": "nondeterministic live provider: model randomness would be indistinguishable from leakage; perturbation invariance is verified with deterministic replay/mock providers in tests",
+      "status": "skipped"
+    },
+    "scorer_only_paths_untouched": {
+      "reason": null,
+      "status": "passed"
+    }
+  },
+  "model": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "served_models": [
+      "gpt-6-luna"
+    ],
+    "temperature": null
+  },
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "openai-extract-raw-v1",
+  "provider_errors": 0,
+  "provider_settings": {
+    "amount_mode": "raw",
+    "detail": "high",
+    "max_output_tokens": 4000,
+    "prompt_sha256": "0ff87fe9ef1b9b2ea02ef7207c38e0333199376bdea6d6ec34f28dc3032e385a",
+    "reasoning_effort": "none",
+    "schema_sha256": "e29dfacedef97230001dc30c07c30e2092f0e6219f69f275f0e90349a4f131db"
+  },
+  "seed": 20261215,
+  "series_limit_reached": false,
+  "started_at": "2026-12-15T11:11:27.073487+00:00",
+  "status": "completed",
+  "tokens": {
+    "input": 109706,
+    "output": 16398
+  }
+}

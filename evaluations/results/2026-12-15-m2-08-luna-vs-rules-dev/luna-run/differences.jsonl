@@ -1,0 +1,4 @@
+{"doc_id": "doc-0004", "field": "invoice_date", "gold": "2026-05-03", "kind": "substitution", "predicted": "2026-03-05"}
+{"doc_id": "doc-0024", "field": "lines[0].line_tax", "gold": null, "kind": "unsupported", "predicted": "26324.87"}
+{"doc_id": "doc-0034", "field": "lines[0].line_tax", "gold": null, "kind": "unsupported", "predicted": "1182.38"}
+{"doc_id": "doc-0044", "field": "lines[0].line_tax", "gold": null, "kind": "unsupported", "predicted": "0.00"}

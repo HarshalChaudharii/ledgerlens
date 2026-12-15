@@ -1,0 +1,183 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "137533.10",
+    "tax_method": "per_line",
+    "tax_total": "17502.81",
+    "total": "155035.91",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-01-20",
+    "invoice_number": "DOS/2026/0904",
+    "lines": [
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "24356.25",
+        "line_tax": "4384.13",
+        "qty": 433,
+        "tax_rate": "0.18",
+        "unit_price": "56.25"
+      },
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "20381.26",
+        "line_tax": "2445.75",
+        "qty": 463,
+        "tax_rate": "0.12",
+        "unit_price": "44.02"
+      },
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "70586.95",
+        "line_tax": "8470.43",
+        "qty": 329,
+        "tax_rate": "0.12",
+        "unit_price": "214.55"
+      },
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "13808.16",
+        "line_tax": "690.41",
+        "qty": 258,
+        "tax_rate": "0.05",
+        "unit_price": "53.52"
+      },
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "8400.48",
+        "line_tax": "1512.09",
+        "qty": 24,
+        "tax_rate": "0.18",
+        "unit_price": "350.02"
+      }
+    ],
+    "notes": "Please quote the invoice number with your payment.",
+    "po_ref": "PO-1522",
+    "subtotal": "137533.10",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "17502.81",
+    "total": "155035.91"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "56.25",
+      "text": "56.25",
+      "value": "56.25"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "24,356.25",
+      "text": "24,356.25",
+      "value": "24356.25"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "4,384.13",
+      "text": "4,384.13",
+      "value": "4384.13"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "44.02",
+      "text": "44.02",
+      "value": "44.02"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "20,381.26",
+      "text": "20,381.26",
+      "value": "20381.26"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "2,445.75",
+      "text": "2,445.75",
+      "value": "2445.75"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "214.55",
+      "text": "214.55",
+      "value": "214.55"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "70,586.95",
+      "text": "70,586.95",
+      "value": "70586.95"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "8,470.43",
+      "text": "8,470.43",
+      "value": "8470.43"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "53.52",
+      "text": "53.52",
+      "value": "53.52"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "13,808.16",
+      "text": "13,808.16",
+      "value": "13808.16"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "690.41",
+      "text": "690.41",
+      "value": "690.41"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "350.02",
+      "text": "350.02",
+      "value": "350.02"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "8,400.48",
+      "text": "8,400.48",
+      "value": "8400.48"
+    },
+    {
+      "field": "lines[4].line_tax",
+      "number": "1,512.09",
+      "text": "1,512.09",
+      "value": "1512.09"
+    },
+    {
+      "field": "subtotal",
+      "number": "1,37,533.10",
+      "text": "INR 1,37,533.10",
+      "value": "137533.10"
+    },
+    {
+      "field": "tax_total",
+      "number": "17,502.81",
+      "text": "INR 17,502.81",
+      "value": "17502.81"
+    },
+    {
+      "field": "total",
+      "number": "1,55,035.91",
+      "text": "INR 1,55,035.91",
+      "value": "155035.91"
+    }
+  ],
+  "quality": "clean_scan",
+  "template": "T3"
+}

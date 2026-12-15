@@ -1,0 +1,393 @@
+{
+  "count": 16,
+  "dataset_sha256": "b80976fbbe827b91ee4f1e987ed8509db5b8d7ac2751f12d0290f98c31239bbc",
+  "design": {
+    "assignment": "cells listed by template then format, the quality cycle laid over that list, then shuffled with the seed's random stream before ids are given",
+    "cells": {
+      "T1/indian": 2,
+      "T1/western": 2,
+      "T2/indian": 2,
+      "T2/western": 2,
+      "T3/indian": 2,
+      "T3/western": 2,
+      "T4/indian": 2,
+      "T4/western": 2
+    },
+    "quality_cycle": [
+      "digital",
+      "clean_scan",
+      "digital",
+      "degraded_scan",
+      "digital",
+      "degraded_scan",
+      "digital",
+      "clean_scan"
+    ],
+    "redraw_rule": "redraw an invoice that overflows a cell or needs a second page"
+  },
+  "distribution": {
+    "by_amount_format": {
+      "indian": 8,
+      "western": 8
+    },
+    "by_expected_validation": {
+      "rounding_warning": 2,
+      "valid": 14
+    },
+    "by_quality": {
+      "clean_scan": 4,
+      "degraded_scan": 4,
+      "digital": 8
+    },
+    "by_tax_method": {
+      "invoice_level": 3,
+      "per_line": 13
+    },
+    "by_template": {
+      "T1": 4,
+      "T2": 4,
+      "T3": 4,
+      "T4": 4
+    },
+    "by_template_format_quality": {
+      "T1/indian": {
+        "clean_scan": 1,
+        "degraded_scan": 0,
+        "digital": 1
+      },
+      "T1/western": {
+        "clean_scan": 0,
+        "degraded_scan": 1,
+        "digital": 1
+      },
+      "T2/indian": {
+        "clean_scan": 0,
+        "degraded_scan": 1,
+        "digital": 1
+      },
+      "T2/western": {
+        "clean_scan": 1,
+        "degraded_scan": 0,
+        "digital": 1
+      },
+      "T3/indian": {
+        "clean_scan": 1,
+        "degraded_scan": 0,
+        "digital": 1
+      },
+      "T3/western": {
+        "clean_scan": 0,
+        "degraded_scan": 1,
+        "digital": 1
+      },
+      "T4/indian": {
+        "clean_scan": 0,
+        "degraded_scan": 1,
+        "digital": 1
+      },
+      "T4/western": {
+        "clean_scan": 1,
+        "degraded_scan": 0,
+        "digital": 1
+      }
+    },
+    "lines": 63,
+    "printed_amounts": 207,
+    "printed_amounts_whose_grouping_differs": 66
+  },
+  "documents": [
+    {
+      "amount_format": "indian",
+      "attempts": 1,
+      "digital_source_sha256": "fba94b8fb8dfd6db15f4369dc53cc2e11d998634482eb368d7ad4183ff425ad1",
+      "document": "documents/doc-0001.pdf",
+      "document_sha256": "571fb05d8c06db667bd94fcafda8c5eab3b23aa61080dba2b69ca76694332743",
+      "ground_truth": "ground_truth/doc-0001.json",
+      "ground_truth_sha256": "e0c03897640869c7159e49fcd240b706b3b1e050648fab96bd1f5b66b4750aff",
+      "id": "doc-0001",
+      "quality": "degraded_scan",
+      "scan": {
+        "blur_radius": 0.78,
+        "contrast": 0.74,
+        "dpi": 200,
+        "jpeg_quality": 49,
+        "noise_amplitude": 28,
+        "noise_seed": 15903597275738114165,
+        "quality": "degraded_scan",
+        "rotation_degrees": -0.45
+      },
+      "template": "T4"
+    },
+    {
+      "amount_format": "indian",
+      "attempts": 1,
+      "digital_source_sha256": "b14821f2476776f7c02e156d29a59ff5288844fd39063403abd19e5501d0a8b8",
+      "document": "documents/doc-0002.pdf",
+      "document_sha256": "e75a860c36c1ff0e2d44fc077b5b58e8c79e49715eaf8f04ca6f9376bf36c195",
+      "ground_truth": "ground_truth/doc-0002.json",
+      "ground_truth_sha256": "1189aa3ff48601752aee73aca4992111ea574621a22392465e7cd8b085f33b24",
+      "id": "doc-0002",
+      "quality": "degraded_scan",
+      "scan": {
+        "blur_radius": 0.66,
+        "contrast": 0.75,
+        "dpi": 200,
+        "jpeg_quality": 52,
+        "noise_amplitude": 28,
+        "noise_seed": 1492301112676391828,
+        "quality": "degraded_scan",
+        "rotation_degrees": -0.71
+      },
+      "template": "T2"
+    },
+    {
+      "amount_format": "indian",
+      "attempts": 1,
+      "digital_source_sha256": "4c7394c49dfa5970647a9a4a60cab21a07aa19e1073087cd89b1f522fadee779",
+      "document": "documents/doc-0003.pdf",
+      "document_sha256": "146dcd4f62c6f9454348cc2add519684413382f4c008c29b2562ce5521c3fb74",
+      "ground_truth": "ground_truth/doc-0003.json",
+      "ground_truth_sha256": "164d2129a8735cfaed7d9602b9508748ec2dd67003db3d9e5033f7c73434903f",
+      "id": "doc-0003",
+      "quality": "clean_scan",
+      "scan": {
+        "blur_radius": 0.0,
+        "contrast": 1.0,
+        "dpi": 200,
+        "jpeg_quality": 90,
+        "noise_amplitude": 0,
+        "noise_seed": 0,
+        "quality": "clean_scan",
+        "rotation_degrees": 0.0
+      },
+      "template": "T1"
+    },
+    {
+      "amount_format": "western",
+      "attempts": 1,
+      "digital_source_sha256": "9b5b501877027341df0ae7d3e7e58c3b2931e2364f63054176c3a22f35ff7812",
+      "document": "documents/doc-0004.pdf",
+      "document_sha256": "9b5b501877027341df0ae7d3e7e58c3b2931e2364f63054176c3a22f35ff7812",
+      "ground_truth": "ground_truth/doc-0004.json",
+      "ground_truth_sha256": "9c1734f3a97fec7ea4f9f39b655b568950ab5a46f69e49f619468fc873615f1e",
+      "id": "doc-0004",
+      "quality": "digital",
+      "scan": null,
+      "template": "T2"
+    },
+    {
+      "amount_format": "indian",
+      "attempts": 1,
+      "digital_source_sha256": "d6f16f2cc30c821c58bcbdf858056b1a89b8cd2a756e01e3233fdaa0a1cd6964",
+      "document": "documents/doc-0005.pdf",
+      "document_sha256": "d6f16f2cc30c821c58bcbdf858056b1a89b8cd2a756e01e3233fdaa0a1cd6964",
+      "ground_truth": "ground_truth/doc-0005.json",
+      "ground_truth_sha256": "1b062ffb5b190bbc863638d3bc41be4736a50c7f11a301169087d2394ff7c657",
+      "id": "doc-0005",
+      "quality": "digital",
+      "scan": null,
+      "template": "T1"
+    },
+    {
+      "amount_format": "western",
+      "attempts": 1,
+      "digital_source_sha256": "44bb4da670493ae7a889821881bf412e7258352f63b44c5d74477b16e58ea947",
+      "document": "documents/doc-0006.pdf",
+      "document_sha256": "44bb4da670493ae7a889821881bf412e7258352f63b44c5d74477b16e58ea947",
+      "ground_truth": "ground_truth/doc-0006.json",
+      "ground_truth_sha256": "ebe5e1ddcd26068927df9a8a775bd327dfd046040671c8d95a226b642d6c4ca9",
+      "id": "doc-0006",
+      "quality": "digital",
+      "scan": null,
+      "template": "T3"
+    },
+    {
+      "amount_format": "indian",
+      "attempts": 1,
+      "digital_source_sha256": "0f01794714df08558b97c48af3383551fbfc7a7e530556f32b0e3d479eddbfe1",
+      "document": "documents/doc-0007.pdf",
+      "document_sha256": "0f01794714df08558b97c48af3383551fbfc7a7e530556f32b0e3d479eddbfe1",
+      "ground_truth": "ground_truth/doc-0007.json",
+      "ground_truth_sha256": "4b1af2b4265c58586b6e00daee6479db63e85e4394c42923e74565b63da68437",
+      "id": "doc-0007",
+      "quality": "digital",
+      "scan": null,
+      "template": "T2"
+    },
+    {
+      "amount_format": "western",
+      "attempts": 1,
+      "digital_source_sha256": "06b0d58e7a0832da1c2747d30f81e8e5cac36a389277057755d450551ebf6771",
+      "document": "documents/doc-0008.pdf",
+      "document_sha256": "00bdfdc9f749573dfc598a1be644677b9c5660c2d3db647453fc1d069361582d",
+      "ground_truth": "ground_truth/doc-0008.json",
+      "ground_truth_sha256": "3ba8aa9473bac955b4814d8ecd214fa242430134d782079af4cee259a516149e",
+      "id": "doc-0008",
+      "quality": "clean_scan",
+      "scan": {
+        "blur_radius": 0.0,
+        "contrast": 1.0,
+        "dpi": 200,
+        "jpeg_quality": 90,
+        "noise_amplitude": 0,
+        "noise_seed": 0,
+        "quality": "clean_scan",
+        "rotation_degrees": 0.0
+      },
+      "template": "T4"
+    },
+    {
+      "amount_format": "indian",
+      "attempts": 1,
+      "digital_source_sha256": "0ae86fa55f1512a6725c330446eaa583bd437b5a1ebeaa592161854fda157de3",
+      "document": "documents/doc-0009.pdf",
+      "document_sha256": "d2f3ea3b6803fa8cf85da7802fd4b26721ad9fe12e053a1d9a63f0bcc9bdfc90",
+      "ground_truth": "ground_truth/doc-0009.json",
+      "ground_truth_sha256": "2d9cab40f060a9f8525b30cce2f37d76c993e87e1be13bd024f6e8ec2d534377",
+      "id": "doc-0009",
+      "quality": "clean_scan",
+      "scan": {
+        "blur_radius": 0.0,
+        "contrast": 1.0,
+        "dpi": 200,
+        "jpeg_quality": 90,
+        "noise_amplitude": 0,
+        "noise_seed": 0,
+        "quality": "clean_scan",
+        "rotation_degrees": 0.0
+      },
+      "template": "T3"
+    },
+    {
+      "amount_format": "western",
+      "attempts": 1,
+      "digital_source_sha256": "7029db36c6a0539764cb64353303aebd2a75ae1027bea0dec94cbb47227df6b9",
+      "document": "documents/doc-0010.pdf",
+      "document_sha256": "7029db36c6a0539764cb64353303aebd2a75ae1027bea0dec94cbb47227df6b9",
+      "ground_truth": "ground_truth/doc-0010.json",
+      "ground_truth_sha256": "16106c23f8e8ea4a9969defc1c3a9660bea341a9897986ac6542cc969ed32cfb",
+      "id": "doc-0010",
+      "quality": "digital",
+      "scan": null,
+      "template": "T4"
+    },
+    {
+      "amount_format": "western",
+      "attempts": 1,
+      "digital_source_sha256": "2c4f81a1d528aa688b3aa00ac9682ae5bfc3fc2d4e370f9c0f44001cd0656eb6",
+      "document": "documents/doc-0011.pdf",
+      "document_sha256": "c838298078d544cc9dc7f084a73c9ef5a3198413da3c0b86520d6f85d691993a",
+      "ground_truth": "ground_truth/doc-0011.json",
+      "ground_truth_sha256": "3bb6b9841024ec3f036e7f0748bb8f095befba5160701461882f36222a274d20",
+      "id": "doc-0011",
+      "quality": "degraded_scan",
+      "scan": {
+        "blur_radius": 0.69,
+        "contrast": 0.78,
+        "dpi": 200,
+        "jpeg_quality": 46,
+        "noise_amplitude": 33,
+        "noise_seed": 10408167162020690141,
+        "quality": "degraded_scan",
+        "rotation_degrees": 1.39
+      },
+      "template": "T3"
+    },
+    {
+      "amount_format": "indian",
+      "attempts": 1,
+      "digital_source_sha256": "ed50814cfb6c4647243e3639c6d3b1ff4d831fbbd5deb5700db4a1cca3483a81",
+      "document": "documents/doc-0012.pdf",
+      "document_sha256": "ed50814cfb6c4647243e3639c6d3b1ff4d831fbbd5deb5700db4a1cca3483a81",
+      "ground_truth": "ground_truth/doc-0012.json",
+      "ground_truth_sha256": "244815c05507daa71690c4abcca952b71abae3f389321081ab534556fb98fa03",
+      "id": "doc-0012",
+      "quality": "digital",
+      "scan": null,
+      "template": "T3"
+    },
+    {
+      "amount_format": "indian",
+      "attempts": 1,
+      "digital_source_sha256": "b6a87203ab35665c8fd3e2d4f776b4424f7f262a76ade3a743cc60d19651a391",
+      "document": "documents/doc-0013.pdf",
+      "document_sha256": "b6a87203ab35665c8fd3e2d4f776b4424f7f262a76ade3a743cc60d19651a391",
+      "ground_truth": "ground_truth/doc-0013.json",
+      "ground_truth_sha256": "3df8ad454b1a80e0dfead50ec1fbf329f60d2a1f00884cfc46fc71ead90c0c0c",
+      "id": "doc-0013",
+      "quality": "digital",
+      "scan": null,
+      "template": "T4"
+    },
+    {
+      "amount_format": "western",
+      "attempts": 1,
+      "digital_source_sha256": "d2c6b6a24ad576ae1e838830b364d24a9cbfc06c3133d67a01bbdd8c8f7c6f38",
+      "document": "documents/doc-0014.pdf",
+      "document_sha256": "73470b0eada2a78a75b6eed00a37e9528217c8e8a1f00f11890396ee9a728f39",
+      "ground_truth": "ground_truth/doc-0014.json",
+      "ground_truth_sha256": "a62f8b1b674486788b6807524bf19be2c8a963ba1f1ef6323fdc125e1ddb5761",
+      "id": "doc-0014",
+      "quality": "degraded_scan",
+      "scan": {
+        "blur_radius": 0.64,
+        "contrast": 0.79,
+        "dpi": 200,
+        "jpeg_quality": 47,
+        "noise_amplitude": 31,
+        "noise_seed": 5574619313598366207,
+        "quality": "degraded_scan",
+        "rotation_degrees": 1.4
+      },
+      "template": "T1"
+    },
+    {
+      "amount_format": "western",
+      "attempts": 1,
+      "digital_source_sha256": "d310c6956d2da3b02f221d10cd5ea36d20bbcf1e69d8583432f082dbedc1a133",
+      "document": "documents/doc-0015.pdf",
+      "document_sha256": "9ca61b5adc2065086ad649011d721cdae12267c4d857775032add87ff45972b3",
+      "ground_truth": "ground_truth/doc-0015.json",
+      "ground_truth_sha256": "1826e4f17493caeed85f680a0ce0087b574326b90ddcf0cf178ef298e2e652bf",
+      "id": "doc-0015",
+      "quality": "clean_scan",
+      "scan": {
+        "blur_radius": 0.0,
+        "contrast": 1.0,
+        "dpi": 200,
+        "jpeg_quality": 90,
+        "noise_amplitude": 0,
+        "noise_seed": 0,
+        "quality": "clean_scan",
+        "rotation_degrees": 0.0
+      },
+      "template": "T2"
+    },
+    {
+      "amount_format": "western",
+      "attempts": 1,
+      "digital_source_sha256": "7f03243e832a9d20167144a2374fb8d2e7612b88d17e99c35e1cecf6cd897f41",
+      "document": "documents/doc-0016.pdf",
+      "document_sha256": "7f03243e832a9d20167144a2374fb8d2e7612b88d17e99c35e1cecf6cd897f41",
+      "ground_truth": "ground_truth/doc-0016.json",
+      "ground_truth_sha256": "d2753d7bcb126f29408246b6f67ae509689fc1c68ba5af0b2297caebab375c7f",
+      "id": "doc-0016",
+      "quality": "digital",
+      "scan": null,
+      "template": "T1"
+    }
+  ],
+  "environment": {
+    "fpdf2": "2.9.0",
+    "libjpeg": "8.0",
+    "pdfium": "159.0.8149.0@sourcebuild-toolchained",
+    "pillow": "13.0.0",
+    "pypdfium2": "5.15.2",
+    "python": "3.13.18"
+  },
+  "generator": "ledgerlens.synthetic.extraction_dataset",
+  "generator_version": "0.1.0",
+  "name": "tuning-extraction-v1",
+  "seed": 20261216,
+  "split": "tuning"
+}

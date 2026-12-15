@@ -5,7 +5,10 @@ description = "LedgerLens backend: accounts payable intelligence and exception r
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.168.0",
+    "openai>=3.68.0",
+    "pillow>=13.0.0",
     "pydantic-settings>=2.16.4",
+    "pypdfium2>=5.15.2",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -47,7 +50,13 @@ warn_required_dynamic_aliases = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers --strict-config"
+# reference_env tests need the recorded reference environment (ADR-0007). They are deselected
+# here, reported as "deselected", never passed, and run explicitly with
+# `pnpm run check:reference` (pytest -m reference_env) at every Windows handoff.
+addopts = "-ra --strict-markers --strict-config -m 'not reference_env'"
+markers = [
+    "reference_env: byte-exact v1 regeneration; needs the recorded reference environment",
+]
 
 [dependency-groups]
 dev = [
@@ -56,3 +65,15 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+eval = [
+    "fpdf2>=2.9.0",
+]
+
+[tool.uv]
+# eval: offline evaluation tooling (synthetic data generation), never imported by the API.
+default-groups = ["dev", "eval"]
+
+[[tool.mypy.overrides]]
+# pypdfium2 ships no type information (no py.typed marker).
+module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true

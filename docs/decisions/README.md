@@ -8,3 +8,6 @@ Write an ADR when a decision is significant, hard to reverse, or likely to be qu
 | [0002](0002-shared-agent-instructions.md) | AGENTS.md as canonical agent instructions; repo-based handoff | Accepted |
 | [0003](0003-defer-database-layer.md) | Provision Postgres/pgvector now, defer ORM and migrations | Accepted (milestone renumbered by 0004) |
 | [0004](0004-applied-ai-scope.md) | Recalibrate scope around applied-AI objectives | Accepted |
+| [0005](0005-tesseract-ocr-baseline.md) | Tesseract 5 (command line) as the OCR engine of the rules baseline | Accepted |
+| [0006](0006-fatura-header-only-contract.md) | A separate, nullable, header-only extraction contract for the FATURA benchmark | Accepted (not implemented yet) |
+| [0007](0007-self-contained-dataset-rendering.md) | Self-contained rendering for synthetic datasets; v1 stays frozen with a reference-environment check | Accepted |

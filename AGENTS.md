@@ -32,6 +32,11 @@ Canonical instructions for every coding agent (Codex, Claude Code, others). `CLA
 - Never fabricate benchmark or evaluation results. No claims about production scale, accuracy or business savings without reproducible evidence in `evaluations/`.
 - Normal tests and CI must not call paid LLM APIs. Use mocked providers.
 
+## Learning notes
+
+- When a milestone introduces a significant AI engineering, Python or evaluation concept, incrementally update the relevant note in `docs/learning/` and its tracker (`docs/learning/README.md`).
+- Document only new or materially changed concepts. Never regenerate all learning documents, and never mark personal mastery: only the user does that.
+
 ## Commands (from the repo root)
 
 ```
@@ -39,6 +44,7 @@ pnpm run setup        # locked installs for backend + frontend
 pnpm run dev:backend  # http://localhost:8000  (API docs at /docs)
 pnpm run dev:frontend # http://localhost:3000
 pnpm run check        # lint + typecheck + test + build: run before handing off
+pnpm run check:reference  # byte-exact v1 dataset rebuild (ADR-0007): mandatory at every Windows handoff
 ```
 
 Database: `pnpm run db:up` starts PostgreSQL 18 + pgvector in Docker on `127.0.0.1:5434`, and `pnpm run db:down` stops it. Never run `db:destroy` (it deletes data) unless the user asks. CI/CD and deployment are deferred: don't work on them unless asked.

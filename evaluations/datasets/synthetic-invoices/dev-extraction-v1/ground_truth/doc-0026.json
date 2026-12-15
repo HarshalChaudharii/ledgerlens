@@ -1,0 +1,75 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "9152.75",
+    "tax_method": "per_line",
+    "tax_total": "1647.50",
+    "total": "10800.25",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-05-13",
+    "invoice_number": "NEC/2026/8859",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "9152.75",
+        "line_tax": "1647.50",
+        "qty": 31,
+        "tax_rate": "0.18",
+        "unit_price": "295.25"
+      }
+    ],
+    "notes": "Payment due within 30 days of the invoice date.",
+    "po_ref": "PO-1820",
+    "subtotal": "9152.75",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "1647.50",
+    "total": "10800.25"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "295.25",
+      "text": "295.25",
+      "value": "295.25"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "9,152.75",
+      "text": "9,152.75",
+      "value": "9152.75"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "1,647.50",
+      "text": "1,647.50",
+      "value": "1647.50"
+    },
+    {
+      "field": "subtotal",
+      "number": "9,152.75",
+      "text": "INR 9,152.75",
+      "value": "9152.75"
+    },
+    {
+      "field": "tax_total",
+      "number": "1,647.50",
+      "text": "INR 1,647.50",
+      "value": "1647.50"
+    },
+    {
+      "field": "total",
+      "number": "10,800.25",
+      "text": "INR 10,800.25",
+      "value": "10800.25"
+    }
+  ],
+  "quality": "clean_scan",
+  "template": "T3"
+}

@@ -1,0 +1,17 @@
+# M2 step 8: gpt-6-luna, Pipeline B (the provisional default, extraction-default.toml) on the
+# DEVELOPMENT set: the multimodal side of the comparison.
+# PAID. NOT YET AUTHORISED: do not run until the user approves the model, the run and the cap.
+# Conservative upper bound for one run: 435,358 input + 200,000 output tokens estimated
+# (estimate_usage, pricing.toml@2026-12-14) = $0.1435; the cap below is $0.20.
+#   cd backend && uv run python -m ledgerlens.evaluation --config ../evaluations/configs/m2-08-luna-dev.toml --allow-live
+experiment = "m2-08-luna-dev"
+dataset = "../datasets/synthetic-invoices/dev-extraction-v1"
+split = "development"
+provider = "openai"
+model = "gpt-6-luna"
+prompt_version = "openai-extract-raw-v1"
+budget_usd = "0.20"
+pricing = "pricing.toml"
+max_output_tokens = 4000
+reasoning_effort = "none"
+detail = "high"

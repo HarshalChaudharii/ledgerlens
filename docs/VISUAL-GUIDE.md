@@ -2,7 +2,7 @@
 
 Diagrams of how LedgerLens fits together **today**. Each box is colour-coded by status. Versions and details are in [TECH-STACK.md](TECH-STACK.md), and design rationale is in [ARCHITECTURE.md](ARCHITECTURE.md). The diagrams are Mermaid, which GitHub renders natively.
 
-**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-12.
+**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-14.
 
 ## 1. Overall system architecture
 
@@ -24,20 +24,24 @@ flowchart LR
         pg[("PostgreSQL 18<br/>+ pgvector")]
     end
 
-    llm["LLM / embedding providers"]
+    llm["OpenAI Responses API<br/>(extraction; mocked tests only,<br/>no live call yet)"]
+    emb["Embedding providers"]
 
     user --> page
     page -- "fetch JSON" --> health
     futureUI -.-> features
     features -.-> pg
     features -.-> llm
+    features -.-> emb
 
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef ready fill:#d6e9f8,stroke:#1f6feb,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
+    classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
     class page,health done
     class pg ready
-    class futureUI,features,llm planned
+    class llm deferred
+    class futureUI,features,emb planned
 ```
 
 Only the health check path exists. Dashed boxes and arrows are planned for roadmap M2–M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
@@ -115,10 +119,14 @@ flowchart TB
     cors["CORSMiddleware"]
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
-    extr["extraction/schema.py + validation.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid"]
+    extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)<br/>rules_baseline.py (v1) + rules_v2.py + ocr.py"]
+    tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]
+    synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders<br/>embedded fonts for new datasets (ADR-0007)"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
     db["db session / SQLAlchemy engine"]
-    tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/test_validation.py"]
+    evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)"]
+    openai["OpenAI API<br/>(live runs need --allow-live;<br/>2 approved prototype runs)"]
+    tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/, evaluation/ (mocked HTTP)"]
 
     entry --> main
     main --> cfg
@@ -130,14 +138,22 @@ flowchart TB
     feat -.-> db
     tests --> main
     tests --> extr
+    tests --> evalh
+    evalh --> extr
+    evalh -.-> openai
+    extr -.-> tess
+    tests --> synth
+    synth --> extr
 
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
-    class entry,main,cfg,log,cors,router,health,tests,extr done
+    classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
+    class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai,synth done
     class feat,db planned
+    class tess done
 ```
 
-NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders. `extraction/` (M2 step 1) is pure domain code so far, with no router and no database.
+NestJS mapping: `create_app()` ≈ `NestFactory.create()` + `AppModule`, `APIRouter` ≈ a controller, Pydantic models ≈ DTOs, `Settings` ≈ `ConfigService`. Features will be **packages grouped by domain** (like Nest modules), not global `models/` and `services/` folders. `extraction/` (M2 step 1) is pure domain code so far, with no router and no database. Tesseract (M2 step 8) is a system program, verified on the dev machine against the tuning scans. CI does not install it, so its integration test is skipped there.
 
 ## 5. Docker, PostgreSQL and pgvector
 

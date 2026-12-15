@@ -1,0 +1,180 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "1115536.32",
+    "tax_method": "per_line",
+    "tax_total": "197092.69",
+    "total": "1312629.01",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-03-25",
+    "invoice_number": "SPW/2026/4989",
+    "lines": [
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "52692.15",
+        "line_tax": "9484.59",
+        "qty": 201,
+        "tax_rate": "0.18",
+        "unit_price": "262.15"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "20576.90",
+        "line_tax": "0.00",
+        "qty": 298,
+        "tax_rate": "0",
+        "unit_price": "69.05"
+      },
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "11391.68",
+        "line_tax": "2050.50",
+        "qty": 367,
+        "tax_rate": "0.18",
+        "unit_price": "31.04"
+      },
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "53644.79",
+        "line_tax": "9656.06",
+        "qty": 349,
+        "tax_rate": "0.18",
+        "unit_price": "153.71"
+      },
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "977230.80",
+        "line_tax": "175901.54",
+        "qty": 252,
+        "tax_rate": "0.18",
+        "unit_price": "3877.90"
+      }
+    ],
+    "po_ref": "PO-1012",
+    "subtotal": "1115536.32",
+    "supplier_name": "Sahyadri Packaging Works",
+    "supplier_tax_id": "SYN-TX-84512",
+    "tax_total": "197092.69",
+    "total": "1312629.01"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "262.15",
+      "text": "262.15",
+      "value": "262.15"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "52,692.15",
+      "text": "52,692.15",
+      "value": "52692.15"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "9,484.59",
+      "text": "9,484.59",
+      "value": "9484.59"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "69.05",
+      "text": "69.05",
+      "value": "69.05"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "20,576.90",
+      "text": "20,576.90",
+      "value": "20576.90"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "0.00",
+      "text": "0.00",
+      "value": "0.00"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "31.04",
+      "text": "31.04",
+      "value": "31.04"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "11,391.68",
+      "text": "11,391.68",
+      "value": "11391.68"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "2,050.50",
+      "text": "2,050.50",
+      "value": "2050.50"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "153.71",
+      "text": "153.71",
+      "value": "153.71"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "53,644.79",
+      "text": "53,644.79",
+      "value": "53644.79"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "9,656.06",
+      "text": "9,656.06",
+      "value": "9656.06"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "3,877.90",
+      "text": "3,877.90",
+      "value": "3877.90"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "977,230.80",
+      "text": "977,230.80",
+      "value": "977230.80"
+    },
+    {
+      "field": "lines[4].line_tax",
+      "number": "175,901.54",
+      "text": "175,901.54",
+      "value": "175901.54"
+    },
+    {
+      "field": "subtotal",
+      "number": "1,115,536.32",
+      "text": "1,115,536.32",
+      "value": "1115536.32"
+    },
+    {
+      "field": "tax_total",
+      "number": "197,092.69",
+      "text": "197,092.69",
+      "value": "197092.69"
+    },
+    {
+      "field": "total",
+      "number": "1,312,629.01",
+      "text": "1,312,629.01",
+      "value": "1312629.01"
+    }
+  ],
+  "quality": "digital",
+  "template": "T1"
+}

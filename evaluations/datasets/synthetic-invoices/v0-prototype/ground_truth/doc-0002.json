@@ -1,0 +1,56 @@
+{
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "1985440.37",
+    "tax_method": "invoice_level",
+    "tax_total": "355721.10",
+    "total": "2341161.47",
+    "validation_outcome": "rounding_warning"
+  },
+  "invoice": {
+    "invoice_date": "2026-06-29",
+    "invoice_number": "DOS/2026/1493",
+    "lines": [
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "2926.53",
+        "qty": 81,
+        "tax_rate": "0.12",
+        "unit_price": "36.13"
+      },
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "1056386.10",
+        "qty": 462,
+        "tax_rate": "0.18",
+        "unit_price": "2286.55"
+      },
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "917891.20",
+        "qty": 376,
+        "tax_rate": "0.18",
+        "unit_price": "2441.20"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "8236.54",
+        "qty": 158,
+        "tax_rate": "0",
+        "unit_price": "52.13"
+      }
+    ],
+    "notes": "Goods delivered to the Pune warehouse.",
+    "po_ref": "PO-1053",
+    "service_period": "January 2026",
+    "subtotal": "1985440.37",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "355721.09",
+    "total": "2341161.46"
+  }
+}

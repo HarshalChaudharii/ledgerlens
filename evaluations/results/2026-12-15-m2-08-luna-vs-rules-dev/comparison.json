@@ -1,0 +1,3892 @@
+{
+  "configuration": {
+    "differs": {
+      "amount_mode": [
+        "normalised",
+        "raw"
+      ],
+      "budget_usd": [
+        "0",
+        "0.20"
+      ],
+      "git_commit": [
+        "df0e9a3df16bd2cfa283d9da9466d73ec8c894cb",
+        "fdab5108c4e2a19dd7e04362d472c278666bb502"
+      ],
+      "model.model": [
+        "rules-ocr-baseline",
+        "gpt-6-luna"
+      ],
+      "model.provider": [
+        "rules",
+        "openai"
+      ],
+      "model.served_models": [
+        [],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "prompt_version": [
+        "rules-v2",
+        "openai-extract-raw-v1"
+      ],
+      "provider_settings.detail": [
+        null,
+        "high"
+      ],
+      "provider_settings.max_output_tokens": [
+        null,
+        4000
+      ],
+      "provider_settings.prompt_sha256": [
+        null,
+        "0ff87fe9ef1b9b2ea02ef7207c38e0333199376bdea6d6ec34f28dc3032e385a"
+      ],
+      "provider_settings.reasoning_effort": [
+        null,
+        "none"
+      ],
+      "provider_settings.schema_sha256": [
+        null,
+        "e29dfacedef97230001dc30c07c30e2092f0e6219f69f275f0e90349a4f131db"
+      ]
+    },
+    "identical": {
+      "dataset.sha256": "10dd64f48ef0f97841fca0b405fe980c853dcd30a33fc26a5062e5311bf58c09",
+      "dataset.split": "development",
+      "git_dirty": false,
+      "model.temperature": null,
+      "pricing_table": "pricing.toml@2026-12-14"
+    }
+  },
+  "dataset": {
+    "name": "synthetic-invoices",
+    "sha256": "10dd64f48ef0f97841fca0b405fe980c853dcd30a33fc26a5062e5311bf58c09",
+    "split": "development",
+    "version": "dev-extraction-v1"
+  },
+  "differences_between_runs": [
+    {
+      "doc_id": "doc-0001",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0002",
+      "field": "lines[0].description",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "lines[0].description",
+        "gold": "high-visibility vest, fluorescent orange, two reflective bands, front zip, size xl",
+        "kind": "substitution",
+        "predicted": "high-visibility vest, fluorescent orange, two reflective bands, front zip, size xl hat-02 hard hat with chin strap, hdpe shell, six-point ratchet 381 372.25 18% 1,41 827.25 harness, white, with sweatband"
+      }
+    },
+    {
+      "doc_id": "doc-0002",
+      "field": "lines[1]",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "lines[1]",
+        "gold": "HAT-02",
+        "kind": "missing_line",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0002",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0004",
+      "field": "invoice_date",
+      "luna-b": {
+        "field": "invoice_date",
+        "gold": "2026-05-03",
+        "kind": "substitution",
+        "predicted": "2026-03-05"
+      },
+      "rules-ocr": null
+    },
+    {
+      "doc_id": "doc-0006",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "please quote the invoice number with your payment.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0007",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0008",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0010",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0011",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0012",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0013",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "please quote the invoice number with your payment.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0016",
+      "field": "document",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "document",
+        "gold": null,
+        "kind": "schema_failure",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0018",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0022",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0024",
+      "field": "lines[0].line_tax",
+      "luna-b": {
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "26324.87"
+      },
+      "rules-ocr": null
+    },
+    {
+      "doc_id": "doc-0024",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0025",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0026",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0028",
+      "field": "document",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "document",
+        "gold": null,
+        "kind": "schema_failure",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0029",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0030",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0032",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0034",
+      "field": "lines[0].line_tax",
+      "luna-b": {
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "1182.38"
+      },
+      "rules-ocr": null
+    },
+    {
+      "doc_id": "doc-0034",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0036",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0037",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "please quote the invoice number with your payment.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0038",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0039",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0042",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0043",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0044",
+      "field": "lines[0].line_tax",
+      "luna-b": {
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "0.00"
+      },
+      "rules-ocr": null
+    },
+    {
+      "doc_id": "doc-0045",
+      "field": "lines[1].line_net",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "lines[1].line_net",
+        "gold": "1236744.00",
+        "kind": "substitution",
+        "predicted": "4236744.00"
+      }
+    },
+    {
+      "doc_id": "doc-0045",
+      "field": "lines[5].unit_price",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "lines[5].unit_price",
+        "gold": "1235.07",
+        "kind": "substitution",
+        "predicted": "4235.07"
+      }
+    },
+    {
+      "doc_id": "doc-0048",
+      "field": "document",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "document",
+        "gold": null,
+        "kind": "schema_failure",
+        "predicted": null
+      }
+    },
+    {
+      "doc_id": "doc-0049",
+      "field": "notes",
+      "luna-b": null,
+      "rules-ocr": {
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      }
+    }
+  ],
+  "differences_vs_gold": {
+    "luna-b": [
+      {
+        "doc_id": "doc-0004",
+        "field": "invoice_date",
+        "gold": "2026-05-03",
+        "kind": "substitution",
+        "predicted": "2026-03-05"
+      },
+      {
+        "doc_id": "doc-0024",
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "26324.87"
+      },
+      {
+        "doc_id": "doc-0034",
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "1182.38"
+      },
+      {
+        "doc_id": "doc-0044",
+        "field": "lines[0].line_tax",
+        "gold": null,
+        "kind": "unsupported",
+        "predicted": "0.00"
+      }
+    ],
+    "rules-ocr": [
+      {
+        "doc_id": "doc-0001",
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0002",
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0002",
+        "field": "lines[0].description",
+        "gold": "high-visibility vest, fluorescent orange, two reflective bands, front zip, size xl",
+        "kind": "substitution",
+        "predicted": "high-visibility vest, fluorescent orange, two reflective bands, front zip, size xl hat-02 hard hat with chin strap, hdpe shell, six-point ratchet 381 372.25 18% 1,41 827.25 harness, white, with sweatband"
+      },
+      {
+        "doc_id": "doc-0002",
+        "field": "lines[1]",
+        "gold": "HAT-02",
+        "kind": "missing_line",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0006",
+        "field": "notes",
+        "gold": "please quote the invoice number with your payment.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0007",
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0008",
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0010",
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0011",
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0012",
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0013",
+        "field": "notes",
+        "gold": "please quote the invoice number with your payment.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0016",
+        "field": "document",
+        "gold": null,
+        "kind": "schema_failure",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0018",
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0022",
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0024",
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0025",
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0026",
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0028",
+        "field": "document",
+        "gold": null,
+        "kind": "schema_failure",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0029",
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0030",
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0032",
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0034",
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0036",
+        "field": "notes",
+        "gold": "thank you for your business.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0037",
+        "field": "notes",
+        "gold": "please quote the invoice number with your payment.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0038",
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0039",
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0042",
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0043",
+        "field": "notes",
+        "gold": "goods delivered to the pune warehouse.",
+        "kind": "omission",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0045",
+        "field": "lines[1].line_net",
+        "gold": "1236744.00",
+        "kind": "substitution",
+        "predicted": "4236744.00"
+      },
+      {
+        "doc_id": "doc-0045",
+        "field": "lines[5].unit_price",
+        "gold": "1235.07",
+        "kind": "substitution",
+        "predicted": "4235.07"
+      },
+      {
+        "doc_id": "doc-0048",
+        "field": "document",
+        "gold": null,
+        "kind": "schema_failure",
+        "predicted": null
+      },
+      {
+        "doc_id": "doc-0049",
+        "field": "notes",
+        "gold": "payment due within 30 days of the invoice date.",
+        "kind": "omission",
+        "predicted": null
+      }
+    ]
+  },
+  "extraction": {
+    "a": "rules-ocr",
+    "b": "luna-b",
+    "breakdowns": {
+      "amount_format": {
+        "indian": {
+          "documents": [
+            "doc-0002",
+            "doc-0004",
+            "doc-0006",
+            "doc-0007",
+            "doc-0008",
+            "doc-0010",
+            "doc-0012",
+            "doc-0013",
+            "doc-0014",
+            "doc-0016",
+            "doc-0020",
+            "doc-0022",
+            "doc-0024",
+            "doc-0028",
+            "doc-0032",
+            "doc-0033",
+            "doc-0034",
+            "doc-0035",
+            "doc-0036",
+            "doc-0038",
+            "doc-0039",
+            "doc-0041",
+            "doc-0044",
+            "doc-0047",
+            "doc-0048"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 20,
+              "mcnemar_exact_p": 0.375,
+              "n": 25,
+              "neither": 0,
+              "only_a": 1,
+              "only_b": 4
+            },
+            "money_values": {
+              "both_correct": 258,
+              "n": 296,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 38
+            },
+            "total_match": {
+              "both_correct": 22,
+              "mcnemar_exact_p": 0.25,
+              "n": 25,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 3
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 0.96,
+              "documents": 25,
+              "documents_exact": 24,
+              "documents_total_match": 25,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 21,
+              "header_f1": 0.9948453608247423,
+              "latency_s": {
+                "p50": 4.64636139999493,
+                "p95": 6.450500100007048
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 296,
+              "money_correct_schema_valid": 296,
+              "money_total": 296,
+              "money_total_schema_valid": 296,
+              "non_exact_schema_valid_by_validation": {
+                "valid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [
+                "doc-0004"
+              ],
+              "silent_exact_errors": 1,
+              "unsupported_line_tax": 3,
+              "unsupported_line_tax_fields": [
+                "doc-0024 lines[0].line_tax",
+                "doc-0034 lines[0].line_tax",
+                "doc-0044 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 37,
+              "validated_documents": 24,
+              "validated_with_transcription_difference": 4,
+              "validated_with_transcription_difference_documents": [
+                "doc-0004",
+                "doc-0024",
+                "doc-0034",
+                "doc-0044"
+              ],
+              "validation_expected_known": 25,
+              "validation_matches_expected": 25,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 24
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.84,
+              "documents": 25,
+              "documents_exact": 21,
+              "documents_total_match": 22,
+              "documents_with_money_error": 4,
+              "full_transcription_matches": 8,
+              "header_f1": 0.9340659340659341,
+              "latency_s": {
+                "p50": 0.024056399997789413,
+                "p95": 3.2162381000234745
+              },
+              "line_f1": 0.9382716049382717,
+              "money_accuracy": 0.8716216216216216,
+              "money_accuracy_schema_valid": 0.9923076923076923,
+              "money_correct": 258,
+              "money_correct_schema_valid": 258,
+              "money_total": 296,
+              "money_total_schema_valid": 260,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 3,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 36,
+              "validated_documents": 20,
+              "validated_with_transcription_difference": 12,
+              "validated_with_transcription_difference_documents": [
+                "doc-0006",
+                "doc-0007",
+                "doc-0008",
+                "doc-0010",
+                "doc-0012",
+                "doc-0013",
+                "doc-0022",
+                "doc-0024",
+                "doc-0032",
+                "doc-0034",
+                "doc-0038",
+                "doc-0039"
+              ],
+              "validation_expected_known": 25,
+              "validation_matches_expected": 21,
+              "validation_outcomes": {
+                "invalid": 4,
+                "rounding_warning": 1,
+                "valid": 20
+              }
+            }
+          }
+        },
+        "western": {
+          "documents": [
+            "doc-0001",
+            "doc-0003",
+            "doc-0005",
+            "doc-0009",
+            "doc-0011",
+            "doc-0015",
+            "doc-0017",
+            "doc-0018",
+            "doc-0019",
+            "doc-0021",
+            "doc-0023",
+            "doc-0025",
+            "doc-0026",
+            "doc-0027",
+            "doc-0029",
+            "doc-0030",
+            "doc-0031",
+            "doc-0037",
+            "doc-0040",
+            "doc-0042",
+            "doc-0043",
+            "doc-0045",
+            "doc-0046",
+            "doc-0049",
+            "doc-0050"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 24,
+              "mcnemar_exact_p": 1.0,
+              "n": 25,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 1
+            },
+            "money_values": {
+              "both_correct": 296,
+              "n": 298,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 2
+            },
+            "total_match": {
+              "both_correct": 25,
+              "mcnemar_exact_p": null,
+              "n": 25,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 1.0,
+              "documents": 25,
+              "documents_exact": 25,
+              "documents_total_match": 25,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 25,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 4.610650200018426,
+                "p95": 8.069560899981298
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 298,
+              "money_correct_schema_valid": 298,
+              "money_total": 298,
+              "money_total_schema_valid": 298,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 47,
+              "validated_documents": 24,
+              "validated_with_transcription_difference": 0,
+              "validated_with_transcription_difference_documents": [],
+              "validation_expected_known": 25,
+              "validation_matches_expected": 25,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 24
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.96,
+              "documents": 25,
+              "documents_exact": 24,
+              "documents_total_match": 25,
+              "documents_with_money_error": 1,
+              "full_transcription_matches": 13,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 0.01895409999997355,
+                "p95": 2.3609256999916397
+              },
+              "line_f1": 0.9777777777777777,
+              "money_accuracy": 0.9932885906040269,
+              "money_accuracy_schema_valid": 0.9932885906040269,
+              "money_correct": 296,
+              "money_correct_schema_valid": 296,
+              "money_total": 298,
+              "money_total_schema_valid": 298,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 47,
+              "validated_documents": 23,
+              "validated_with_transcription_difference": 11,
+              "validated_with_transcription_difference_documents": [
+                "doc-0001",
+                "doc-0011",
+                "doc-0018",
+                "doc-0025",
+                "doc-0026",
+                "doc-0029",
+                "doc-0030",
+                "doc-0037",
+                "doc-0042",
+                "doc-0043",
+                "doc-0049"
+              ],
+              "validation_expected_known": 25,
+              "validation_matches_expected": 24,
+              "validation_outcomes": {
+                "invalid": 1,
+                "rounding_warning": 1,
+                "valid": 23
+              }
+            }
+          }
+        }
+      },
+      "medium": {
+        "digital": {
+          "documents": [
+            "doc-0001",
+            "doc-0004",
+            "doc-0005",
+            "doc-0006",
+            "doc-0007",
+            "doc-0008",
+            "doc-0009",
+            "doc-0013",
+            "doc-0014",
+            "doc-0017",
+            "doc-0018",
+            "doc-0019",
+            "doc-0021",
+            "doc-0023",
+            "doc-0025",
+            "doc-0027",
+            "doc-0029",
+            "doc-0031",
+            "doc-0032",
+            "doc-0033",
+            "doc-0035",
+            "doc-0037",
+            "doc-0038",
+            "doc-0039",
+            "doc-0042",
+            "doc-0044",
+            "doc-0046",
+            "doc-0047",
+            "doc-0049",
+            "doc-0050"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 29,
+              "mcnemar_exact_p": 1.0,
+              "n": 30,
+              "neither": 0,
+              "only_a": 1,
+              "only_b": 0
+            },
+            "money_values": {
+              "both_correct": 361,
+              "n": 361,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            },
+            "total_match": {
+              "both_correct": 30,
+              "mcnemar_exact_p": null,
+              "n": 30,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 0.9666666666666667,
+              "documents": 30,
+              "documents_exact": 29,
+              "documents_total_match": 30,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 28,
+              "header_f1": 0.9957264957264957,
+              "latency_s": {
+                "p50": 4.212278099992545,
+                "p95": 7.022899299976416
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 361,
+              "money_correct_schema_valid": 361,
+              "money_total": 361,
+              "money_total_schema_valid": 361,
+              "non_exact_schema_valid_by_validation": {
+                "valid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [
+                "doc-0004"
+              ],
+              "silent_exact_errors": 1,
+              "unsupported_line_tax": 1,
+              "unsupported_line_tax_fields": [
+                "doc-0044 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 29,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0004",
+                "doc-0044"
+              ],
+              "validation_expected_known": 30,
+              "validation_matches_expected": 30,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 29
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 1.0,
+              "documents": 30,
+              "documents_exact": 30,
+              "documents_total_match": 30,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 16,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 0.012233199988259003,
+                "p95": 0.076509000005899
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 361,
+              "money_correct_schema_valid": 361,
+              "money_total": 361,
+              "money_total_schema_valid": 361,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 29,
+              "validated_with_transcription_difference": 14,
+              "validated_with_transcription_difference_documents": [
+                "doc-0001",
+                "doc-0006",
+                "doc-0007",
+                "doc-0008",
+                "doc-0013",
+                "doc-0018",
+                "doc-0025",
+                "doc-0029",
+                "doc-0032",
+                "doc-0037",
+                "doc-0038",
+                "doc-0039",
+                "doc-0042",
+                "doc-0049"
+              ],
+              "validation_expected_known": 30,
+              "validation_matches_expected": 30,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 29
+              }
+            }
+          }
+        },
+        "scanned": {
+          "documents": [
+            "doc-0002",
+            "doc-0003",
+            "doc-0010",
+            "doc-0011",
+            "doc-0012",
+            "doc-0015",
+            "doc-0016",
+            "doc-0020",
+            "doc-0022",
+            "doc-0024",
+            "doc-0026",
+            "doc-0028",
+            "doc-0030",
+            "doc-0034",
+            "doc-0036",
+            "doc-0040",
+            "doc-0041",
+            "doc-0043",
+            "doc-0045",
+            "doc-0048"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 15,
+              "mcnemar_exact_p": 0.0625,
+              "n": 20,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 5
+            },
+            "money_values": {
+              "both_correct": 193,
+              "n": 233,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 40
+            },
+            "total_match": {
+              "both_correct": 17,
+              "mcnemar_exact_p": 0.25,
+              "n": 20,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 3
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 1.0,
+              "documents": 20,
+              "documents_exact": 20,
+              "documents_total_match": 20,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 18,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 4.68475060001947,
+                "p95": 8.689064200007124
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 233,
+              "money_correct_schema_valid": 233,
+              "money_total": 233,
+              "money_total_schema_valid": 233,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 2,
+              "unsupported_line_tax_fields": [
+                "doc-0024 lines[0].line_tax",
+                "doc-0034 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 34,
+              "validated_documents": 19,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0024",
+                "doc-0034"
+              ],
+              "validation_expected_known": 20,
+              "validation_matches_expected": 20,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 19
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.75,
+              "documents": 20,
+              "documents_exact": 15,
+              "documents_total_match": 17,
+              "documents_with_money_error": 5,
+              "full_transcription_matches": 5,
+              "header_f1": 0.9178082191780821,
+              "latency_s": {
+                "p50": 1.836066200019559,
+                "p95": 3.2162381000234745
+              },
+              "line_f1": 0.890625,
+              "money_accuracy": 0.8283261802575107,
+              "money_accuracy_schema_valid": 0.9796954314720813,
+              "money_correct": 193,
+              "money_correct_schema_valid": 193,
+              "money_total": 233,
+              "money_total_schema_valid": 197,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 2
+              },
+              "provider_errors": 0,
+              "schema_failures": 3,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 33,
+              "validated_documents": 14,
+              "validated_with_transcription_difference": 9,
+              "validated_with_transcription_difference_documents": [
+                "doc-0010",
+                "doc-0011",
+                "doc-0012",
+                "doc-0022",
+                "doc-0024",
+                "doc-0026",
+                "doc-0030",
+                "doc-0034",
+                "doc-0043"
+              ],
+              "validation_expected_known": 20,
+              "validation_matches_expected": 15,
+              "validation_outcomes": {
+                "invalid": 5,
+                "rounding_warning": 1,
+                "valid": 14
+              }
+            }
+          }
+        }
+      },
+      "quality": {
+        "clean_scan": {
+          "documents": [
+            "doc-0002",
+            "doc-0010",
+            "doc-0012",
+            "doc-0015",
+            "doc-0016",
+            "doc-0026",
+            "doc-0030",
+            "doc-0036",
+            "doc-0043",
+            "doc-0048"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 7,
+              "mcnemar_exact_p": 0.25,
+              "n": 10,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 3
+            },
+            "money_values": {
+              "both_correct": 70,
+              "n": 90,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 20
+            },
+            "total_match": {
+              "both_correct": 8,
+              "mcnemar_exact_p": 0.5,
+              "n": 10,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 2
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 1.0,
+              "documents": 10,
+              "documents_exact": 10,
+              "documents_total_match": 10,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 10,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 3.843148200016003,
+                "p95": 5.854997299989918
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 90,
+              "money_correct_schema_valid": 90,
+              "money_total": 90,
+              "money_total_schema_valid": 90,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 12,
+              "validated_documents": 9,
+              "validated_with_transcription_difference": 0,
+              "validated_with_transcription_difference_documents": [],
+              "validation_expected_known": 10,
+              "validation_matches_expected": 10,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 9
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.7,
+              "documents": 10,
+              "documents_exact": 7,
+              "documents_total_match": 8,
+              "documents_with_money_error": 3,
+              "full_transcription_matches": 1,
+              "header_f1": 0.8873239436619719,
+              "latency_s": {
+                "p50": 1.4647859999968205,
+                "p95": 2.3471647999831475
+              },
+              "line_f1": 0.8837209302325582,
+              "money_accuracy": 0.7777777777777778,
+              "money_accuracy_schema_valid": 0.9722222222222222,
+              "money_correct": 70,
+              "money_correct_schema_valid": 70,
+              "money_total": 90,
+              "money_total_schema_valid": 72,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 2,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 11,
+              "validated_documents": 6,
+              "validated_with_transcription_difference": 5,
+              "validated_with_transcription_difference_documents": [
+                "doc-0010",
+                "doc-0012",
+                "doc-0026",
+                "doc-0030",
+                "doc-0043"
+              ],
+              "validation_expected_known": 10,
+              "validation_matches_expected": 7,
+              "validation_outcomes": {
+                "invalid": 3,
+                "rounding_warning": 1,
+                "valid": 6
+              }
+            }
+          }
+        },
+        "degraded_scan": {
+          "documents": [
+            "doc-0003",
+            "doc-0011",
+            "doc-0020",
+            "doc-0022",
+            "doc-0024",
+            "doc-0028",
+            "doc-0034",
+            "doc-0040",
+            "doc-0041",
+            "doc-0045"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 8,
+              "mcnemar_exact_p": 0.5,
+              "n": 10,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 2
+            },
+            "money_values": {
+              "both_correct": 123,
+              "n": 143,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 20
+            },
+            "total_match": {
+              "both_correct": 9,
+              "mcnemar_exact_p": 1.0,
+              "n": 10,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 1
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 1.0,
+              "documents": 10,
+              "documents_exact": 10,
+              "documents_total_match": 10,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 8,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 5.366421299986541,
+                "p95": 10.169308500015177
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 143,
+              "money_correct_schema_valid": 143,
+              "money_total": 143,
+              "money_total_schema_valid": 143,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 2,
+              "unsupported_line_tax_fields": [
+                "doc-0024 lines[0].line_tax",
+                "doc-0034 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 22,
+              "validated_documents": 10,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0024",
+                "doc-0034"
+              ],
+              "validation_expected_known": 10,
+              "validation_matches_expected": 10,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 0,
+                "valid": 10
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.8,
+              "documents": 10,
+              "documents_exact": 8,
+              "documents_total_match": 9,
+              "documents_with_money_error": 2,
+              "full_transcription_matches": 4,
+              "header_f1": 0.9466666666666668,
+              "latency_s": {
+                "p50": 1.984755999990739,
+                "p95": 3.4590482000203338
+              },
+              "line_f1": 0.8941176470588236,
+              "money_accuracy": 0.8601398601398601,
+              "money_accuracy_schema_valid": 0.984,
+              "money_correct": 123,
+              "money_correct_schema_valid": 123,
+              "money_total": 143,
+              "money_total_schema_valid": 125,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 1,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 22,
+              "validated_documents": 8,
+              "validated_with_transcription_difference": 4,
+              "validated_with_transcription_difference_documents": [
+                "doc-0011",
+                "doc-0022",
+                "doc-0024",
+                "doc-0034"
+              ],
+              "validation_expected_known": 10,
+              "validation_matches_expected": 8,
+              "validation_outcomes": {
+                "invalid": 2,
+                "rounding_warning": 0,
+                "valid": 8
+              }
+            }
+          }
+        },
+        "digital": {
+          "documents": [
+            "doc-0001",
+            "doc-0004",
+            "doc-0005",
+            "doc-0006",
+            "doc-0007",
+            "doc-0008",
+            "doc-0009",
+            "doc-0013",
+            "doc-0014",
+            "doc-0017",
+            "doc-0018",
+            "doc-0019",
+            "doc-0021",
+            "doc-0023",
+            "doc-0025",
+            "doc-0027",
+            "doc-0029",
+            "doc-0031",
+            "doc-0032",
+            "doc-0033",
+            "doc-0035",
+            "doc-0037",
+            "doc-0038",
+            "doc-0039",
+            "doc-0042",
+            "doc-0044",
+            "doc-0046",
+            "doc-0047",
+            "doc-0049",
+            "doc-0050"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 29,
+              "mcnemar_exact_p": 1.0,
+              "n": 30,
+              "neither": 0,
+              "only_a": 1,
+              "only_b": 0
+            },
+            "money_values": {
+              "both_correct": 361,
+              "n": 361,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            },
+            "total_match": {
+              "both_correct": 30,
+              "mcnemar_exact_p": null,
+              "n": 30,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 0.9666666666666667,
+              "documents": 30,
+              "documents_exact": 29,
+              "documents_total_match": 30,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 28,
+              "header_f1": 0.9957264957264957,
+              "latency_s": {
+                "p50": 4.212278099992545,
+                "p95": 7.022899299976416
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 361,
+              "money_correct_schema_valid": 361,
+              "money_total": 361,
+              "money_total_schema_valid": 361,
+              "non_exact_schema_valid_by_validation": {
+                "valid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [
+                "doc-0004"
+              ],
+              "silent_exact_errors": 1,
+              "unsupported_line_tax": 1,
+              "unsupported_line_tax_fields": [
+                "doc-0044 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 29,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0004",
+                "doc-0044"
+              ],
+              "validation_expected_known": 30,
+              "validation_matches_expected": 30,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 29
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 1.0,
+              "documents": 30,
+              "documents_exact": 30,
+              "documents_total_match": 30,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 16,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 0.012233199988259003,
+                "p95": 0.076509000005899
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 361,
+              "money_correct_schema_valid": 361,
+              "money_total": 361,
+              "money_total_schema_valid": 361,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 29,
+              "validated_with_transcription_difference": 14,
+              "validated_with_transcription_difference_documents": [
+                "doc-0001",
+                "doc-0006",
+                "doc-0007",
+                "doc-0008",
+                "doc-0013",
+                "doc-0018",
+                "doc-0025",
+                "doc-0029",
+                "doc-0032",
+                "doc-0037",
+                "doc-0038",
+                "doc-0039",
+                "doc-0042",
+                "doc-0049"
+              ],
+              "validation_expected_known": 30,
+              "validation_matches_expected": 30,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 29
+              }
+            }
+          }
+        }
+      },
+      "template": {
+        "T1": {
+          "documents": [
+            "doc-0005",
+            "doc-0006",
+            "doc-0010",
+            "doc-0015",
+            "doc-0016",
+            "doc-0018",
+            "doc-0019",
+            "doc-0028",
+            "doc-0033",
+            "doc-0035",
+            "doc-0038",
+            "doc-0040",
+            "doc-0049"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 11,
+              "mcnemar_exact_p": 0.5,
+              "n": 13,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 2
+            },
+            "money_values": {
+              "both_correct": 147,
+              "n": 177,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 30
+            },
+            "total_match": {
+              "both_correct": 11,
+              "mcnemar_exact_p": 0.5,
+              "n": 13,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 2
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 1.0,
+              "documents": 13,
+              "documents_exact": 13,
+              "documents_total_match": 13,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 13,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 4.911836800019955,
+                "p95": 8.069560899981298
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 177,
+              "money_correct_schema_valid": 177,
+              "money_total": 177,
+              "money_total_schema_valid": 177,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 0,
+              "validated_documents": 13,
+              "validated_with_transcription_difference": 0,
+              "validated_with_transcription_difference_documents": [],
+              "validation_expected_known": 13,
+              "validation_matches_expected": 13,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 0,
+                "valid": 13
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.8461538461538461,
+              "documents": 13,
+              "documents_exact": 11,
+              "documents_total_match": 11,
+              "documents_with_money_error": 2,
+              "full_transcription_matches": 6,
+              "header_f1": 0.9157894736842105,
+              "latency_s": {
+                "p50": 0.016058400011388585,
+                "p95": 3.2162381000234745
+              },
+              "line_f1": 0.9047619047619047,
+              "money_accuracy": 0.8305084745762712,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 147,
+              "money_correct_schema_valid": 147,
+              "money_total": 177,
+              "money_total_schema_valid": 147,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 2,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 0,
+              "validated_documents": 11,
+              "validated_with_transcription_difference": 5,
+              "validated_with_transcription_difference_documents": [
+                "doc-0006",
+                "doc-0010",
+                "doc-0018",
+                "doc-0038",
+                "doc-0049"
+              ],
+              "validation_expected_known": 13,
+              "validation_matches_expected": 11,
+              "validation_outcomes": {
+                "invalid": 2,
+                "rounding_warning": 0,
+                "valid": 11
+              }
+            }
+          }
+        },
+        "T2": {
+          "documents": [
+            "doc-0001",
+            "doc-0003",
+            "doc-0009",
+            "doc-0024",
+            "doc-0027",
+            "doc-0029",
+            "doc-0032",
+            "doc-0034",
+            "doc-0036",
+            "doc-0039",
+            "doc-0043",
+            "doc-0047",
+            "doc-0050"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 13,
+              "mcnemar_exact_p": null,
+              "n": 13,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            },
+            "money_values": {
+              "both_correct": 139,
+              "n": 139,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            },
+            "total_match": {
+              "both_correct": 13,
+              "mcnemar_exact_p": null,
+              "n": 13,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 1.0,
+              "documents": 13,
+              "documents_exact": 13,
+              "documents_total_match": 13,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 11,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 3.843148200016003,
+                "p95": 7.582225599995581
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 139,
+              "money_correct_schema_valid": 139,
+              "money_total": 139,
+              "money_total_schema_valid": 139,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 2,
+              "unsupported_line_tax_fields": [
+                "doc-0024 lines[0].line_tax",
+                "doc-0034 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 11,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0024",
+                "doc-0034"
+              ],
+              "validation_expected_known": 13,
+              "validation_matches_expected": 13,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 2,
+                "valid": 11
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 1.0,
+              "documents": 13,
+              "documents_exact": 13,
+              "documents_total_match": 13,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 5,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 0.076509000005899,
+                "p95": 1.984755999990739
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 139,
+              "money_correct_schema_valid": 139,
+              "money_total": 139,
+              "money_total_schema_valid": 139,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 11,
+              "validated_with_transcription_difference": 7,
+              "validated_with_transcription_difference_documents": [
+                "doc-0001",
+                "doc-0024",
+                "doc-0029",
+                "doc-0032",
+                "doc-0034",
+                "doc-0039",
+                "doc-0043"
+              ],
+              "validation_expected_known": 13,
+              "validation_matches_expected": 13,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 2,
+                "valid": 11
+              }
+            }
+          }
+        },
+        "T3": {
+          "documents": [
+            "doc-0004",
+            "doc-0012",
+            "doc-0013",
+            "doc-0014",
+            "doc-0021",
+            "doc-0022",
+            "doc-0026",
+            "doc-0037",
+            "doc-0042",
+            "doc-0045",
+            "doc-0046",
+            "doc-0048"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 9,
+              "mcnemar_exact_p": 1.0,
+              "n": 12,
+              "neither": 0,
+              "only_a": 1,
+              "only_b": 2
+            },
+            "money_values": {
+              "both_correct": 166,
+              "n": 174,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 8
+            },
+            "total_match": {
+              "both_correct": 11,
+              "mcnemar_exact_p": 1.0,
+              "n": 12,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 1
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 0.9166666666666666,
+              "documents": 12,
+              "documents_exact": 11,
+              "documents_total_match": 12,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 11,
+              "header_f1": 0.9895833333333334,
+              "latency_s": {
+                "p50": 4.342402399983257,
+                "p95": 6.3306302999844775
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 174,
+              "money_correct_schema_valid": 174,
+              "money_total": 174,
+              "money_total_schema_valid": 174,
+              "non_exact_schema_valid_by_validation": {
+                "valid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [
+                "doc-0004"
+              ],
+              "silent_exact_errors": 1,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 0,
+              "validated_documents": 12,
+              "validated_with_transcription_difference": 1,
+              "validated_with_transcription_difference_documents": [
+                "doc-0004"
+              ],
+              "validation_expected_known": 12,
+              "validation_matches_expected": 12,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 0,
+                "valid": 12
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.8333333333333334,
+              "documents": 12,
+              "documents_exact": 10,
+              "documents_total_match": 11,
+              "documents_with_money_error": 2,
+              "full_transcription_matches": 4,
+              "header_f1": 0.9565217391304348,
+              "latency_s": {
+                "p50": 0.013788399985060096,
+                "p95": 2.102509899996221
+              },
+              "line_f1": 0.945054945054945,
+              "money_accuracy": 0.9540229885057471,
+              "money_accuracy_schema_valid": 0.9880952380952381,
+              "money_correct": 166,
+              "money_correct_schema_valid": 166,
+              "money_total": 174,
+              "money_total_schema_valid": 168,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 1,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 0,
+              "validated_documents": 10,
+              "validated_with_transcription_difference": 6,
+              "validated_with_transcription_difference_documents": [
+                "doc-0012",
+                "doc-0013",
+                "doc-0022",
+                "doc-0026",
+                "doc-0037",
+                "doc-0042"
+              ],
+              "validation_expected_known": 12,
+              "validation_matches_expected": 10,
+              "validation_outcomes": {
+                "invalid": 2,
+                "rounding_warning": 0,
+                "valid": 10
+              }
+            }
+          }
+        },
+        "T4": {
+          "documents": [
+            "doc-0002",
+            "doc-0007",
+            "doc-0008",
+            "doc-0011",
+            "doc-0017",
+            "doc-0020",
+            "doc-0023",
+            "doc-0025",
+            "doc-0030",
+            "doc-0031",
+            "doc-0041",
+            "doc-0044"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 11,
+              "mcnemar_exact_p": 1.0,
+              "n": 12,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 1
+            },
+            "money_values": {
+              "both_correct": 102,
+              "n": 104,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 2
+            },
+            "total_match": {
+              "both_correct": 12,
+              "mcnemar_exact_p": null,
+              "n": 12,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 1.0,
+              "documents": 12,
+              "documents_exact": 12,
+              "documents_total_match": 12,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 11,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 4.5993884000054095,
+                "p95": 10.169308500015177
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 104,
+              "money_correct_schema_valid": 104,
+              "money_total": 104,
+              "money_total_schema_valid": 104,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 1,
+              "unsupported_line_tax_fields": [
+                "doc-0044 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 34,
+              "validated_documents": 12,
+              "validated_with_transcription_difference": 1,
+              "validated_with_transcription_difference_documents": [
+                "doc-0044"
+              ],
+              "validation_expected_known": 12,
+              "validation_matches_expected": 12,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 0,
+                "valid": 12
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.9166666666666666,
+              "documents": 12,
+              "documents_exact": 11,
+              "documents_total_match": 12,
+              "documents_with_money_error": 1,
+              "full_transcription_matches": 6,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 0.01395530000445433,
+                "p95": 3.4590482000203338
+              },
+              "line_f1": 0.9850746268656716,
+              "money_accuracy": 0.9807692307692307,
+              "money_accuracy_schema_valid": 0.9807692307692307,
+              "money_correct": 102,
+              "money_correct_schema_valid": 102,
+              "money_total": 104,
+              "money_total_schema_valid": 104,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 33,
+              "validated_documents": 11,
+              "validated_with_transcription_difference": 5,
+              "validated_with_transcription_difference_documents": [
+                "doc-0007",
+                "doc-0008",
+                "doc-0011",
+                "doc-0025",
+                "doc-0030"
+              ],
+              "validation_expected_known": 12,
+              "validation_matches_expected": 11,
+              "validation_outcomes": {
+                "invalid": 1,
+                "rounding_warning": 0,
+                "valid": 11
+              }
+            }
+          }
+        }
+      }
+    },
+    "overall": {
+      "luna-b": {
+        "document_exact_match_rate": 0.98,
+        "documents": 50,
+        "documents_exact": 49,
+        "documents_total_match": 50,
+        "documents_with_money_error": 0,
+        "full_transcription_matches": 46,
+        "header_f1": 0.9974489795918368,
+        "latency_s": {
+          "p50": 4.610650200018426,
+          "p95": 8.069560899981298
+        },
+        "line_f1": 1.0,
+        "money_accuracy": 1.0,
+        "money_accuracy_schema_valid": 1.0,
+        "money_correct": 594,
+        "money_correct_schema_valid": 594,
+        "money_total": 594,
+        "money_total_schema_valid": 594,
+        "non_exact_schema_valid_by_validation": {
+          "valid": 1
+        },
+        "provider_errors": 0,
+        "schema_failures": 0,
+        "silent_corruption": 0,
+        "silent_corruption_documents": [],
+        "silent_exact_error_documents": [
+          "doc-0004"
+        ],
+        "silent_exact_errors": 1,
+        "unsupported_line_tax": 3,
+        "unsupported_line_tax_fields": [
+          "doc-0024 lines[0].line_tax",
+          "doc-0034 lines[0].line_tax",
+          "doc-0044 lines[0].line_tax"
+        ],
+        "unsupported_line_tax_opportunities": 84,
+        "validated_documents": 48,
+        "validated_with_transcription_difference": 4,
+        "validated_with_transcription_difference_documents": [
+          "doc-0004",
+          "doc-0024",
+          "doc-0034",
+          "doc-0044"
+        ],
+        "validation_expected_known": 50,
+        "validation_matches_expected": 50,
+        "validation_outcomes": {
+          "invalid": 0,
+          "rounding_warning": 2,
+          "valid": 48
+        }
+      },
+      "rules-ocr": {
+        "document_exact_match_rate": 0.9,
+        "documents": 50,
+        "documents_exact": 45,
+        "documents_total_match": 47,
+        "documents_with_money_error": 5,
+        "full_transcription_matches": 21,
+        "header_f1": 0.968421052631579,
+        "latency_s": {
+          "p50": 0.01895409999997355,
+          "p95": 2.833811799995601
+        },
+        "line_f1": 0.9590643274853801,
+        "money_accuracy": 0.9326599326599326,
+        "money_accuracy_schema_valid": 0.992831541218638,
+        "money_correct": 554,
+        "money_correct_schema_valid": 554,
+        "money_total": 594,
+        "money_total_schema_valid": 558,
+        "non_exact_schema_valid_by_validation": {
+          "invalid": 2
+        },
+        "provider_errors": 0,
+        "schema_failures": 3,
+        "silent_corruption": 0,
+        "silent_corruption_documents": [],
+        "silent_exact_error_documents": [],
+        "silent_exact_errors": 0,
+        "unsupported_line_tax": 0,
+        "unsupported_line_tax_fields": [],
+        "unsupported_line_tax_opportunities": 83,
+        "validated_documents": 43,
+        "validated_with_transcription_difference": 23,
+        "validated_with_transcription_difference_documents": [
+          "doc-0001",
+          "doc-0006",
+          "doc-0007",
+          "doc-0008",
+          "doc-0010",
+          "doc-0011",
+          "doc-0012",
+          "doc-0013",
+          "doc-0018",
+          "doc-0022",
+          "doc-0024",
+          "doc-0025",
+          "doc-0026",
+          "doc-0029",
+          "doc-0030",
+          "doc-0032",
+          "doc-0034",
+          "doc-0037",
+          "doc-0038",
+          "doc-0039",
+          "doc-0042",
+          "doc-0043",
+          "doc-0049"
+        ],
+        "validation_expected_known": 50,
+        "validation_matches_expected": 45,
+        "validation_outcomes": {
+          "invalid": 5,
+          "rounding_warning": 2,
+          "valid": 43
+        }
+      }
+    },
+    "paired": {
+      "document_exact_match": {
+        "both_correct": 44,
+        "mcnemar_exact_p": 0.21875,
+        "n": 50,
+        "neither": 0,
+        "only_a": 1,
+        "only_b": 5
+      },
+      "money_values": {
+        "both_correct": 554,
+        "n": 594,
+        "neither": 0,
+        "only_a": 0,
+        "only_b": 40
+      },
+      "total_match": {
+        "both_correct": 47,
+        "mcnemar_exact_p": 0.25,
+        "n": 50,
+        "neither": 0,
+        "only_a": 0,
+        "only_b": 3
+      }
+    }
+  },
+  "per_document": {
+    "doc-0001": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0002": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": false,
+        "lines": {
+          "fn": 1,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "invalid"
+      }
+    },
+    "doc-0003": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0004": {
+      "luna-b": {
+        "exact_match": false,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0005": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0006": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0007": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0008": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0009": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "rounding_warning"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "rounding_warning"
+      }
+    },
+    "doc-0010": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0011": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0012": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0013": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0014": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0015": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0016": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": false,
+        "lines": {
+          "fn": 3,
+          "fp": 0,
+          "tp": 0
+        },
+        "schema_failure": true,
+        "total_match": false,
+        "validation_outcome": "invalid"
+      }
+    },
+    "doc-0017": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0018": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0019": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0020": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0021": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0022": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0023": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0024": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0025": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0026": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0027": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0028": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": false,
+        "lines": {
+          "fn": 5,
+          "fp": 0,
+          "tp": 0
+        },
+        "schema_failure": true,
+        "total_match": false,
+        "validation_outcome": "invalid"
+      }
+    },
+    "doc-0029": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0030": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0031": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0032": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0033": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0034": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0035": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0036": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "rounding_warning"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "rounding_warning"
+      }
+    },
+    "doc-0037": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0038": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0039": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0040": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0041": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0042": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0043": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0044": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0045": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": false,
+        "lines": {
+          "fn": 2,
+          "fp": 2,
+          "tp": 4
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "invalid"
+      }
+    },
+    "doc-0046": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0047": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0048": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": false,
+        "lines": {
+          "fn": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "schema_failure": true,
+        "total_match": false,
+        "validation_outcome": "invalid"
+      }
+    },
+    "doc-0049": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    },
+    "doc-0050": {
+      "luna-b": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      },
+      "rules-ocr": {
+        "exact_match": true,
+        "lines": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 5
+        },
+        "schema_failure": false,
+        "total_match": true,
+        "validation_outcome": "valid"
+      }
+    }
+  },
+  "runs": {
+    "luna-b": {
+      "cost_per_exact_document_usd": "0.000391",
+      "cost_per_invoice_usd": "0.000384",
+      "cost_unconfirmed_usd": "0.000000",
+      "cost_usd": "0.019178",
+      "differences_by_kind": {
+        "substitution": 1,
+        "unsupported": 3
+      },
+      "document_exact_match_rate": 0.98,
+      "documents": 50,
+      "documents_exact": 49,
+      "estimated_tokens": {
+        "input": 435358,
+        "output": 200000
+      },
+      "header": {
+        "f1": 0.9974489795918368,
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.9974489795918368,
+        "recall": 0.9974489795918368,
+        "tp": 391
+      },
+      "header_by_field_f1": {
+        "invoice_date": 0.98,
+        "invoice_number": 1.0,
+        "po_ref": 1.0,
+        "subtotal": 1.0,
+        "supplier_name": 1.0,
+        "supplier_tax_id": 1.0,
+        "tax_total": 1.0,
+        "total": 1.0
+      },
+      "latency_s": {
+        "p50": 4.610650200018426,
+        "p95": 8.069560899981298
+      },
+      "line_field_accuracy": {
+        "description": {
+          "correct": 176,
+          "total": 176
+        },
+        "item_code": {
+          "correct": 176,
+          "total": 176
+        },
+        "line_net": {
+          "correct": 176,
+          "total": 176
+        },
+        "line_tax": {
+          "correct": 92,
+          "total": 95
+        },
+        "qty": {
+          "correct": 176,
+          "total": 176
+        },
+        "tax_rate": {
+          "correct": 176,
+          "total": 176
+        },
+        "unit_price": {
+          "correct": 176,
+          "total": 176
+        }
+      },
+      "lines": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 176
+      },
+      "model": "gpt-6-luna",
+      "provider_errors": 0,
+      "schema_failure_rate": 0.0,
+      "secondary_diagnostics": {
+        "definition": "Secondary diagnostics; primary metrics unchanged. Opportunities = optional slots gold lacks (optional header fields + aligned lines without gold line_tax), schema failures excluded. Full transcription match = no difference of any kind on all printed fields, all lines aligned, no unsupported value.",
+        "documents": 50,
+        "full_transcription_match_rate": 0.92,
+        "full_transcription_matches": 46,
+        "scored_documents": 50,
+        "unsupported_optional_opportunities": 154,
+        "unsupported_optional_predictions": 3,
+        "unsupported_optional_rate": 0.01948051948051948
+      },
+      "served_models": [
+        "gpt-6-luna"
+      ],
+      "tokens": {
+        "input": 109706,
+        "output": 16398
+      },
+      "total_exact_match_rate": 1.0,
+      "validation_outcomes": {
+        "invalid": 0,
+        "rounding_warning": 2,
+        "valid": 48
+      }
+    },
+    "rules-ocr": {
+      "cost_per_exact_document_usd": "0.000000",
+      "cost_per_invoice_usd": "0.000000",
+      "cost_unconfirmed_usd": "0.000000",
+      "cost_usd": "0.000000",
+      "differences_by_kind": {
+        "missing_line": 1,
+        "omission": 25,
+        "schema_failure": 3,
+        "substitution": 3
+      },
+      "document_exact_match_rate": 0.9,
+      "documents": 50,
+      "documents_exact": 45,
+      "estimated_tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "header": {
+        "f1": 0.968421052631579,
+        "fn": 24,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.9387755102040817,
+        "tp": 368
+      },
+      "header_by_field_f1": {
+        "invoice_date": 0.9690721649484536,
+        "invoice_number": 0.9690721649484536,
+        "po_ref": 0.9690721649484536,
+        "subtotal": 0.9690721649484536,
+        "supplier_name": 0.9690721649484536,
+        "supplier_tax_id": 0.962962962962963,
+        "tax_total": 0.9690721649484536,
+        "total": 0.9690721649484536
+      },
+      "latency_s": {
+        "p50": 0.01895409999997355,
+        "p95": 2.833811799995601
+      },
+      "line_field_accuracy": {
+        "description": {
+          "correct": 165,
+          "total": 166
+        },
+        "item_code": {
+          "correct": 166,
+          "total": 166
+        },
+        "line_net": {
+          "correct": 165,
+          "total": 166
+        },
+        "line_tax": {
+          "correct": 83,
+          "total": 83
+        },
+        "qty": {
+          "correct": 166,
+          "total": 166
+        },
+        "tax_rate": {
+          "correct": 166,
+          "total": 166
+        },
+        "unit_price": {
+          "correct": 165,
+          "total": 166
+        }
+      },
+      "lines": {
+        "f1": 0.9590643274853801,
+        "fn": 12,
+        "fp": 2,
+        "precision": 0.9879518072289156,
+        "recall": 0.9318181818181818,
+        "tp": 164
+      },
+      "model": "rules-ocr-baseline",
+      "provider_errors": 0,
+      "schema_failure_rate": 0.06,
+      "secondary_diagnostics": {
+        "definition": "Secondary diagnostics; primary metrics unchanged. Opportunities = optional slots gold lacks (optional header fields + aligned lines without gold line_tax), schema failures excluded. Full transcription match = no difference of any kind on all printed fields, all lines aligned, no unsupported value.",
+        "documents": 50,
+        "full_transcription_match_rate": 0.42,
+        "full_transcription_matches": 21,
+        "scored_documents": 47,
+        "unsupported_optional_opportunities": 150,
+        "unsupported_optional_predictions": 0,
+        "unsupported_optional_rate": 0.0
+      },
+      "served_models": [],
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "total_exact_match_rate": 0.94,
+      "validation_outcomes": {
+        "invalid": 5,
+        "rounding_warning": 2,
+        "valid": 43
+      }
+    }
+  }
+}

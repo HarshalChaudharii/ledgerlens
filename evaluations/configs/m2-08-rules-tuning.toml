@@ -1,0 +1,11 @@
+# M2 step 8: the rule-based baseline v2 (text layer, else Tesseract OCR) on the TUNING set.
+# Free (local). The rules may be adjusted while looking at this set's results, then frozen.
+#   cd backend && uv run python -m ledgerlens.evaluation --config ../evaluations/configs/m2-08-rules-tuning.toml
+experiment = "m2-08-rules-tuning"
+dataset = "../datasets/synthetic-invoices/tuning-extraction-v1"
+split = "tuning"
+provider = "rules"
+model = "rules-ocr-baseline"
+prompt_version = "rules-v2"
+budget_usd = "0"
+pricing = "pricing.toml"

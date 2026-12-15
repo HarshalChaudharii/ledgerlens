@@ -1,0 +1,155 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "683713.86",
+    "tax_method": "per_line",
+    "tax_total": "115018.93",
+    "total": "798732.79",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-08-02",
+    "invoice_number": "AIS/2026/7743",
+    "lines": [
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "537760.75",
+        "line_tax": "96796.94",
+        "qty": 197,
+        "tax_rate": "0.18",
+        "unit_price": "2729.75"
+      },
+      {
+        "description": "A4 copier paper, 75 gsm (ream)",
+        "item_code": "PPR-06",
+        "line_net": "78307.75",
+        "line_tax": "9396.93",
+        "qty": 295,
+        "tax_rate": "0.12",
+        "unit_price": "265.45"
+      },
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "11793.60",
+        "line_tax": "2122.85",
+        "qty": 78,
+        "tax_rate": "0.18",
+        "unit_price": "151.20"
+      },
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "55851.76",
+        "line_tax": "6702.21",
+        "qty": 472,
+        "tax_rate": "0.12",
+        "unit_price": "118.33"
+      }
+    ],
+    "po_ref": "PO-1046",
+    "subtotal": "683713.86",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "115018.93",
+    "total": "798732.79"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "2,729.75",
+      "text": "2,729.75",
+      "value": "2729.75"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "5,37,760.75",
+      "text": "5,37,760.75",
+      "value": "537760.75"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "96,796.94",
+      "text": "96,796.94",
+      "value": "96796.94"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "265.45",
+      "text": "265.45",
+      "value": "265.45"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "78,307.75",
+      "text": "78,307.75",
+      "value": "78307.75"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "9,396.93",
+      "text": "9,396.93",
+      "value": "9396.93"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "151.20",
+      "text": "151.20",
+      "value": "151.20"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "11,793.60",
+      "text": "11,793.60",
+      "value": "11793.60"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "2,122.85",
+      "text": "2,122.85",
+      "value": "2122.85"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "118.33",
+      "text": "118.33",
+      "value": "118.33"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "55,851.76",
+      "text": "55,851.76",
+      "value": "55851.76"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "6,702.21",
+      "text": "6,702.21",
+      "value": "6702.21"
+    },
+    {
+      "field": "subtotal",
+      "number": "6,83,713.86",
+      "text": "6,83,713.86",
+      "value": "683713.86"
+    },
+    {
+      "field": "tax_total",
+      "number": "1,15,018.93",
+      "text": "1,15,018.93",
+      "value": "115018.93"
+    },
+    {
+      "field": "total",
+      "number": "7,98,732.79",
+      "text": "7,98,732.79",
+      "value": "798732.79"
+    }
+  ],
+  "quality": "digital",
+  "template": "T1"
+}

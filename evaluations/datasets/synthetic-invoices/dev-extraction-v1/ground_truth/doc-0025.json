@@ -1,0 +1,167 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "596025.44",
+    "tax_method": "per_line",
+    "tax_total": "100927.74",
+    "total": "696953.18",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-03-14",
+    "invoice_number": "AIS/2026/1080",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A, single pole, C curve, 10 kA breaking capacity, DIN rail mount",
+        "item_code": "MCB-10",
+        "line_net": "128084.35",
+        "qty": 445,
+        "tax_rate": "0.18",
+        "unit_price": "287.83"
+      },
+      {
+        "description": "Safety gloves, nitrile, powder-free, chemical splash resistant, size L (pair), dispenser box",
+        "item_code": "GLV-01",
+        "line_net": "12514.11",
+        "qty": 147,
+        "tax_rate": "0.12",
+        "unit_price": "85.13"
+      },
+      {
+        "description": "Safety boots, steel toe cap and midsole, oil resistant PU sole, ankle height, size 9",
+        "item_code": "BOOT-04",
+        "line_net": "372324.24",
+        "qty": 362,
+        "tax_rate": "0.18",
+        "unit_price": "1028.52"
+      },
+      {
+        "description": "Cable ties, 200 mm x 4.8 mm, nylon 66, UV stabilised black (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "4779.32",
+        "qty": 202,
+        "tax_rate": "0.18",
+        "unit_price": "23.66"
+      },
+      {
+        "description": "A4 copier paper, 75 gsm, bright white, suitable for laser and inkjet printers (ream of 500 sheets)",
+        "item_code": "PPR-06",
+        "line_net": "70768.62",
+        "qty": 306,
+        "tax_rate": "0.12",
+        "unit_price": "231.27"
+      },
+      {
+        "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+        "item_code": "WATER-13",
+        "line_net": "7554.80",
+        "qty": 85,
+        "tax_rate": "0",
+        "unit_price": "88.88"
+      }
+    ],
+    "notes": "Thank you for your business.",
+    "po_ref": "PO-1089",
+    "service_period": "Q1 2026",
+    "subtotal": "596025.44",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "100927.74",
+    "total": "696953.18"
+  },
+  "printed_amounts": [
+    {
+      "field": "total",
+      "number": "696,953.18",
+      "text": "696,953.18",
+      "value": "696953.18"
+    },
+    {
+      "field": "subtotal",
+      "number": "596,025.44",
+      "text": "596,025.44",
+      "value": "596025.44"
+    },
+    {
+      "field": "tax_total",
+      "number": "100,927.74",
+      "text": "100,927.74",
+      "value": "100927.74"
+    },
+    {
+      "field": "lines[0].unit_price",
+      "number": "287.83",
+      "text": "287.83",
+      "value": "287.83"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "128,084.35",
+      "text": "128,084.35",
+      "value": "128084.35"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "85.13",
+      "text": "85.13",
+      "value": "85.13"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "12,514.11",
+      "text": "12,514.11",
+      "value": "12514.11"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "1,028.52",
+      "text": "1,028.52",
+      "value": "1028.52"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "372,324.24",
+      "text": "372,324.24",
+      "value": "372324.24"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "23.66",
+      "text": "23.66",
+      "value": "23.66"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "4,779.32",
+      "text": "4,779.32",
+      "value": "4779.32"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "231.27",
+      "text": "231.27",
+      "value": "231.27"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "70,768.62",
+      "text": "70,768.62",
+      "value": "70768.62"
+    },
+    {
+      "field": "lines[5].unit_price",
+      "number": "88.88",
+      "text": "88.88",
+      "value": "88.88"
+    },
+    {
+      "field": "lines[5].line_net",
+      "number": "7,554.80",
+      "text": "7,554.80",
+      "value": "7554.80"
+    }
+  ],
+  "quality": "digital",
+  "template": "T4"
+}

@@ -1,0 +1,12 @@
+{"doc_id": "doc-0003", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 5}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0007", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 3}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0001", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 5}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0011", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 2}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0004", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 4}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0012", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 3}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0009", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 2}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0005", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 5}, "schema_failure": false, "total_match": true, "validation_outcome": "rounding_warning"}
+{"doc_id": "doc-0010", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 4}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0006", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 7}, "lines": {"fn": 0, "fp": 0, "tp": 5}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0002", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 0, "fp": 0, "tp": 6}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}
+{"doc_id": "doc-0008", "exact_match": true, "header": {"fn": 0, "fp": 0, "tp": 7}, "lines": {"fn": 0, "fp": 0, "tp": 3}, "schema_failure": false, "total_match": true, "validation_outcome": "valid"}

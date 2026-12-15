@@ -1,0 +1,94 @@
+{
+  "amount_mode": "raw",
+  "budget_message": null,
+  "budget_usd": "0.35",
+  "config_file": "m2-07-amount-format-series.toml",
+  "cost_unconfirmed_usd": "0.000000",
+  "cost_usd": "0.026586",
+  "dataset": {
+    "name": "dev-amount-format-v1",
+    "sha256": "0043c0df9a66e0a59ae5b9cba23999f55de85048ac91516fbe68645e9dbf2905",
+    "split": "development",
+    "version": "ungrouped"
+  },
+  "document_order": [
+    "doc-0005",
+    "doc-0001",
+    "doc-0011",
+    "doc-0003",
+    "doc-0002",
+    "doc-0007",
+    "doc-0012",
+    "doc-0010",
+    "doc-0008",
+    "doc-0006",
+    "doc-0009",
+    "doc-0004"
+  ],
+  "documents_attempted": 12,
+  "duration_s": 35.933,
+  "estimated_tokens": {
+    "input": 107542,
+    "output": 48000
+  },
+  "experiment": "m2-07-amount-format-mini-r3-b3",
+  "git_commit": "242a4f1541e28c62f01111f5adc6183b68e740f8",
+  "git_dirty": true,
+  "latency_s": {
+    "p50": 2.6562410999904387,
+    "p95": 4.652169599983608
+  },
+  "leakage_checks": {
+    "label_perturbation_invariant": {
+      "reason": "nondeterministic live provider: model randomness would be indistinguishable from leakage; perturbation invariance is verified with deterministic replay/mock providers in tests",
+      "status": "skipped"
+    },
+    "scorer_only_paths_untouched": {
+      "reason": null,
+      "status": "passed"
+    }
+  },
+  "model": {
+    "model": "gpt-5.4-mini",
+    "provider": "openai",
+    "served_models": [
+      "gpt-5.4-mini-2026-03-17"
+    ],
+    "temperature": null
+  },
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "openai-extract-raw-v1",
+  "provider_errors": 0,
+  "provider_settings": {
+    "amount_mode": "raw",
+    "detail": "high",
+    "max_output_tokens": 4000,
+    "prompt_sha256": "0ff87fe9ef1b9b2ea02ef7207c38e0333199376bdea6d6ec34f28dc3032e385a",
+    "reasoning_effort": "none",
+    "schema_sha256": "e29dfacedef97230001dc30c07c30e2092f0e6219f69f275f0e90349a4f131db"
+  },
+  "seed": 20261214,
+  "series": {
+    "amount_format": "ungrouped",
+    "condition": "B3",
+    "model": "gpt-5.4-mini",
+    "model_label": "mini",
+    "order_seed": 20261215,
+    "phase": "repeats",
+    "pipeline": "B",
+    "plan_sha256": "7ce2b5a06614ea1c165546092bf5995983d382bd0af15e936facfaf0505211a4",
+    "position": 31,
+    "prompt_version": "openai-extract-raw-v1",
+    "round": 3,
+    "run_cap_usd": "0.35",
+    "run_id": "mini-r3-b3",
+    "series": "m2-07-amount-format"
+  },
+  "series_limit_reached": false,
+  "started_at": "2026-12-14T15:15:16.082360+00:00",
+  "status": "completed",
+  "tokens": {
+    "input": 13481,
+    "output": 3661
+  }
+}

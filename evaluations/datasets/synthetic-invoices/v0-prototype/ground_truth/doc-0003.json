@@ -1,0 +1,79 @@
+{
+  "expected": {
+    "half_paisa_lines": [
+      0
+    ],
+    "subtotal": "740282.93",
+    "tax_method": "per_line",
+    "tax_total": "82141.82",
+    "total": "822424.75",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-11-21",
+    "invoice_number": "KSE/2026/7437",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "10826.75",
+        "line_tax": "1948.82",
+        "qty": 31,
+        "tax_rate": "0.18",
+        "unit_price": "349.25"
+      },
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "307814.64",
+        "line_tax": "55406.64",
+        "qty": 172,
+        "tax_rate": "0.18",
+        "unit_price": "1789.62"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "4323.86",
+        "line_tax": "0.00",
+        "qty": 82,
+        "tax_rate": "0",
+        "unit_price": "52.73"
+      },
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "8435.68",
+        "line_tax": "1012.28",
+        "qty": 44,
+        "tax_rate": "0.12",
+        "unit_price": "191.72"
+      },
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "25615.20",
+        "line_tax": "4610.74",
+        "qty": 390,
+        "tax_rate": "0.18",
+        "unit_price": "65.68"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "383266.80",
+        "line_tax": "19163.34",
+        "qty": 454,
+        "tax_rate": "0.05",
+        "unit_price": "844.20"
+      }
+    ],
+    "po_ref": "PO-1374",
+    "service_period": "Q1 2026",
+    "subtotal": "740282.93",
+    "supplier_name": "Konkan Safety Equipment Co",
+    "supplier_tax_id": "SYN-TX-51983",
+    "tax_total": "82141.82",
+    "total": "822424.75"
+  }
+}

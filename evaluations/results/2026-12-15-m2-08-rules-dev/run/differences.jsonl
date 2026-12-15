@@ -1,0 +1,32 @@
+{"doc_id": "doc-0001", "field": "notes", "gold": "payment due within 30 days of the invoice date.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0002", "field": "notes", "gold": "goods delivered to the pune warehouse.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0002", "field": "lines[0].description", "gold": "high-visibility vest, fluorescent orange, two reflective bands, front zip, size xl", "kind": "substitution", "predicted": "high-visibility vest, fluorescent orange, two reflective bands, front zip, size xl hat-02 hard hat with chin strap, hdpe shell, six-point ratchet 381 372.25 18% 1,41 827.25 harness, white, with sweatband"}
+{"doc_id": "doc-0002", "field": "lines[1]", "gold": "HAT-02", "kind": "missing_line", "predicted": null}
+{"doc_id": "doc-0006", "field": "notes", "gold": "please quote the invoice number with your payment.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0007", "field": "notes", "gold": "thank you for your business.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0008", "field": "notes", "gold": "thank you for your business.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0010", "field": "notes", "gold": "goods delivered to the pune warehouse.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0011", "field": "notes", "gold": "goods delivered to the pune warehouse.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0012", "field": "notes", "gold": "goods delivered to the pune warehouse.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0013", "field": "notes", "gold": "please quote the invoice number with your payment.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0016", "field": "document", "gold": null, "kind": "schema_failure", "predicted": null}
+{"doc_id": "doc-0018", "field": "notes", "gold": "thank you for your business.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0022", "field": "notes", "gold": "goods delivered to the pune warehouse.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0024", "field": "notes", "gold": "thank you for your business.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0025", "field": "notes", "gold": "thank you for your business.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0026", "field": "notes", "gold": "payment due within 30 days of the invoice date.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0028", "field": "document", "gold": null, "kind": "schema_failure", "predicted": null}
+{"doc_id": "doc-0029", "field": "notes", "gold": "thank you for your business.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0030", "field": "notes", "gold": "payment due within 30 days of the invoice date.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0032", "field": "notes", "gold": "payment due within 30 days of the invoice date.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0034", "field": "notes", "gold": "thank you for your business.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0036", "field": "notes", "gold": "thank you for your business.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0037", "field": "notes", "gold": "please quote the invoice number with your payment.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0038", "field": "notes", "gold": "payment due within 30 days of the invoice date.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0039", "field": "notes", "gold": "goods delivered to the pune warehouse.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0042", "field": "notes", "gold": "goods delivered to the pune warehouse.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0043", "field": "notes", "gold": "goods delivered to the pune warehouse.", "kind": "omission", "predicted": null}
+{"doc_id": "doc-0045", "field": "lines[1].line_net", "gold": "1236744.00", "kind": "substitution", "predicted": "4236744.00"}
+{"doc_id": "doc-0045", "field": "lines[5].unit_price", "gold": "1235.07", "kind": "substitution", "predicted": "4235.07"}
+{"doc_id": "doc-0048", "field": "document", "gold": null, "kind": "schema_failure", "predicted": null}
+{"doc_id": "doc-0049", "field": "notes", "gold": "payment due within 30 days of the invoice date.", "kind": "omission", "predicted": null}

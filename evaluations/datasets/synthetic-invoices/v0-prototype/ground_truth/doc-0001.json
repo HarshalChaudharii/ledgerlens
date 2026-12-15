@@ -1,0 +1,67 @@
+{
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "552954.00",
+    "tax_method": "per_line",
+    "tax_total": "78706.01",
+    "total": "631660.01",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-08-02",
+    "invoice_number": "SPW/2026/4474",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "115967.18",
+        "line_tax": "20874.09",
+        "qty": 371,
+        "tax_rate": "0.18",
+        "unit_price": "312.58"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "91966.40",
+        "line_tax": "4598.32",
+        "qty": 80,
+        "tax_rate": "0.05",
+        "unit_price": "1149.58"
+      },
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "231274.80",
+        "line_tax": "41629.46",
+        "qty": 90,
+        "tax_rate": "0.18",
+        "unit_price": "2569.72"
+      },
+      {
+        "description": "A4 copier paper, 75 gsm (ream)",
+        "item_code": "PPR-06",
+        "line_net": "96701.15",
+        "line_tax": "11604.14",
+        "qty": 401,
+        "tax_rate": "0.12",
+        "unit_price": "241.15"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "17044.47",
+        "line_tax": "0.00",
+        "qty": 229,
+        "tax_rate": "0",
+        "unit_price": "74.43"
+      }
+    ],
+    "po_ref": "PO-1477",
+    "subtotal": "552954.00",
+    "supplier_name": "Sahyadri Packaging Works",
+    "supplier_tax_id": "SYN-TX-84512",
+    "tax_total": "78706.01",
+    "total": "631660.01"
+  }
+}

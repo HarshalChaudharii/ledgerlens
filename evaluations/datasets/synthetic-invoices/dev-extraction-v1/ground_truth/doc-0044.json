@@ -1,0 +1,66 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "6428.19",
+    "tax_method": "per_line",
+    "tax_total": "0.00",
+    "total": "6428.19",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-06-09",
+    "invoice_number": "KSE/2026/0702",
+    "lines": [
+      {
+        "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+        "item_code": "WATER-13",
+        "line_net": "6428.19",
+        "qty": 141,
+        "tax_rate": "0",
+        "unit_price": "45.59"
+      }
+    ],
+    "po_ref": "PO-1227",
+    "service_period": "January 2026",
+    "subtotal": "6428.19",
+    "supplier_name": "Konkan Safety Equipment Co",
+    "supplier_tax_id": "SYN-TX-51983",
+    "tax_total": "0.00",
+    "total": "6428.19"
+  },
+  "printed_amounts": [
+    {
+      "field": "total",
+      "number": "6,428.19",
+      "text": "6,428.19",
+      "value": "6428.19"
+    },
+    {
+      "field": "subtotal",
+      "number": "6,428.19",
+      "text": "6,428.19",
+      "value": "6428.19"
+    },
+    {
+      "field": "tax_total",
+      "number": "0.00",
+      "text": "0.00",
+      "value": "0.00"
+    },
+    {
+      "field": "lines[0].unit_price",
+      "number": "45.59",
+      "text": "45.59",
+      "value": "45.59"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "6,428.19",
+      "text": "6,428.19",
+      "value": "6428.19"
+    }
+  ],
+  "quality": "digital",
+  "template": "T4"
+}

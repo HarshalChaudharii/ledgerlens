@@ -1,0 +1,208 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "2260817.57",
+    "tax_method": "per_line",
+    "tax_total": "406947.17",
+    "total": "2667764.74",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-09-11",
+    "invoice_number": "AIS/2026/8859",
+    "lines": [
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "129537.45",
+        "line_tax": "23316.74",
+        "qty": 357,
+        "tax_rate": "0.18",
+        "unit_price": "362.85"
+      },
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "1236744.00",
+        "line_tax": "222613.92",
+        "qty": 356,
+        "tax_rate": "0.18",
+        "unit_price": "3474.00"
+      },
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "429869.22",
+        "line_tax": "77376.46",
+        "qty": 318,
+        "tax_rate": "0.18",
+        "unit_price": "1351.79"
+      },
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "72951.20",
+        "line_tax": "13131.22",
+        "qty": 245,
+        "tax_rate": "0.18",
+        "unit_price": "297.76"
+      },
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "8844.00",
+        "line_tax": "1591.92",
+        "qty": 440,
+        "tax_rate": "0.18",
+        "unit_price": "20.10"
+      },
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "382871.70",
+        "line_tax": "68916.91",
+        "qty": 310,
+        "tax_rate": "0.18",
+        "unit_price": "1235.07"
+      }
+    ],
+    "po_ref": "PO-1428",
+    "service_period": "January 2026",
+    "subtotal": "2260817.57",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "406947.17",
+    "total": "2667764.74"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "362.85",
+      "text": "362.85",
+      "value": "362.85"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "129,537.45",
+      "text": "129,537.45",
+      "value": "129537.45"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "23,316.74",
+      "text": "23,316.74",
+      "value": "23316.74"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "3,474.00",
+      "text": "3,474.00",
+      "value": "3474.00"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "1,236,744.00",
+      "text": "1,236,744.00",
+      "value": "1236744.00"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "222,613.92",
+      "text": "222,613.92",
+      "value": "222613.92"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "1,351.79",
+      "text": "1,351.79",
+      "value": "1351.79"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "429,869.22",
+      "text": "429,869.22",
+      "value": "429869.22"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "77,376.46",
+      "text": "77,376.46",
+      "value": "77376.46"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "297.76",
+      "text": "297.76",
+      "value": "297.76"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "72,951.20",
+      "text": "72,951.20",
+      "value": "72951.20"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "13,131.22",
+      "text": "13,131.22",
+      "value": "13131.22"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "20.10",
+      "text": "20.10",
+      "value": "20.10"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "8,844.00",
+      "text": "8,844.00",
+      "value": "8844.00"
+    },
+    {
+      "field": "lines[4].line_tax",
+      "number": "1,591.92",
+      "text": "1,591.92",
+      "value": "1591.92"
+    },
+    {
+      "field": "lines[5].unit_price",
+      "number": "1,235.07",
+      "text": "1,235.07",
+      "value": "1235.07"
+    },
+    {
+      "field": "lines[5].line_net",
+      "number": "382,871.70",
+      "text": "382,871.70",
+      "value": "382871.70"
+    },
+    {
+      "field": "lines[5].line_tax",
+      "number": "68,916.91",
+      "text": "68,916.91",
+      "value": "68916.91"
+    },
+    {
+      "field": "subtotal",
+      "number": "2,260,817.57",
+      "text": "INR 2,260,817.57",
+      "value": "2260817.57"
+    },
+    {
+      "field": "tax_total",
+      "number": "406,947.17",
+      "text": "INR 406,947.17",
+      "value": "406947.17"
+    },
+    {
+      "field": "total",
+      "number": "2,667,764.74",
+      "text": "INR 2,667,764.74",
+      "value": "2667764.74"
+    }
+  ],
+  "quality": "degraded_scan",
+  "template": "T3"
+}

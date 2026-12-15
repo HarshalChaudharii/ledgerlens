@@ -1,0 +1,65 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "8536.51",
+    "tax_method": "invoice_level",
+    "tax_total": "1024.38",
+    "total": "9560.89",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-11-29",
+    "invoice_number": "NEC/2026/8356",
+    "lines": [
+      {
+        "description": "Safety gloves, nitrile, powder-free, chemical splash resistant, size L (pair), dispenser box",
+        "item_code": "GLV-01",
+        "line_net": "8536.51",
+        "qty": 179,
+        "tax_rate": "0.12",
+        "unit_price": "47.69"
+      }
+    ],
+    "notes": "Payment due within 30 days of the invoice date.",
+    "po_ref": "PO-1408",
+    "subtotal": "8536.51",
+    "supplier_name": "Narmada Electricals and Controls",
+    "tax_total": "1024.38",
+    "total": "9560.89"
+  },
+  "printed_amounts": [
+    {
+      "field": "total",
+      "number": "9,560.89",
+      "text": "9,560.89",
+      "value": "9560.89"
+    },
+    {
+      "field": "subtotal",
+      "number": "8,536.51",
+      "text": "8,536.51",
+      "value": "8536.51"
+    },
+    {
+      "field": "tax_total",
+      "number": "1,024.38",
+      "text": "1,024.38",
+      "value": "1024.38"
+    },
+    {
+      "field": "lines[0].unit_price",
+      "number": "47.69",
+      "text": "47.69",
+      "value": "47.69"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "8,536.51",
+      "text": "8,536.51",
+      "value": "8536.51"
+    }
+  ],
+  "quality": "clean_scan",
+  "template": "T4"
+}

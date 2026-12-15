@@ -1,0 +1,4371 @@
+{
+  "by_field_type": {
+    "luna|A|indian|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|A|indian|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "luna|A|indian|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|indian|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|indian|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|indian|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|A|western|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|A|western|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "luna|A|western|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|western|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|western|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|western|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|B|indian|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|B|indian|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "luna|B|indian|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|indian|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|indian|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|indian|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|B|western|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "luna|B|western|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "luna|B|western|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|western|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|western|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|western|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|A|indian|line_net": {
+      "accuracy": 0.02127659574468085,
+      "correct": 1,
+      "incorrect": 46,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|A|indian|line_tax": {
+      "accuracy": 0.23809523809523808,
+      "correct": 5,
+      "incorrect": 16,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "mini|A|indian|subtotal": {
+      "accuracy": 0.25,
+      "correct": 3,
+      "incorrect": 9,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|indian|tax_total": {
+      "accuracy": 0.25,
+      "correct": 3,
+      "incorrect": 9,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|indian|total": {
+      "accuracy": 0.25,
+      "correct": 3,
+      "incorrect": 9,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|indian|unit_price": {
+      "accuracy": 0.5957446808510638,
+      "correct": 28,
+      "incorrect": 19,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|A|western|line_net": {
+      "accuracy": 0.574468085106383,
+      "correct": 27,
+      "incorrect": 20,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|A|western|line_tax": {
+      "accuracy": 0.38095238095238093,
+      "correct": 8,
+      "incorrect": 13,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "mini|A|western|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|western|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|western|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|western|unit_price": {
+      "accuracy": 0.7659574468085106,
+      "correct": 36,
+      "incorrect": 11,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|B|indian|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|B|indian|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "mini|B|indian|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|indian|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|indian|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|indian|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|B|western|line_net": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    },
+    "mini|B|western|line_tax": {
+      "accuracy": 1.0,
+      "correct": 21,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 21,
+      "unavailable": 0
+    },
+    "mini|B|western|subtotal": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|western|tax_total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|western|total": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|western|unit_price": {
+      "accuracy": 1.0,
+      "correct": 47,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 47,
+      "unavailable": 0
+    }
+  },
+  "by_invoice": {
+    "luna|A|indian|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|A|indian|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|A|western|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|B|indian|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "luna|B|western|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0001": {
+      "accuracy": 0.3076923076923077,
+      "correct": 4,
+      "incorrect": 9,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0002": {
+      "accuracy": 0.3333333333333333,
+      "correct": 5,
+      "incorrect": 10,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0003": {
+      "accuracy": 0.2222222222222222,
+      "correct": 4,
+      "incorrect": 14,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0004": {
+      "accuracy": 0.3333333333333333,
+      "correct": 5,
+      "incorrect": 10,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0005": {
+      "accuracy": 0.6153846153846154,
+      "correct": 8,
+      "incorrect": 5,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0006": {
+      "accuracy": 0.23076923076923078,
+      "correct": 3,
+      "incorrect": 10,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0007": {
+      "accuracy": 0.6666666666666666,
+      "correct": 6,
+      "incorrect": 3,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0008": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "incorrect": 12,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0009": {
+      "accuracy": 0.14285714285714285,
+      "correct": 1,
+      "incorrect": 6,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0010": {
+      "accuracy": 0.2,
+      "correct": 3,
+      "incorrect": 12,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0011": {
+      "accuracy": 0.1111111111111111,
+      "correct": 1,
+      "incorrect": 8,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|A|indian|doc-0012": {
+      "accuracy": 0.25,
+      "correct": 3,
+      "incorrect": 9,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0001": {
+      "accuracy": 0.9230769230769231,
+      "correct": 12,
+      "incorrect": 1,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0003": {
+      "accuracy": 0.3888888888888889,
+      "correct": 7,
+      "incorrect": 11,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0004": {
+      "accuracy": 0.5333333333333333,
+      "correct": 8,
+      "incorrect": 7,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0005": {
+      "accuracy": 0.9230769230769231,
+      "correct": 12,
+      "incorrect": 1,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0006": {
+      "accuracy": 0.6923076923076923,
+      "correct": 9,
+      "incorrect": 4,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0007": {
+      "accuracy": 0.6666666666666666,
+      "correct": 6,
+      "incorrect": 3,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0008": {
+      "accuracy": 0.9166666666666666,
+      "correct": 11,
+      "incorrect": 1,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0010": {
+      "accuracy": 0.6666666666666666,
+      "correct": 10,
+      "incorrect": 5,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0011": {
+      "accuracy": 0.4444444444444444,
+      "correct": 4,
+      "incorrect": 5,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|A|western|doc-0012": {
+      "accuracy": 0.5,
+      "correct": 6,
+      "incorrect": 6,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|B|indian|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0001": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0002": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0003": {
+      "accuracy": 1.0,
+      "correct": 18,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 18,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0004": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0005": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0006": {
+      "accuracy": 1.0,
+      "correct": 13,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 13,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0007": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0008": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0009": {
+      "accuracy": 1.0,
+      "correct": 7,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 7,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0010": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 15,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0011": {
+      "accuracy": 1.0,
+      "correct": 9,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 9,
+      "unavailable": 0
+    },
+    "mini|B|western|doc-0012": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 12,
+      "unavailable": 0
+    }
+  },
+  "by_range": {
+    "luna|A|indian|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "luna|A|indian|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "luna|A|indian|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "luna|A|western|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "luna|A|western|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "luna|A|western|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "luna|B|indian|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "luna|B|indian|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "luna|B|indian|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "luna|B|western|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "luna|B|western|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "luna|B|western|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "mini|A|indian|1k_to_below_1lakh": {
+      "accuracy": 0.046153846153846156,
+      "correct": 3,
+      "incorrect": 62,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "mini|A|indian|1lakh_and_above": {
+      "accuracy": 0.14583333333333334,
+      "correct": 7,
+      "incorrect": 41,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "mini|A|indian|below_1k": {
+      "accuracy": 0.868421052631579,
+      "correct": 33,
+      "incorrect": 5,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "mini|A|western|1k_to_below_1lakh": {
+      "accuracy": 0.4307692307692308,
+      "correct": 28,
+      "incorrect": 37,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "mini|A|western|1lakh_and_above": {
+      "accuracy": 0.8541666666666666,
+      "correct": 41,
+      "incorrect": 7,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "mini|A|western|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "mini|B|indian|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "mini|B|indian|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "mini|B|indian|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    },
+    "mini|B|western|1k_to_below_1lakh": {
+      "accuracy": 1.0,
+      "correct": 65,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 65,
+      "unavailable": 0
+    },
+    "mini|B|western|1lakh_and_above": {
+      "accuracy": 1.0,
+      "correct": 48,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 48,
+      "unavailable": 0
+    },
+    "mini|B|western|below_1k": {
+      "accuracy": 1.0,
+      "correct": 38,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 38,
+      "unavailable": 0
+    }
+  },
+  "by_template": {
+    "luna|A|indian|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "luna|A|indian|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "luna|A|western|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "luna|A|western|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "luna|B|indian|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "luna|B|indian|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "luna|B|western|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "luna|B|western|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "mini|A|indian|T1": {
+      "accuracy": 0.19753086419753085,
+      "correct": 16,
+      "incorrect": 65,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "mini|A|indian|T2": {
+      "accuracy": 0.38571428571428573,
+      "correct": 27,
+      "incorrect": 43,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "mini|A|western|T1": {
+      "accuracy": 0.5679012345679012,
+      "correct": 46,
+      "incorrect": 35,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "mini|A|western|T2": {
+      "accuracy": 0.8714285714285714,
+      "correct": 61,
+      "incorrect": 9,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "mini|B|indian|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "mini|B|indian|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    },
+    "mini|B|western|T1": {
+      "accuracy": 1.0,
+      "correct": 81,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 81,
+      "unavailable": 0
+    },
+    "mini|B|western|T2": {
+      "accuracy": 1.0,
+      "correct": 70,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 70,
+      "unavailable": 0
+    }
+  },
+  "consistency": {},
+  "cost_quality": {
+    "luna|A|indian": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003235",
+      "cost_per_fully_transcribed_document_usd": "0.000270",
+      "cost_per_invoice_usd": "0.000270",
+      "cost_per_primary_exact_document_usd": "0.000270",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13264,
+      "invoices": 12,
+      "latency_p50_s": 3.0026363999932073,
+      "latency_p95_s": 4.310367300000507,
+      "normalisation_failures": 0,
+      "output_tokens": 3815,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna|A|ungrouped": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003173",
+      "cost_per_fully_transcribed_document_usd": "0.000264",
+      "cost_per_invoice_usd": "0.000264",
+      "cost_per_primary_exact_document_usd": "0.000264",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13061,
+      "invoices": 12,
+      "latency_p50_s": 3.366598399996292,
+      "latency_p95_s": 5.028132000006735,
+      "normalisation_failures": 0,
+      "output_tokens": 3734,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna|A|western": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003119",
+      "cost_per_fully_transcribed_document_usd": "0.000260",
+      "cost_per_invoice_usd": "0.000260",
+      "cost_per_primary_exact_document_usd": "0.000260",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13180,
+      "invoices": 12,
+      "latency_p50_s": 3.1982815000228584,
+      "latency_p95_s": 5.138670699991053,
+      "normalisation_failures": 0,
+      "output_tokens": 3601,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna|B|indian": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003297",
+      "cost_per_fully_transcribed_document_usd": "0.000275",
+      "cost_per_invoice_usd": "0.000275",
+      "cost_per_primary_exact_document_usd": "0.000275",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13684,
+      "invoices": 12,
+      "latency_p50_s": 3.0025882000045385,
+      "latency_p95_s": 6.103597500012256,
+      "normalisation_failures": 0,
+      "output_tokens": 3858,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna|B|ungrouped": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003256",
+      "cost_per_fully_transcribed_document_usd": "0.000271",
+      "cost_per_invoice_usd": "0.000271",
+      "cost_per_primary_exact_document_usd": "0.000271",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13481,
+      "invoices": 12,
+      "latency_p50_s": 3.3772729999909643,
+      "latency_p95_s": 5.000486300006742,
+      "normalisation_failures": 0,
+      "output_tokens": 3815,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna|B|western": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003247",
+      "cost_per_fully_transcribed_document_usd": "0.000271",
+      "cost_per_invoice_usd": "0.000271",
+      "cost_per_primary_exact_document_usd": "0.000271",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13600,
+      "invoices": 12,
+      "latency_p50_s": 3.4251136999810115,
+      "latency_p95_s": 4.98860589999822,
+      "normalisation_failures": 0,
+      "output_tokens": 3774,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini|A|indian": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.025491",
+      "cost_per_fully_transcribed_document_usd": null,
+      "cost_per_invoice_usd": "0.002124",
+      "cost_per_primary_exact_document_usd": null,
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 0,
+      "input_tokens": 13264,
+      "invoices": 12,
+      "latency_p50_s": 3.94616049999604,
+      "latency_p95_s": 5.115394799999194,
+      "normalisation_failures": 0,
+      "output_tokens": 3454,
+      "primary_exact_documents": 0,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini|A|ungrouped": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.026010",
+      "cost_per_fully_transcribed_document_usd": "0.002168",
+      "cost_per_invoice_usd": "0.002168",
+      "cost_per_primary_exact_document_usd": "0.002168",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13061,
+      "invoices": 12,
+      "latency_p50_s": 3.9569009999977425,
+      "latency_p95_s": 5.584814000001643,
+      "normalisation_failures": 0,
+      "output_tokens": 3603,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini|A|western": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.025892",
+      "cost_per_fully_transcribed_document_usd": "0.012946",
+      "cost_per_invoice_usd": "0.002158",
+      "cost_per_primary_exact_document_usd": "0.012946",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 2,
+      "input_tokens": 13180,
+      "invoices": 12,
+      "latency_p50_s": 3.6669668999966234,
+      "latency_p95_s": 6.319844799989369,
+      "normalisation_failures": 0,
+      "output_tokens": 3557,
+      "primary_exact_documents": 2,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini|B|indian": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.027644",
+      "cost_per_fully_transcribed_document_usd": "0.002304",
+      "cost_per_invoice_usd": "0.002304",
+      "cost_per_primary_exact_document_usd": "0.002304",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13684,
+      "invoices": 12,
+      "latency_p50_s": 2.7740135999920312,
+      "latency_p95_s": 3.860602300002938,
+      "normalisation_failures": 0,
+      "output_tokens": 3862,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini|B|ungrouped": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.026586",
+      "cost_per_fully_transcribed_document_usd": "0.002216",
+      "cost_per_invoice_usd": "0.002216",
+      "cost_per_primary_exact_document_usd": "0.002216",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13481,
+      "invoices": 12,
+      "latency_p50_s": 3.190638400003081,
+      "latency_p95_s": 4.718492000014521,
+      "normalisation_failures": 0,
+      "output_tokens": 3661,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini|B|western": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.027213",
+      "cost_per_fully_transcribed_document_usd": "0.002268",
+      "cost_per_invoice_usd": "0.002268",
+      "cost_per_primary_exact_document_usd": "0.002268",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13600,
+      "invoices": 12,
+      "latency_p50_s": 2.7792822000046726,
+      "latency_p95_s": 4.9432705999934115,
+      "normalisation_failures": 0,
+      "output_tokens": 3780,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    }
+  },
+  "cost_quality_per_run": {
+    "luna-r1-a1": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003235",
+      "cost_per_fully_transcribed_document_usd": "0.000270",
+      "cost_per_invoice_usd": "0.000270",
+      "cost_per_primary_exact_document_usd": "0.000270",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13264,
+      "invoices": 12,
+      "latency_p50_s": 3.0026363999932073,
+      "latency_p95_s": 4.310367300000507,
+      "normalisation_failures": 0,
+      "output_tokens": 3815,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna-r1-a2": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003119",
+      "cost_per_fully_transcribed_document_usd": "0.000260",
+      "cost_per_invoice_usd": "0.000260",
+      "cost_per_primary_exact_document_usd": "0.000260",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13180,
+      "invoices": 12,
+      "latency_p50_s": 3.1982815000228584,
+      "latency_p95_s": 5.138670699991053,
+      "normalisation_failures": 0,
+      "output_tokens": 3601,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna-r1-a3": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003173",
+      "cost_per_fully_transcribed_document_usd": "0.000264",
+      "cost_per_invoice_usd": "0.000264",
+      "cost_per_primary_exact_document_usd": "0.000264",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13061,
+      "invoices": 12,
+      "latency_p50_s": 3.366598399996292,
+      "latency_p95_s": 5.028132000006735,
+      "normalisation_failures": 0,
+      "output_tokens": 3734,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna-r1-b1": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003297",
+      "cost_per_fully_transcribed_document_usd": "0.000275",
+      "cost_per_invoice_usd": "0.000275",
+      "cost_per_primary_exact_document_usd": "0.000275",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13684,
+      "invoices": 12,
+      "latency_p50_s": 3.0025882000045385,
+      "latency_p95_s": 6.103597500012256,
+      "normalisation_failures": 0,
+      "output_tokens": 3858,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna-r1-b2": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003247",
+      "cost_per_fully_transcribed_document_usd": "0.000271",
+      "cost_per_invoice_usd": "0.000271",
+      "cost_per_primary_exact_document_usd": "0.000271",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13600,
+      "invoices": 12,
+      "latency_p50_s": 3.4251136999810115,
+      "latency_p95_s": 4.98860589999822,
+      "normalisation_failures": 0,
+      "output_tokens": 3774,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "luna-r1-b3": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.003256",
+      "cost_per_fully_transcribed_document_usd": "0.000271",
+      "cost_per_invoice_usd": "0.000271",
+      "cost_per_primary_exact_document_usd": "0.000271",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13481,
+      "invoices": 12,
+      "latency_p50_s": 3.3772729999909643,
+      "latency_p95_s": 5.000486300006742,
+      "normalisation_failures": 0,
+      "output_tokens": 3815,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini-r1-a1": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.025491",
+      "cost_per_fully_transcribed_document_usd": null,
+      "cost_per_invoice_usd": "0.002124",
+      "cost_per_primary_exact_document_usd": null,
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 0,
+      "input_tokens": 13264,
+      "invoices": 12,
+      "latency_p50_s": 3.94616049999604,
+      "latency_p95_s": 5.115394799999194,
+      "normalisation_failures": 0,
+      "output_tokens": 3454,
+      "primary_exact_documents": 0,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini-r1-a2": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.025892",
+      "cost_per_fully_transcribed_document_usd": "0.012946",
+      "cost_per_invoice_usd": "0.002158",
+      "cost_per_primary_exact_document_usd": "0.012946",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 2,
+      "input_tokens": 13180,
+      "invoices": 12,
+      "latency_p50_s": 3.6669668999966234,
+      "latency_p95_s": 6.319844799989369,
+      "normalisation_failures": 0,
+      "output_tokens": 3557,
+      "primary_exact_documents": 2,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini-r1-a3": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.026010",
+      "cost_per_fully_transcribed_document_usd": "0.002168",
+      "cost_per_invoice_usd": "0.002168",
+      "cost_per_primary_exact_document_usd": "0.002168",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13061,
+      "invoices": 12,
+      "latency_p50_s": 3.9569009999977425,
+      "latency_p95_s": 5.584814000001643,
+      "normalisation_failures": 0,
+      "output_tokens": 3603,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini-r1-b1": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.027644",
+      "cost_per_fully_transcribed_document_usd": "0.002304",
+      "cost_per_invoice_usd": "0.002304",
+      "cost_per_primary_exact_document_usd": "0.002304",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13684,
+      "invoices": 12,
+      "latency_p50_s": 2.7740135999920312,
+      "latency_p95_s": 3.860602300002938,
+      "normalisation_failures": 0,
+      "output_tokens": 3862,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini-r1-b2": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.027213",
+      "cost_per_fully_transcribed_document_usd": "0.002268",
+      "cost_per_invoice_usd": "0.002268",
+      "cost_per_primary_exact_document_usd": "0.002268",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13600,
+      "invoices": 12,
+      "latency_p50_s": 2.7792822000046726,
+      "latency_p95_s": 4.9432705999934115,
+      "normalisation_failures": 0,
+      "output_tokens": 3780,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    },
+    "mini-r1-b3": {
+      "attempted": 12,
+      "cost_confirmed_usd": "0.026586",
+      "cost_per_fully_transcribed_document_usd": "0.002216",
+      "cost_per_invoice_usd": "0.002216",
+      "cost_per_primary_exact_document_usd": "0.002216",
+      "cost_unconfirmed_usd": "0",
+      "fully_transcribed_documents": 12,
+      "input_tokens": 13481,
+      "invoices": 12,
+      "latency_p50_s": 3.190638400003081,
+      "latency_p95_s": 4.718492000014521,
+      "normalisation_failures": 0,
+      "output_tokens": 3661,
+      "primary_exact_documents": 12,
+      "provider_errors": 0,
+      "runs": 1,
+      "schema_failures": 0
+    }
+  },
+  "dataset": {
+    "base_invoices": 12,
+    "printed_money_values": 151,
+    "root": "dev-amount-format-v1",
+    "variants": {
+      "indian": "65cac251db18b1e445eee916c17ec8059280a6694e0ae4923ebc80d48d4e2b9f",
+      "ungrouped": "0043c0df9a66e0a59ae5b9cba23999f55de85048ac91516fbe68645e9dbf2905",
+      "western": "257e8be7a394af7d5727e7975c85eb7b9cf4e5b66b3a8e3c89a5a3df296d0797"
+    }
+  },
+  "monetary_accuracy": {
+    "luna|A|indian": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|A|western": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|B|indian": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|B|western": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|A|indian": {
+      "accuracy": 0.2847682119205298,
+      "correct": 43,
+      "incorrect": 108,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|A|western": {
+      "accuracy": 0.7086092715231788,
+      "correct": 107,
+      "incorrect": 44,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|B|indian": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|B|western": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    }
+  },
+  "monetary_accuracy_per_round": {
+    "luna|A|indian|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|A|ungrouped|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|A|western|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|B|indian|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|B|ungrouped|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|B|western|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|A|indian|1": {
+      "accuracy": 0.2847682119205298,
+      "correct": 43,
+      "incorrect": 108,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|A|ungrouped|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|A|western|1": {
+      "accuracy": 0.7086092715231788,
+      "correct": 107,
+      "incorrect": 44,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|B|indian|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|B|ungrouped|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|B|western|1": {
+      "accuracy": 1.0,
+      "correct": 151,
+      "incorrect": 0,
+      "missing": 0,
+      "rejected": 0,
+      "total": 151,
+      "unavailable": 0
+    }
+  },
+  "normalisation": {
+    "amounts_normalised": 906,
+    "b_documents": 72,
+    "documents": [],
+    "reasons": {},
+    "rejected": 0,
+    "rejected_documents": 0,
+    "rejected_without_gold_field": 0,
+    "rejection_rate": 0.0
+  },
+  "paired": {
+    "A: indian vs ungrouped": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 43,
+            "both_wrong": 0,
+            "first_accuracy": 0.2847682119205298,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 108,
+            "invoices": {
+              "equal": 0,
+              "first_better": 0,
+              "second_better": 12
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 71.52317880794702,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 43,
+          "both_wrong": 0,
+          "first_accuracy": 0.2847682119205298,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 108,
+          "invoices": {
+            "equal": 0,
+            "first_better": 0,
+            "second_better": 12
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 71.52317880794702,
+          "second_accuracy": 1.0
+        }
+      }
+    },
+    "A: indian vs western (strings differ)": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 48,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 48,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 48,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 48,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 7,
+            "both_wrong": 7,
+            "first_accuracy": 0.14583333333333334,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 34,
+            "invoices": {
+              "equal": 2,
+              "first_better": 0,
+              "second_better": 10
+            },
+            "missing": 0,
+            "pairs": 48,
+            "pp_difference": 70.83333333333333,
+            "second_accuracy": 0.8541666666666666
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 7,
+          "both_wrong": 7,
+          "first_accuracy": 0.14583333333333334,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 34,
+          "invoices": {
+            "equal": 2,
+            "first_better": 0,
+            "second_better": 10
+          },
+          "missing": 0,
+          "pairs": 48,
+          "pp_difference": 70.83333333333333,
+          "second_accuracy": 0.8541666666666666
+        }
+      }
+    },
+    "A: western vs ungrouped": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 107,
+            "both_wrong": 0,
+            "first_accuracy": 0.7086092715231788,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 44,
+            "invoices": {
+              "equal": 2,
+              "first_better": 0,
+              "second_better": 10
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 29.13907284768212,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 107,
+          "both_wrong": 0,
+          "first_accuracy": 0.7086092715231788,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 44,
+          "invoices": {
+            "equal": 2,
+            "first_better": 0,
+            "second_better": 10
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 29.13907284768212,
+          "second_accuracy": 1.0
+        }
+      }
+    },
+    "B: indian vs ungrouped": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      }
+    },
+    "B: indian vs western (strings differ)": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 48,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 48,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 48,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 48,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 48,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 48,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 48,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 48,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      }
+    },
+    "B: western vs ungrouped": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      }
+    },
+    "indian: A vs B": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 43,
+            "both_wrong": 0,
+            "first_accuracy": 0.2847682119205298,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 108,
+            "invoices": {
+              "equal": 0,
+              "first_better": 0,
+              "second_better": 12
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 71.52317880794702,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 43,
+          "both_wrong": 0,
+          "first_accuracy": 0.2847682119205298,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 108,
+          "invoices": {
+            "equal": 0,
+            "first_better": 0,
+            "second_better": 12
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 71.52317880794702,
+          "second_accuracy": 1.0
+        }
+      }
+    },
+    "ungrouped: A vs B": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      }
+    },
+    "western: A vs B": {
+      "luna": {
+        "per_round": {
+          "1": {
+            "both_correct": 151,
+            "both_wrong": 0,
+            "first_accuracy": 1.0,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 0,
+            "invoices": {
+              "equal": 12,
+              "first_better": 0,
+              "second_better": 0
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 0.0,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 151,
+          "both_wrong": 0,
+          "first_accuracy": 1.0,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 0,
+          "invoices": {
+            "equal": 12,
+            "first_better": 0,
+            "second_better": 0
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 0.0,
+          "second_accuracy": 1.0
+        }
+      },
+      "mini": {
+        "per_round": {
+          "1": {
+            "both_correct": 107,
+            "both_wrong": 0,
+            "first_accuracy": 0.7086092715231788,
+            "first_right_second_wrong": 0,
+            "first_wrong_second_right": 44,
+            "invoices": {
+              "equal": 2,
+              "first_better": 0,
+              "second_better": 10
+            },
+            "missing": 0,
+            "pairs": 151,
+            "pp_difference": 29.13907284768212,
+            "second_accuracy": 1.0
+          }
+        },
+        "pooled_over_rounds": {
+          "both_correct": 107,
+          "both_wrong": 0,
+          "first_accuracy": 0.7086092715231788,
+          "first_right_second_wrong": 0,
+          "first_wrong_second_right": 44,
+          "invoices": {
+            "equal": 2,
+            "first_better": 0,
+            "second_better": 10
+          },
+          "missing": 0,
+          "pairs": 151,
+          "pp_difference": 29.13907284768212,
+          "second_accuracy": 1.0
+        }
+      }
+    }
+  },
+  "raw_transcription": {
+    "luna|indian": {
+      "exact": 151,
+      "exact_rate": 1.0,
+      "mismatch": 0,
+      "missing": 0,
+      "number_exact": 0,
+      "number_exact_or_better_rate": 1.0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|ungrouped": {
+      "exact": 151,
+      "exact_rate": 1.0,
+      "mismatch": 0,
+      "missing": 0,
+      "number_exact": 0,
+      "number_exact_or_better_rate": 1.0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "luna|western": {
+      "exact": 151,
+      "exact_rate": 1.0,
+      "mismatch": 0,
+      "missing": 0,
+      "number_exact": 0,
+      "number_exact_or_better_rate": 1.0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|indian": {
+      "exact": 151,
+      "exact_rate": 1.0,
+      "mismatch": 0,
+      "missing": 0,
+      "number_exact": 0,
+      "number_exact_or_better_rate": 1.0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|ungrouped": {
+      "exact": 151,
+      "exact_rate": 1.0,
+      "mismatch": 0,
+      "missing": 0,
+      "number_exact": 0,
+      "number_exact_or_better_rate": 1.0,
+      "total": 151,
+      "unavailable": 0
+    },
+    "mini|western": {
+      "exact": 151,
+      "exact_rate": 1.0,
+      "mismatch": 0,
+      "missing": 0,
+      "number_exact": 0,
+      "number_exact_or_better_rate": 1.0,
+      "total": 151,
+      "unavailable": 0
+    }
+  },
+  "runs": [
+    {
+      "condition": "A2",
+      "cost_usd": "0.025892",
+      "documents_attempted": 12,
+      "model": "gpt-5.4-mini",
+      "monetary": {
+        "accuracy": 0.7086092715231788,
+        "correct": 107,
+        "incorrect": 44,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 1,
+      "primary": {
+        "document_exact_match_rate": 0.16666666666666666,
+        "header_f1": 1.0,
+        "line_f1": 0.44680851063829785,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": null,
+      "round": 1,
+      "run_id": "mini-r1-a2",
+      "served_models": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "started_at": "2026-12-14T12:57:34.118377+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "A3",
+      "cost_usd": "0.003173",
+      "documents_attempted": 12,
+      "model": "gpt-6-luna",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 2,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": null,
+      "round": 1,
+      "run_id": "luna-r1-a3",
+      "served_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-12-14T12:58:24.784312+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "B1",
+      "cost_usd": "0.003297",
+      "documents_attempted": 12,
+      "model": "gpt-6-luna",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 3,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": {
+        "exact": 151,
+        "exact_rate": 1.0,
+        "mismatch": 0,
+        "missing": 0,
+        "number_exact": 0,
+        "number_exact_or_better_rate": 1.0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "round": 1,
+      "run_id": "luna-r1-b1",
+      "served_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-12-14T12:59:08.794258+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "A1",
+      "cost_usd": "0.003235",
+      "documents_attempted": 12,
+      "model": "gpt-6-luna",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 4,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": null,
+      "round": 1,
+      "run_id": "luna-r1-a1",
+      "served_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-12-14T12:59:52.087540+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "B2",
+      "cost_usd": "0.027213",
+      "documents_attempted": 12,
+      "model": "gpt-5.4-mini",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 5,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": {
+        "exact": 151,
+        "exact_rate": 1.0,
+        "mismatch": 0,
+        "missing": 0,
+        "number_exact": 0,
+        "number_exact_or_better_rate": 1.0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "round": 1,
+      "run_id": "mini-r1-b2",
+      "served_models": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "started_at": "2026-12-14T13:00:29.307524+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "A1",
+      "cost_usd": "0.025491",
+      "documents_attempted": 12,
+      "model": "gpt-5.4-mini",
+      "monetary": {
+        "accuracy": 0.2847682119205298,
+        "correct": 43,
+        "incorrect": 108,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 6,
+      "primary": {
+        "document_exact_match_rate": 0.0,
+        "header_f1": 0.7127659574468085,
+        "line_f1": 0.02127659574468085,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": null,
+      "round": 1,
+      "run_id": "mini-r1-a1",
+      "served_models": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "started_at": "2026-12-14T13:01:07.662596+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "B3",
+      "cost_usd": "0.003256",
+      "documents_attempted": 12,
+      "model": "gpt-6-luna",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 7,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": {
+        "exact": 151,
+        "exact_rate": 1.0,
+        "mismatch": 0,
+        "missing": 0,
+        "number_exact": 0,
+        "number_exact_or_better_rate": 1.0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "round": 1,
+      "run_id": "luna-r1-b3",
+      "served_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-12-14T13:01:54.745273+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "B3",
+      "cost_usd": "0.026586",
+      "documents_attempted": 12,
+      "model": "gpt-5.4-mini",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 8,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": {
+        "exact": 151,
+        "exact_rate": 1.0,
+        "mismatch": 0,
+        "missing": 0,
+        "number_exact": 0,
+        "number_exact_or_better_rate": 1.0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "round": 1,
+      "run_id": "mini-r1-b3",
+      "served_models": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "started_at": "2026-12-14T13:02:38.203413+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "A2",
+      "cost_usd": "0.003119",
+      "documents_attempted": 12,
+      "model": "gpt-6-luna",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 9,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": null,
+      "round": 1,
+      "run_id": "luna-r1-a2",
+      "served_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-12-14T13:03:18.018972+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "A3",
+      "cost_usd": "0.026010",
+      "documents_attempted": 12,
+      "model": "gpt-5.4-mini",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 10,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": null,
+      "round": 1,
+      "run_id": "mini-r1-a3",
+      "served_models": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "started_at": "2026-12-14T13:03:59.594046+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "B1",
+      "cost_usd": "0.027644",
+      "documents_attempted": 12,
+      "model": "gpt-5.4-mini",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 11,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": {
+        "exact": 151,
+        "exact_rate": 1.0,
+        "mismatch": 0,
+        "missing": 0,
+        "number_exact": 0,
+        "number_exact_or_better_rate": 1.0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "round": 1,
+      "run_id": "mini-r1-b1",
+      "served_models": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "started_at": "2026-12-14T13:04:49.682738+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    },
+    {
+      "condition": "B2",
+      "cost_usd": "0.003247",
+      "documents_attempted": 12,
+      "model": "gpt-6-luna",
+      "monetary": {
+        "accuracy": 1.0,
+        "correct": 151,
+        "incorrect": 0,
+        "missing": 0,
+        "rejected": 0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "position": 12,
+      "primary": {
+        "document_exact_match_rate": 1.0,
+        "header_f1": 1.0,
+        "line_f1": 1.0,
+        "schema_failure_rate": 0.0
+      },
+      "raw_transcription": {
+        "exact": 151,
+        "exact_rate": 1.0,
+        "mismatch": 0,
+        "missing": 0,
+        "number_exact": 0,
+        "number_exact_or_better_rate": 1.0,
+        "total": 151,
+        "unavailable": 0
+      },
+      "round": 1,
+      "run_id": "luna-r1-b2",
+      "served_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-12-14T13:05:23.572489+00:00",
+      "status": "completed",
+      "unsupported_values": 0
+    }
+  ],
+  "runs_analysed": 12,
+  "runs_incomplete": [],
+  "runs_not_run": [
+    "mini-r2-b3",
+    "mini-r2-a3",
+    "mini-r2-a1",
+    "mini-r2-b2",
+    "mini-r2-a2",
+    "mini-r2-b1",
+    "mini-r3-b1",
+    "mini-r3-b3",
+    "mini-r3-a3",
+    "mini-r3-a2",
+    "mini-r3-a1",
+    "mini-r3-b2"
+  ],
+  "series_dir": "series",
+  "unsupported_values": {}
+}

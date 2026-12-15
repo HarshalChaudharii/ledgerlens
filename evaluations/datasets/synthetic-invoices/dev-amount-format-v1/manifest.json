@@ -1,0 +1,131 @@
+{
+  "base_ids": [
+    "doc-0001",
+    "doc-0002",
+    "doc-0003",
+    "doc-0004",
+    "doc-0005",
+    "doc-0006",
+    "doc-0007",
+    "doc-0008",
+    "doc-0009",
+    "doc-0010",
+    "doc-0011",
+    "doc-0012"
+  ],
+  "count": 12,
+  "coverage": {
+    "by_field_type_and_range": {
+      "line_net": {
+        "1k_to_below_1lakh": 28,
+        "1lakh_and_above": 18,
+        "below_1k": 1
+      },
+      "line_tax": {
+        "1k_to_below_1lakh": 14,
+        "1lakh_and_above": 1,
+        "below_1k": 6
+      },
+      "subtotal": {
+        "1k_to_below_1lakh": 0,
+        "1lakh_and_above": 12,
+        "below_1k": 0
+      },
+      "tax_total": {
+        "1k_to_below_1lakh": 7,
+        "1lakh_and_above": 5,
+        "below_1k": 0
+      },
+      "total": {
+        "1k_to_below_1lakh": 0,
+        "1lakh_and_above": 12,
+        "below_1k": 0
+      },
+      "unit_price": {
+        "1k_to_below_1lakh": 16,
+        "1lakh_and_above": 0,
+        "below_1k": 31
+      }
+    },
+    "by_range": {
+      "1k_to_below_1lakh": 65,
+      "1lakh_and_above": 48,
+      "below_1k": 38
+    },
+    "by_template_and_range": {
+      "T1": {
+        "1k_to_below_1lakh": 38,
+        "1lakh_and_above": 25,
+        "below_1k": 18
+      },
+      "T2": {
+        "1k_to_below_1lakh": 27,
+        "1lakh_and_above": 23,
+        "below_1k": 20
+      }
+    },
+    "indian_western_strings_differ": 48,
+    "invoices_by_template": {
+      "T1": 6,
+      "T2": 6
+    },
+    "lines_per_invoice": {
+      "doc-0001": 5,
+      "doc-0002": 6,
+      "doc-0003": 5,
+      "doc-0004": 4,
+      "doc-0005": 5,
+      "doc-0006": 5,
+      "doc-0007": 3,
+      "doc-0008": 3,
+      "doc-0009": 2,
+      "doc-0010": 4,
+      "doc-0011": 2,
+      "doc-0012": 3
+    },
+    "printed_amounts": 151
+  },
+  "fpdf2_version": "2.9.0",
+  "generation": {
+    "attempts_per_invoice": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1
+    ],
+    "selection_rule": "redraw until the printed amounts cover below_1k, 1k_to_below_1lakh and 1lakh_and_above, at least one Indian and Western string differs, and every variant renders without overflowing a cell",
+    "template_assignment": "balanced, shuffled with the seed's random stream",
+    "verified": "one page; text identical across variants with known amounts masked"
+  },
+  "generator": "ledgerlens.synthetic.amount_variants",
+  "generator_version": "0.1.0",
+  "seed": 20261214,
+  "split": "development",
+  "templates": {
+    "doc-0001": "T2",
+    "doc-0002": "T2",
+    "doc-0003": "T1",
+    "doc-0004": "T1",
+    "doc-0005": "T2",
+    "doc-0006": "T2",
+    "doc-0007": "T2",
+    "doc-0008": "T1",
+    "doc-0009": "T2",
+    "doc-0010": "T1",
+    "doc-0011": "T1",
+    "doc-0012": "T1"
+  },
+  "variants": {
+    "indian": "65cac251db18b1e445eee916c17ec8059280a6694e0ae4923ebc80d48d4e2b9f",
+    "ungrouped": "0043c0df9a66e0a59ae5b9cba23999f55de85048ac91516fbe68645e9dbf2905",
+    "western": "257e8be7a394af7d5727e7975c85eb7b9cf4e5b66b3a8e3c89a5a3df296d0797"
+  }
+}

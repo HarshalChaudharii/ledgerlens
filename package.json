@@ -27,6 +27,7 @@
     "typecheck:frontend": "pnpm --dir frontend typecheck",
     "test": "uv --directory backend run pytest",
     "build": "pnpm --dir frontend build",
+    "check:reference": "uv --directory backend run pytest -W error -m reference_env",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
   }
 }

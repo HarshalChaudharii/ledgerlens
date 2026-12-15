@@ -1,0 +1,106 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "445115.81",
+    "tax_method": "per_line",
+    "tax_total": "52811.22",
+    "total": "497927.03",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-06-20",
+    "invoice_number": "SPW/2026/7624",
+    "lines": [
+      {
+        "description": "Cable ties, 200 mm x 4.8 mm, nylon 66, UV stabilised black (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "5716.41",
+        "qty": 167,
+        "tax_rate": "0.18",
+        "unit_price": "34.23"
+      },
+      {
+        "description": "LED panel light, 36 W, 600 x 600 mm recessed, cool daylight 6500 K, with driver and mounting clips",
+        "item_code": "LED-12",
+        "line_net": "425889.96",
+        "qty": 321,
+        "tax_rate": "0.12",
+        "unit_price": "1326.76"
+      },
+      {
+        "description": "Corrugated carton, 5-ply, 450 x 300 x 300 mm, brown kraft, printed handling marks",
+        "item_code": "BOX-08",
+        "line_net": "13509.44",
+        "qty": 296,
+        "tax_rate": "0.05",
+        "unit_price": "45.64"
+      }
+    ],
+    "notes": "Thank you for your business.",
+    "po_ref": "PO-1067",
+    "subtotal": "445115.81",
+    "supplier_name": "Sahyadri Packaging Works",
+    "supplier_tax_id": "SYN-TX-84512",
+    "tax_total": "52811.22",
+    "total": "497927.03"
+  },
+  "printed_amounts": [
+    {
+      "field": "total",
+      "number": "4,97,927.03",
+      "text": "4,97,927.03",
+      "value": "497927.03"
+    },
+    {
+      "field": "subtotal",
+      "number": "4,45,115.81",
+      "text": "4,45,115.81",
+      "value": "445115.81"
+    },
+    {
+      "field": "tax_total",
+      "number": "52,811.22",
+      "text": "52,811.22",
+      "value": "52811.22"
+    },
+    {
+      "field": "lines[0].unit_price",
+      "number": "34.23",
+      "text": "34.23",
+      "value": "34.23"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "5,716.41",
+      "text": "5,716.41",
+      "value": "5716.41"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1,326.76",
+      "text": "1,326.76",
+      "value": "1326.76"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "4,25,889.96",
+      "text": "4,25,889.96",
+      "value": "425889.96"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "45.64",
+      "text": "45.64",
+      "value": "45.64"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "13,509.44",
+      "text": "13,509.44",
+      "value": "13509.44"
+    }
+  ],
+  "quality": "digital",
+  "template": "T4"
+}

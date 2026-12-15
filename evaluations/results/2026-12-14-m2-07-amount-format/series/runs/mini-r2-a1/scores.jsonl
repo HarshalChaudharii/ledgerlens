@@ -1,0 +1,12 @@
+{"doc_id": "doc-0009", "exact_match": false, "header": {"fn": 3, "fp": 3, "tp": 5}, "lines": {"fn": 2, "fp": 2, "tp": 0}, "schema_failure": false, "total_match": false, "validation_outcome": "invalid"}
+{"doc_id": "doc-0006", "exact_match": false, "header": {"fn": 3, "fp": 3, "tp": 4}, "lines": {"fn": 5, "fp": 5, "tp": 0}, "schema_failure": false, "total_match": false, "validation_outcome": "invalid"}
+{"doc_id": "doc-0011", "exact_match": false, "header": {"fn": 3, "fp": 3, "tp": 5}, "lines": {"fn": 2, "fp": 2, "tp": 0}, "schema_failure": false, "total_match": false, "validation_outcome": "invalid"}
+{"doc_id": "doc-0005", "exact_match": false, "header": {"fn": 3, "fp": 3, "tp": 5}, "lines": {"fn": 4, "fp": 4, "tp": 1}, "schema_failure": false, "total_match": false, "validation_outcome": "invalid"}
+{"doc_id": "doc-0002", "exact_match": false, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 6, "fp": 6, "tp": 0}, "schema_failure": false, "total_match": true, "validation_outcome": "invalid"}
+{"doc_id": "doc-0001", "exact_match": false, "header": {"fn": 3, "fp": 3, "tp": 5}, "lines": {"fn": 5, "fp": 5, "tp": 0}, "schema_failure": false, "total_match": false, "validation_outcome": "invalid"}
+{"doc_id": "doc-0008", "exact_match": false, "header": {"fn": 3, "fp": 3, "tp": 4}, "lines": {"fn": 3, "fp": 3, "tp": 0}, "schema_failure": false, "total_match": false, "validation_outcome": "invalid"}
+{"doc_id": "doc-0010", "exact_match": false, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 2, "fp": 2, "tp": 2}, "schema_failure": false, "total_match": true, "validation_outcome": "invalid"}
+{"doc_id": "doc-0012", "exact_match": false, "header": {"fn": 3, "fp": 3, "tp": 5}, "lines": {"fn": 3, "fp": 3, "tp": 0}, "schema_failure": false, "total_match": false, "validation_outcome": "invalid"}
+{"doc_id": "doc-0004", "exact_match": false, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 4, "fp": 4, "tp": 0}, "schema_failure": false, "total_match": true, "validation_outcome": "invalid"}
+{"doc_id": "doc-0007", "exact_match": false, "header": {"fn": 0, "fp": 0, "tp": 8}, "lines": {"fn": 3, "fp": 3, "tp": 0}, "schema_failure": false, "total_match": true, "validation_outcome": "invalid"}
+{"doc_id": "doc-0003", "exact_match": false, "header": {"fn": 3, "fp": 3, "tp": 5}, "lines": {"fn": 5, "fp": 5, "tp": 0}, "schema_failure": false, "total_match": false, "validation_outcome": "invalid"}

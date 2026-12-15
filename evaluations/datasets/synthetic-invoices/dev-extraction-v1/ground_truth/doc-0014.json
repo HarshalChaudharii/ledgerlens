@@ -1,0 +1,153 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "202106.79",
+    "tax_method": "per_line",
+    "tax_total": "20339.00",
+    "total": "222445.79",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-06-15",
+    "invoice_number": "AIS/2026/8868",
+    "lines": [
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "16163.04",
+        "line_tax": "1939.56",
+        "qty": 453,
+        "tax_rate": "0.12",
+        "unit_price": "35.68"
+      },
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "14147.19",
+        "line_tax": "707.36",
+        "qty": 347,
+        "tax_rate": "0.05",
+        "unit_price": "40.77"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "24362.52",
+        "line_tax": "0.00",
+        "qty": 291,
+        "tax_rate": "0",
+        "unit_price": "83.72"
+      },
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "147434.04",
+        "line_tax": "17692.08",
+        "qty": 108,
+        "tax_rate": "0.12",
+        "unit_price": "1365.13"
+      }
+    ],
+    "po_ref": "PO-1832",
+    "subtotal": "202106.79",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "20339.00",
+    "total": "222445.79"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "35.68",
+      "text": "35.68",
+      "value": "35.68"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "16,163.04",
+      "text": "16,163.04",
+      "value": "16163.04"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "1,939.56",
+      "text": "1,939.56",
+      "value": "1939.56"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "40.77",
+      "text": "40.77",
+      "value": "40.77"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "14,147.19",
+      "text": "14,147.19",
+      "value": "14147.19"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "707.36",
+      "text": "707.36",
+      "value": "707.36"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "83.72",
+      "text": "83.72",
+      "value": "83.72"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "24,362.52",
+      "text": "24,362.52",
+      "value": "24362.52"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "0.00",
+      "text": "0.00",
+      "value": "0.00"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "1,365.13",
+      "text": "1,365.13",
+      "value": "1365.13"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "1,47,434.04",
+      "text": "1,47,434.04",
+      "value": "147434.04"
+    },
+    {
+      "field": "lines[3].line_tax",
+      "number": "17,692.08",
+      "text": "17,692.08",
+      "value": "17692.08"
+    },
+    {
+      "field": "subtotal",
+      "number": "2,02,106.79",
+      "text": "INR 2,02,106.79",
+      "value": "202106.79"
+    },
+    {
+      "field": "tax_total",
+      "number": "20,339.00",
+      "text": "INR 20,339.00",
+      "value": "20339.00"
+    },
+    {
+      "field": "total",
+      "number": "2,22,445.79",
+      "text": "INR 2,22,445.79",
+      "value": "222445.79"
+    }
+  ],
+  "quality": "digital",
+  "template": "T3"
+}

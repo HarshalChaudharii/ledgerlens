@@ -1,0 +1,128 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [
+      2
+    ],
+    "subtotal": "465358.73",
+    "tax_method": "invoice_level",
+    "tax_total": "63822.44",
+    "total": "529181.17",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-01-06",
+    "invoice_number": "DOS/2026/8594",
+    "lines": [
+      {
+        "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+        "item_code": "WATER-13",
+        "line_net": "2482.92",
+        "qty": 33,
+        "tax_rate": "0",
+        "unit_price": "75.24"
+      },
+      {
+        "description": "LED panel light, 36 W, 600 x 600 mm recessed, cool daylight 6500 K, with driver and mounting clips",
+        "item_code": "LED-12",
+        "line_net": "324920.16",
+        "qty": 183,
+        "tax_rate": "0.12",
+        "unit_price": "1775.52"
+      },
+      {
+        "description": "Miniature circuit breaker, 16 A, single pole, C curve, 10 kA breaking capacity, DIN rail mount",
+        "item_code": "MCB-10",
+        "line_net": "132451.25",
+        "qty": 391,
+        "tax_rate": "0.18",
+        "unit_price": "338.75"
+      },
+      {
+        "description": "Cable ties, 200 mm x 4.8 mm, nylon 66, UV stabilised black (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "5504.40",
+        "qty": 417,
+        "tax_rate": "0.18",
+        "unit_price": "13.20"
+      }
+    ],
+    "po_ref": "PO-1838",
+    "service_period": "March 2026",
+    "subtotal": "465358.73",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "63822.44",
+    "total": "529181.17"
+  },
+  "printed_amounts": [
+    {
+      "field": "total",
+      "number": "5,29,181.17",
+      "text": "5,29,181.17",
+      "value": "529181.17"
+    },
+    {
+      "field": "subtotal",
+      "number": "4,65,358.73",
+      "text": "4,65,358.73",
+      "value": "465358.73"
+    },
+    {
+      "field": "tax_total",
+      "number": "63,822.44",
+      "text": "63,822.44",
+      "value": "63822.44"
+    },
+    {
+      "field": "lines[0].unit_price",
+      "number": "75.24",
+      "text": "75.24",
+      "value": "75.24"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "2,482.92",
+      "text": "2,482.92",
+      "value": "2482.92"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "1,775.52",
+      "text": "1,775.52",
+      "value": "1775.52"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "3,24,920.16",
+      "text": "3,24,920.16",
+      "value": "324920.16"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "338.75",
+      "text": "338.75",
+      "value": "338.75"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "1,32,451.25",
+      "text": "1,32,451.25",
+      "value": "132451.25"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "13.20",
+      "text": "13.20",
+      "value": "13.20"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "5,504.40",
+      "text": "5,504.40",
+      "value": "5504.40"
+    }
+  ],
+  "quality": "degraded_scan",
+  "template": "T4"
+}

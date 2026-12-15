@@ -1,0 +1,65 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "68882.28",
+    "tax_method": "per_line",
+    "tax_total": "12398.81",
+    "total": "81281.09",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-03-30",
+    "invoice_number": "NEC/2026/8995",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A, single pole, C curve, 10 kA breaking capacity, DIN rail mount",
+        "item_code": "MCB-10",
+        "line_net": "68882.28",
+        "qty": 412,
+        "tax_rate": "0.18",
+        "unit_price": "167.19"
+      }
+    ],
+    "po_ref": "PO-1680",
+    "subtotal": "68882.28",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "12398.81",
+    "total": "81281.09"
+  },
+  "printed_amounts": [
+    {
+      "field": "total",
+      "number": "81,281.09",
+      "text": "81,281.09",
+      "value": "81281.09"
+    },
+    {
+      "field": "subtotal",
+      "number": "68,882.28",
+      "text": "68,882.28",
+      "value": "68882.28"
+    },
+    {
+      "field": "tax_total",
+      "number": "12,398.81",
+      "text": "12,398.81",
+      "value": "12398.81"
+    },
+    {
+      "field": "lines[0].unit_price",
+      "number": "167.19",
+      "text": "167.19",
+      "value": "167.19"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "68,882.28",
+      "text": "68,882.28",
+      "value": "68882.28"
+    }
+  ],
+  "quality": "digital",
+  "template": "T4"
+}

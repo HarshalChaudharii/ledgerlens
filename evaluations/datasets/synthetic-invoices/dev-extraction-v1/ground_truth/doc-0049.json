@@ -1,0 +1,127 @@
+{
+  "amount_format": "western",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "219151.36",
+    "tax_method": "per_line",
+    "tax_total": "10557.12",
+    "total": "229708.48",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-03-27",
+    "invoice_number": "AIS/2026/1972",
+    "lines": [
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "10573.12",
+        "line_tax": "0.00",
+        "qty": 152,
+        "tax_rate": "0",
+        "unit_price": "69.56"
+      },
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "207592.00",
+        "line_tax": "10379.60",
+        "qty": 275,
+        "tax_rate": "0.05",
+        "unit_price": "754.88"
+      },
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "986.24",
+        "line_tax": "177.52",
+        "qty": 67,
+        "tax_rate": "0.18",
+        "unit_price": "14.72"
+      }
+    ],
+    "notes": "Payment due within 30 days of the invoice date.",
+    "po_ref": "PO-1608",
+    "subtotal": "219151.36",
+    "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-40217",
+    "tax_total": "10557.12",
+    "total": "229708.48"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "69.56",
+      "text": "69.56",
+      "value": "69.56"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "10,573.12",
+      "text": "10,573.12",
+      "value": "10573.12"
+    },
+    {
+      "field": "lines[0].line_tax",
+      "number": "0.00",
+      "text": "0.00",
+      "value": "0.00"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "754.88",
+      "text": "754.88",
+      "value": "754.88"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "207,592.00",
+      "text": "207,592.00",
+      "value": "207592.00"
+    },
+    {
+      "field": "lines[1].line_tax",
+      "number": "10,379.60",
+      "text": "10,379.60",
+      "value": "10379.60"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "14.72",
+      "text": "14.72",
+      "value": "14.72"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "986.24",
+      "text": "986.24",
+      "value": "986.24"
+    },
+    {
+      "field": "lines[2].line_tax",
+      "number": "177.52",
+      "text": "177.52",
+      "value": "177.52"
+    },
+    {
+      "field": "subtotal",
+      "number": "219,151.36",
+      "text": "219,151.36",
+      "value": "219151.36"
+    },
+    {
+      "field": "tax_total",
+      "number": "10,557.12",
+      "text": "10,557.12",
+      "value": "10557.12"
+    },
+    {
+      "field": "total",
+      "number": "229,708.48",
+      "text": "229,708.48",
+      "value": "229708.48"
+    }
+  ],
+  "quality": "digital",
+  "template": "T1"
+}

@@ -1,0 +1,165 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "112786.12",
+    "tax_method": "invoice_level",
+    "tax_total": "12712.22",
+    "total": "125498.34",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-06-02",
+    "invoice_number": "DOS/2026/8840",
+    "lines": [
+      {
+        "description": "Copper wire, 1.5 sq mm, flame retardant PVC insulated, red, multi-strand (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "8160.40",
+        "qty": 5,
+        "tax_rate": "0.18",
+        "unit_price": "1632.08"
+      },
+      {
+        "description": "Cable ties, 200 mm x 4.8 mm, nylon 66, UV stabilised black (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "6115.15",
+        "qty": 157,
+        "tax_rate": "0.18",
+        "unit_price": "38.95"
+      },
+      {
+        "description": "High-visibility vest, fluorescent orange, two reflective bands, front zip, size XL",
+        "item_code": "VEST-05",
+        "line_net": "11971.16",
+        "qty": 107,
+        "tax_rate": "0.12",
+        "unit_price": "111.88"
+      },
+      {
+        "description": "Packing tape, 48 mm x 65 m, clear BOPP with acrylic adhesive, low-noise unwind",
+        "item_code": "TAPE-09",
+        "line_net": "2322.95",
+        "qty": 35,
+        "tax_rate": "0.18",
+        "unit_price": "66.37"
+      },
+      {
+        "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+        "item_code": "WATER-13",
+        "line_net": "15150.24",
+        "qty": 378,
+        "tax_rate": "0",
+        "unit_price": "40.08"
+      },
+      {
+        "description": "A4 copier paper, 75 gsm, bright white, suitable for laser and inkjet printers (ream of 500 sheets)",
+        "item_code": "PPR-06",
+        "line_net": "69066.22",
+        "qty": 239,
+        "tax_rate": "0.12",
+        "unit_price": "288.98"
+      }
+    ],
+    "po_ref": "PO-1507",
+    "subtotal": "112786.12",
+    "supplier_name": "Deccan Office Solutions",
+    "supplier_tax_id": "SYN-TX-62045",
+    "tax_total": "12712.22",
+    "total": "125498.34"
+  },
+  "printed_amounts": [
+    {
+      "field": "total",
+      "number": "1,25,498.34",
+      "text": "1,25,498.34",
+      "value": "125498.34"
+    },
+    {
+      "field": "subtotal",
+      "number": "1,12,786.12",
+      "text": "1,12,786.12",
+      "value": "112786.12"
+    },
+    {
+      "field": "tax_total",
+      "number": "12,712.22",
+      "text": "12,712.22",
+      "value": "12712.22"
+    },
+    {
+      "field": "lines[0].unit_price",
+      "number": "1,632.08",
+      "text": "1,632.08",
+      "value": "1632.08"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "8,160.40",
+      "text": "8,160.40",
+      "value": "8160.40"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "38.95",
+      "text": "38.95",
+      "value": "38.95"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "6,115.15",
+      "text": "6,115.15",
+      "value": "6115.15"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "111.88",
+      "text": "111.88",
+      "value": "111.88"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "11,971.16",
+      "text": "11,971.16",
+      "value": "11971.16"
+    },
+    {
+      "field": "lines[3].unit_price",
+      "number": "66.37",
+      "text": "66.37",
+      "value": "66.37"
+    },
+    {
+      "field": "lines[3].line_net",
+      "number": "2,322.95",
+      "text": "2,322.95",
+      "value": "2322.95"
+    },
+    {
+      "field": "lines[4].unit_price",
+      "number": "40.08",
+      "text": "40.08",
+      "value": "40.08"
+    },
+    {
+      "field": "lines[4].line_net",
+      "number": "15,150.24",
+      "text": "15,150.24",
+      "value": "15150.24"
+    },
+    {
+      "field": "lines[5].unit_price",
+      "number": "288.98",
+      "text": "288.98",
+      "value": "288.98"
+    },
+    {
+      "field": "lines[5].line_net",
+      "number": "69,066.22",
+      "text": "69,066.22",
+      "value": "69066.22"
+    }
+  ],
+  "quality": "degraded_scan",
+  "template": "T4"
+}

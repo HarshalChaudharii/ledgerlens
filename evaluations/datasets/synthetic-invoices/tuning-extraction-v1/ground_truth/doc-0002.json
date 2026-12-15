@@ -1,0 +1,107 @@
+{
+  "amount_format": "indian",
+  "expected": {
+    "half_paisa_lines": [],
+    "subtotal": "314276.95",
+    "tax_method": "per_line",
+    "tax_total": "15339.58",
+    "total": "329616.53",
+    "validation_outcome": "valid"
+  },
+  "invoice": {
+    "invoice_date": "2026-02-22",
+    "invoice_number": "NEC/2026/2275",
+    "lines": [
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "273371.07",
+        "qty": 313,
+        "tax_rate": "0.05",
+        "unit_price": "873.39"
+      },
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "13925.22",
+        "qty": 151,
+        "tax_rate": "0.12",
+        "unit_price": "92.22"
+      },
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "26980.66",
+        "qty": 382,
+        "tax_rate": "0",
+        "unit_price": "70.63"
+      }
+    ],
+    "notes": "Thank you for your business.",
+    "po_ref": "PO-1360",
+    "service_period": "March 2026",
+    "subtotal": "314276.95",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "15339.58",
+    "total": "329616.53"
+  },
+  "printed_amounts": [
+    {
+      "field": "lines[0].unit_price",
+      "number": "873.39",
+      "text": "873.39",
+      "value": "873.39"
+    },
+    {
+      "field": "lines[0].line_net",
+      "number": "2,73,371.07",
+      "text": "2,73,371.07",
+      "value": "273371.07"
+    },
+    {
+      "field": "lines[1].unit_price",
+      "number": "92.22",
+      "text": "92.22",
+      "value": "92.22"
+    },
+    {
+      "field": "lines[1].line_net",
+      "number": "13,925.22",
+      "text": "13,925.22",
+      "value": "13925.22"
+    },
+    {
+      "field": "lines[2].unit_price",
+      "number": "70.63",
+      "text": "70.63",
+      "value": "70.63"
+    },
+    {
+      "field": "lines[2].line_net",
+      "number": "26,980.66",
+      "text": "26,980.66",
+      "value": "26980.66"
+    },
+    {
+      "field": "subtotal",
+      "number": "3,14,276.95",
+      "text": "Rs. 3,14,276.95",
+      "value": "314276.95"
+    },
+    {
+      "field": "tax_total",
+      "number": "15,339.58",
+      "text": "Rs. 15,339.58",
+      "value": "15339.58"
+    },
+    {
+      "field": "total",
+      "number": "3,29,616.53",
+      "text": "Rs. 3,29,616.53",
+      "value": "329616.53"
+    }
+  ],
+  "quality": "degraded_scan",
+  "template": "T2"
+}

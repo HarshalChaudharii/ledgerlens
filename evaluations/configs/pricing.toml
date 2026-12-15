@@ -1,0 +1,27 @@
+# Model prices for cost accounting (EVALUATION section 5). Decimal strings, USD per million tokens.
+# A model without an entry cannot be run. Prices are recorded from the provider's official page
+# with the date they were read; never estimated from memory. Cached-input discounts are ignored,
+# so recorded costs are conservative (never below the bill for the same tokens).
+version = "2026-12-14"
+
+[models.rules-baseline]
+input_usd_per_mtok = "0"
+output_usd_per_mtok = "0"
+
+[models.rules-ocr-baseline]  # rules-v2: text layer or local Tesseract OCR; no paid service
+input_usd_per_mtok = "0"
+output_usd_per_mtok = "0"
+
+# OpenAI Standard tier, short context (<= 272K input tokens).
+# Source: https://developers.openai.com/api/docs/pricing (read 2026-12-14).
+[models.gpt-6-luna]
+input_usd_per_mtok = "0.10"
+output_usd_per_mtok = "0.50"
+
+[models."gpt-6.1-terra"]  # quoted: the id contains a dot
+input_usd_per_mtok = "1.00"
+output_usd_per_mtok = "5.00"
+
+[models."gpt-5.4-mini"]  # also on its model page (read 2026-12-14); snapshot gpt-5.4-mini-2026-03-17
+input_usd_per_mtok = "0.75"
+output_usd_per_mtok = "4.50"

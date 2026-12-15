@@ -32,7 +32,7 @@ Numbers in [brackets] are filled **only** from results.
 | Dataset | Source | Dev | Held-out | Adversarial |
 |---|---|---|---|---|
 | **Invoices (extraction)** | Seeded synthetic generator: digital PDFs plus "scanned" renders (rasterised, with skew, blur, noise and JPEG artefacts) | ~150 docs, templates T1–T6 | ~150 docs, including **unseen templates T7–T8** | Low-quality scans, rotation, multi-page, and injection text in the document (§6) |
-| **External extraction check** | [FATURA v2](https://zenodo.org/records/10371464) (DOI 10.5281/zenodo.10371464, CC BY 4.0, English): an **independent synthetic** dataset. 50 templates × 200 invoices, each rendered on a white and a coloured background (20k images), with box/text/class annotations in 24 classes. One zip of 690.7 MB | — | A subset sampled **by invoice**, using white backgrounds, header fields only, where the annotations map to our schema | — |
+| **External extraction check** | [FATURA v2](https://zenodo.org/records/10371464) (DOI 10.5281/zenodo.10371464, CC BY 4.0, English): an **independent synthetic** dataset. 50 templates × 200 invoices, each rendered on a white and a coloured background (20k images), with box/text/class annotations (24 classes in the paper; 35 class keys in the annotation files, verified in M2 step 9). One zip of 690.7 MB | — | A subset sampled **by invoice**, using white backgrounds, header fields only, where the annotations map to our schema | — |
 | **Exception scenarios (matching + agent)** | Scenario specs rendered by the generator into records and documents | ~60, written alongside development | ~60, **authored by Codex** from PRODUCT-SPEC only (no access to `backend/src`), with 20% spot-checked by the user | ~40 paired cases (§6) |
 | **Retrieval queries** | Contract-version corpus from the generator | ~80 query → relevant-chunk pairs | ~80, including date-sensitive version queries | Injected chunks, near-duplicate clauses |
 
@@ -44,9 +44,41 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
   - Downloaded by a script, never committed.
   - The colour-background variants are the **same invoices**, so they never count as independent samples. They may only be used as a labelled robustness check on invoices already sampled.
   - Because invoices from one template share a layout, the sampling is reported per template.
-  - The mapping from its annotations to our fields is verified in M2, and unmappable fields are excluded and listed.
+  - The mapping from its annotations to our fields is verified in M2, and unmappable fields are excluded and listed. **Done in M2 step 9 (2026-12-15):** `evaluations/results/2026-12-15-m2-09-fatura-mapping/`.
+    - Eight classes map to header fields: 3 with high confidence and 5 with medium.
+    - Line items are not annotated with text.
+    - A missing annotation counts as unknown, not as absent.
+    - The unit is the invoice `(template, instance)`, with both background images nested under it (`fatura_mapping.invoice_index`).
+  - **How FATURA is scored: [ADR-0006](decisions/0006-fatura-header-only-contract.md)** (decided 2026-12-15, not implemented yet). Step 9 found that:
+    - only 400 of 10,000 invoices annotate every field the strict `Invoice` schema requires;
+    - annotated totals reconcile on 8 of 5,597 invoices;
+    - `supplier_name` and `supplier_tax_id` are constant per template.
+
+    The decision:
+    - A future FATURA benchmark uses a separately versioned, nullable, header-only extraction contract for the eight mapped fields; the strict schema and the frozen pipelines are unchanged.
+    - Only verified annotated fields are scored; unannotated and rejected annotations are unknown.
+    - The extractor never sees the annotation mask.
+    - No line-item scoring and no arithmetic validation on FATURA.
+    - Results are reported per field and per template.
   - It is synthetic too, so it shows generalisation to **unseen layouts, not real-world performance**. Claims say so.
 - CORD (Indonesian) and SROIE (licence not stated) are excluded.
+
+**Reproducible rendering (ADR-0007).**
+- **The v1 datasets** (`tuning-extraction-v1`, `dev-extraction-v1`) use non-embedded Helvetica, so their scan pixels depend on the host's fonts.
+  - Everything else about them is verified on every host by portable tests.
+  - The byte-exact scan rebuild is verified on the Windows reference host (`pnpm run check:reference`).
+- **Every later dataset** embeds the pinned Liberation Sans fonts. Each design lists its own templates, so adding a template to the generator cannot change an existing dataset.
+
+**Template staging (extraction).** Each stage, its authorship and its data:
+
+| Stage | Templates | Author | Data |
+|---|---|---|---|
+| M2 step 8 (development stage) | T1–T4 | Claude | `tuning-extraction-v1` (16) and `dev-extraction-v1` (50). Monetary format is independent of the template; 30 digital / 10 clean scans / 10 degraded scans |
+| Before the preliminary benchmark | T5–T6 (development templates) | Claude | Added to a new dev version, with **embedded fonts** (ADR-0007). The step-8 datasets stay frozen as they are |
+| Generated early, run only at the final benchmark (§11) | T7–T8 (unseen) | **Codex**, from PRODUCT-SPEC and this section only. Per §4, Claude writes neither these templates nor the held-out invoices, and the user spot-checks them | The held-out split |
+
+- The held-out split has not been generated yet. Generating it is a separate Codex task, done before the final benchmark and never used for tuning.
+- T5–T8 do not exist in code yet.
 
 ## 4. Ground truth and leakage controls
 
@@ -59,6 +91,31 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
 - **What the systems under test may use:** both the agent and the fixed baseline receive only **runtime-computed** exception types and evidence, never the author's `scenario` field.
 - **Perturbation test (automated, in normal tests):** the pipeline runs twice, once with the original scorer-only labels and once with them flipped, using the **deterministic mock or replay provider**. Both runs must send byte-identical model-visible requests (compared by hash) and produce identical predictions. A live model is never used for this test, so model randomness can't be mistaken for leakage.
 - **Correlated-error guard:** Claude writes both the generator and the implementation, so the held-out set is authored independently by Codex. The user spot-checks it, and disagreements are resolved by the user before freezing.
+- **How isolation is actually enforced, and where it is only process discipline:**
+  - *Enforced by code, inside an evaluation run:*
+    - a provider receives only document bytes, never paths, ids, file names or dataset metadata;
+    - an audit hook records every file the process opens while predictions are made, and any scorer-only path opened makes the run `invalid_leakage` (exit 4), with no metrics;
+    - the perturbation check (above) catches label-dependent behaviour;
+    - every file is hash-verified against the dataset manifest;
+    - **before any prediction,** the manifest itself must be consistent:
+      - unique document ids;
+      - `count` equal to the number of entries;
+      - each id paired with its own canonical `documents/<id>.pdf` and `ground_truth/<id>.json`;
+      - the entries reproduce `dataset_sha256`.
+
+      So swapping two documents together with their hashes, or repeating an entry, is refused. *(Added after GPT's PR #1 review.)*
+  - *Not enforced, process discipline only:*
+    - ground-truth and held-out files are ordinary files, readable by any developer, agent or process with access to the repository;
+    - `.gitignore`, separate branches and `git worktree`s organise work; they are **not access control**;
+    - nothing technically prevents someone from reading held-out ground truth, tuning against held-out results, or running the held-out split early.
+
+    What exists is visibility, not prevention:
+    - every run records its `split`, dataset hash and git commit;
+    - results are committed;
+    - this document's rule is to run held-out splits only at the final benchmark and to log every run.
+
+    A violation is detectable from the run records but not blocked.
+  - *Restricted data* (`evaluations/datasets/restricted/`) is git-ignored so that it is never committed. That keeps it out of Git; it does not restrict who can read it locally.
 - **Retrieval relevance:** graded labels per chunk: 2 = from the applicable version and contains the queried clause, 1 = same contract and relevant, 0 = irrelevant. These come from the generator, which knows where each clause was placed, plus a hand-checked sample.
 - **Freezing:** once a split is used for a reported number, its version is frozen. Fixes create a new version, and old results stay attributed to the old one.
 
@@ -86,7 +143,12 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
 
   For example, 7 correct header fields plus 1 wrong total gives P = 7/8, R = 7/8 and F1 = 0.875.
 - **Line items: alignment.** Alignment happens *before* scoring and never uses the values being scored for correctness, apart from tie-breaking within a code:
-  1. **Same `item_code`:** lines are paired one-to-one. When a code appears more than once in a document, the lines sharing it are paired by Hungarian assignment, maximising the number of equal values among `qty`, `unit_price` and `line_net`; remaining ties go by order of appearance.
+  1. **Same `item_code`:** lines are paired one-to-one. When a code appears more than once in a document, the lines sharing it are paired by Hungarian assignment, maximising in this order:
+     1. the number of strictly correct pairs;
+     2. the number of equal strict values (`qty`, `unit_price`, `tax_rate`, `line_net`, and `line_tax` only when gold prints it);
+     3. closeness in order of appearance.
+
+     *(Revised 2026-12-14 after review: the earlier objective ignored `tax_rate` and `line_tax`, so two same-code lines differing only in rate could be cross-paired.)*
   2. **Leftover lines** (a missing or unmatched code): Hungarian assignment on normalised description similarity. A pair counts only if similarity ≥ 0.8; otherwise the lines stay unaligned.
 - **Strict line-item F1.** The strict fields are `item_code`, `qty`, `unit_price`, `tax_rate` and `line_net`. `line_tax` is optional and compared only when the gold line has it. `description` is never strict; it is scored only per field.
 
@@ -156,7 +218,7 @@ Each injected case is **paired** with a clean counterpart that is identical exce
 - **Latency:** P50/P95 wall-clock per stage and end to end, measured on the dev machine with the hardware noted.
 - **Throughput:** items per minute for a batch on one machine.
 - **Error rate:** timeouts, provider errors and schema failures.
-- **Cost:** token counts (input, output, cached) × the price table in `evaluations/configs/pricing.yaml`, which is dated and versioned. Reported per invoice and per investigation, in USD with an INR conversion at a recorded rate.
+- **Cost:** token counts (input, output, cached) × the price table in `evaluations/configs/pricing.toml`, which is dated and versioned (TOML because Python reads it with the standard library: no YAML dependency). Reported per invoice and per investigation, in USD with an INR conversion at a recorded rate.
 
 ### Statistics
 - 95% bootstrap confidence intervals (1,000 resamples, fixed seed) for every headline metric.
@@ -208,18 +270,26 @@ B and C share the model, prompt conventions, output schema, validator, the set o
   "experiment": "m2-extraction-multimodal",
   "git_commit": "<sha>",
   "dataset": {"name": "invoices", "version": "v1", "sha256": "<hash>", "split": "dev"},
-  "config_file": "evaluations/configs/m2-extraction.yaml",
+  "config_file": "evaluations/configs/m2-extraction.toml",
   "seed": 1234,
   "model": {"provider": "<id>", "model": "<exact model version>", "temperature": 0},
   "prompt_version": "extract-v3",
-  "pricing_table": "pricing.yaml@2026-12-12",
+  "pricing_table": "pricing.toml@2026-12-12",
   "started_at": "<iso>", "duration_s": 0,
+  "status": "completed",
   "tokens": {"input": 0, "output": 0},
-  "cost_usd": 0,
-  "budget_usd": 0,
-  "leakage_checks": {"scorer_only_paths_untouched": true, "label_perturbation_invariant": true}
+  "estimated_tokens": {"input": 0, "output": 0},
+  "cost_usd": "0.000000",
+  "cost_unconfirmed_usd": "0.000000",
+  "budget_usd": "0",
+  "leakage_checks": {
+    "scorer_only_paths_untouched": {"status": "passed", "reason": null},
+    "label_perturbation_invariant": {"status": "skipped", "reason": "nondeterministic live provider: ..."}
+  }
 }
 ```
+
+`status` is `completed`, `aborted_budget` (actual spending exceeded the cap) or `invalid_leakage` (a leakage check failed). Only a `completed` run gets `metrics.json`; the others keep the manifest and raw predictions as diagnostics. Each leakage check is `passed`, `failed` or `skipped` with a reason: a skipped check is never reported as passed. Uncertain failed calls (timeouts, server errors) are charged their pre-call estimate and summed in `cost_unconfirmed_usd`. *(Revised 2026-12-14 after the GPT review of the step-5 harness.)*
 
 ## 9. Test tiers and cost control
 
@@ -227,8 +297,15 @@ B and C share the model, prompt conventions, output schema, validator, the set o
 |---|---|---|
 | Deterministic unit and regression tests (arithmetic, rules, decision tables, metric functions, evidence validator, leakage checks) | yes | no |
 | Mocked-provider tests (recorded responses) | yes | no |
-| Model evaluation runs | no: manual, explicit command | yes, with a **per-run budget cap** (`budget_usd` in the config). The harness estimates cost first and aborts if the cap is exceeded |
+| Model evaluation runs | no: manual, explicit command | yes, with a **per-run budget cap** (`budget_usd` in the config). The harness estimates cost first and aborts before any call if the estimate exceeds the cap (exit 2), re-checks before each call, and stops a run whose actual spending exceeds the cap after any call (`aborted_budget`, exit 3). A failed leakage check exits 4. A live (paid) provider runs only with the explicit `--allow-live` flag (otherwise exit 5) |
 | Performance and load | no: manual | depends |
+
+**Multi-run series** (`python -m ledgerlens.evaluation.series`, added for M2 step 7). A planned series of runs (seeded run and invoice order, recorded in `plan.json`) has, besides every run's own cap, one **series limit**. An append-only ledger (`ledger.jsonl`) checks *confirmed + unconfirmed + the next call's estimate ≤ limit* before every paid call and re-checks after it. It survives restarts, and a started run or reserved call is never repeated. Before any call it is reconciled against the run records (`runs.jsonl`, each run's predictions and manifest), so a ledger cut short, even to its header alone, is refused rather than resetting spending. Every finished call is also journaled to the run's `predictions.partial.jsonl` before it is settled, so an interrupted run keeps its responses for inspection and its journal is reconciled against the ledger; it is never scored or retried. The analysis refuses inconsistent run records (duplicate, missing or reordered predictions, a wrong identity, or metrics that do not recompute). `compare` likewise reconciles each run before reporting it:
+- every successful request hash is recomputed from the verified document and the manifest's prompt, schema and provider settings, with no SDK client and no network;
+- the recorded document order and the attempted and failed counts are checked;
+- token and cost totals must equal the sums of the per-request values.
+
+These are consistency checks between records, not proof of authenticity: a coordinated rewrite of every artefact, or a disagreement with the provider's bill, is outside their reach. `--dry-run` prints the plan and upper bounds without a call or a key. This is a local guard, not a provider-side ceiling. Pipeline B runs (amounts transcribed as printed, then normalised by `ledgerlens.extraction.amounts`) also write `normalisation.jsonl`; a rejected amount makes the document a schema failure. See `docs/experiments/M2-07-AMOUNT-FORMATTING.md`.
 
 ## 10. Thresholds
 
