@@ -5,6 +5,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import Connection
 
+from ledgerlens.db import models  # noqa: F401  (registers the tables on Base.metadata)
 from ledgerlens.db.base import Base
 from ledgerlens.db.engine import make_engine
 

@@ -23,8 +23,8 @@ def test_migrations_form_one_linear_history() -> None:
     from alembic.config import Config
 
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
-    assert script.get_heads() == ["0001"]
-    assert [r.revision for r in script.walk_revisions()] == ["0001"]
+    assert script.get_heads() == ["0002"]
+    assert [r.revision for r in script.walk_revisions()] == ["0002", "0001"]
 
 
 def test_the_engine_never_shows_the_password() -> None:
@@ -74,3 +74,26 @@ def test_the_unavailable_server_message_shows_no_credentials(
     message = str(info.value)
     assert "PostgreSQL is unavailable at 127.0.0.1:1" in message
     assert secret not in message and "alice" not in message and "password" not in message
+
+
+def test_exact_numeric_refuses_values_postgres_would_round() -> None:
+    from decimal import Decimal
+
+    from ledgerlens.db.models import MONEY, RATE
+
+    dialect = make_url("postgresql+psycopg://").get_dialect()()
+    assert MONEY.process_bind_param(Decimal("42.50"), dialect) == Decimal("42.50")
+    assert MONEY.process_bind_param(Decimal("7"), dialect) == Decimal("7")
+    assert MONEY.process_bind_param(None, dialect) is None
+    assert RATE.process_bind_param(Decimal("0.1825"), dialect) == Decimal("0.1825")
+    for value, rule in [
+        (Decimal("0.005"), MONEY),
+        (Decimal("42.500"), MONEY),  # trailing zero still exceeds the declared scale
+        (Decimal("0.18251"), RATE),
+        (Decimal("NaN"), MONEY),
+        (Decimal("Infinity"), MONEY),
+    ]:
+        with pytest.raises(ValueError, match=r"decimal places|finite"):
+            rule.process_bind_param(value, dialect)
+    with pytest.raises(TypeError, match="Decimal"):
+        MONEY.process_bind_param(42.5, dialect)  # type: ignore[arg-type]

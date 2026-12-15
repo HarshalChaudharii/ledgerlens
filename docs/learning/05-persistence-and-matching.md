@@ -44,3 +44,26 @@ How LedgerLens stores its domain records in PostgreSQL and matches invoices agai
 **Interview question:** *"How do your integration tests avoid touching real data?"*
 
 **Self-check:** why should a test that cannot reach the database fail rather than skip?
+
+---
+
+## 2. Exact money columns: `NUMERIC` ↔ `Decimal` without silent rounding
+
+**Status:** Implemented (M3 step 2).
+
+**What:** money is stored as `NUMERIC(15,2)` and read back as Python `Decimal`, so ₹0.01 stays exactly ₹0.01. A float column (`double precision`) cannot represent most decimal fractions exactly.
+
+**Why:** an exact type is necessary but not sufficient. PostgreSQL **rounds** a value with too many decimals instead of rejecting it: `0.005` written to `NUMERIC(15,2)` is stored as `0.01`, with no error. A bug upstream would be hidden by the database.
+
+**How it works in LedgerLens:**
+- `ExactNumeric` wraps `Numeric` and checks each value before it is sent: it must be a finite `Decimal` with at most the column's decimals. Otherwise it raises, so nothing is rounded silently.
+- CHECK constraints keep the remaining invariants in the database itself: quantities ≥ 1, money ≥ 0, rates in [0, 1], and `qty_rejected ≤ qty_received`.
+- A test asserts the migrated schema equals the models (an empty autogenerate diff). Alembic does not compare CHECK constraints, so another test proves each one rejects a bad row.
+
+**Node/NestJS analogy:** like a TypeORM `ValueTransformer` that validates before writing, or using `decimal.js` instead of `number` for money.
+
+**Limitations:** the check runs only on writes through SQLAlchemy; raw SQL bypasses it (the CHECK constraints still apply).
+
+**Code references:** `backend/src/ledgerlens/db/models.py` (`ExactNumeric`), `backend/migrations/versions/0002_domain_tables.py`, `backend/tests/db/test_models.py`.
+
+**Self-check:** why is `NUMERIC(15,2)` alone not enough to keep money exact?

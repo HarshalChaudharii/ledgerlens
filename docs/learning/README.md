@@ -58,6 +58,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 43 | Verifying an external dataset before using it | M2 step 9 | **High** | Applied (FATURA v2 mapping) | [04 §23](04-controlled-experiments.md#23-verifying-an-external-dataset-before-using-it) | [ ] |
 | 44 | Hidden environment dependencies in "deterministic" generation | PR #1 review | **High** | Implemented (ADR-0007); Linux verification pending | [04 §24](04-controlled-experiments.md#24-hidden-environment-dependencies-in-deterministic-generation) | [ ] |
 | 45 | ORM, migrations and isolated test databases | M3 step 1 | **High** | Implemented | [05 §1](05-persistence-and-matching.md#1-orm-migrations-and-isolated-test-databases) | [ ] |
+| 46 | Exact money columns without silent rounding | M3 step 2 | **High** | Implemented | [05 §2](05-persistence-and-matching.md#2-exact-money-columns-numeric--decimal-without-silent-rounding) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

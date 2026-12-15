@@ -40,8 +40,12 @@ ADR-0003 provisioned PostgreSQL 18 + pgvector and deferred the ORM, migrations a
    | Quantities | `INTEGER` | `int` |
    | Dates | `DATE` | `date` |
 
+   - **No silent rounding:** PostgreSQL rounds excess decimals into `NUMERIC(p,s)` without an error (`0.005` becomes `0.01`). The money and rate columns therefore use `ExactNumeric`, a thin `TypeDecorator` over `Numeric` that refuses a bound value that is not a finite `Decimal` with at most `s` decimals. Floats are refused outright.
+   - **Domain tables** (`0002`, PRODUCT-SPEC §4, M3 subset): `supplier`, `purchase_order` (one row per revision, unique on `(po_number, revision)`), `po_line` (unique `item_code` per PO), `po_authorization` (per revision), `goods_receipt` (against a PO number), `grn_line`, `invoice` (with `disposition` and a unique `ingest_seq`), `invoice_line`, and `exception` (scenario + JSONB evidence). CHECK constraints enforce positive quantities, non-negative money, rates in [0, 1], `0 ≤ qty_rejected ≤ qty_received`, and the closed disposition and scenario sets. Contract tables wait for M4.
+
 5. **Tests:**
    - **Default suite:** the matching logic is pure code, tested with no database.
+   - **Schema drift:** a `postgres` test asserts that Alembic's autogenerate comparison of the migrated database against the models is empty. Alembic does not compare CHECK constraints, so a second test proves each one, by name, rejects a bad row.
    - **Persistence and migration tests** are marked `postgres`. A default `pytest` deselects them, and they run with `pnpm run check:db`.
    - **Isolation:**
      - Each test creates a fresh database named `ledgerlens_test_<hex>` on the configured server, through the `postgres` maintenance database. A guard refuses any other name, including the development database's. The development database is never connected to.

@@ -45,7 +45,7 @@ API conventions: everything lives under `/api`. `GET /api/health` is a dependenc
 
 **Persistence (M3, ADR-0008):**
 - **Libraries:** SQLAlchemy 2 with the psycopg 3 driver. The engine and session code is in `backend/src/ledgerlens/db/`.
-- **Migrations:** Alembic, in `backend/migrations/`, applied with `pnpm run db:migrate`. `0001` enables pgvector.
+- **Migrations:** Alembic, in `backend/migrations/`, applied with `pnpm run db:migrate`. `0001` enables pgvector; `0002` creates the M3 domain tables (`ledgerlens/db/models.py`).
 - **Money:** stored as `NUMERIC(15,2)` and read back as `Decimal`.
 - **Tests:**
   - Database tests (`pnpm run check:db`, mandatory at M3 handoffs) each create a throwaway `ledgerlens_test_<hex>` database and drop it afterwards. They never touch the development database.
