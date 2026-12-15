@@ -60,6 +60,10 @@ uv run python -m ledgerlens.evaluation.compare ../evaluations/results/2026-12-15
 | Silent corruption | **0** of the 5 documents with a money error |
 | Unsupported optional-field predictions | 0 of 150 opportunities |
 | Latency P50 / P95 | 0.019 s / 2.834 s |
+| Silent primary exact-match errors (secondary) | 0: both schema-valid non-exact documents validate `invalid` |
+| Validated documents with any transcription difference (secondary) | 23 of 43 documents validating `valid`, all `notes` omissions |
+| Unsupported line-tax predictions (secondary) | 0 of 83 aligned lines without a printed line tax |
+| Full transcription, digital / scanned (secondary) | 16/30 / 5/20 |
 
 **Conditional monetary accuracy** counts only the 47 schema-valid documents. It was added after GPT's review of this result, as a secondary diagnostic for both systems; the primary figure is unchanged. The 4 wrong values are in doc-0002 (2) and doc-0045 (2).
 

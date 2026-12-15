@@ -328,6 +328,63 @@ def test_committed_rules_dev_run_conditional_money_accuracy() -> None:
     )
 
 
+DEV_LUNA = REPO / "evaluations" / "results" / "2026-12-15-m2-08-luna-vs-rules-dev" / "luna-run"
+
+
+def test_secondary_diagnostics_on_the_committed_development_runs() -> None:
+    a, b = load_run(DEV_RULES / "run", "rules-ocr"), load_run(DEV_LUNA, "luna-b")
+    x = compare(a, b, load_verified_dataset_gold(DEV, (a, b)), load_metadata(DEV))["extraction"]
+    rules, luna = x["overall"]["rules-ocr"], x["overall"]["luna-b"]
+    # primary metrics are unchanged
+    assert (rules["documents_exact"], luna["documents_exact"]) == (45, 49)
+    assert (rules["money_correct"], luna["money_correct"]) == (554, 594)
+    # full transcription, overall and by medium, derived from the saved predictions
+    assert (rules["full_transcription_matches"], luna["full_transcription_matches"]) == (21, 46)
+    medium = x["breakdowns"]["medium"]
+    full = {
+        (m, label): (cell["runs"][label]["full_transcription_matches"], len(cell["documents"]))
+        for m, cell in medium.items()
+        for label in ("rules-ocr", "luna-b")
+    }
+    assert full == {
+        ("digital", "rules-ocr"): (16, 30),
+        ("digital", "luna-b"): (28, 30),
+        ("scanned", "rules-ocr"): (5, 20),
+        ("scanned", "luna-b"): (18, 20),
+    }
+    assert medium["scanned"]["runs"]["luna-b"]["documents_exact"] == 20
+    # silent primary exact-match errors: schema-valid, not exact, yet `valid`
+    assert rules["silent_exact_errors"] == 0
+    assert rules["non_exact_schema_valid_by_validation"] == {"invalid": 2}
+    assert luna["silent_exact_error_documents"] == ["doc-0004"]
+    assert luna["non_exact_schema_valid_by_validation"] == {"valid": 1}
+    # validated (`valid`) documents with any transcription difference
+    assert (rules["validated_with_transcription_difference"], rules["validated_documents"]) == (
+        23,
+        43,
+    )
+    assert luna["validated_with_transcription_difference_documents"] == [
+        "doc-0004",
+        "doc-0024",
+        "doc-0034",
+        "doc-0044",
+    ]
+    # unsupported line_tax over aligned lines whose gold prints none
+    assert (rules["unsupported_line_tax"], rules["unsupported_line_tax_opportunities"]) == (0, 83)
+    assert (luna["unsupported_line_tax"], luna["unsupported_line_tax_opportunities"]) == (3, 84)
+
+
+def test_a_perfect_run_has_no_secondary_errors(runs: tuple[Path, Path]) -> None:
+    run = load_run(runs[1], "gold")
+    overall = report(run, load_verified_dataset_gold(TUNING, (run,)), load_metadata(TUNING))[
+        "overall"
+    ]
+    assert overall["full_transcription_matches"] == overall["documents"] == 16
+    assert overall["silent_exact_errors"] == overall["unsupported_line_tax"] == 0
+    assert overall["validated_with_transcription_difference"] == 0
+    assert overall["validated_documents"] == overall["validation_outcomes"].get("valid")
+
+
 def test_single_run_report_refuses_a_saved_score_that_does_not_reproduce(
     runs: tuple[Path, Path], tmp_path: Path
 ) -> None:

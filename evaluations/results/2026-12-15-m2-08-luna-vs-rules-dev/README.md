@@ -7,6 +7,8 @@ This compares the two systems fixed before the development set was seen (`docs/e
 - **rules-ocr:** rules-v2, frozen at `df0e9a3`, with `rules_sha256 8f634072…`. Its single run and full analysis are in `../2026-12-15-m2-08-rules-dev/`.
 - **luna-b:** `gpt-6-luna`, Pipeline B (`openai-extract-raw-v1`), unchanged since step 7. **One paid run**, user-authorised with a $0.20 cap. The artifacts are in `luna-run/`.
 
+**The authorised Luna development run has been consumed.** No further paid run is authorised. `m2-08-luna-dev.toml` is kept exactly as it was when run, including its pre-authorisation header comment, because it is the historical configuration of this run.
+
 Neither system was changed after its development result was seen.
 
 ## Luna run provenance
@@ -71,7 +73,7 @@ No API key is in any artifact: a key-pattern scan of `luna-run/` found nothing.
 | Silent corruption (money) | 0 of 5 documents with a money error | 0 of 0 |
 | Unsupported optional-field values (secondary) | 0 of 150 | 3 of 154 |
 | Latency P50 / P95 | 0.019 s / 2.834 s | 4.611 s / 8.070 s |
-| Cost | $0 | **$0.019178** ($0.000384 per invoice) |
+| Calculated cost (see Token usage) | $0 | **$0.019178** ($0.000384 per invoice) |
 
 ### Pre-specified tests (exact two-sided McNemar on paired documents)
 
@@ -94,12 +96,31 @@ These groups hold different invoices, so the comparison is descriptive.
 | Documents exact | 30/30 | 29/30 | 15/20 | **20/20** |
 | Money values correct | 361/361 | 361/361 | 193/233 | **233/233** |
 | Schema failures | 0 | 0 | 3 | 0 |
+| Full transcription (secondary) | 16/30 | 28/30 | 5/20 | 18/20 |
 | Latency P50 (s) | 0.012 | 4.212 | 1.465 clean, 1.985 degraded | 3.843 clean, 5.366 degraded |
 
+The full-transcription counts come from the `medium` breakdown in `comparison.json`, which `compare` derives from the saved predictions. Rules + OCR loses full transcription mainly to the `notes` field it never extracts. Luna loses it on doc-0004 (the date) and on three unsupported line-tax values. In this same breakdown, the paired exact-match counts on scans are 0 vs 5 (p = 0.0625). This was **not** a pre-specified test and is descriptive only.
+
 - **On digital PDFs, the text-layer rules are as good as Luna or better:** 30/30 exact against 29/30, and they are free and about 350× faster at P50.
-- **On scans, Luna has no errors** (20/20, 233/233 money values), while rules + OCR has 5 failing documents.
+- **On scans, Luna made no primary error:** 20/20 primary exact matches and 233/233 money values, while rules + OCR had 5 failing documents. It is **not** error-free on scans: full transcription is 18/20, because on two degraded scans (doc-0024, doc-0034) it put the printed tax total into an unprinted per-line tax.
 
 The by-template and by-format tables are in `comparison.md`.
+
+## Secondary diagnostics (definitions and results)
+
+These are reported alongside the primary metrics and never replace them. "Validates" means the deterministic arithmetic validation returned `valid`. `rounding_warning` and `invalid` are counted separately.
+
+| Diagnostic | Definition (numerator / denominator) | rules-ocr | luna-b |
+|---|---|---|---|
+| Silent primary exact-match errors | Schema-valid documents that are **not** a primary exact match yet validate `valid` / all 50 documents | 0 | **1** (doc-0004) |
+| Schema-valid non-exact documents, by validation outcome | Every schema-valid document that is not a primary exact match | `invalid`: 2 | `valid`: 1 |
+| Validated documents with any transcription difference | Documents validating `valid` that are not a full-transcription match / documents validating `valid` | 23/43 (all `notes` omissions) | 4/48 (doc-0004, 0024, 0034, 0044) |
+| Unsupported line-tax predictions | Aligned lines with a predicted `line_tax` where the gold prints none / aligned lines whose gold prints no `line_tax` (schema failures have no aligned lines) | 0/83 | 3/84 |
+
+**Reading:**
+- Every primary error the rules made was caught: it failed the schema or was flagged `invalid`.
+- Luna's one primary error passed validation silently.
+- "0 silent corruption" on money therefore does **not** mean Luna made no silent error.
 
 ## Per-document changes (rules-ocr → luna-b)
 
@@ -121,7 +142,11 @@ All five baseline failures were OCR misreads that Luna's direct reading of the p
 |---|---|---|---|
 | doc-0004 | T3, digital, Indian | The printed `Date of Issue 03/05/2026` (day/month, T3's convention; gold 2026-05-03) was returned as `2026-03-05`, with day and month swapped | **No.** The document validates `valid`. It is a silent date error. The money-only silent-corruption metric does not count it, so it is reported here explicitly. |
 
-The rules got doc-0004 right, because T3's date format is encoded in its parser. Of the 6 T3 documents with an ambiguous date (day ≤ 12), Luna swapped 1 and read 5 correctly. Pipeline B's prompt asks for ISO dates and gives no convention hint for ambiguous dates. Fixing that is a later, separately evaluated change, not a tuning of this run.
+The rules got doc-0004 right, because T3's date format is encoded in its parser. Of the 6 T3 documents with an ambiguous date (day ≤ 12), Luna swapped 1 and read 5 correctly.
+
+**Limitation: ambiguous dates.** This failure exposes two existing limits; neither is fixed here:
+1. **Arithmetic validation cannot detect it.** Validation checks amounts against each other. A date, code or name can be wrong while every sum still adds up, so the document validates `valid`.
+2. **The existing extraction prompt does not resolve it.** Pipeline B's prompt asks for ISO dates but gives no rule for a printed date that reads either way, and the model must infer the convention. Neither a prompt change nor a date-plausibility check is made in this step. Either would be a new, separately evaluated version.
 
 **Secondary, not exact-match errors:** on 3 single-line invoices (doc-0024 and doc-0034, degraded T2 scans; doc-0044, digital T4), Luna put the printed tax total into the line's `line_tax`. These invoices print no per-line tax. The value is the printed tax total, so it is a printed number in the wrong slot, not a computed or invented one. It does not affect the primary metrics, and it is why full transcription is 46/50 rather than 49/50.
 
@@ -130,10 +155,16 @@ The rules got doc-0004 right, because T3's date format is encoded in its parser.
 | | Input tokens | Output tokens | Cost (USD) |
 |---|---|---|---|
 | Upper-bound estimate (pre-flight) | 435,358 | 200,000 | 0.143526 |
-| **Actual (API-reported)** | **109,706** | **16,398** | **0.019178** |
-| Confirmed / unconfirmed | | | 0.019178 / 0.000000 |
+| **Actual tokens (API-reported usage)** | **109,706** | **16,398** | |
+| Calculated cost: the sum of 50 per-request costs, each rounded half up to $0.000001 (the harness's recorded figure) | | | **0.019178** |
+| Calculated cost: total tokens × price, unrounded | | | 0.0191696 |
+| Confirmed / unconfirmed (harness accounting basis) | | | 0.019178 / 0.000000 |
 
-- The actual input was 25% of the estimate and the output 8%. The actual cost is 13% of the upper bound, and within the expected $0.015–0.025.
+- **Calculated cost and billing are different things.** Both cost figures are *calculated* from the API-reported token usage and `pricing.toml@2026-12-14`. The difference between them is per-request rounding, less than $0.00001.
+- "Confirmed" means that every request's usage was reported by the API (`cost_basis: actual`); none is an upper-bound estimate. It does **not** mean the amount was reconciled with OpenAI's invoice.
+- The actual provider billing was not observed. The pricing table ignores cached-input discounts, so billing could be slightly lower; this was not checked.
+- The recorded figure ($0.019178, in `manifest.json` and `predictions.jsonl`) is the historical record and is not changed.
+- Usage against the estimate: input 25%, output 8%. The calculated cost is 13% of the upper bound, within the expected $0.015–0.025.
 - The cap ($0.20) was never approached. There were no retries and no other paid call.
 
 ## Interpretation limits

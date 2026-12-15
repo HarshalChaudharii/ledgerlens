@@ -326,5 +326,9 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
 - **Silent errors outside the arithmetic:**
   - Arithmetic validation catches a wrong amount, because the sums stop adding up.
   - It cannot catch a wrong date, code or name. Luna returned `03/05/2026` as 5 March instead of 3 May, and the invoice still validated.
-  - A "silent corruption" metric defined on money alone would report 0 here. The date error is reported separately.
+  - A "silent corruption" metric defined on money alone would report 0 here. So a separate secondary diagnostic, **silent primary exact-match errors**, counts schema-valid documents that miss the primary exact match yet validate `valid`: rules 0, Luna 1.
+- **Define the denominator with the metric.**
+  - "4 validated documents with a transcription difference" means little until you say *of what*: of the 48 documents that validated `valid`.
+  - Likewise, "3 unsupported line taxes" is out of the 84 aligned lines whose gold prints no line tax.
+- **"No errors" depends on the metric.** Luna was 20/20 on scans by primary exact match but 18/20 by full transcription. State which metric a claim is about.
 - **Self-check:** why can a system with lower end-to-end accuracy be the safer one to automate?

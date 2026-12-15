@@ -33,9 +33,18 @@ The extraction comparison (M2 step 8) adds, from the same saved outputs:
   independent observations would overstate the evidence;
 - **validation**: the predicted arithmetic outcome against the generator's expected outcome, and
   *silent corruption*: documents with a wrong money value whose prediction still validates;
+- **secondary diagnostics** (never replacing a primary metric), per run and group: *full
+  transcription matches* (diagnostics.diagnose: every printed field, every line, nothing
+  unsupported) over all documents; *silent primary exact-match errors*: schema-valid documents
+  that are not a primary exact match yet validate as ``valid`` (no warning), with every
+  schema-valid non-exact document counted by its validation outcome; *validated documents with any
+  transcription difference*: documents validating ``valid`` that are not a full transcription
+  match, over the documents validating ``valid``; *unsupported line_tax*: aligned lines with a
+  predicted line_tax where the gold prints none, over the aligned lines whose gold prints none
+  (schema failures have no aligned lines);
 - **breakdowns** by the dataset manifest's per-document ``template``, ``quality`` and
-  ``amount_format`` (scorer-side metadata, when present). They are descriptive: the groups hold
-  different invoices.
+  ``amount_format`` (scorer-side metadata, when present), and by ``medium``: digital or scanned,
+  derived from the quality. They are descriptive: the groups hold different invoices.
 
 Integrity, checked before anything is written:
 - each run's predictions and scores hold every dataset document exactly once: a duplicate,
@@ -250,6 +259,8 @@ def summary(run: Run, diagnostics: list[DocumentDiagnostics]) -> dict[str, Any]:
 # --- extraction comparison (M2 step 8) ------------------------------------------------------
 
 GROUPINGS = ("template", "quality", "amount_format")
+# derived from the verified quality: "digital" or "scanned" (clean and degraded scans together)
+BREAKDOWNS = (*GROUPINGS, "medium")
 MONEY_HEADER = ("subtotal", "tax_total", "total")
 MONEY_LINE = ("unit_price", "line_net", "line_tax")
 
@@ -280,6 +291,8 @@ def load_metadata(dataset: Path) -> dict[str, DocumentMeta]:
                     f"{entry['id']}: manifest {key} {entry[key]!r} disagrees with the "
                     f"verified ground truth {value!r}"
                 )
+        if "quality" in groups:
+            groups["medium"] = "digital" if groups["quality"] == "digital" else "scanned"
         result[entry["id"]] = DocumentMeta(groups, expected)
     return result
 
@@ -308,29 +321,43 @@ def money_values(gold: Invoice, predicted: Invoice | None) -> dict[str, bool]:
     return correct
 
 
+def line_tax_opportunities(gold: Invoice, predicted: Invoice | None) -> int:
+    """Aligned lines (the diagnostics' alignment) whose gold prints no line_tax."""
+    if predicted is None:
+        return 0
+    pairs = align_lines(gold.lines, predicted.lines, prefer_full_transcription=True)
+    return sum(gold.lines[pair.gold].line_tax is None for pair in pairs)
+
+
 @dataclass(frozen=True)
 class Scored:
     """One run re-scored from its saved predictions with the primary scorer."""
 
     scores: dict[str, DocumentScore]
     money: dict[str, dict[str, bool]]
+    # secondary diagnostics (diagnostics.diagnose): full transcription, unsupported values
+    diagnostics: dict[str, DocumentDiagnostics]
+    # aligned lines whose gold prints no line_tax: where an unsupported line_tax is possible
+    line_tax_opportunities: dict[str, int]
 
 
 def rescore(run: Run, gold: dict[str, Invoice]) -> Scored:
     """Re-score; each document must reproduce its saved score row, and the whole the run's own
     ``metrics.json``, exactly."""
     check_documents(run, set(gold))
-    scores, money = {}, {}
+    scores, money, diagnostics, line_tax_slots = {}, {}, {}, {}
     for doc_id in sorted(gold):
         predicted = parsed(run, doc_id)
         scores[doc_id] = score_document(doc_id, gold[doc_id], predicted)
         money[doc_id] = money_values(gold[doc_id], predicted)
+        diagnostics[doc_id] = diagnose(doc_id, gold[doc_id], predicted)
+        line_tax_slots[doc_id] = line_tax_opportunities(gold[doc_id], predicted)
         if score_row(scores[doc_id]) != run.scores[doc_id]:
             raise ValueError(f"{run.label}: {doc_id} does not reproduce its saved score")
     recomputed = report_to_dict(aggregate(list(scores.values())))
     if recomputed != run.metrics:
         raise ValueError(f"{run.label}: re-scoring does not reproduce its metrics.json")
-    return Scored(scores, money)
+    return Scored(scores, money, diagnostics, line_tax_slots)
 
 
 def _rate(numerator: int, denominator: int) -> float | None:
@@ -407,6 +434,18 @@ def group_summary(
         if scored.scores[d].validation_outcome == meta[d].expected_validation
     ]
     latencies = [float(run.predictions[d]["latency_s"]) for d in doc_ids]
+    # secondary diagnostics; primary metrics above are unchanged
+    valid_docs = [d for d in doc_ids if not scored.scores[d].schema_failure]
+    non_exact = [d for d in valid_docs if not scored.scores[d].exact_match]
+    silent_exact = [d for d in non_exact if scored.scores[d].validation_outcome == "valid"]
+    validated = [d for d in valid_docs if scored.scores[d].validation_outcome == "valid"]
+    validated_diff = [d for d in validated if not scored.diagnostics[d].full_transcription_match]
+    unsupported_tax = [
+        (d, x.field)
+        for d in doc_ids
+        for x in scored.diagnostics[d].differences
+        if x.kind == "unsupported" and x.field.endswith(".line_tax")
+    ]
     exact = sum(scored.scores[d].exact_match for d in doc_ids)
     return {
         "documents": len(doc_ids),
@@ -430,6 +469,22 @@ def group_summary(
         "silent_corruption": len(silent),
         "silent_corruption_documents": silent,
         "latency_s": {"p50": percentile(latencies, 50), "p95": percentile(latencies, 95)},
+        "full_transcription_matches": sum(
+            scored.diagnostics[d].full_transcription_match for d in doc_ids
+        ),
+        "non_exact_schema_valid_by_validation": dict(
+            sorted(Counter(scored.scores[d].validation_outcome for d in non_exact).items())
+        ),
+        "silent_exact_errors": len(silent_exact),
+        "silent_exact_error_documents": silent_exact,
+        "validated_documents": len(validated),
+        "validated_with_transcription_difference": len(validated_diff),
+        "validated_with_transcription_difference_documents": validated_diff,
+        "unsupported_line_tax": len(unsupported_tax),
+        "unsupported_line_tax_opportunities": sum(
+            scored.line_tax_opportunities[d] for d in doc_ids
+        ),
+        "unsupported_line_tax_fields": [f"{d} {f}" for d, f in unsupported_tax],
     }
 
 
@@ -438,7 +493,7 @@ def group_documents(
 ) -> dict[str, dict[str, list[str]]]:
     """grouping -> value -> the documents with that value, for every grouping in ``meta``."""
     result = {}
-    for grouping in GROUPINGS:
+    for grouping in BREAKDOWNS:
         values = sorted({m.groups[grouping] for m in meta.values() if grouping in m.groups})
         result[grouping] = {
             value: [d for d in doc_ids if meta[d].groups.get(grouping) == value] for value in values
@@ -722,6 +777,31 @@ GROUP_ROWS: list[Row] = [
     (
         "Latency P50 / P95 (s)",
         lambda g: f"{_fmt(g['latency_s']['p50'])} / {_fmt(g['latency_s']['p95'])}",
+    ),
+    (
+        "Full transcription match (secondary)",
+        lambda g: _pct(g["full_transcription_matches"], g["documents"]),
+    ),
+    (
+        "Silent primary exact-match errors (secondary)",
+        lambda g: (
+            f"{g['silent_exact_errors']} of {g['documents']} documents; schema-valid "
+            f"non-exact by validation: {g['non_exact_schema_valid_by_validation'] or 'none'}"
+        ),
+    ),
+    (
+        "Validated with any transcription difference (secondary)",
+        lambda g: (
+            _pct(g["validated_with_transcription_difference"], g["validated_documents"])
+            + " of documents validating `valid`"
+        ),
+    ),
+    (
+        "Unsupported line_tax (secondary)",
+        lambda g: (
+            f"{g['unsupported_line_tax']} of {g['unsupported_line_tax_opportunities']} "
+            "aligned lines without a printed line tax"
+        ),
     ),
 ]
 

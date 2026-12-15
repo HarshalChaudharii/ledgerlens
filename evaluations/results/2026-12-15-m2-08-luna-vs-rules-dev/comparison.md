@@ -78,6 +78,10 @@
 | Validation = expected | 45/50 (90.0%) | 50/50 (100.0%) |
 | Silent corruption | 0/5 (0.0%) of documents with a money error | 0/0 of documents with a money error |
 | Latency P50 / P95 (s) | 0.019 / 2.834 | 4.611 / 8.070 |
+| Full transcription match (secondary) | 21/50 (42.0%) | 46/50 (92.0%) |
+| Silent primary exact-match errors (secondary) | 0 of 50 documents; schema-valid non-exact by validation: {'invalid': 2} | 1 of 50 documents; schema-valid non-exact by validation: {'valid': 1} |
+| Validated with any transcription difference (secondary) | 23/43 (53.5%) of documents validating `valid` | 4/48 (8.3%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 83 aligned lines without a printed line tax | 3 of 84 aligned lines without a printed line tax |
 
 | Paired (rules-ocr = A, luna-b = B) | n | both | only A | only B | neither | exact p |
 |---|---|---|---|---|---|---|
@@ -103,6 +107,10 @@ Breakdowns are descriptive: each group holds different invoices, so a difference
 | Validation = expected | 11/13 (84.6%) | 13/13 (100.0%) | 13/13 (100.0%) | 13/13 (100.0%) | 10/12 (83.3%) | 12/12 (100.0%) | 11/12 (91.7%) | 12/12 (100.0%) |
 | Silent corruption | 0/2 (0.0%) of documents with a money error | 0/0 of documents with a money error | 0/0 of documents with a money error | 0/0 of documents with a money error | 0/2 (0.0%) of documents with a money error | 0/0 of documents with a money error | 0/1 (0.0%) of documents with a money error | 0/0 of documents with a money error |
 | Latency P50 / P95 (s) | 0.016 / 3.216 | 4.912 / 8.070 | 0.077 / 1.985 | 3.843 / 7.582 | 0.014 / 2.103 | 4.342 / 6.331 | 0.014 / 3.459 | 4.599 / 10.169 |
+| Full transcription match (secondary) | 6/13 (46.2%) | 13/13 (100.0%) | 5/13 (38.5%) | 11/13 (84.6%) | 4/12 (33.3%) | 11/12 (91.7%) | 6/12 (50.0%) | 11/12 (91.7%) |
+| Silent primary exact-match errors (secondary) | 0 of 13 documents; schema-valid non-exact by validation: none | 0 of 13 documents; schema-valid non-exact by validation: none | 0 of 13 documents; schema-valid non-exact by validation: none | 0 of 13 documents; schema-valid non-exact by validation: none | 0 of 12 documents; schema-valid non-exact by validation: {'invalid': 1} | 1 of 12 documents; schema-valid non-exact by validation: {'valid': 1} | 0 of 12 documents; schema-valid non-exact by validation: {'invalid': 1} | 0 of 12 documents; schema-valid non-exact by validation: none |
+| Validated with any transcription difference (secondary) | 5/11 (45.5%) of documents validating `valid` | 0/13 (0.0%) of documents validating `valid` | 7/11 (63.6%) of documents validating `valid` | 2/11 (18.2%) of documents validating `valid` | 6/10 (60.0%) of documents validating `valid` | 1/12 (8.3%) of documents validating `valid` | 5/11 (45.5%) of documents validating `valid` | 1/12 (8.3%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 0 aligned lines without a printed line tax | 0 of 0 aligned lines without a printed line tax | 0 of 50 aligned lines without a printed line tax | 2 of 50 aligned lines without a printed line tax | 0 of 0 aligned lines without a printed line tax | 0 of 0 aligned lines without a printed line tax | 0 of 33 aligned lines without a printed line tax | 1 of 34 aligned lines without a printed line tax |
 
 | Paired document exact match | n | both | only A | only B | neither | exact p |
 |---|---|---|---|---|---|---|
@@ -125,6 +133,10 @@ Breakdowns are descriptive: each group holds different invoices, so a difference
 | Validation = expected | 7/10 (70.0%) | 10/10 (100.0%) | 8/10 (80.0%) | 10/10 (100.0%) | 30/30 (100.0%) | 30/30 (100.0%) |
 | Silent corruption | 0/3 (0.0%) of documents with a money error | 0/0 of documents with a money error | 0/2 (0.0%) of documents with a money error | 0/0 of documents with a money error | 0/0 of documents with a money error | 0/0 of documents with a money error |
 | Latency P50 / P95 (s) | 1.465 / 2.347 | 3.843 / 5.855 | 1.985 / 3.459 | 5.366 / 10.169 | 0.012 / 0.077 | 4.212 / 7.023 |
+| Full transcription match (secondary) | 1/10 (10.0%) | 10/10 (100.0%) | 4/10 (40.0%) | 8/10 (80.0%) | 16/30 (53.3%) | 28/30 (93.3%) |
+| Silent primary exact-match errors (secondary) | 0 of 10 documents; schema-valid non-exact by validation: {'invalid': 1} | 0 of 10 documents; schema-valid non-exact by validation: none | 0 of 10 documents; schema-valid non-exact by validation: {'invalid': 1} | 0 of 10 documents; schema-valid non-exact by validation: none | 0 of 30 documents; schema-valid non-exact by validation: none | 1 of 30 documents; schema-valid non-exact by validation: {'valid': 1} |
+| Validated with any transcription difference (secondary) | 5/6 (83.3%) of documents validating `valid` | 0/9 (0.0%) of documents validating `valid` | 4/8 (50.0%) of documents validating `valid` | 2/10 (20.0%) of documents validating `valid` | 14/29 (48.3%) of documents validating `valid` | 2/29 (6.9%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 11 aligned lines without a printed line tax | 0 of 12 aligned lines without a printed line tax | 0 of 22 aligned lines without a printed line tax | 2 of 22 aligned lines without a printed line tax | 0 of 50 aligned lines without a printed line tax | 1 of 50 aligned lines without a printed line tax |
 
 | Paired document exact match | n | both | only A | only B | neither | exact p |
 |---|---|---|---|---|---|---|
@@ -146,11 +158,39 @@ Breakdowns are descriptive: each group holds different invoices, so a difference
 | Validation = expected | 21/25 (84.0%) | 25/25 (100.0%) | 24/25 (96.0%) | 25/25 (100.0%) |
 | Silent corruption | 0/4 (0.0%) of documents with a money error | 0/0 of documents with a money error | 0/1 (0.0%) of documents with a money error | 0/0 of documents with a money error |
 | Latency P50 / P95 (s) | 0.024 / 3.216 | 4.646 / 6.451 | 0.019 / 2.361 | 4.611 / 8.070 |
+| Full transcription match (secondary) | 8/25 (32.0%) | 21/25 (84.0%) | 13/25 (52.0%) | 25/25 (100.0%) |
+| Silent primary exact-match errors (secondary) | 0 of 25 documents; schema-valid non-exact by validation: {'invalid': 1} | 1 of 25 documents; schema-valid non-exact by validation: {'valid': 1} | 0 of 25 documents; schema-valid non-exact by validation: {'invalid': 1} | 0 of 25 documents; schema-valid non-exact by validation: none |
+| Validated with any transcription difference (secondary) | 12/20 (60.0%) of documents validating `valid` | 4/24 (16.7%) of documents validating `valid` | 11/23 (47.8%) of documents validating `valid` | 0/24 (0.0%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 36 aligned lines without a printed line tax | 3 of 37 aligned lines without a printed line tax | 0 of 47 aligned lines without a printed line tax | 0 of 47 aligned lines without a printed line tax |
 
 | Paired document exact match | n | both | only A | only B | neither | exact p |
 |---|---|---|---|---|---|---|
 | indian | 25 | 20 | 1 | 4 | 0 | 0.375 |
 | western | 25 | 24 | 0 | 1 | 0 | 1.000 |
+
+### By medium
+
+| medium | digital: rules-ocr | digital: luna-b | scanned: rules-ocr | scanned: luna-b |
+|---|---|---|---|---|
+| Documents exact | 30/30 (100.0%) | 29/30 (96.7%) | 15/20 (75.0%) | 20/20 (100.0%) |
+| Total correct | 30/30 (100.0%) | 30/30 (100.0%) | 17/20 (85.0%) | 20/20 (100.0%) |
+| Money values correct | 361/361 (100.0%) | 361/361 (100.0%) | 193/233 (82.8%) | 233/233 (100.0%) |
+| Money correct, schema-valid only (secondary) | 361/361 (100.0%) | 361/361 (100.0%) | 193/197 (98.0%) | 233/233 (100.0%) |
+| Header F1 / line F1 | 1.000 / 1.000 | 0.996 / 1.000 | 0.918 / 0.891 | 1.000 / 1.000 |
+| Schema failures | 0/30 (0.0%) | 0/30 (0.0%) | 3/20 (15.0%) | 0/20 (0.0%) |
+| Provider errors | 0 | 0 | 0 | 0 |
+| Validation = expected | 30/30 (100.0%) | 30/30 (100.0%) | 15/20 (75.0%) | 20/20 (100.0%) |
+| Silent corruption | 0/0 of documents with a money error | 0/0 of documents with a money error | 0/5 (0.0%) of documents with a money error | 0/0 of documents with a money error |
+| Latency P50 / P95 (s) | 0.012 / 0.077 | 4.212 / 7.023 | 1.836 / 3.216 | 4.685 / 8.689 |
+| Full transcription match (secondary) | 16/30 (53.3%) | 28/30 (93.3%) | 5/20 (25.0%) | 18/20 (90.0%) |
+| Silent primary exact-match errors (secondary) | 0 of 30 documents; schema-valid non-exact by validation: none | 1 of 30 documents; schema-valid non-exact by validation: {'valid': 1} | 0 of 20 documents; schema-valid non-exact by validation: {'invalid': 2} | 0 of 20 documents; schema-valid non-exact by validation: none |
+| Validated with any transcription difference (secondary) | 14/29 (48.3%) of documents validating `valid` | 2/29 (6.9%) of documents validating `valid` | 9/14 (64.3%) of documents validating `valid` | 2/19 (10.5%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 50 aligned lines without a printed line tax | 1 of 50 aligned lines without a printed line tax | 0 of 33 aligned lines without a printed line tax | 2 of 34 aligned lines without a printed line tax |
+
+| Paired document exact match | n | both | only A | only B | neither | exact p |
+|---|---|---|---|---|---|---|
+| digital | 30 | 29 | 1 | 0 | 0 | 1.000 |
+| scanned | 20 | 15 | 0 | 5 | 0 | 0.062 |
 
 ### Representative errors (first 5 per run and quality)
 

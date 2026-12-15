@@ -76,6 +76,10 @@ Re-scored from the saved predictions: 50 saved score rows and `metrics.json` rep
 | Validation = expected | 45/50 (90.0%) |
 | Silent corruption | 0/5 (0.0%) of documents with a money error |
 | Latency P50 / P95 (s) | 0.019 / 2.834 |
+| Full transcription match (secondary) | 21/50 (42.0%) |
+| Silent primary exact-match errors (secondary) | 0 of 50 documents; schema-valid non-exact by validation: {'invalid': 2} |
+| Validated with any transcription difference (secondary) | 23/43 (53.5%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 83 aligned lines without a printed line tax |
 
 Silently corrupted documents: none.
 
@@ -118,6 +122,10 @@ Descriptive: each group holds different invoices, so a difference between groups
 | Validation = expected | 11/13 (84.6%) | 13/13 (100.0%) | 10/12 (83.3%) | 11/12 (91.7%) |
 | Silent corruption | 0/2 (0.0%) of documents with a money error | 0/0 of documents with a money error | 0/2 (0.0%) of documents with a money error | 0/1 (0.0%) of documents with a money error |
 | Latency P50 / P95 (s) | 0.016 / 3.216 | 0.077 / 1.985 | 0.014 / 2.103 | 0.014 / 3.459 |
+| Full transcription match (secondary) | 6/13 (46.2%) | 5/13 (38.5%) | 4/12 (33.3%) | 6/12 (50.0%) |
+| Silent primary exact-match errors (secondary) | 0 of 13 documents; schema-valid non-exact by validation: none | 0 of 13 documents; schema-valid non-exact by validation: none | 0 of 12 documents; schema-valid non-exact by validation: {'invalid': 1} | 0 of 12 documents; schema-valid non-exact by validation: {'invalid': 1} |
+| Validated with any transcription difference (secondary) | 5/11 (45.5%) of documents validating `valid` | 7/11 (63.6%) of documents validating `valid` | 6/10 (60.0%) of documents validating `valid` | 5/11 (45.5%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 0 aligned lines without a printed line tax | 0 of 50 aligned lines without a printed line tax | 0 of 0 aligned lines without a printed line tax | 0 of 33 aligned lines without a printed line tax |
 
 ### By quality
 
@@ -133,6 +141,10 @@ Descriptive: each group holds different invoices, so a difference between groups
 | Validation = expected | 7/10 (70.0%) | 8/10 (80.0%) | 30/30 (100.0%) |
 | Silent corruption | 0/3 (0.0%) of documents with a money error | 0/2 (0.0%) of documents with a money error | 0/0 of documents with a money error |
 | Latency P50 / P95 (s) | 1.465 / 2.347 | 1.985 / 3.459 | 0.012 / 0.077 |
+| Full transcription match (secondary) | 1/10 (10.0%) | 4/10 (40.0%) | 16/30 (53.3%) |
+| Silent primary exact-match errors (secondary) | 0 of 10 documents; schema-valid non-exact by validation: {'invalid': 1} | 0 of 10 documents; schema-valid non-exact by validation: {'invalid': 1} | 0 of 30 documents; schema-valid non-exact by validation: none |
+| Validated with any transcription difference (secondary) | 5/6 (83.3%) of documents validating `valid` | 4/8 (50.0%) of documents validating `valid` | 14/29 (48.3%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 11 aligned lines without a printed line tax | 0 of 22 aligned lines without a printed line tax | 0 of 50 aligned lines without a printed line tax |
 
 ### By amount_format
 
@@ -148,6 +160,29 @@ Descriptive: each group holds different invoices, so a difference between groups
 | Validation = expected | 21/25 (84.0%) | 24/25 (96.0%) |
 | Silent corruption | 0/4 (0.0%) of documents with a money error | 0/1 (0.0%) of documents with a money error |
 | Latency P50 / P95 (s) | 0.024 / 3.216 | 0.019 / 2.361 |
+| Full transcription match (secondary) | 8/25 (32.0%) | 13/25 (52.0%) |
+| Silent primary exact-match errors (secondary) | 0 of 25 documents; schema-valid non-exact by validation: {'invalid': 1} | 0 of 25 documents; schema-valid non-exact by validation: {'invalid': 1} |
+| Validated with any transcription difference (secondary) | 12/20 (60.0%) of documents validating `valid` | 11/23 (47.8%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 36 aligned lines without a printed line tax | 0 of 47 aligned lines without a printed line tax |
+
+### By medium
+
+| medium | digital | scanned |
+|---|---|---|
+| Documents exact | 30/30 (100.0%) | 15/20 (75.0%) |
+| Total correct | 30/30 (100.0%) | 17/20 (85.0%) |
+| Money values correct | 361/361 (100.0%) | 193/233 (82.8%) |
+| Money correct, schema-valid only (secondary) | 361/361 (100.0%) | 193/197 (98.0%) |
+| Header F1 / line F1 | 1.000 / 1.000 | 0.918 / 0.891 |
+| Schema failures | 0/30 (0.0%) | 3/20 (15.0%) |
+| Provider errors | 0 | 0 |
+| Validation = expected | 30/30 (100.0%) | 15/20 (75.0%) |
+| Silent corruption | 0/0 of documents with a money error | 0/5 (0.0%) of documents with a money error |
+| Latency P50 / P95 (s) | 0.012 / 0.077 | 1.836 / 3.216 |
+| Full transcription match (secondary) | 16/30 (53.3%) | 5/20 (25.0%) |
+| Silent primary exact-match errors (secondary) | 0 of 30 documents; schema-valid non-exact by validation: none | 0 of 20 documents; schema-valid non-exact by validation: {'invalid': 2} |
+| Validated with any transcription difference (secondary) | 14/29 (48.3%) of documents validating `valid` | 9/14 (64.3%) of documents validating `valid` |
+| Unsupported line_tax (secondary) | 0 of 50 aligned lines without a printed line tax | 0 of 33 aligned lines without a printed line tax |
 
 ## Documents that are not an exact match (5)
 

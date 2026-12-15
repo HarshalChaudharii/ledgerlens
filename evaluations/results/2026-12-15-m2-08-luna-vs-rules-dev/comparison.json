@@ -787,6 +787,7 @@
               "documents_exact": 24,
               "documents_total_match": 25,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 21,
               "header_f1": 0.9948453608247423,
               "latency_s": {
                 "p50": 4.64636139999493,
@@ -799,10 +800,32 @@
               "money_correct_schema_valid": 296,
               "money_total": 296,
               "money_total_schema_valid": 296,
+              "non_exact_schema_valid_by_validation": {
+                "valid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [
+                "doc-0004"
+              ],
+              "silent_exact_errors": 1,
+              "unsupported_line_tax": 3,
+              "unsupported_line_tax_fields": [
+                "doc-0024 lines[0].line_tax",
+                "doc-0034 lines[0].line_tax",
+                "doc-0044 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 37,
+              "validated_documents": 24,
+              "validated_with_transcription_difference": 4,
+              "validated_with_transcription_difference_documents": [
+                "doc-0004",
+                "doc-0024",
+                "doc-0034",
+                "doc-0044"
+              ],
               "validation_expected_known": 25,
               "validation_matches_expected": 25,
               "validation_outcomes": {
@@ -817,6 +840,7 @@
               "documents_exact": 21,
               "documents_total_match": 22,
               "documents_with_money_error": 4,
+              "full_transcription_matches": 8,
               "header_f1": 0.9340659340659341,
               "latency_s": {
                 "p50": 0.024056399997789413,
@@ -829,10 +853,34 @@
               "money_correct_schema_valid": 258,
               "money_total": 296,
               "money_total_schema_valid": 260,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 3,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 36,
+              "validated_documents": 20,
+              "validated_with_transcription_difference": 12,
+              "validated_with_transcription_difference_documents": [
+                "doc-0006",
+                "doc-0007",
+                "doc-0008",
+                "doc-0010",
+                "doc-0012",
+                "doc-0013",
+                "doc-0022",
+                "doc-0024",
+                "doc-0032",
+                "doc-0034",
+                "doc-0038",
+                "doc-0039"
+              ],
               "validation_expected_known": 25,
               "validation_matches_expected": 21,
               "validation_outcomes": {
@@ -903,6 +951,7 @@
               "documents_exact": 25,
               "documents_total_match": 25,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 25,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 4.610650200018426,
@@ -915,10 +964,19 @@
               "money_correct_schema_valid": 298,
               "money_total": 298,
               "money_total_schema_valid": 298,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 47,
+              "validated_documents": 24,
+              "validated_with_transcription_difference": 0,
+              "validated_with_transcription_difference_documents": [],
               "validation_expected_known": 25,
               "validation_matches_expected": 25,
               "validation_outcomes": {
@@ -933,6 +991,7 @@
               "documents_exact": 24,
               "documents_total_match": 25,
               "documents_with_money_error": 1,
+              "full_transcription_matches": 13,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 0.01895409999997355,
@@ -945,16 +1004,355 @@
               "money_correct_schema_valid": 296,
               "money_total": 298,
               "money_total_schema_valid": 298,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 47,
+              "validated_documents": 23,
+              "validated_with_transcription_difference": 11,
+              "validated_with_transcription_difference_documents": [
+                "doc-0001",
+                "doc-0011",
+                "doc-0018",
+                "doc-0025",
+                "doc-0026",
+                "doc-0029",
+                "doc-0030",
+                "doc-0037",
+                "doc-0042",
+                "doc-0043",
+                "doc-0049"
+              ],
               "validation_expected_known": 25,
               "validation_matches_expected": 24,
               "validation_outcomes": {
                 "invalid": 1,
                 "rounding_warning": 1,
                 "valid": 23
+              }
+            }
+          }
+        }
+      },
+      "medium": {
+        "digital": {
+          "documents": [
+            "doc-0001",
+            "doc-0004",
+            "doc-0005",
+            "doc-0006",
+            "doc-0007",
+            "doc-0008",
+            "doc-0009",
+            "doc-0013",
+            "doc-0014",
+            "doc-0017",
+            "doc-0018",
+            "doc-0019",
+            "doc-0021",
+            "doc-0023",
+            "doc-0025",
+            "doc-0027",
+            "doc-0029",
+            "doc-0031",
+            "doc-0032",
+            "doc-0033",
+            "doc-0035",
+            "doc-0037",
+            "doc-0038",
+            "doc-0039",
+            "doc-0042",
+            "doc-0044",
+            "doc-0046",
+            "doc-0047",
+            "doc-0049",
+            "doc-0050"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 29,
+              "mcnemar_exact_p": 1.0,
+              "n": 30,
+              "neither": 0,
+              "only_a": 1,
+              "only_b": 0
+            },
+            "money_values": {
+              "both_correct": 361,
+              "n": 361,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            },
+            "total_match": {
+              "both_correct": 30,
+              "mcnemar_exact_p": null,
+              "n": 30,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 0
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 0.9666666666666667,
+              "documents": 30,
+              "documents_exact": 29,
+              "documents_total_match": 30,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 28,
+              "header_f1": 0.9957264957264957,
+              "latency_s": {
+                "p50": 4.212278099992545,
+                "p95": 7.022899299976416
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 361,
+              "money_correct_schema_valid": 361,
+              "money_total": 361,
+              "money_total_schema_valid": 361,
+              "non_exact_schema_valid_by_validation": {
+                "valid": 1
+              },
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [
+                "doc-0004"
+              ],
+              "silent_exact_errors": 1,
+              "unsupported_line_tax": 1,
+              "unsupported_line_tax_fields": [
+                "doc-0044 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 29,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0004",
+                "doc-0044"
+              ],
+              "validation_expected_known": 30,
+              "validation_matches_expected": 30,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 29
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 1.0,
+              "documents": 30,
+              "documents_exact": 30,
+              "documents_total_match": 30,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 16,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 0.012233199988259003,
+                "p95": 0.076509000005899
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 361,
+              "money_correct_schema_valid": 361,
+              "money_total": 361,
+              "money_total_schema_valid": 361,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 29,
+              "validated_with_transcription_difference": 14,
+              "validated_with_transcription_difference_documents": [
+                "doc-0001",
+                "doc-0006",
+                "doc-0007",
+                "doc-0008",
+                "doc-0013",
+                "doc-0018",
+                "doc-0025",
+                "doc-0029",
+                "doc-0032",
+                "doc-0037",
+                "doc-0038",
+                "doc-0039",
+                "doc-0042",
+                "doc-0049"
+              ],
+              "validation_expected_known": 30,
+              "validation_matches_expected": 30,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 29
+              }
+            }
+          }
+        },
+        "scanned": {
+          "documents": [
+            "doc-0002",
+            "doc-0003",
+            "doc-0010",
+            "doc-0011",
+            "doc-0012",
+            "doc-0015",
+            "doc-0016",
+            "doc-0020",
+            "doc-0022",
+            "doc-0024",
+            "doc-0026",
+            "doc-0028",
+            "doc-0030",
+            "doc-0034",
+            "doc-0036",
+            "doc-0040",
+            "doc-0041",
+            "doc-0043",
+            "doc-0045",
+            "doc-0048"
+          ],
+          "paired": {
+            "document_exact_match": {
+              "both_correct": 15,
+              "mcnemar_exact_p": 0.0625,
+              "n": 20,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 5
+            },
+            "money_values": {
+              "both_correct": 193,
+              "n": 233,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 40
+            },
+            "total_match": {
+              "both_correct": 17,
+              "mcnemar_exact_p": 0.25,
+              "n": 20,
+              "neither": 0,
+              "only_a": 0,
+              "only_b": 3
+            }
+          },
+          "runs": {
+            "luna-b": {
+              "document_exact_match_rate": 1.0,
+              "documents": 20,
+              "documents_exact": 20,
+              "documents_total_match": 20,
+              "documents_with_money_error": 0,
+              "full_transcription_matches": 18,
+              "header_f1": 1.0,
+              "latency_s": {
+                "p50": 4.68475060001947,
+                "p95": 8.689064200007124
+              },
+              "line_f1": 1.0,
+              "money_accuracy": 1.0,
+              "money_accuracy_schema_valid": 1.0,
+              "money_correct": 233,
+              "money_correct_schema_valid": 233,
+              "money_total": 233,
+              "money_total_schema_valid": 233,
+              "non_exact_schema_valid_by_validation": {},
+              "provider_errors": 0,
+              "schema_failures": 0,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 2,
+              "unsupported_line_tax_fields": [
+                "doc-0024 lines[0].line_tax",
+                "doc-0034 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 34,
+              "validated_documents": 19,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0024",
+                "doc-0034"
+              ],
+              "validation_expected_known": 20,
+              "validation_matches_expected": 20,
+              "validation_outcomes": {
+                "invalid": 0,
+                "rounding_warning": 1,
+                "valid": 19
+              }
+            },
+            "rules-ocr": {
+              "document_exact_match_rate": 0.75,
+              "documents": 20,
+              "documents_exact": 15,
+              "documents_total_match": 17,
+              "documents_with_money_error": 5,
+              "full_transcription_matches": 5,
+              "header_f1": 0.9178082191780821,
+              "latency_s": {
+                "p50": 1.836066200019559,
+                "p95": 3.2162381000234745
+              },
+              "line_f1": 0.890625,
+              "money_accuracy": 0.8283261802575107,
+              "money_accuracy_schema_valid": 0.9796954314720813,
+              "money_correct": 193,
+              "money_correct_schema_valid": 193,
+              "money_total": 233,
+              "money_total_schema_valid": 197,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 2
+              },
+              "provider_errors": 0,
+              "schema_failures": 3,
+              "silent_corruption": 0,
+              "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 33,
+              "validated_documents": 14,
+              "validated_with_transcription_difference": 9,
+              "validated_with_transcription_difference_documents": [
+                "doc-0010",
+                "doc-0011",
+                "doc-0012",
+                "doc-0022",
+                "doc-0024",
+                "doc-0026",
+                "doc-0030",
+                "doc-0034",
+                "doc-0043"
+              ],
+              "validation_expected_known": 20,
+              "validation_matches_expected": 15,
+              "validation_outcomes": {
+                "invalid": 5,
+                "rounding_warning": 1,
+                "valid": 14
               }
             }
           }
@@ -1006,6 +1404,7 @@
               "documents_exact": 10,
               "documents_total_match": 10,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 10,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 3.843148200016003,
@@ -1018,10 +1417,19 @@
               "money_correct_schema_valid": 90,
               "money_total": 90,
               "money_total_schema_valid": 90,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 12,
+              "validated_documents": 9,
+              "validated_with_transcription_difference": 0,
+              "validated_with_transcription_difference_documents": [],
               "validation_expected_known": 10,
               "validation_matches_expected": 10,
               "validation_outcomes": {
@@ -1036,6 +1444,7 @@
               "documents_exact": 7,
               "documents_total_match": 8,
               "documents_with_money_error": 3,
+              "full_transcription_matches": 1,
               "header_f1": 0.8873239436619719,
               "latency_s": {
                 "p50": 1.4647859999968205,
@@ -1048,10 +1457,27 @@
               "money_correct_schema_valid": 70,
               "money_total": 90,
               "money_total_schema_valid": 72,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 2,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 11,
+              "validated_documents": 6,
+              "validated_with_transcription_difference": 5,
+              "validated_with_transcription_difference_documents": [
+                "doc-0010",
+                "doc-0012",
+                "doc-0026",
+                "doc-0030",
+                "doc-0043"
+              ],
               "validation_expected_known": 10,
               "validation_matches_expected": 7,
               "validation_outcomes": {
@@ -1107,6 +1533,7 @@
               "documents_exact": 10,
               "documents_total_match": 10,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 8,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 5.366421299986541,
@@ -1119,10 +1546,25 @@
               "money_correct_schema_valid": 143,
               "money_total": 143,
               "money_total_schema_valid": 143,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 2,
+              "unsupported_line_tax_fields": [
+                "doc-0024 lines[0].line_tax",
+                "doc-0034 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 22,
+              "validated_documents": 10,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0024",
+                "doc-0034"
+              ],
               "validation_expected_known": 10,
               "validation_matches_expected": 10,
               "validation_outcomes": {
@@ -1137,6 +1579,7 @@
               "documents_exact": 8,
               "documents_total_match": 9,
               "documents_with_money_error": 2,
+              "full_transcription_matches": 4,
               "header_f1": 0.9466666666666668,
               "latency_s": {
                 "p50": 1.984755999990739,
@@ -1149,10 +1592,26 @@
               "money_correct_schema_valid": 123,
               "money_total": 143,
               "money_total_schema_valid": 125,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 1,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 22,
+              "validated_documents": 8,
+              "validated_with_transcription_difference": 4,
+              "validated_with_transcription_difference_documents": [
+                "doc-0011",
+                "doc-0022",
+                "doc-0024",
+                "doc-0034"
+              ],
               "validation_expected_known": 10,
               "validation_matches_expected": 8,
               "validation_outcomes": {
@@ -1228,6 +1687,7 @@
               "documents_exact": 29,
               "documents_total_match": 30,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 28,
               "header_f1": 0.9957264957264957,
               "latency_s": {
                 "p50": 4.212278099992545,
@@ -1240,10 +1700,28 @@
               "money_correct_schema_valid": 361,
               "money_total": 361,
               "money_total_schema_valid": 361,
+              "non_exact_schema_valid_by_validation": {
+                "valid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [
+                "doc-0004"
+              ],
+              "silent_exact_errors": 1,
+              "unsupported_line_tax": 1,
+              "unsupported_line_tax_fields": [
+                "doc-0044 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 29,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0004",
+                "doc-0044"
+              ],
               "validation_expected_known": 30,
               "validation_matches_expected": 30,
               "validation_outcomes": {
@@ -1258,6 +1736,7 @@
               "documents_exact": 30,
               "documents_total_match": 30,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 16,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 0.012233199988259003,
@@ -1270,10 +1749,34 @@
               "money_correct_schema_valid": 361,
               "money_total": 361,
               "money_total_schema_valid": 361,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 29,
+              "validated_with_transcription_difference": 14,
+              "validated_with_transcription_difference_documents": [
+                "doc-0001",
+                "doc-0006",
+                "doc-0007",
+                "doc-0008",
+                "doc-0013",
+                "doc-0018",
+                "doc-0025",
+                "doc-0029",
+                "doc-0032",
+                "doc-0037",
+                "doc-0038",
+                "doc-0039",
+                "doc-0042",
+                "doc-0049"
+              ],
               "validation_expected_known": 30,
               "validation_matches_expected": 30,
               "validation_outcomes": {
@@ -1334,6 +1837,7 @@
               "documents_exact": 13,
               "documents_total_match": 13,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 13,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 4.911836800019955,
@@ -1346,10 +1850,19 @@
               "money_correct_schema_valid": 177,
               "money_total": 177,
               "money_total_schema_valid": 177,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 0,
+              "validated_documents": 13,
+              "validated_with_transcription_difference": 0,
+              "validated_with_transcription_difference_documents": [],
               "validation_expected_known": 13,
               "validation_matches_expected": 13,
               "validation_outcomes": {
@@ -1364,6 +1877,7 @@
               "documents_exact": 11,
               "documents_total_match": 11,
               "documents_with_money_error": 2,
+              "full_transcription_matches": 6,
               "header_f1": 0.9157894736842105,
               "latency_s": {
                 "p50": 0.016058400011388585,
@@ -1376,10 +1890,25 @@
               "money_correct_schema_valid": 147,
               "money_total": 177,
               "money_total_schema_valid": 147,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 2,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 0,
+              "validated_documents": 11,
+              "validated_with_transcription_difference": 5,
+              "validated_with_transcription_difference_documents": [
+                "doc-0006",
+                "doc-0010",
+                "doc-0018",
+                "doc-0038",
+                "doc-0049"
+              ],
               "validation_expected_known": 13,
               "validation_matches_expected": 11,
               "validation_outcomes": {
@@ -1438,6 +1967,7 @@
               "documents_exact": 13,
               "documents_total_match": 13,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 11,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 3.843148200016003,
@@ -1450,10 +1980,25 @@
               "money_correct_schema_valid": 139,
               "money_total": 139,
               "money_total_schema_valid": 139,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 2,
+              "unsupported_line_tax_fields": [
+                "doc-0024 lines[0].line_tax",
+                "doc-0034 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 11,
+              "validated_with_transcription_difference": 2,
+              "validated_with_transcription_difference_documents": [
+                "doc-0024",
+                "doc-0034"
+              ],
               "validation_expected_known": 13,
               "validation_matches_expected": 13,
               "validation_outcomes": {
@@ -1468,6 +2013,7 @@
               "documents_exact": 13,
               "documents_total_match": 13,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 5,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 0.076509000005899,
@@ -1480,10 +2026,27 @@
               "money_correct_schema_valid": 139,
               "money_total": 139,
               "money_total_schema_valid": 139,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 50,
+              "validated_documents": 11,
+              "validated_with_transcription_difference": 7,
+              "validated_with_transcription_difference_documents": [
+                "doc-0001",
+                "doc-0024",
+                "doc-0029",
+                "doc-0032",
+                "doc-0034",
+                "doc-0039",
+                "doc-0043"
+              ],
               "validation_expected_known": 13,
               "validation_matches_expected": 13,
               "validation_outcomes": {
@@ -1541,6 +2104,7 @@
               "documents_exact": 11,
               "documents_total_match": 12,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 11,
               "header_f1": 0.9895833333333334,
               "latency_s": {
                 "p50": 4.342402399983257,
@@ -1553,10 +2117,25 @@
               "money_correct_schema_valid": 174,
               "money_total": 174,
               "money_total_schema_valid": 174,
+              "non_exact_schema_valid_by_validation": {
+                "valid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [
+                "doc-0004"
+              ],
+              "silent_exact_errors": 1,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 0,
+              "validated_documents": 12,
+              "validated_with_transcription_difference": 1,
+              "validated_with_transcription_difference_documents": [
+                "doc-0004"
+              ],
               "validation_expected_known": 12,
               "validation_matches_expected": 12,
               "validation_outcomes": {
@@ -1571,6 +2150,7 @@
               "documents_exact": 10,
               "documents_total_match": 11,
               "documents_with_money_error": 2,
+              "full_transcription_matches": 4,
               "header_f1": 0.9565217391304348,
               "latency_s": {
                 "p50": 0.013788399985060096,
@@ -1583,10 +2163,28 @@
               "money_correct_schema_valid": 166,
               "money_total": 174,
               "money_total_schema_valid": 168,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 1,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 0,
+              "validated_documents": 10,
+              "validated_with_transcription_difference": 6,
+              "validated_with_transcription_difference_documents": [
+                "doc-0012",
+                "doc-0013",
+                "doc-0022",
+                "doc-0026",
+                "doc-0037",
+                "doc-0042"
+              ],
               "validation_expected_known": 12,
               "validation_matches_expected": 10,
               "validation_outcomes": {
@@ -1644,6 +2242,7 @@
               "documents_exact": 12,
               "documents_total_match": 12,
               "documents_with_money_error": 0,
+              "full_transcription_matches": 11,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 4.5993884000054095,
@@ -1656,10 +2255,23 @@
               "money_correct_schema_valid": 104,
               "money_total": 104,
               "money_total_schema_valid": 104,
+              "non_exact_schema_valid_by_validation": {},
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 1,
+              "unsupported_line_tax_fields": [
+                "doc-0044 lines[0].line_tax"
+              ],
+              "unsupported_line_tax_opportunities": 34,
+              "validated_documents": 12,
+              "validated_with_transcription_difference": 1,
+              "validated_with_transcription_difference_documents": [
+                "doc-0044"
+              ],
               "validation_expected_known": 12,
               "validation_matches_expected": 12,
               "validation_outcomes": {
@@ -1674,6 +2286,7 @@
               "documents_exact": 11,
               "documents_total_match": 12,
               "documents_with_money_error": 1,
+              "full_transcription_matches": 6,
               "header_f1": 1.0,
               "latency_s": {
                 "p50": 0.01395530000445433,
@@ -1686,10 +2299,27 @@
               "money_correct_schema_valid": 102,
               "money_total": 104,
               "money_total_schema_valid": 104,
+              "non_exact_schema_valid_by_validation": {
+                "invalid": 1
+              },
               "provider_errors": 0,
               "schema_failures": 0,
               "silent_corruption": 0,
               "silent_corruption_documents": [],
+              "silent_exact_error_documents": [],
+              "silent_exact_errors": 0,
+              "unsupported_line_tax": 0,
+              "unsupported_line_tax_fields": [],
+              "unsupported_line_tax_opportunities": 33,
+              "validated_documents": 11,
+              "validated_with_transcription_difference": 5,
+              "validated_with_transcription_difference_documents": [
+                "doc-0007",
+                "doc-0008",
+                "doc-0011",
+                "doc-0025",
+                "doc-0030"
+              ],
               "validation_expected_known": 12,
               "validation_matches_expected": 11,
               "validation_outcomes": {
@@ -1709,6 +2339,7 @@
         "documents_exact": 49,
         "documents_total_match": 50,
         "documents_with_money_error": 0,
+        "full_transcription_matches": 46,
         "header_f1": 0.9974489795918368,
         "latency_s": {
           "p50": 4.610650200018426,
@@ -1721,10 +2352,32 @@
         "money_correct_schema_valid": 594,
         "money_total": 594,
         "money_total_schema_valid": 594,
+        "non_exact_schema_valid_by_validation": {
+          "valid": 1
+        },
         "provider_errors": 0,
         "schema_failures": 0,
         "silent_corruption": 0,
         "silent_corruption_documents": [],
+        "silent_exact_error_documents": [
+          "doc-0004"
+        ],
+        "silent_exact_errors": 1,
+        "unsupported_line_tax": 3,
+        "unsupported_line_tax_fields": [
+          "doc-0024 lines[0].line_tax",
+          "doc-0034 lines[0].line_tax",
+          "doc-0044 lines[0].line_tax"
+        ],
+        "unsupported_line_tax_opportunities": 84,
+        "validated_documents": 48,
+        "validated_with_transcription_difference": 4,
+        "validated_with_transcription_difference_documents": [
+          "doc-0004",
+          "doc-0024",
+          "doc-0034",
+          "doc-0044"
+        ],
         "validation_expected_known": 50,
         "validation_matches_expected": 50,
         "validation_outcomes": {
@@ -1739,6 +2392,7 @@
         "documents_exact": 45,
         "documents_total_match": 47,
         "documents_with_money_error": 5,
+        "full_transcription_matches": 21,
         "header_f1": 0.968421052631579,
         "latency_s": {
           "p50": 0.01895409999997355,
@@ -1751,10 +2405,45 @@
         "money_correct_schema_valid": 554,
         "money_total": 594,
         "money_total_schema_valid": 558,
+        "non_exact_schema_valid_by_validation": {
+          "invalid": 2
+        },
         "provider_errors": 0,
         "schema_failures": 3,
         "silent_corruption": 0,
         "silent_corruption_documents": [],
+        "silent_exact_error_documents": [],
+        "silent_exact_errors": 0,
+        "unsupported_line_tax": 0,
+        "unsupported_line_tax_fields": [],
+        "unsupported_line_tax_opportunities": 83,
+        "validated_documents": 43,
+        "validated_with_transcription_difference": 23,
+        "validated_with_transcription_difference_documents": [
+          "doc-0001",
+          "doc-0006",
+          "doc-0007",
+          "doc-0008",
+          "doc-0010",
+          "doc-0011",
+          "doc-0012",
+          "doc-0013",
+          "doc-0018",
+          "doc-0022",
+          "doc-0024",
+          "doc-0025",
+          "doc-0026",
+          "doc-0029",
+          "doc-0030",
+          "doc-0032",
+          "doc-0034",
+          "doc-0037",
+          "doc-0038",
+          "doc-0039",
+          "doc-0042",
+          "doc-0043",
+          "doc-0049"
+        ],
         "validation_expected_known": 50,
         "validation_matches_expected": 45,
         "validation_outcomes": {

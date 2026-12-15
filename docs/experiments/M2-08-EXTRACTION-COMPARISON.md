@@ -1,6 +1,6 @@
 # M2 step 8: development-scale extraction comparison
 
-**Status:** complete (2026-12-15). rules-v2 was frozen at `df0e9a3` and run once (§8). Luna Pipeline B was run once with user authorisation, for $0.019178. The paired comparison is in §9 and `evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/`.
+**Status:** complete (2026-12-15). rules-v2 was frozen at `df0e9a3` and run once (§8). Luna Pipeline B was run once with user authorisation (calculated cost $0.019178). **That authorised run is consumed**; no further paid run is authorised, and `m2-08-luna-dev.toml` is kept unchanged as the historical configuration. The paired comparison is in §9 and `evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/`.
 
 ## 1. Research question
 
@@ -136,6 +136,7 @@ These come from `compare --extraction`, which re-scores every run with the prima
 - **Quality groups contain different invoices.** A difference between digital and scanned groups is descriptive. It is not the isolated causal effect of degradation; that would need the same invoices in each quality.
 - **Small groups:** 10 scans of each kind, 12–13 per template and 6–7 per cell. A one-document difference is 8–10 percentage points in a group.
 - **Synthetic data:** the templates, the rules and the generator share an author. Held-out data is authored independently (EVALUATION §4), and FATURA is the external check.
+- **Arithmetic validation covers amounts only.** A wrong date, code or name passes validation if the sums still add up. Luna's day/month swap on the ambiguous `03/05/2026` (doc-0004) validated `valid`. The existing Pipeline B prompt asks for ISO dates but gives no rule for dates that read either way. Neither limitation is changed in this step; a prompt or date-plausibility change would be a new, separately evaluated version.
 - **One LLM configuration and one OCR engine.** One Luna run only: step 7 measured run-to-run variability, with 1 error in 2,718 values.
 
 ## 7. Cost
@@ -177,7 +178,7 @@ Full-transcription match is 21/50, mainly because rules-v2 has no rule for the o
 
 ## 9. Result: paired comparison on development (2026-12-15)
 
-Full record, per-document changes and artifacts: `evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/`. Luna was one paid run: 109,706 input + 16,398 output tokens, **$0.019178** against a $0.1435 upper bound and a $0.20 cap.
+Full record, per-document changes and artifacts: `evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/`. Luna was one paid run: 109,706 input + 16,398 output tokens (API-reported usage). The **calculated** cost is $0.019178, the sum of per-request costs each rounded half up to $0.000001; unrounded tokens × price is $0.0191696. This is against a $0.1435 upper bound and a $0.20 cap. The actual provider billing was not observed.
 
 | | rules-ocr | luna-b |
 |---|---|---|
@@ -186,6 +187,10 @@ Full record, per-document changes and artifacts: `evaluations/results/2026-12-15
 | Monetary accuracy (primary) | 554/594 | 594/594 |
 | Monetary accuracy, schema-valid (secondary) | 554/558 | 594/594 |
 | Full transcription (secondary) | 21/50 | 46/50 |
+| Full transcription, digital / scanned (secondary) | 16/30 / 5/20 | 28/30 / 18/20 |
+| Silent primary exact-match errors (secondary) | 0 | 1 (doc-0004) |
+| Validated (`valid`) with any transcription difference (secondary) | 23/43 | 4/48 |
+| Unsupported line-tax predictions (secondary) | 0/83 | 3/84 |
 | Schema failures | 3 | 0 |
 | Silent corruption (money) | 0 | 0 |
 | Latency P50 / P95 | 0.019 s / 2.834 s | 4.611 s / 8.070 s |
@@ -199,6 +204,7 @@ Neither is significant at 0.05. The direction favours Luna, but 50 invoices do n
 **Reading:**
 - Luna fixed all five baseline failures. All were OCR misreads on scans, four of them in Indian digit grouping.
 - Luna regressed on one digital document. It swapped day and month in an ambiguous `03/05/2026` date, and the document still validated. That is a **silent field error** outside the money arithmetic, which the money-only silent-corruption metric does not count.
-- On digital PDFs, the free text-layer rules were at least as accurate and about 350× faster. Luna's advantage on this set is confined to scans.
+- On digital PDFs, the free text-layer rules were at least as accurate and about 350× faster. Luna's primary-metric advantage on this set is confined to scans, where it had 20/20 primary exact matches. It was not error-free there: full transcription on scans is 18/20, because of two unsupported line-tax values.
+- The definitions of the secondary diagnostics are in `compare.py` and the results README. They were added after the results, as reporting only, and they change no primary metric.
 
 This motivates, but does not yet justify, routing by document type. Hybrid routing is **not** implemented, and it would need its own pre-registered evaluation on held-out data.
