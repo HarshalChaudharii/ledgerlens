@@ -1,5 +1,7 @@
 """Enable pgvector (ADR-0003). The Docker init script covers only fresh volumes.
 
+The downgrade keeps the extension: Alembic does not own it (ADR-0008).
+
 Revision ID: 0001
 Revises:
 Create Date: 2026-12-15
@@ -20,4 +22,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("DROP EXTENSION IF EXISTS vector")
+    # Deliberately a no-op: pgvector may have been provisioned outside Alembic (the Docker init
+    # script), so this migration does not own the extension and must not drop it (ADR-0008).
+    pass

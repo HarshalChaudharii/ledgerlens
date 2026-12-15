@@ -74,6 +74,12 @@ On `feat/m3-matching`, from `main` (`ca43f74`).
   6. detection evaluation on clean input, rules-v2 and Luna;
   7. docs.
 
+**Step 1 review fixes** (GPT reproduced four issues in `8bac47a`, on PostgreSQL 18.7 + pgvector 0.8.7):
+- **Isolation (high):** URLs whose query sets `dbname`, `database` or `service` are refused, and every connection is checked with `current_database()` against the exact expected name before migrations or test operations.
+- **Cleanup (high):** a throwaway database is dropped only after the fixture created it; the admin engine is always disposed. A forced name-collision test shows that a pre-existing database survives the failed CREATE.
+- **Redaction (medium):** the unavailable-server message names only host and port; tested with a conventional and a query-string password.
+- **Migration ownership (medium):** the `0001` downgrade keeps pgvector, which may be provisioned by Docker; ADR-0008 and the tests are updated.
+
 **Step 1:**
 - **Dependencies:** SQLAlchemy 2.1.10, Alembic 1.20.1 and psycopg 3.3.10 (binary), all main dependencies.
 - **Code:** `ledgerlens/db/` (engine, session, naming convention).
@@ -82,7 +88,7 @@ On `feat/m3-matching`, from `main` (`ca43f74`).
   - deselected by default, and run with `pnpm run check:db`, which is mandatory at M3 handoffs;
   - each test uses a throwaway `ledgerlens_test_<hex>` database, created through the `postgres` maintenance database and dropped afterwards;
   - a guard refuses any other name;
-  - with the database down, they fail explicitly (checked: exit 1, URL shown with the password masked).
+  - with the database down, they fail explicitly (checked: exit 1; the message names only host and port).
 - **Isolation checked after the run:** no test databases remain, and the development database still has no tables.
 - **No readiness probe and no CI Postgres service:** both stay deferred.
 

@@ -2,10 +2,12 @@
 
 import pytest
 from alembic.script import ScriptDirectory
+from sqlalchemy import make_url
 
 from ledgerlens.db.base import Base
 from ledgerlens.db.engine import make_engine
-from tests.db.pg import BACKEND, TEST_PREFIX, guard_test_database
+from tests.db import pg
+from tests.db.pg import BACKEND, TEST_PREFIX, check_url, guard_test_database
 
 
 def test_the_test_database_guard_refuses_anything_but_a_throwaway_name() -> None:
@@ -35,3 +37,40 @@ def test_the_engine_never_shows_the_password() -> None:
 
 def test_constraint_names_follow_the_convention() -> None:
     assert Base.metadata.naming_convention["pk"] == "pk_%(table_name)s"
+
+
+@pytest.mark.parametrize(
+    "query", ["dbname=ledgerlens", "DBNAME=ledgerlens", "database=ledgerlens", "service=dev"]
+)
+def test_urls_whose_query_overrides_the_database_are_refused(query: str) -> None:
+    with pytest.raises(RuntimeError, match="refusing"):
+        check_url(make_url(f"postgresql+psycopg://u@localhost:5434/ledgerlens?{query}"))
+    check_url(make_url("postgresql+psycopg://u@localhost:5434/ledgerlens?sslmode=disable"))
+
+
+def test_a_dbname_override_is_refused_before_any_connection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = "postgresql+psycopg://u:p@127.0.0.1:1/ledgerlens?dbname=ledgerlens&password=qs-secret"
+    monkeypatch.setattr(pg, "database_url", lambda: url)
+    with pytest.raises(RuntimeError, match="dbname") as info, pg.throwaway_database():
+        pass
+    assert "qs-secret" not in str(info.value)
+
+
+@pytest.mark.parametrize(
+    ("url", "secret"),
+    [
+        ("postgresql+psycopg://alice:conv-secret@127.0.0.1:1/ledgerlens", "conv-secret"),
+        ("postgresql+psycopg://127.0.0.1:1/ledgerlens?user=alice&password=qs-secret", "qs-secret"),
+    ],
+)
+def test_the_unavailable_server_message_shows_no_credentials(
+    monkeypatch: pytest.MonkeyPatch, url: str, secret: str
+) -> None:
+    monkeypatch.setattr(pg, "database_url", lambda: url)  # nothing listens on port 1
+    with pytest.raises(pytest.fail.Exception) as info, pg.throwaway_database():
+        pass
+    message = str(info.value)
+    assert "PostgreSQL is unavailable at 127.0.0.1:1" in message
+    assert secret not in message and "alice" not in message and "password" not in message

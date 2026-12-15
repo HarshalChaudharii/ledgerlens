@@ -30,7 +30,7 @@ ADR-0003 provisioned PostgreSQL 18 + pgvector and deferred the ORM, migrations a
    - They live in `backend/migrations/`, as a linear history with short revision ids (`0001`, `0002`, …), applied with `pnpm run db:migrate`.
    - `env.py` reads the URL from settings, or uses a connection supplied by the caller.
    - Only online migrations are supported.
-   - `0001` runs `CREATE EXTENSION IF NOT EXISTS vector` (ADR-0003), and its downgrade drops the extension.
+   - `0001` runs `CREATE EXTENSION IF NOT EXISTS vector` (ADR-0003). Its downgrade is a deliberate no-op: the extension may already be provisioned outside Alembic (the Docker init script creates it on fresh volumes), so Alembic does not own it and never drops it.
 4. **Money and quantity columns:**
 
    | Value | Column type | Python type |
@@ -43,8 +43,12 @@ ADR-0003 provisioned PostgreSQL 18 + pgvector and deferred the ORM, migrations a
 5. **Tests:**
    - **Default suite:** the matching logic is pure code, tested with no database.
    - **Persistence and migration tests** are marked `postgres`. A default `pytest` deselects them, and they run with `pnpm run check:db`.
-   - **Isolation:** each test creates a fresh database named `ledgerlens_test_<hex>` on the configured server, through the `postgres` maintenance database, and drops it afterwards (`WITH (FORCE)`). A guard refuses any other name, including the development database's. The development database is never connected to.
-   - **Unavailable server:** the tests fail with an explicit message (the URL shown with its password masked). They never skip.
+   - **Isolation:**
+     - Each test creates a fresh database named `ledgerlens_test_<hex>` on the configured server, through the `postgres` maintenance database. A guard refuses any other name, including the development database's. The development database is never connected to.
+     - A URL whose query parameters could select another database (`dbname`, `database`, `service`) is refused before any connection.
+     - Every connection, admin and test, is checked with `current_database()` against the exact expected name before migrations or test operations run.
+   - **Cleanup:** the database is dropped (`WITH (FORCE)`) only after this fixture has created it, so a CREATE failure (for example a name collision) leaves an existing database untouched. Engines, including the admin engine, are always disposed.
+   - **Unavailable server:** the tests fail with an explicit message that names only the host and port, never the URL: user, password and query parameters may hold credentials. They never skip.
    - **`check:db` is mandatory at every M3 handoff** (AGENTS.md, AGENT-WORKFLOW).
 6. **Not added:** a readiness probe, a CI Postgres service (CI stays deferred), a repository abstraction layer, and async drivers.
 
