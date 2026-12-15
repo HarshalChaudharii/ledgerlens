@@ -332,3 +332,16 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - Likewise, "3 unsupported line taxes" is out of the 84 aligned lines whose gold prints no line tax.
 - **"No errors" depends on the metric.** Luna was 20/20 on scans by primary exact match but 18/20 by full transcription. State which metric a claim is about.
 - **Self-check:** why can a system with lower end-to-end accuracy be the safer one to automate?
+
+## 23. Verifying an external dataset before using it
+
+**Status:** Applied (M2 step 9, FATURA v2 mapping).
+
+- **What:** before scoring anything against someone else's annotations, check what they actually contain, against the files *and* the images. Do not rely on the paper's description alone.
+- **What FATURA showed:**
+  - The paper lists 24 classes. The files use 35 keys, with different names and rate-named tax keys.
+  - Three annotation boxes carry the wrong label (a due date under DATE), and three printed subtotals are not annotated at all. So "not annotated" means **unknown**, not **absent**: scoring a prediction of an unannotated field as a false positive would punish a correct extractor.
+  - Printed totals do not add up, so a metric built on arithmetic validation does not transfer.
+- **Sampling units:** a white and a coloured image of the same invoice are one sample, and invoices from one template share a layout and some fixed text. Key every file by the invoice id, and report per template. Otherwise the effective sample size is overstated (pseudoreplication, §14).
+- **Untrusted downloads:** verify the published checksum, never extract blindly (path traversal, symlinks, zip bombs), and keep the data out of Git.
+- **Self-check:** why is supplier-name accuracy on 6,800 FATURA invoices evidence from only 34 values?

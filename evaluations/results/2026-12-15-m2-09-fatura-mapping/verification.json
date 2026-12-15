@@ -1,0 +1,480 @@
+{
+  "archive_members": 50012,
+  "arithmetic": {
+    "consistent": 8,
+    "incomplete": 4403,
+    "inconsistent": 5589
+  },
+  "background_variants": [
+    "coloured",
+    "white"
+  ],
+  "classes": {
+    "AMOUNT_DUE": {
+      "excluded": "amount to be paid (DUE_AMOUNT, BALANCE_DUE, AMOUNT_DUE); not the invoice total by definition, and it is printed next to TOTAL in 2 of its 4 templates",
+      "invoices": 799,
+      "mapped_to": null,
+      "partial_templates": [
+        18
+      ],
+      "templates": 4
+    },
+    "BILL_TO": {
+      "excluded": "no LedgerLens field (buyer block)",
+      "invoices": 1600,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 8
+    },
+    "BUYER": {
+      "excluded": "no LedgerLens field (buyer block)",
+      "invoices": 6200,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 31
+    },
+    "CONDITIONS": {
+      "excluded": "payment terms: no LedgerLens field",
+      "invoices": 2400,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 12
+    },
+    "DATE": {
+      "excluded": null,
+      "invoices": 9800,
+      "mapped_to": "invoice_date",
+      "partial_templates": [],
+      "templates": 49
+    },
+    "DISCOUNT": {
+      "excluded": "no LedgerLens field",
+      "invoices": 2400,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 12
+    },
+    "DUE_DATE": {
+      "excluded": "no LedgerLens field",
+      "invoices": 5798,
+      "mapped_to": null,
+      "partial_templates": [
+        38,
+        40
+      ],
+      "templates": 29
+    },
+    "GST(1%)": {
+      "excluded": "rate-named amounts; in template 25 five rates of the subtotal are listed side by side, so a GST(r%) value is not the invoice's tax total",
+      "invoices": 200,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 1
+    },
+    "GST(12%)": {
+      "excluded": "rate-named amounts; in template 25 five rates of the subtotal are listed side by side, so a GST(r%) value is not the invoice's tax total",
+      "invoices": 200,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 1
+    },
+    "GST(18%)": {
+      "excluded": "rate-named amounts; in template 25 five rates of the subtotal are listed side by side, so a GST(r%) value is not the invoice's tax total",
+      "invoices": 600,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 3
+    },
+    "GST(20%)": {
+      "excluded": "rate-named amounts; in template 25 five rates of the subtotal are listed side by side, so a GST(r%) value is not the invoice's tax total",
+      "invoices": 200,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 1
+    },
+    "GST(5%)": {
+      "excluded": "rate-named amounts; in template 25 five rates of the subtotal are listed side by side, so a GST(r%) value is not the invoice's tax total",
+      "invoices": 200,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 1
+    },
+    "GST(7%)": {
+      "excluded": "rate-named amounts; in template 25 five rates of the subtotal are listed side by side, so a GST(r%) value is not the invoice's tax total",
+      "invoices": 200,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 1
+    },
+    "GST(9%)": {
+      "excluded": "rate-named amounts; in template 25 five rates of the subtotal are listed side by side, so a GST(r%) value is not the invoice's tax total",
+      "invoices": 400,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 2
+    },
+    "GSTIN": {
+      "excluded": "a GSTIN without seller/buyer role: cannot be assigned to supplier_tax_id",
+      "invoices": 1400,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 7
+    },
+    "GSTIN_BUYER": {
+      "excluded": "the buyer's tax id: no LedgerLens field",
+      "invoices": 600,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 3
+    },
+    "GSTIN_SELLER": {
+      "excluded": null,
+      "invoices": 1000,
+      "mapped_to": "supplier_tax_id",
+      "partial_templates": [],
+      "templates": 5
+    },
+    "INVOICE_INFO": {
+      "excluded": "always an empty list in the archive",
+      "invoices": 0,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 0
+    },
+    "LOGO": {
+      "excluded": "an image region without text",
+      "invoices": 0,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 0
+    },
+    "NOTE": {
+      "excluded": "free-text remark; LedgerLens notes is optional and not a header metric",
+      "invoices": 5200,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 26
+    },
+    "NUMBER": {
+      "excluded": null,
+      "invoices": 8800,
+      "mapped_to": "invoice_number",
+      "partial_templates": [],
+      "templates": 44
+    },
+    "OTHER": {
+      "excluded": "OCR-like text of the whole page, not a field",
+      "invoices": 10000,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 50
+    },
+    "PAYMENT_DETAILS": {
+      "excluded": "bank details: no LedgerLens field",
+      "invoices": 2600,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 13
+    },
+    "PO_NUMBER": {
+      "excluded": null,
+      "invoices": 1400,
+      "mapped_to": "po_ref",
+      "partial_templates": [],
+      "templates": 7
+    },
+    "SELLER_ADDRESS": {
+      "excluded": "no LedgerLens field",
+      "invoices": 8200,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 41
+    },
+    "SELLER_EMAIL": {
+      "excluded": "no LedgerLens field",
+      "invoices": 4400,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 22
+    },
+    "SELLER_NAME": {
+      "excluded": null,
+      "invoices": 6800,
+      "mapped_to": "supplier_name",
+      "partial_templates": [],
+      "templates": 34
+    },
+    "SELLER_SITE": {
+      "excluded": "no LedgerLens field",
+      "invoices": 1400,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 7
+    },
+    "SEND_TO": {
+      "excluded": "no LedgerLens field (buyer block)",
+      "invoices": 1800,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 9
+    },
+    "SUB_TOTAL": {
+      "excluded": null,
+      "invoices": 6797,
+      "mapped_to": "subtotal",
+      "partial_templates": [
+        7,
+        16,
+        46
+      ],
+      "templates": 34
+    },
+    "TABLE": {
+      "excluded": "line items: a bounding box only, no text; LedgerLens line fields cannot be scored",
+      "invoices": 0,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 0
+    },
+    "TAX": {
+      "excluded": null,
+      "invoices": 3800,
+      "mapped_to": "tax_total",
+      "partial_templates": [],
+      "templates": 19
+    },
+    "TITLE": {
+      "excluded": "document title: no LedgerLens field",
+      "invoices": 7400,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 37
+    },
+    "TOTAL": {
+      "excluded": null,
+      "invoices": 8000,
+      "mapped_to": "total",
+      "partial_templates": [],
+      "templates": 40
+    },
+    "TOTAL_WORDS": {
+      "excluded": "total in words: no LedgerLens field",
+      "invoices": 4000,
+      "mapped_to": null,
+      "partial_templates": [],
+      "templates": 20
+    }
+  },
+  "fields": {
+    "DATE": {
+      "annotated_invoices": 9800,
+      "confidence": "high",
+      "failure_examples": [
+        "Template38_Instance128",
+        "Template40_Instance58"
+      ],
+      "label_patterns": {
+        "Date: 9-Dec-9": 420,
+        "Date: 9-Jan-9": 434,
+        "Date: 9-May-9": 415,
+        "Invoice Date: 9-Dec-9": 443,
+        "Invoice Date: 9-Jul-9": 417,
+        "Invoice Date: 9-Nov-9": 423,
+        "Invoice Date: 9-Oct-9": 419,
+        "Invoice Date: 9-Sep-9": 441
+      },
+      "normalisation_failures": 2,
+      "normalised": 9798,
+      "target": "invoice_date",
+      "templates": 49,
+      "templates_with_one_value": []
+    },
+    "GSTIN_SELLER": {
+      "annotated_invoices": 1000,
+      "confidence": "medium",
+      "failure_examples": [],
+      "label_patterns": {
+        "(GSTIN: 9 9": 200,
+        "GSTIN 9SPTNO9LG9": 200,
+        "GSTIN : 9AABCBSS9GIZX": 200,
+        "GSTIN : 9HDE9RESRT9": 200,
+        "GSTIN O9AROPO9,": 200
+      },
+      "normalisation_failures": 0,
+      "normalised": 1000,
+      "target": "supplier_tax_id",
+      "templates": 5,
+      "templates_with_one_value": [
+        1,
+        8,
+        17,
+        33,
+        41
+      ]
+    },
+    "NUMBER": {
+      "annotated_invoices": 8800,
+      "confidence": "high",
+      "failure_examples": [],
+      "label_patterns": {
+        "INVOICE # 9-9": 732,
+        "INVOICE # INV/9-9/9": 745,
+        "INVOICE ID 9-9": 748,
+        "INVOICE ID INV/9-9/9": 736,
+        "INVOICE ID INV9": 761,
+        "Invoice number 9Y9M9d-9": 764,
+        "Invoice number INV/9-9/9": 757,
+        "Invoice number INV9": 742
+      },
+      "normalisation_failures": 0,
+      "normalised": 8800,
+      "target": "invoice_number",
+      "templates": 44,
+      "templates_with_one_value": []
+    },
+    "PO_NUMBER": {
+      "annotated_invoices": 1400,
+      "confidence": "medium",
+      "failure_examples": [],
+      "label_patterns": {
+        "PO Number :9": 1400
+      },
+      "normalisation_failures": 0,
+      "normalised": 1400,
+      "target": "po_ref",
+      "templates": 7,
+      "templates_with_one_value": []
+    },
+    "SELLER_NAME": {
+      "annotated_invoices": 6800,
+      "confidence": "medium",
+      "failure_examples": [],
+      "label_patterns": {
+        "Bailey Group": 200,
+        "Barnes, Garcia and Martin": 200,
+        "Berg, Ward and Wright": 200,
+        "Brooks LLC": 200,
+        "Buchanan and Sons": 200,
+        "Duran, Morgan and Lopez": 200,
+        "Faulkner LLC": 200,
+        "Fernandez PLC": 200
+      },
+      "normalisation_failures": 0,
+      "normalised": 6800,
+      "target": "supplier_name",
+      "templates": 34,
+      "templates_with_one_value": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        23,
+        24,
+        25,
+        26,
+        32,
+        33,
+        40,
+        41,
+        42,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ]
+    },
+    "SUB_TOTAL": {
+      "annotated_invoices": 6797,
+      "confidence": "high",
+      "failure_examples": [],
+      "label_patterns": {
+        "SUB_TOTAL : 9 $": 2281,
+        "SUB_TOTAL : 9 EUR": 2246,
+        "SUB_TOTAL : 9 USD": 2270
+      },
+      "normalisation_failures": 0,
+      "normalised": 6797,
+      "target": "subtotal",
+      "templates": 34,
+      "templates_with_one_value": []
+    },
+    "TAX": {
+      "annotated_invoices": 3800,
+      "confidence": "medium",
+      "failure_examples": [],
+      "label_patterns": {
+        "TAX:VAT (9%): 9 $": 1240,
+        "TAX:VAT (9%): 9 EUR": 1294,
+        "TAX:VAT (9%): 9 USD": 1266
+      },
+      "normalisation_failures": 0,
+      "normalised": 3800,
+      "target": "tax_total",
+      "templates": 19,
+      "templates_with_one_value": []
+    },
+    "TOTAL": {
+      "annotated_invoices": 8000,
+      "confidence": "medium",
+      "failure_examples": [
+        "Template18_Instance4"
+      ],
+      "label_patterns": {
+        "BALANCE DUE : 9 $": 339,
+        "BALANCE DUE : 9 EUR": 319,
+        "BALANCE DUE : 9 USD": 342,
+        "DUE_AMOUNT : 9 $": 1,
+        "TOTAL : 9 $": 2347,
+        "TOTAL : 9 EUR": 2350,
+        "TOTAL : 9 USD": 2302
+      },
+      "normalisation_failures": 1,
+      "normalised": 7999,
+      "target": "total",
+      "templates": 40,
+      "templates_with_one_value": []
+    }
+  },
+  "image_pairs": {
+    "same size": 10000
+  },
+  "invoices": 10000,
+  "invoices_per_template": [
+    200
+  ],
+  "pairing": "each invoice: exactly one annotation, one white and one coloured image",
+  "templates": 50,
+  "templates_with_all_required_mapped_fields": [
+    5,
+    6
+  ],
+  "unannotated_where_the_template_has_the_field": {
+    "SUB_TOTAL": [
+      "Template7_Instance163 (printed)",
+      "Template16_Instance182 (printed)",
+      "Template46_Instance157 (printed)"
+    ]
+  },
+  "undecided_classes": [],
+  "unmapped_targets": {
+    "notes": "optional; NOTE is excluded",
+    "service_period": "no FATURA class"
+  }
+}

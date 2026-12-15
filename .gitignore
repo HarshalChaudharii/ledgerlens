@@ -59,3 +59,6 @@ Thumbs.db
 *.log
 tmp/
 *.tmp
+
+# External datasets: downloaded by script (e.g. FATURA v2), never committed
+evaluations/datasets/external/

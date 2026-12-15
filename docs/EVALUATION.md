@@ -32,7 +32,7 @@ Numbers in [brackets] are filled **only** from results.
 | Dataset | Source | Dev | Held-out | Adversarial |
 |---|---|---|---|---|
 | **Invoices (extraction)** | Seeded synthetic generator: digital PDFs plus "scanned" renders (rasterised, with skew, blur, noise and JPEG artefacts) | ~150 docs, templates T1–T6 | ~150 docs, including **unseen templates T7–T8** | Low-quality scans, rotation, multi-page, and injection text in the document (§6) |
-| **External extraction check** | [FATURA v2](https://zenodo.org/records/10371464) (DOI 10.5281/zenodo.10371464, CC BY 4.0, English): an **independent synthetic** dataset. 50 templates × 200 invoices, each rendered on a white and a coloured background (20k images), with box/text/class annotations in 24 classes. One zip of 690.7 MB | — | A subset sampled **by invoice**, using white backgrounds, header fields only, where the annotations map to our schema | — |
+| **External extraction check** | [FATURA v2](https://zenodo.org/records/10371464) (DOI 10.5281/zenodo.10371464, CC BY 4.0, English): an **independent synthetic** dataset. 50 templates × 200 invoices, each rendered on a white and a coloured background (20k images), with box/text/class annotations (24 classes in the paper; 35 class keys in the annotation files, verified in M2 step 9). One zip of 690.7 MB | — | A subset sampled **by invoice**, using white backgrounds, header fields only, where the annotations map to our schema | — |
 | **Exception scenarios (matching + agent)** | Scenario specs rendered by the generator into records and documents | ~60, written alongside development | ~60, **authored by Codex** from PRODUCT-SPEC only (no access to `backend/src`), with 20% spot-checked by the user | ~40 paired cases (§6) |
 | **Retrieval queries** | Contract-version corpus from the generator | ~80 query → relevant-chunk pairs | ~80, including date-sensitive version queries | Injected chunks, near-duplicate clauses |
 
@@ -44,7 +44,15 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
   - Downloaded by a script, never committed.
   - The colour-background variants are the **same invoices**, so they never count as independent samples. They may only be used as a labelled robustness check on invoices already sampled.
   - Because invoices from one template share a layout, the sampling is reported per template.
-  - The mapping from its annotations to our fields is verified in M2, and unmappable fields are excluded and listed.
+  - The mapping from its annotations to our fields is verified in M2, and unmappable fields are excluded and listed. **Done in M2 step 9 (2026-12-15):** `evaluations/results/2026-12-15-m2-09-fatura-mapping/`.
+    - Eight classes map to header fields: 3 with high confidence and 5 with medium.
+    - Line items are not annotated with text.
+    - A missing annotation counts as unknown, not as absent.
+    - The unit is the invoice `(template, instance)`, with both background images nested under it (`fatura_mapping.invoice_index`).
+  - **Open before any FATURA extraction run** (findings of step 9; the plan is unchanged until decided):
+    - Printed totals do not reconcile (8 of 5,597 invoices do), so validation outcomes and money-based silent corruption are not measurable on FATURA; only field-level transcription is.
+    - The frozen pipelines' strict `Invoice` schema requires fields that most FATURA templates do not print (all required header fields are annotated in only 2 of 50 templates; `PO_NUMBER` in 7). A FATURA run therefore needs a header-only output with optional fields, as a new, separately evaluated extraction version.
+    - `supplier_name` and `supplier_tax_id` are constant per template.
   - It is synthetic too, so it shows generalisation to **unseen layouts, not real-world performance**. Claims say so.
 - CORD (Indonesian) and SROIE (licence not stated) are excluded.
 

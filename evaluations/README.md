@@ -9,6 +9,7 @@ evaluations/
   datasets/<name>/<version>/   # synthetic or licensed public data + DATASHEET.md (source, licence, generator seed)
     ground_truth/              # isolated: read only by the scoring step, never by the system under test
   datasets/restricted/         # git-ignored; never committed
+  datasets/external/<name>/    # git-ignored; public datasets downloaded by script (e.g. FATURA v2), never committed
   configs/<experiment>.toml    # model+version, prompt version, retrieval params, seeds, dataset version
   results/<date>-<experiment>/ # curated, committed: metrics.json + manifest.json (commit, config, dataset hash, versions)
   runs/                        # git-ignored raw run output
