@@ -121,7 +121,7 @@ flowchart TB
     health["api/health.py<br/>GET /health -> HealthResponse"]
     extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)<br/>rules_baseline.py (v1) + rules_v2.py + ocr.py"]
     tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]
-    synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders"]
+    synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders<br/>embedded fonts for new datasets (ADR-0007)"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
     db["db session / SQLAlchemy engine"]
     evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)"]

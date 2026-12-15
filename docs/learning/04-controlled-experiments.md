@@ -360,7 +360,7 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
 
 ## 24. Hidden environment dependencies in "deterministic" generation
 
-**Status:** Diagnosed (PR #1 review). The fix is proposed and awaits approval.
+**Status:** Diagnosed and fixed in the generator (ADR-0007). Linux verification of the embedded rendering is pending (GPT).
 
 - **What:** seeded code gives the same output only if *every* input is pinned, and some inputs are not visible in the code. A recorded environment (Python, library versions) is only as complete as what you thought to record.
 - **What happened:**
@@ -371,4 +371,9 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - Hiding the system fonts from PDFium on Windows then reproduced the Linux bytes exactly, at every stage. That is an intervention, not just a correlation.
   - It also ruled out the JPEG library and the Python version, which differed between the hosts but turned out not to matter.
 - **The lesson:** a reproducibility claim needs a second host. Make a generated artefact self-contained (embed the fonts) rather than relying on whatever the host provides.
+- **What the fix taught as well:**
+  - **Pin what you vendor, byte for byte.** Two copies of "Liberation Sans 2.1.5" (the upstream release and Debian's build) have identical widths but different glyph outlines, so they would give different scans.
+  - **Freeze a design's inputs explicitly.** A dataset that took its template list from a shared constant would have silently grown when templates were added.
+  - **Catch only the error you mean to retry.** A broad `except ValueError` around a redraw loop turned a font-integrity failure into 1,000 pointless retries and a misleading message.
+  - **Separate what every host can verify from what only a reference host can.** Run the reference check explicitly, and report "deselected" as deselected, never as passed.
 - **Self-check:** why is "the first differing stage" more informative than "the final hashes differ"?

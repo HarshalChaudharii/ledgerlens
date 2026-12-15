@@ -56,7 +56,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 41 | Heuristics that the development set cannot validate | M2 step 8 | Medium | Recorded; to be measured on held-out | [04 §21](04-controlled-experiments.md#21-heuristics-that-the-development-set-cannot-validate) | [ ] |
 | 42 | Conditional vs end-to-end accuracy; errors validation cannot see | M2 step 8 | **High** | Measured | [04 §22](04-controlled-experiments.md#22-conditional-vs-end-to-end-accuracy-and-errors-validation-cannot-see) | [ ] |
 | 43 | Verifying an external dataset before using it | M2 step 9 | **High** | Applied (FATURA v2 mapping) | [04 §23](04-controlled-experiments.md#23-verifying-an-external-dataset-before-using-it) | [ ] |
-| 44 | Hidden environment dependencies in "deterministic" generation | PR #1 review | **High** | Diagnosed; fix proposed | [04 §24](04-controlled-experiments.md#24-hidden-environment-dependencies-in-deterministic-generation) | [ ] |
+| 44 | Hidden environment dependencies in "deterministic" generation | PR #1 review | **High** | Implemented (ADR-0007); Linux verification pending | [04 §24](04-controlled-experiments.md#24-hidden-environment-dependencies-in-deterministic-generation) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

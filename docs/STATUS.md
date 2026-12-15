@@ -4,7 +4,9 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M2 complete** (approved by GPT 2026-12-15; all ROADMAP M2 acceptance criteria met). Work is on `feat/m2-extraction`, **on hold** after GPT's PR #1 review. Part 1, evaluation integrity, is fixed. Part 2, the cross-host scan rendering, is diagnosed, and its fix awaits approval. It will then merge into `main` with a merge commit, no squash and no rebase. **M3 not started.** No paid model calls are authorised.
+- **Milestone:** **M2 complete** (approved by GPT 2026-12-15; all ROADMAP M2 acceptance criteria met). Work is on `feat/m2-extraction`, **on hold** after GPT's PR #1 review:
+  - **Part 1,** evaluation integrity: fixed.
+  - **Part 2,** cross-host scan rendering: fixed by ADR-0007, awaiting GPT's Linux review. It will then merge into `main` with a merge commit, no squash and no rebase. **M3 not started.** No paid model calls are authorised.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
@@ -17,7 +19,7 @@
     - FATURA mapping verified: met;
     - the held-out benchmark is deferred to M6 by design.
 - **Next actions:**
-  - the user and GPT decide on the scan-reproducibility proposal (`evaluations/results/2026-12-15-pr1-scan-reproducibility/`) and review the PR #1 fixes;
+  - GPT reviews the ADR-0007 implementation on Linux;
   - then the user approves and merges the M2 pull request (`feat/m2-extraction` → `main`) with a merge commit;
   - then M3 starts on a new branch, and only when asked.
 - **Deferred work, by milestone** (nothing here blocks M2):
@@ -58,6 +60,30 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-15 PR #1 review: self-contained dataset rendering implemented, ADR-0007 (Claude Code)
+
+The user and GPT approved the plan. Implemented:
+
+- **v1 is frozen.**
+  - Designs list their own templates, and v1 is frozen as T1–T4, with no dependency on `ALL_TEMPLATES`. A subprocess test that adds T5–T6 to the generator leaves both v1 designs unchanged.
+  - v1 bytes, hashes and results are unchanged.
+- **Portable v1 tests** (run by default):
+  - pinned full fingerprints;
+  - the regenerated manifest, apart from scan document hashes;
+  - ground-truth bytes, digital PDFs, scan parameters and digital-source hashes;
+  - each scan equals the re-wrap of its own JPEG.
+- **The byte-exact rebuild** is `reference_env`:
+  - deselected by default, and run with `pnpm run check:reference`;
+  - mandatory at Windows handoffs (AGENTS.md, AGENT-WORKFLOW);
+  - it fails, never skips, when PDFium does not draw Helvetica, Helvetica-Bold and Helvetica-Oblique with the pinned Arial 7.07 files.
+- **Embedded fonts:**
+  - `render_pdf(fonts="embedded-liberation-sans")` embeds the pinned Liberation Sans 2.1.5 Regular, Bold and Italic, with the official upstream release files and their OFL licence in `synthetic/fonts/`.
+  - GPT's probe used Debian-built copies, whose Regular and Italic glyphs differ, so its Linux hashes for the embedded fonts do not apply.
+  - The fonts ship in the wheel and sdist, and render from an unpacked wheel.
+- **Font failures stop generation:** `FontIntegrityError` is not a `ValueError`, it is checked before the first draw, and the redraw loop catches only `LayoutError`. The regression test fails on the old handling, which reproduces the 1,000-retry "no invoice fitted" error.
+- **Diagnostic:** `font_experiment.py` now covers all three styles across the 66 documents.
+- **Not done:** no new dataset was generated, and no paid call was made.
 
 ### 2026-12-15 PR #1 review: font check on Windows before the permanent fix (Claude Code)
 

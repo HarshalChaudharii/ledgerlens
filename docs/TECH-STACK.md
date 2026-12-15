@@ -26,10 +26,11 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (526 tests, including the real-Tesseract test) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (549 tests by default, including the real-Tesseract test, plus 2 `reference_env` tests run by `pnpm run check:reference`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
 | Synthetic PDFs | fpdf2 (LGPL-3.0; pulls fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
+| Embedded dataset fonts | Liberation Sans 2.1.5 Regular/Bold/Italic (SIL OFL 1.1), vendored and hash-pinned in `synthetic/fonts/`, [ADR-0007](decisions/0007-self-contained-dataset-rendering.md) | 2.1.5 (official upstream release) | Implemented · Verified on Windows; Linux verification pending (GPT) |
 | Images | Pillow (MIT-CMU), main dependency | 13.0.0 | Implemented · Verified (seeded scans, OCR page images) |
 | OCR engine | Tesseract (Apache-2.0), system install via the command line, [ADR-0005](decisions/0005-tesseract-ocr-baseline.md) | 5.5.3 (UB Mannheim build 20260724) | Implemented · Verified (mocked tests + real-engine integration test on the 8 tuning scans) |
 | Frontend runtime | Node.js | 22.13.1 (engines: `^22.13.0 \|\| >=24`) | Verified |
@@ -128,6 +129,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **What:** Python bindings for PDFium, Chrome's PDF engine, shipped as prebuilt wheels. It reads the text layer of digital PDFs for the rule-based extraction baseline, and rasterises pages for the synthetic scans and for OCR.
 - **Where:** `backend/src/ledgerlens/extraction/rules_baseline.py`. It's a main dependency, because extraction is product code. It ships no type information, so mypy ignores missing imports for it (`[[tool.mypy.overrides]]`).
 - **Status:** Implemented · Verified (`tests/extraction/test_rules_baseline.py`).
+- **Fonts (ADR-0007):** PDFium draws a non-embedded font with a substitute from the host. The v1 datasets' scans therefore regenerate byte for byte only on the Windows reference host, checked by `pnpm run check:reference`. New datasets embed the pinned Liberation Sans fonts.
 
 ### openai (OpenAI Python SDK)
 - **What:** the official client for the OpenAI API. LedgerLens uses the **Responses API** with a PDF `input_file` (the API passes the model both the text layer and page images) and **strict Structured Outputs** (a JSON schema mirroring `Invoice`).

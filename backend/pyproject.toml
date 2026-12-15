@@ -50,7 +50,13 @@ warn_required_dynamic_aliases = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers --strict-config"
+# reference_env tests need the recorded reference environment (ADR-0007). They are deselected
+# here, reported as "deselected", never passed, and run explicitly with
+# `pnpm run check:reference` (pytest -m reference_env) at every Windows handoff.
+addopts = "-ra --strict-markers --strict-config -m 'not reference_env'"
+markers = [
+    "reference_env: byte-exact v1 regeneration; needs the recorded reference environment",
+]
 
 [dependency-groups]
 dev = [

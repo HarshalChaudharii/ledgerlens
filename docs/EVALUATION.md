@@ -63,12 +63,18 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
   - It is synthetic too, so it shows generalisation to **unseen layouts, not real-world performance**. Claims say so.
 - CORD (Indonesian) and SROIE (licence not stated) are excluded.
 
+**Reproducible rendering (ADR-0007).**
+- **The v1 datasets** (`tuning-extraction-v1`, `dev-extraction-v1`) use non-embedded Helvetica, so their scan pixels depend on the host's fonts.
+  - Everything else about them is verified on every host by portable tests.
+  - The byte-exact scan rebuild is verified on the Windows reference host (`pnpm run check:reference`).
+- **Every later dataset** embeds the pinned Liberation Sans fonts. Each design lists its own templates, so adding a template to the generator cannot change an existing dataset.
+
 **Template staging (extraction).** Each stage, its authorship and its data:
 
 | Stage | Templates | Author | Data |
 |---|---|---|---|
 | M2 step 8 (development stage) | T1–T4 | Claude | `tuning-extraction-v1` (16) and `dev-extraction-v1` (50). Monetary format is independent of the template; 30 digital / 10 clean scans / 10 degraded scans |
-| Before the preliminary benchmark | T5–T6 (development templates) | Claude | Added to a new dev version. The step-8 datasets stay frozen as they are |
+| Before the preliminary benchmark | T5–T6 (development templates) | Claude | Added to a new dev version, with **embedded fonts** (ADR-0007). The step-8 datasets stay frozen as they are |
 | Generated early, run only at the final benchmark (§11) | T7–T8 (unseen) | **Codex**, from PRODUCT-SPEC and this section only. Per §4, Claude writes neither these templates nor the held-out invoices, and the user spot-checks them | The held-out split |
 
 - The held-out split has not been generated yet. Generating it is a separate Codex task, done before the final benchmark and never used for tuning.

@@ -3,7 +3,10 @@
 It rebuilds every committed scan of tuning-extraction-v1 and dev-extraction-v1 from its
 digital source, under one PDFium font setup, and reports:
 - whether each stage matches the committed PDF;
-- which font data PDFium substituted for the non-embedded Helvetica fonts.
+- for every document (digital and scanned, all 66), which font data PDFium used for each
+  non-embedded font it asks for (regular, bold and italic), with how many documents use it.
+  Revised after GPT's review: the first version read the fonts of the first scan only, which
+  has no italic text; 18 of the 28 scans print italic notes.
 
     --mode default   PDFium's normal system-font lookup (how the datasets were built).
     --mode nofonts   a system-font provider that offers no fonts, so PDFium falls back to
@@ -105,18 +108,24 @@ def main() -> None:
 
     other = json.loads(args.compare.read_bytes())["cases"] if args.compare else None
     counts: Counter[str] = Counter()
-    fonts: dict[str, dict[str, Any]] = {}
+    # base font name -> (used family, used font sha256, embedded) -> documents (all / scans)
+    fonts: dict[str, dict[tuple[str, str, bool], Counter[str]]] = {}
     for tag in DATASETS:
         manifest = json.loads((ROOT / tag / "manifest.json").read_bytes())
         for entry in manifest["documents"]:
-            if entry["quality"] == "digital":
-                continue
             truth = json.loads((ROOT / tag / entry["ground_truth"]).read_bytes())
             invoice = Invoice.model_validate(truth["invoice"])
             source = render_pdf(invoice, entry["template"], amount_format=entry["amount_format"])
             if sha(source) != entry["digital_source_sha256"]:
                 raise ValueError(f"{tag}/{entry['id']}: digital source differs")
-            fonts = fonts or substituted_fonts(source)
+            counts["documents"] += 1
+            for name, used in substituted_fonts(source).items():
+                key = (used["used_font_family"], used["used_font_sha256"], used["embedded"])
+                tally = fonts.setdefault(name, {}).setdefault(key, Counter())
+                tally["documents"] += 1
+                tally["scans"] += entry["quality"] != "digital"
+            if entry["quality"] == "digital":
+                continue
             params = ScanParams(**entry["scan"])
             raster = rasterise(source, params.dpi)
             degraded = degrade(raster, params)
@@ -138,7 +147,20 @@ def main() -> None:
                     counts[f"{stage}_equals_compare"] += digest == row[stage]
                 counts["jpeg_equals_compare"] += sha(jpg) == row["jpeg"]
                 counts["pdf_equals_compare"] += sha(pdf) == row["pdf"]
-    print(json.dumps({"mode": args.mode, "fonts": fonts, "counts": dict(counts)}, indent=2))
+    report = {
+        name: [
+            {
+                "used_font_family": family,
+                "used_font_sha256": digest,
+                "embedded": embedded,
+                "documents": tally["documents"],
+                "scans": tally["scans"],
+            }
+            for (family, digest, embedded), tally in sorted(uses.items())
+        ]
+        for name, uses in sorted(fonts.items())
+    }
+    print(json.dumps({"mode": args.mode, "fonts": report, "counts": dict(counts)}, indent=2))
 
 
 if __name__ == "__main__":

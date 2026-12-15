@@ -12,6 +12,21 @@
 - Re-wrapping the committed JPEGs reproduces all 28 committed scan PDFs.
 - With the same Tesseract, header fields and item codes were read correctly on 8/8 committed tuning scans, but on only 6/8 Linux rebuilds.
 
+## Revision (2026-12-15, after GPT's Linux confirmation)
+
+- **GPT's Linux run** independently confirmed the diagnosis. The fix is implemented as **ADR-0007**: v1 is frozen, with portable tests plus a `reference_env` check, and every future dataset embeds the pinned Liberation Sans fonts.
+- **`font_experiment.py` now inspects every document,** all 66 digital and scanned. The first version read the fonts of the first scan only, which has no italic text. It now reports each style separately; `Helvetica-Oblique` (the notes) appears in 35 documents, including 18 of the 28 scans.
+
+  | Style | Default mode on Windows | System fonts hidden |
+  |---|---|---|
+  | Helvetica | Arial `edfbd22a…`, 66 documents | Chrom Sans `a02339e9…` |
+  | Helvetica-Bold | Arial `4d591998…`, 66 documents | Chrom Sans `7bdfa36d…` |
+  | Helvetica-Oblique | Arial `4487a06c…` (`ariali.ttf`), 35 documents | Chrom Sans `7751cbef…` |
+
+- **The stage results are unchanged:**
+  - default mode: 28/28 rebuilt scans equal to the committed ones;
+  - with system fonts hidden: 28/28 equal to Linux at every stage.
+
 ## Result
 
 **Root cause, established experimentally:**
