@@ -81,8 +81,9 @@ Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 - **Result:**
   - identical with and without system fonts;
   - all three styles were embedded;
-  - fingerprint over all 278 hashes: `04e5ed05a4d2a108cb5cce359bc4367ce1f6bf447c43c75a73cbd13dcae5a351`.
-- **Status:** shared with GPT. GPT then confirmed M2 complete with no further verification required, and this fingerprint is kept as evidence. The per-document hashes are kept outside the repository.
+  - fingerprint over all 216 hashes (66 digital PDFs, 66 rasters, and 3 per scan for the 28 scans): `04e5ed05a4d2a108cb5cce359bc4367ce1f6bf447c43c75a73cbd13dcae5a351`.
+- **Status:** GPT completed the direct Windows-to-Linux comparison of these hashes successfully, then confirmed M2 complete with no further verification required. The fingerprint is kept as evidence; the per-document hashes are kept outside the repository.
+- **Correction:** an earlier draft of this entry said 278 hashes; the correct count is 216.
 
 ### 2026-12-15 PR #1 review: self-contained dataset rendering implemented, ADR-0007 (Claude Code)
 
