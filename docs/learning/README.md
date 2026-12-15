@@ -57,6 +57,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 42 | Conditional vs end-to-end accuracy; errors validation cannot see | M2 step 8 | **High** | Measured | [04 §22](04-controlled-experiments.md#22-conditional-vs-end-to-end-accuracy-and-errors-validation-cannot-see) | [ ] |
 | 43 | Verifying an external dataset before using it | M2 step 9 | **High** | Applied (FATURA v2 mapping) | [04 §23](04-controlled-experiments.md#23-verifying-an-external-dataset-before-using-it) | [ ] |
 | 44 | Hidden environment dependencies in "deterministic" generation | PR #1 review | **High** | Implemented (ADR-0007); Linux verification pending | [04 §24](04-controlled-experiments.md#24-hidden-environment-dependencies-in-deterministic-generation) | [ ] |
+| 45 | ORM, migrations and isolated test databases | M3 step 1 | **High** | Implemented | [05 §1](05-persistence-and-matching.md#1-orm-migrations-and-isolated-test-databases) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

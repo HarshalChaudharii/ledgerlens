@@ -10,6 +10,8 @@ How Claude Code and Codex collaborate on this repository. The repository (Git hi
 4. **Verify:** `pnpm run check` (or the relevant subset). Record the actual output.
    - **At every handoff on the Windows reference host,** also run `pnpm run check:reference`. It runs the byte-exact v1 dataset rebuild, which a default `pytest` deselects (ADR-0007), and it is mandatory, not optional.
    - Report its result separately. If it fails, report the failure; never treat "deselected" as "passed".
+   - **At every M3 handoff,** also run `pnpm run check:db` (after `pnpm run db:up`). It runs the PostgreSQL tests on throwaway databases (ADR-0008).
+   - If the database is unavailable, it fails, and the failure is reported.
 5. **Independent review** by the other agent, for significant changes (anything touching money arithmetic, matching rules, AI trust boundaries, agent tools, evaluation methodology, data model or architecture). Trivial changes can skip this.
 6. **Triage findings on evidence:** fix confirmed defects, and reject unfounded ones with a one-line reason. Do not apply suggestions blindly.
 7. **Re-verify** the affected checks.

@@ -2,7 +2,7 @@
 
 Diagrams of how LedgerLens fits together **today**. Each box is colour-coded by status. Versions and details are in [TECH-STACK.md](TECH-STACK.md), and design rationale is in [ARCHITECTURE.md](ARCHITECTURE.md). The diagrams are Mermaid, which GitHub renders natively.
 
-**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-14.
+**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-15.
 
 ## 1. Overall system architecture
 
@@ -39,7 +39,7 @@ flowchart LR
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
     classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
     class page,health done
-    class pg ready
+    class pg done
     class llm deferred
     class futureUI,features,emb planned
 ```
@@ -123,7 +123,7 @@ flowchart TB
     tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]
     synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders<br/>embedded fonts for new datasets (ADR-0007)"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
-    db["db session / SQLAlchemy engine"]
+    db["db/ engine + session (SQLAlchemy 2, psycopg 3)<br/>migrations/ (Alembic): 0001 pgvector<br/>tests: throwaway databases (check:db)"]
     evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)"]
     openai["OpenAI API<br/>(live runs need --allow-live;<br/>2 approved prototype runs)"]
     tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/, evaluation/ (mocked HTTP)"]
@@ -149,7 +149,8 @@ flowchart TB
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
     classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
     class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai,synth done
-    class feat,db planned
+    class feat planned
+    class db done
     class tess done
 ```
 
@@ -172,7 +173,7 @@ flowchart LR
 
     init["infra/postgres/init/01-extensions.sql<br/>CREATE EXTENSION vector<br/>runs on FIRST volume init only"]
     vol[["ledgerlens_pgdata<br/>/var/lib/postgresql"]]
-    mig["Alembic migration (M3)<br/>CREATE EXTENSION IF NOT EXISTS vector"]
+    mig["Alembic migration 0001<br/>CREATE EXTENSION IF NOT EXISTS vector"]
     host["127.0.0.1:5434 (host)"]
 
     cmd --> compose
@@ -188,7 +189,8 @@ flowchart LR
     classDef ready fill:#d6e9f8,stroke:#1f6feb,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
     class cmd,compose,img,pgsrv,ext,hc,init,vol,host ready
-    class mig,envf planned
+    class envf planned
+    class mig done
 ```
 
 `infra/.env` is drawn as planned because it doesn't exist yet: the defaults are in use. Data survives `db:down`, and **`db:destroy` deletes the volume and all data.**

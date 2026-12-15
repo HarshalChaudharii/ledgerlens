@@ -61,6 +61,31 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-15 M3 step 1: database foundation, ADR-0008 (Claude Code)
+
+On `feat/m3-matching`, from `main` (`ca43f74`).
+- The current-state header is updated by `docs/m2-closeout` when it merges. Leaving it untouched here avoids a conflict.
+- The approved M3 plan has steps:
+  1. DB foundation;
+  2. domain models;
+  3. pure matching core;
+  4. repository;
+  5. frozen scenario specs;
+  6. detection evaluation on clean input, rules-v2 and Luna;
+  7. docs.
+
+**Step 1:**
+- **Dependencies:** SQLAlchemy 2.1.10, Alembic 1.20.1 and psycopg 3.3.10 (binary), all main dependencies.
+- **Code:** `ledgerlens/db/` (engine, session, naming convention).
+- **Migrations:** `backend/migrations/`, where `0001` runs `CREATE EXTENSION IF NOT EXISTS vector`. Applied with `pnpm run db:migrate`.
+- **`postgres` tests:**
+  - deselected by default, and run with `pnpm run check:db`, which is mandatory at M3 handoffs;
+  - each test uses a throwaway `ledgerlens_test_<hex>` database, created through the `postgres` maintenance database and dropped afterwards;
+  - a guard refuses any other name;
+  - with the database down, they fail explicitly (checked: exit 1, URL shown with the password masked).
+- **Isolation checked after the run:** no test databases remain, and the development database still has no tables.
+- **No readiness probe and no CI Postgres service:** both stay deferred.
+
 ### 2026-12-15 PR #1 review: self-contained dataset rendering implemented, ADR-0007 (Claude Code)
 
 The user and GPT approved the plan. Implemented:
