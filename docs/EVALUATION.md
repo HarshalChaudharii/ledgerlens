@@ -90,7 +90,14 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
     - a provider receives only document bytes, never paths, ids, file names or dataset metadata;
     - an audit hook records every file the process opens while predictions are made, and any scorer-only path opened makes the run `invalid_leakage` (exit 4), with no metrics;
     - the perturbation check (above) catches label-dependent behaviour;
-    - every file is hash-verified against the dataset manifest.
+    - every file is hash-verified against the dataset manifest;
+    - **before any prediction,** the manifest itself must be consistent:
+      - unique document ids;
+      - `count` equal to the number of entries;
+      - each id paired with its own canonical `documents/<id>.pdf` and `ground_truth/<id>.json`;
+      - the entries reproduce `dataset_sha256`.
+
+      So swapping two documents together with their hashes, or repeating an entry, is refused. *(Added after GPT's PR #1 review.)*
   - *Not enforced, process discipline only:*
     - ground-truth and held-out files are ordinary files, readable by any developer, agent or process with access to the repository;
     - `.gitignore`, separate branches and `git worktree`s organise work; they are **not access control**;
@@ -287,7 +294,12 @@ B and C share the model, prompt conventions, output schema, validator, the set o
 | Model evaluation runs | no: manual, explicit command | yes, with a **per-run budget cap** (`budget_usd` in the config). The harness estimates cost first and aborts before any call if the estimate exceeds the cap (exit 2), re-checks before each call, and stops a run whose actual spending exceeds the cap after any call (`aborted_budget`, exit 3). A failed leakage check exits 4. A live (paid) provider runs only with the explicit `--allow-live` flag (otherwise exit 5) |
 | Performance and load | no: manual | depends |
 
-**Multi-run series** (`python -m ledgerlens.evaluation.series`, added for M2 step 7). A planned series of runs (seeded run and invoice order, recorded in `plan.json`) has, besides every run's own cap, one **series limit**. An append-only ledger (`ledger.jsonl`) checks *confirmed + unconfirmed + the next call's estimate ≤ limit* before every paid call and re-checks after it. It survives restarts, and a started run or reserved call is never repeated. Before any call it is reconciled against the run records (`runs.jsonl`, each run's predictions and manifest), so a ledger cut short, even to its header alone, is refused rather than resetting spending. Every finished call is also journaled to the run's `predictions.partial.jsonl` before it is settled, so an interrupted run keeps its responses for inspection and its journal is reconciled against the ledger; it is never scored or retried. The analysis refuses inconsistent run records (duplicate, missing or reordered predictions, a wrong identity, or metrics that do not recompute). `--dry-run` prints the plan and upper bounds without a call or a key. This is a local guard, not a provider-side ceiling. Pipeline B runs (amounts transcribed as printed, then normalised by `ledgerlens.extraction.amounts`) also write `normalisation.jsonl`; a rejected amount makes the document a schema failure. See `docs/experiments/M2-07-AMOUNT-FORMATTING.md`.
+**Multi-run series** (`python -m ledgerlens.evaluation.series`, added for M2 step 7). A planned series of runs (seeded run and invoice order, recorded in `plan.json`) has, besides every run's own cap, one **series limit**. An append-only ledger (`ledger.jsonl`) checks *confirmed + unconfirmed + the next call's estimate ≤ limit* before every paid call and re-checks after it. It survives restarts, and a started run or reserved call is never repeated. Before any call it is reconciled against the run records (`runs.jsonl`, each run's predictions and manifest), so a ledger cut short, even to its header alone, is refused rather than resetting spending. Every finished call is also journaled to the run's `predictions.partial.jsonl` before it is settled, so an interrupted run keeps its responses for inspection and its journal is reconciled against the ledger; it is never scored or retried. The analysis refuses inconsistent run records (duplicate, missing or reordered predictions, a wrong identity, or metrics that do not recompute). `compare` likewise reconciles each run before reporting it:
+- every successful request hash is recomputed from the verified document and the manifest's prompt, schema and provider settings, with no SDK client and no network;
+- the recorded document order and the attempted and failed counts are checked;
+- token and cost totals must equal the sums of the per-request values.
+
+These are consistency checks between records, not proof of authenticity: a coordinated rewrite of every artefact, or a disagreement with the provider's bill, is outside their reach. `--dry-run` prints the plan and upper bounds without a call or a key. This is a local guard, not a provider-side ceiling. Pipeline B runs (amounts transcribed as printed, then normalised by `ledgerlens.extraction.amounts`) also write `normalisation.jsonl`; a rejected amount makes the document a schema failure. See `docs/experiments/M2-07-AMOUNT-FORMATTING.md`.
 
 ## 10. Thresholds
 

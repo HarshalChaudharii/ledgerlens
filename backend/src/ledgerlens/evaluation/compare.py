@@ -63,8 +63,9 @@ from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from ledgerlens.evaluation.diagnostics import (
     Difference,
@@ -80,6 +81,7 @@ from ledgerlens.evaluation.extraction_metrics import (
     score_document,
 )
 from ledgerlens.evaluation.harness import (
+    Dataset,
     load_dataset,
     load_verified_gold,
     parse_output,
@@ -88,7 +90,13 @@ from ledgerlens.evaluation.harness import (
     report_to_dict,
     score_row,
 )
-from ledgerlens.evaluation.openai_provider import amount_mode
+from ledgerlens.evaluation.openai_provider import (
+    OpenAIProvider,
+    amount_mode,
+    prompt_sha256,
+    schema_sha256,
+)
+from ledgerlens.evaluation.providers import request_hash
 from ledgerlens.extraction.schema import Invoice
 
 # Manifest entries that define an experiment's configuration (dotted paths).
@@ -157,8 +165,71 @@ def load_run(directory: Path, label: str | None = None) -> Run:
     )
 
 
+def _verify_run_records(dataset: Dataset, run: Run) -> None:
+    """Check recorded inputs and reconcile totals. No credentials, OCR or network."""
+    manifest = run.manifest
+    rows = run.predictions
+
+    def require(ok: bool, field: str) -> None:
+        if not ok:
+            raise ValueError(f"{run.label}: inconsistent {field}")
+
+    require(manifest["documents_attempted"] == len(rows), "document count")
+    if "document_order" in manifest:  # absent from the earliest prototype runs
+        require(list(rows) == manifest["document_order"], "document order")
+    require(
+        sum(bool(row["error"]) for row in rows.values()) == manifest["provider_errors"],
+        "provider error count",
+    )
+    for name in ("input", "output"):
+        tokens = [row["usage"][f"{name}_tokens"] for row in rows.values()]
+        require(all(type(n) is int and n >= 0 for n in tokens), f"{name} usage")
+        require(sum(tokens) == manifest["tokens"][name], f"{name} token total")
+    costs = [Decimal(row["cost_usd"]) for row in rows.values()]
+    require(all(x.is_finite() and x >= 0 for x in costs), "request cost")
+    require(sum(costs, Decimal(0)) == Decimal(manifest["cost_usd"]), "cost total")
+    reserved = sum(
+        (
+            Decimal(row["cost_usd"])
+            for row in rows.values()
+            if row["cost_basis"] == "estimated_upper_bound"
+        ),
+        Decimal(0),
+    )
+    require(reserved == Decimal(manifest["cost_unconfirmed_usd"]), "unconfirmed cost")
+
+    version = manifest["prompt_version"]
+    provider = manifest["model"]["provider"]
+    digest: Callable[[bytes], str]
+    if provider == "openai":
+        settings = manifest["provider_settings"]
+        require(settings["prompt_sha256"] == prompt_sha256(version), "prompt fingerprint")
+        require(settings["schema_sha256"] == schema_sha256(version), "schema fingerprint")
+        # Only use the pure serializer. No SDK client may be constructed for replay.
+        digest = OpenAIProvider(
+            client=cast(Any, None),
+            model=manifest["model"]["model"],
+            prompt_version=version,
+            max_output_tokens=settings["max_output_tokens"],
+            reasoning_effort=settings["reasoning_effort"],
+            detail=settings["detail"],
+        ).request_sha256
+    elif provider in {"rules", "replay"}:
+        digest = partial(request_hash, version)
+    else:
+        raise ValueError(f"unknown provider: {provider}")
+    for doc in dataset.documents:
+        row = rows[doc.doc_id]
+        if row["error"] is None:
+            require(
+                row["request_sha256"] == digest(read_verified(doc.path, doc.sha256)),
+                f"request hash for {doc.doc_id}",
+            )
+
+
 def load_verified_dataset_gold(dataset: Path, runs: tuple[Run, ...]) -> dict[str, Invoice]:
-    """Verify the dataset's files and fingerprint, and that every run used this dataset."""
+    """Verify the dataset's files and fingerprint, that every run used this dataset, and that
+    each run's records are consistent (request hashes, counts, order, tokens and cost)."""
     loaded = load_dataset(dataset)
     for run in runs:
         recorded = run.manifest["dataset"]["sha256"]
@@ -169,6 +240,7 @@ def load_verified_dataset_gold(dataset: Path, runs: tuple[Run, ...]) -> dict[str
     gold = load_verified_gold(loaded, verify_documents=True)
     for run in runs:
         check_documents(run, set(gold))
+        _verify_run_records(loaded, run)
     return gold
 
 

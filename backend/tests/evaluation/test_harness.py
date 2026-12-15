@@ -473,3 +473,24 @@ def test_run_outputs_use_lf_line_endings_on_every_platform(tmp_path: Path) -> No
 
     for name in ("manifest.json", "metrics.json", "predictions.jsonl", "scores.jsonl"):
         assert b"\r\n" not in (run_dir / name).read_bytes(), name
+
+
+@pytest.mark.parametrize("change", ["repeat", "pdf", "label", "count", "digest"])
+def test_dataset_identity_is_checked_before_prediction(dataset: Dataset, change: str) -> None:
+    path = dataset.root / "manifest.json"
+    manifest = json.loads(path.read_bytes())
+    rows = manifest["documents"]
+    if change == "repeat":
+        rows.append(rows[0])
+        manifest["count"] += 1
+    elif change in ("pdf", "label"):
+        field = "document" if change == "pdf" else "ground_truth"
+        for key in (field, f"{field}_sha256"):
+            rows[0][key], rows[1][key] = rows[1][key], rows[0][key]
+    elif change == "count":
+        manifest["count"] += 1
+    else:
+        rows[0]["ground_truth_sha256"] = "0" * 64
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(IntegrityError):
+        load_dataset(dataset.root)

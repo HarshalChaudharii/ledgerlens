@@ -50,6 +50,26 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-15 PR #1 review, part 1: evaluation integrity (Claude Code)
+
+GPT's hands-on review of `39fb7ac` recommended holding the merge. In copies of the artifacts, the current code accepted five kinds of inconsistent records:
+- swapped PDFs together with their hashes;
+- duplicate dataset entries;
+- a changed request hash;
+- a changed token count;
+- a changed manifest cost.
+
+I applied GPT's candidate patch after an independent review, with docstring and comment fixes only.
+- **What it checks:**
+  - `load_dataset` checks the ids, the count, canonical id-to-file pairing and the fingerprint before any prediction.
+  - `compare` recomputes request hashes offline and reconciles order, counts, tokens and cost.
+- **Tests:** the 10 new regression tests failed on the original code and pass with the patch.
+- **Historical outputs still regenerate byte-for-byte:**
+  - the step-7 analysis (4 files);
+  - the step-8 comparison and report.
+- **Prototype comparison:** it differs by one line. It differs identically without the patch, because the `amount_mode` key was added after it was generated. It is left as committed.
+- **Unchanged:** no primary metric, provider or dependency changed, and no paid call was made.
+
 ### 2026-12-15 M2 accepted; integration preparation (Claude Code)
 
 GPT completed the final review of `b4e36a8` and approved M2. It ran the 52 FATURA tests, verified both report hashes, reviewed ADR-0006 and confirmed the branch is 37 commits ahead and 0 behind `main`.

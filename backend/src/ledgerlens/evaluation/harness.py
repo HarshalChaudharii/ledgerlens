@@ -80,7 +80,12 @@ from ledgerlens.evaluation.series_budget import SeriesLedger, SeriesLimitExceede
 from ledgerlens.extraction.amounts import NormalisationRecord, normalise_raw_invoice
 from ledgerlens.extraction.schema import Invoice
 from ledgerlens.extraction.validation import validate_raw
-from ledgerlens.synthetic.dataset import GROUND_TRUTH_DIR, dataset_fingerprint, sha256_hex
+from ledgerlens.synthetic.dataset import (
+    DOCUMENTS_DIR,
+    GROUND_TRUTH_DIR,
+    dataset_fingerprint,
+    sha256_hex,
+)
 
 # --- configuration --------------------------------------------------------------------------
 
@@ -193,6 +198,29 @@ def load_dataset(root: Path) -> Dataset:
     """Read the manifest only. No document or ground-truth file is opened here."""
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     entries = manifest["documents"]
+    # The fingerprint covers files, not the pairing of files to IDs. The synthetic
+    # generators use one canonical PDF and label path per ID. Check the mapping
+    # before any provider work without opening the scorer-only label files.
+    if not entries or manifest["count"] != len(entries):
+        raise IntegrityError("invalid document count")
+    seen: set[str] = set()
+    hashes: dict[str, str] = {}
+    for entry in entries:
+        doc_id = entry["id"]
+        if not isinstance(doc_id, str) or not doc_id or doc_id in seen:
+            raise IntegrityError(f"invalid or duplicate document ID: {doc_id!r}")
+        seen.add(doc_id)
+        if "/" in doc_id or "\\" in doc_id:
+            raise IntegrityError(f"invalid document ID: {doc_id!r}")
+        if (
+            entry["document"] != f"{DOCUMENTS_DIR}/{doc_id}.pdf"
+            or entry["ground_truth"] != f"{GROUND_TRUTH_DIR}/{doc_id}.json"
+        ):
+            raise IntegrityError(f"{doc_id}: document and label paths must match the ID")
+        for key in ("document", "ground_truth"):
+            hashes[entry[key]] = entry[f"{key}_sha256"]
+    if dataset_fingerprint(hashes) != manifest["dataset_sha256"]:
+        raise IntegrityError("manifest entries do not reproduce the dataset fingerprint")
     return Dataset(
         root=root,
         seed=manifest.get("seed"),
@@ -207,7 +235,7 @@ def load_dataset(root: Path) -> Dataset:
 
 
 class IntegrityError(Exception):
-    """A dataset file does not match its manifest hash."""
+    """A dataset manifest is inconsistent, or a file does not match its manifest hash."""
 
 
 def read_verified(path: Path, expected_sha256: str) -> bytes:

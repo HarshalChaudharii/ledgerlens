@@ -179,3 +179,23 @@ def test_cli_writes_json_and_markdown(
     markdown = (out / "comparison.md").read_text(encoding="utf-8")
     assert result["differences_between_runs"] == []
     assert "## Primary metrics" in markdown and "## Secondary diagnostics" in markdown
+
+
+@pytest.mark.parametrize("change", ["request", "cost", "tokens", "order", "errors"])
+def test_inconsistent_run_is_rejected_before_reporting(
+    toy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    run = load_run(_run(tmp_path, monkeypatch, "audit"))
+    first = next(iter(run.predictions.values()))
+    if change == "request":
+        first["request_sha256"] = "0" * 64
+    elif change == "cost":
+        run.manifest["cost_usd"] = "1.00"
+    elif change == "tokens":
+        first["usage"]["input_tokens"] += 1
+    elif change == "order":
+        run.manifest["document_order"].reverse()
+    else:
+        run.manifest["provider_errors"] += 1
+    with pytest.raises(ValueError, match="inconsistent"):
+        load_verified_dataset_gold(toy, (run,))

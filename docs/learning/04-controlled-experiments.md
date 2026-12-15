@@ -242,6 +242,13 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - Each finished paid call is written to disk before its cost is settled.
   - An interrupted run keeps its responses for inspection, and the series ledger is reconciled against them in both directions.
   - It is never scored and never retried automatically.
+- **Extended after GPT's PR #1 review:** consistency must hold *between* records, not only within each file.
+  - A dataset fingerprint over (path, hash) pairs did not bind a file to its **id**. Swapping two PDFs *together with their hashes* kept every pair valid, yet scored each prediction against the wrong invoice's answers. A repeated entry collapsed silently when the hashes were put in a dictionary.
+  - The comparison accepted a request hash, a token count or a manifest cost that no longer agreed with the rest of the run.
+  - **The checks now made:**
+    - `load_dataset` checks that the ids are unique, that each id has its own canonical file paths, and that the entries reproduce the fingerprint.
+    - `compare` recomputes request hashes and reconciles the order, counts, tokens and cost.
+  - **The limit to state honestly:** these checks detect *inconsistency*. They cannot detect a coordinated rewrite of every record, or prove what a provider billed.
 - **Self-check:** why write the journal *before* settling the ledger, and not after?
 
 ## 17. Provenance and what it can prove
