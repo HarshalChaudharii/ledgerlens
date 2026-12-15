@@ -4,9 +4,35 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M1 complete** (user-approved 2026-12-12). Next: **M2, multimodal extraction + extraction evaluation**, built progressively (EVALUATION §11). No paid model calls until the user sets a budget.
+- **Milestone:** **M2 complete** (approved by GPT 2026-12-15; all ROADMAP M2 acceptance criteria met). Work is on `feat/m2-extraction`, awaiting the user's approval to merge into `main` with a merge commit, no squash and no rebase. **M3 not started.** No paid model calls are authorised.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
-- **Next actions:** M2 step 1 (schema + validation) is done and merged to `main`. M2 steps 2–4 (generator, metrics, rule baseline; GPT-reviewed, corrections applied) step 5 (the evaluation harness, with GPT-review corrections) and step 6 (the OpenAI multimodal provider, mocked tests only) are done on `feat/m2-extraction`. **Done 2026-12-14:** the user-approved comparison of gpt-5.4-mini and gpt-6-luna (one run each, $0.017794 in total; prototype inspection only). **M2 step 7 (controlled amount-formatting experiment), Phase 1 done 2026-12-14:** design (`docs/experiments/M2-07-AMOUNT-FORMATTING.md`, hypotheses fixed), development dataset `dev-amount-format-v1`, Pipeline B with its normaliser, series runner and ledger, and the offline analysis are implemented and tested with mocks. **No live call made.** **Phases 2–4 done 2026-12-14** (user-approved; pilot plus repeats, 36 runs, $0.546434 confirmed + $0.024752 unconfirmed; final results in `evaluations/results/2026-12-14-m2-07-amount-format/`). Recommended for broader evaluation: Pipeline B with gpt-6-luna (GPT accepted step 7 after `8639a28`). **M2 step 8 (development-scale extraction comparison), offline implementation done 2026-12-14:** templates T3/T4, seeded scans, `tuning-extraction-v1` / `dev-extraction-v1`, Tesseract OCR wrapper and rules-v2 (mocked tests), extended `compare --extraction`, configs, ADR-0005 and `docs/experiments/M2-08-EXTRACTION-COMPARISON.md`. Tesseract 5.5.3 is installed (2026-12-15), and rules-v2 is **frozen** at `df0e9a3` (`rules_sha256 8f634072…`, GPT-approved), and its single free development run is done (2026-12-15): 45/50 exact, 0 silent corruption (`evaluations/results/2026-12-15-m2-08-rules-dev/`). The user-authorised Luna Pipeline B development run is done and **consumed** (one run, calculated cost $0.019178): 49/50 exact, and the paired comparison is in `evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/`. GPT approved and closed step 8 (2026-12-15). **M2 step 9 (FATURA v2 field mapping) done 2026-12-15, pending GPT review:** reproducible checksum-verified download, safe in-place archive reading, mapping verified over all 10,000 invoices (`evaluations/results/2026-12-15-m2-09-fatura-mapping/`). This was the last open M2 acceptance criterion. GPT accepted the mapping approach; the review corrections are done (full JPEG decoding, SHA-256 archive identity, per-invoice required-field coverage, arithmetic wording). **ADR-0006** records the FATURA scoring decision: a separately versioned, nullable, header-only contract, not implemented yet. **Next:** GPT's final review of step 9, then M2 closure and integration into `main` (user approval needed). No further paid runs are authorised. Later and separate: the injection experiment and the Codex-authored held-out split (EVALUATION §3). No paid runs are authorised. The frontend is deferred until M2 extraction is complete; then comes a minimal extraction playground, and the full UI stays in M7.
+- **M2 summary:**
+  - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
+  - **Steps 2–9** are on `feat/m2-extraction`: the generator, metrics, the rules baseline, the harness, the OpenAI provider, the step-7 amount-format experiment, the step-8 development comparison, and the step-9 FATURA mapping.
+  - **Step 8:** frozen rules-v2 got 45/50 exact against Luna Pipeline B's 49/50; neither McNemar test is significant.
+  - **Step 9:** FATURA mapping verified; ADR-0006 records how FATURA will be scored.
+  - **Acceptance** (ROADMAP M2):
+    - metric functions unit-tested: met;
+    - development results for the baseline and a model: met;
+    - FATURA mapping verified: met;
+    - the held-out benchmark is deferred to M6 by design.
+- **Next actions:**
+  - the user approves and merges the M2 pull request (`feat/m2-extraction` → `main`) with a merge commit;
+  - then M3 starts on a new branch, and only when asked.
+- **Deferred work, by milestone** (nothing here blocks M2):
+  - **M3:** the end-to-end detection metrics on M2 extraction output (an M3 acceptance criterion).
+  - **M5:** the extraction-stage prompt-injection experiment (paired cases, EVALUATION §5), alongside M5's injection and robustness sets.
+  - **Before or in M6 (preliminary and final benchmark, EVALUATION §11):**
+    - **Templates:** T5–T6 development templates in a new dev dataset version; the step-8 datasets stay frozen.
+    - **Held-out split:** the Codex-authored split with unseen T7–T8, generated early and run only at the final benchmark. It also measures the rules-v2 OCR repair heuristics on unseen layouts.
+    - **Statistics:** 95% bootstrap confidence intervals and paired bootstrap; at least 3 runs per LLM configuration at the final benchmark.
+    - **Cost reporting:** INR conversion at a recorded rate, and throughput.
+    - **FATURA:** the ADR-0006 header-only, nullable extraction contract, its scorer, and the FATURA subset run.
+    - **Dates:** ambiguous-date handling (a prompt or date-plausibility change), as a new, separately evaluated extraction version.
+    - **Diversity:** repeated item codes in a document.
+    - **Routing:** hybrid routing (rules for digital, LLM for scans), only as a pre-registered experiment.
+  - **M7:** a minimal extraction playground first, then the full demo UI.
+  - **Later (only if justified):** the series recovery window (backlog below), and CI/CD and deployment.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13). Status as of M2 step 8:
   - Done: template assignment is a balanced, seeded shuffle in the step-7 and step-8 datasets. Only the prototype still alternates.
   - Done: filenames and template metadata stay out of model-visible inputs.
@@ -18,11 +44,19 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m2-extraction` (one branch per milestone; M2 steps land here as commits). `main` was fast-forwarded to M2 step 1 on 2026-12-13 and the old per-step branches were deleted.
+- **File ownership / active branches:** `feat/m2-extraction` (all of M2 after step 1; 0 commits behind `main`, ready for a merge commit). Keep it after the merge until the user decides. `main` was fast-forwarded to M2 step 1 on 2026-12-13, and the old per-step branches were deleted.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-15 M2 accepted; integration preparation (Claude Code)
+
+GPT completed the final review of `b4e36a8` and approved M2. It ran the 52 FATURA tests, verified both report hashes, reviewed ADR-0006 and confirmed the branch is 37 commits ahead and 0 behind `main`.
+
+- STATUS records the acceptance, and lists the deferred work by milestone.
+- Final offline checks were re-run (see the commit), and the pull-request description is drafted.
+- **Not merged:** that waits for the user's approval, with a merge commit and no squash or rebase. No paid call was made.
 
 ### 2026-12-15 M2 step 9: GPT review corrections and ADR-0006 (Claude Code)
 
