@@ -32,6 +32,14 @@
     - **Dates:** ambiguous-date handling (a prompt or date-plausibility change), as a new, separately evaluated extraction version.
     - **Diversity:** repeated item codes in a document.
     - **Routing:** hybrid routing (rules for digital, LLM for scans), only as a pre-registered experiment.
+  - **Before the next paid run (follow-up from the PR #1 review):** per-request pricing integrity.
+    - Today a manifest records only the pricing label (e.g. `pricing.toml@2026-12-14`), so `compare` reconciles cost totals but cannot recompute each request's cost.
+    - Future runs should record, in the manifest:
+      - the exact input and output token rates used;
+      - the SHA-256 of the pricing table;
+      - the rounding rule: per request, 6 decimal places, `ROUND_HALF_UP`.
+    - `compare` then verifies each request's `cost_usd` from its tokens.
+    - Existing runs keep their records as they are.
   - **M7:** a minimal extraction playground first, then the full demo UI.
   - **Later (only if justified):** the series recovery window (backlog below), and CI/CD and deployment.
 - **Required before development-scale benchmarking** (from the GPT review of M2 step 2, 2026-12-13). Status as of M2 step 8:
@@ -50,6 +58,31 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-15 PR #1 review: font check on Windows before the permanent fix (Claude Code)
+
+GPT confirmed the font diagnosis on Linux. The user approved pushing `21a2ff3` and `2a3c67e`, and gave the direction for the fix:
+- keep v1 frozen;
+- keep a strict reference-environment check, plus portable integrity tests;
+- use Liberation Sans Regular, Bold and Italic for future dataset versions, with pinned hashes and the licence.
+
+**GPT's `check_fonts.py` on the Windows reference host:** both modes exit 0 with no differences.
+
+**With the three pinned Liberation Sans 2.1.5 files embedded** (prototype renderer), in both modes:
+- all 66 digital PDFs and rasters match Linux;
+- all 28 degraded images, JPEGs and scan PDFs match Linux;
+- the extracted text is identical to v1 on all 66.
+
+**v1 diagnostics, as expected:**
+
+| Mode | v1 font used | v1 matches |
+|---|---|---|
+| Default | Arial | 28/28 committed scans |
+| System fonts hidden | Chrom Sans OTF | 66/66 Linux rasters |
+
+**Environments:** identical PDFium, pypdfium2, fpdf2, Pillow and fonttools (4.69.1); different Python patch level and libjpeg.
+
+**Not yet changed:** dataset generation. The pricing-integrity follow-up is recorded under the deferred work.
 
 ### 2026-12-15 PR #1 review, part 2: scan reproducibility diagnosed (Claude Code)
 
