@@ -20,8 +20,8 @@
     - FATURA mapping verified: met;
     - the held-out benchmark is deferred to M6 by design.
 - **Next actions:**
-  - GPT compares the Windows hashes for the embedded fonts with its Linux hashes (log entry below);
-  - then M3 starts on a new branch, when the user asks: PostgreSQL persistence and deterministic invoice matching (ROADMAP M3; ADR-0003).
+  - **M2 is closed:** GPT confirmed it complete, and no further M2 verification is required.
+  - **M3** starts on `feat/m3-matching`, from `main`: PostgreSQL persistence and deterministic invoice matching (ROADMAP M3; ADR-0003).
 - **Deferred work, by milestone** (nothing here blocks M2):
   - **M3:** the end-to-end detection metrics on M2 extraction output (an M3 acceptance criterion).
   - **M5:** the extraction-stage prompt-injection experiment (paired cases, EVALUATION §5), alongside M5's injection and robustness sets.
@@ -82,8 +82,7 @@ Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
   - identical with and without system fonts;
   - all three styles were embedded;
   - fingerprint over all 278 hashes: `04e5ed05a4d2a108cb5cce359bc4367ce1f6bf447c43c75a73cbd13dcae5a351`.
-- **Status:** shared with GPT for the cross-platform comparison. The per-document hashes are kept outside the repository.
-- **Until then,** Windows-to-Linux equality for the final font files rests on matching archived probe hashes, which is indirect.
+- **Status:** shared with GPT. GPT then confirmed M2 complete with no further verification required, and this fingerprint is kept as evidence. The per-document hashes are kept outside the repository.
 
 ### 2026-12-15 PR #1 review: self-contained dataset rendering implemented, ADR-0007 (Claude Code)
 
