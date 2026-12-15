@@ -357,3 +357,18 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - Likewise, "the template has the field" is weaker than "this invoice has every field at once": 2 templates against 400 invoices here.
   - State exactly what a check covers.
 - **Self-check:** why is supplier-name accuracy on 6,800 FATURA invoices evidence from only 34 values?
+
+## 24. Hidden environment dependencies in "deterministic" generation
+
+**Status:** Diagnosed (PR #1 review). The fix is proposed and awaits approval.
+
+- **What:** seeded code gives the same output only if *every* input is pinned, and some inputs are not visible in the code. A recorded environment (Python, library versions) is only as complete as what you thought to record.
+- **What happened:**
+  - The synthetic PDFs use the non-embedded standard font Helvetica. When a scan is rasterised, PDFium substitutes a font from the host: Windows Arial 7.07 here, its own built-in font on GPT's Linux.
+  - Same seed, same code and same PDFium build, yet every scan's pixels differed, and the OCR results with them.
+- **How it was isolated:** fingerprint each stage (digital PDF → raster → degraded → JPEG → PDF wrap) on both hosts, and find the **first** stage that differs.
+  - Every scan diverged first at `raster`, which made font substitution the suspect.
+  - Hiding the system fonts from PDFium on Windows then reproduced the Linux bytes exactly, at every stage. That is an intervention, not just a correlation.
+  - It also ruled out the JPEG library and the Python version, which differed between the hosts but turned out not to matter.
+- **The lesson:** a reproducibility claim needs a second host. Make a generated artefact self-contained (embed the fonts) rather than relying on whatever the host provides.
+- **Self-check:** why is "the first differing stage" more informative than "the final hashes differ"?

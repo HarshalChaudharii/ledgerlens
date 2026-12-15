@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M2 complete** (approved by GPT 2026-12-15; all ROADMAP M2 acceptance criteria met). Work is on `feat/m2-extraction`, awaiting the user's approval to merge into `main` with a merge commit, no squash and no rebase. **M3 not started.** No paid model calls are authorised.
+- **Milestone:** **M2 complete** (approved by GPT 2026-12-15; all ROADMAP M2 acceptance criteria met). Work is on `feat/m2-extraction`, **on hold** after GPT's PR #1 review. Part 1, evaluation integrity, is fixed. Part 2, the cross-host scan rendering, is diagnosed, and its fix awaits approval. It will then merge into `main` with a merge commit, no squash and no rebase. **M3 not started.** No paid model calls are authorised.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
@@ -17,7 +17,8 @@
     - FATURA mapping verified: met;
     - the held-out benchmark is deferred to M6 by design.
 - **Next actions:**
-  - the user approves and merges the M2 pull request (`feat/m2-extraction` → `main`) with a merge commit;
+  - the user and GPT decide on the scan-reproducibility proposal (`evaluations/results/2026-12-15-pr1-scan-reproducibility/`) and review the PR #1 fixes;
+  - then the user approves and merges the M2 pull request (`feat/m2-extraction` → `main`) with a merge commit;
   - then M3 starts on a new branch, and only when asked.
 - **Deferred work, by milestone** (nothing here blocks M2):
   - **M3:** the end-to-end detection metrics on M2 extraction output (an M3 acceptance criterion).
@@ -49,6 +50,25 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-15 PR #1 review, part 2: scan reproducibility diagnosed (Claude Code)
+
+On GPT's Linux host, the committed scans of `tuning-extraction-v1` and `dev-extraction-v1` do not rebuild. That makes 2 tests fail there.
+
+**On the Windows reference host:** GPT's `scan_check.py` reproduces all 28 scans and all 38 digital PDFs, and every scan first differs from Linux at the `raster` stage.
+
+**Root cause (by intervention):**
+- PDFium substitutes a font for the generator's non-embedded Helvetica: system Arial 7.07 on Windows, and its built-in Chrom Sans on Linux.
+- Hiding the system fonts from PDFium on Windows reproduces the Linux bytes for all 28 scans at every stage.
+- The JPEG library and the Python version are ruled out.
+
+**Committed:** the record and a read-only diagnostic, in `evaluations/results/2026-12-15-pr1-scan-reproducibility/`.
+
+**Unchanged:** no dataset, hash, test or generator was touched. The fix changes the generation contract, so it is **proposed, awaiting approval**:
+- **For the v1 datasets:** document the Arial dependency, explain the failure in the test, and add cross-platform checks for the platform-independent parts.
+- **For future datasets:** embed Liberation Sans (OFL) in the generated PDFs.
+
+**Cross-platform reproducibility is not claimed** until GPT verifies it on Linux. **PR #1 stays on hold.**
 
 ### 2026-12-15 PR #1 review, part 1: evaluation integrity (Claude Code)
 
