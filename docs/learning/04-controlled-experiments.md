@@ -360,7 +360,7 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
 
 ## 24. Hidden environment dependencies in "deterministic" generation
 
-**Status:** Diagnosed and fixed in the generator (ADR-0007). Linux verification of the embedded rendering is pending (GPT).
+**Status:** Diagnosed and fixed in the generator (ADR-0007). The embedded rendering is verified on Windows and on Linux (GPT).
 
 - **What:** seeded code gives the same output only if *every* input is pinned, and some inputs are not visible in the code. A recorded environment (Python, library versions) is only as complete as what you thought to record.
 - **What happened:**
