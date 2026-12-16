@@ -96,3 +96,32 @@ How LedgerLens stores its domain records in PostgreSQL and matches invoices agai
 **Code references:** `backend/src/ledgerlens/matching/`, `backend/tests/matching/test_match.py`.
 
 **Self-check:** why must the expected label never be computed by the code under test?
+
+---
+
+## 4. A thin repository, atomic writes and routing to manual review
+
+**Status:** Implemented (M3 step 4).
+
+**What:**
+- A *repository* translates between database rows and domain records, and decides nothing itself.
+- An *atomic* write stores several rows in one transaction: all of them or none.
+- *Routing* sends each matched invoice to manual review, to exception handling, or to clear.
+
+**Why:**
+- The rules stay pure and fast to test, and one round-trip test proves the database adds nothing and loses nothing: records loaded back equal the originals, and results stored equal results computed in memory.
+- Half-stored results (an invoice without its outcome, or an outcome without its exceptions) would be silently wrong.
+- PRODUCT-SPEC §10: an invoice the rules cannot fully match (unknown or conflicting supplier, unmatched PO, unknown item code) needs a person. That route wins, but the exceptions found are still stored, so the reviewer sees them.
+
+**How it works in LedgerLens:**
+- `ledgerlens/matching/repository.py`: `load_world`, `ingest`, `match_and_save`, and `ingest_and_match` inside one `session.begin()`.
+- The printed supplier fields are stored as extracted and never overwritten; matching only fills in the resolved supplier.
+- CHECK constraints keep the outcome consistent: reasons exist exactly when the route is manual review.
+
+**Node/NestJS analogy:** a TypeORM repository used by a domain service, with `dataSource.transaction(...)` around the writes.
+
+**Limitations:** matching an invoice twice is refused rather than re-run; re-matching workflows are out of scope (ADR-0004).
+
+**Code references:** `backend/src/ledgerlens/matching/repository.py`, `backend/src/ledgerlens/matching/match.py` (`route`), `backend/tests/db/test_repository.py`.
+
+**Self-check:** why test that a failure part-way through leaves nothing stored?

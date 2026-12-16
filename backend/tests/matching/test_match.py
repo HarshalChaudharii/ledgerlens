@@ -12,7 +12,14 @@ import pytest
 
 from ledgerlens.extraction.schema import Invoice
 from ledgerlens.extraction.validation import validate_invoice
-from ledgerlens.matching.match import MatchResult, detect, normalise_key, po_gross
+from ledgerlens.matching.match import (
+    MatchResult,
+    Routing,
+    detect,
+    normalise_key,
+    po_gross,
+    route,
+)
 from ledgerlens.matching.records import Supplier, World
 from tests.matching.builders import ACME, OTHER, auth, grn, invoice, item, po, prior
 
@@ -656,3 +663,28 @@ def test_notes_and_remarks_never_change_a_result(text: str) -> None:
     remarked = replace(w, goods_receipts=tuple(replace(g, remarks=text) for g in w.goods_receipts))
     assert run(noted, w) == baseline
     assert run(this, remarked) == baseline
+
+
+# --- routing (PRODUCT-SPEC §10) -------------------------------------------------------------
+
+
+def test_routing_sends_every_unresolved_case_to_manual_review_and_keeps_findings() -> None:
+    this, w = _all_four_world()
+    assert route(run(this, w)) == Routing("exceptions", ())
+    clear = run(GLV_INVOICE, _auth_world(REV1_AUTH))
+    assert (clear.flags, route(clear)) == (frozenset(), Routing("clear", ()))
+    unknown = this.model_copy(update={"supplier_name": "Nobody", "supplier_tax_id": None})
+    assert route(run(unknown, w)) == Routing("manual_review", ("unknown_supplier",))
+    conflict = this.model_copy(update={"supplier_tax_id": "99ZZZZZ0000Z9Z9"})
+    assert route(run(conflict, w)) == Routing("manual_review", ("supplier_conflict",))
+    unmatched_po = run(this.model_copy(update={"po_ref": "PO-404"}), w)
+    assert unmatched_po.flags == {"potential_duplicate"}  # kept, not cleared
+    assert route(unmatched_po) == Routing("manual_review", ("unmatched_po",))
+
+
+def test_an_unknown_item_code_takes_precedence_over_exceptions() -> None:
+    this, w = _all_four_world()
+    with_unknown = this.model_copy(update={"lines": (*this.lines, item("XYZ-99", 1, "1.00"))})
+    result = run(with_unknown, w)
+    assert len(result.flags) == 4  # every exception is still detected
+    assert route(result) == Routing("manual_review", ("unmatched_item_codes",))

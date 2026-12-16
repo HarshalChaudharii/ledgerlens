@@ -18,6 +18,7 @@ from ledgerlens.db.models import (
     GrnLine,
     Invoice,
     InvoiceLine,
+    MatchOutcome,
     PoAuthorization,
     PoLine,
     PurchaseOrder,
@@ -62,6 +63,8 @@ def _records(session: Session) -> Invoice:
     )
     invoice = Invoice(
         invoice_number="INV-2026/0457",
+        supplier_name="Acme Safety Supplies",
+        supplier_tax_id="27AAACA1234A1Z5",
         supplier=supplier,
         po_ref="PO-1001",
         invoice_date=date(2026, 1, 12),
@@ -178,6 +181,7 @@ def _add_invoice_like(invoice: Invoice, **same: object) -> None:
     _session(invoice).add(
         Invoice(
             invoice_number="INV-2",
+            supplier_name="Acme Safety Supplies",
             supplier_id=invoice.supplier_id,
             po_ref=invoice.po_ref,
             invoice_date=invoice.invoice_date,
@@ -188,6 +192,34 @@ def _add_invoice_like(invoice: Invoice, **same: object) -> None:
             **fields,
         )
     )
+
+
+def _unresolved_approved(invoice: Invoice) -> None:
+    invoice.supplier = None
+    invoice.disposition = "approved"
+
+
+def _add_outcome(**fields: object) -> Callable[[Invoice], None]:
+    """A match outcome for the invoice: a valid ``clear`` one, unless ``fields`` change it."""
+
+    def mutate(invoice: Invoice) -> None:
+        values: dict[str, object] = {
+            "status": "matched",
+            "route": "clear",
+            "reasons": [],
+            "unmatched_items": [],
+            "purchase_order_id": _order(invoice).id,
+            **fields,
+        }
+        _session(invoice).add(MatchOutcome(invoice_id=invoice.id, **values))
+
+    return mutate
+
+
+def _add_two_outcomes(invoice: Invoice) -> None:
+    _add_outcome()(invoice)
+    _session(invoice).flush()
+    _add_outcome()(invoice)
 
 
 def _add_exception(scenario: str) -> Callable[[Invoice], None]:
@@ -236,6 +268,29 @@ BAD_ROWS: list[tuple[str, Callable[[Invoice], None]]] = [
         "uq_invoice_source_document_id",
         lambda invoice: _add_invoice_like(invoice, source_document_id="doc-0001"),
     ),
+    ("ck_invoice_resolved_unless_pending", _unresolved_approved),
+    ("ck_match_outcome_status_known", _add_outcome(status="cleared", purchase_order_id=None)),
+    ("ck_match_outcome_route_known", _add_outcome(route="pay")),
+    (
+        "ck_match_outcome_reasons_iff_manual_review",
+        _add_outcome(route="manual_review", reasons=[]),
+    ),
+    ("ck_match_outcome_reasons_iff_manual_review", _add_outcome(reasons=["unmatched_po"])),
+    ("ck_match_outcome_po_iff_matched", _add_outcome(purchase_order_id=None)),
+    (
+        "ck_match_outcome_po_iff_matched",
+        _add_outcome(status="unknown_supplier", route="manual_review", reasons=["x"]),
+    ),
+    (
+        "ck_match_outcome_candidate_iff_conflict",
+        _add_outcome(
+            status="supplier_conflict",
+            route="manual_review",
+            reasons=["supplier_conflict"],
+            purchase_order_id=None,
+        ),
+    ),
+    ("pk_match_outcome", _add_two_outcomes),  # one outcome per invoice
 ]
 
 CHECKS_AND_UNIQUES = {
@@ -247,11 +302,11 @@ CHECKS_AND_UNIQUES = {
 
 
 def test_the_bad_rows_cover_every_check_and_unique_constraint() -> None:
-    tested = {constraint for constraint, _ in BAD_ROWS} | {
+    tested = {c for c, _ in BAD_ROWS if not c.startswith("pk_")} | {
         "uq_supplier_tax_id",
         "uq_goods_receipt_grn_number",
     }  # the last two: test_unique_business_keys
-    assert len(CHECKS_AND_UNIQUES) == 26  # 19 CHECK + 7 UNIQUE
+    assert len(CHECKS_AND_UNIQUES) == 32  # 25 CHECK + 7 UNIQUE
     assert tested == CHECKS_AND_UNIQUES
 
 

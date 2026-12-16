@@ -350,3 +350,24 @@ def _authorization(order: PurchaseOrder, world: World) -> Finding | None:
 
 def _po_ids(order: PurchaseOrder) -> dict[str, Any]:
     return {"purchase_order_id": order.id, "po_number": order.po_number, "revision": order.revision}
+
+
+Route = Literal["manual_review", "exceptions", "clear"]
+
+
+@dataclass(frozen=True)
+class Routing:
+    route: Route
+    reasons: tuple[str, ...]  # why manual review is needed; empty otherwise
+
+
+def route(result: MatchResult) -> Routing:
+    """PRODUCT-SPEC §10: an unresolved supplier, an unmatched PO or an unknown item code needs
+    manual review, which takes precedence over everything else. The findings are kept either
+    way; otherwise an invoice with findings has exceptions, and one without is clear."""
+    reasons: list[str] = [] if result.status == "matched" else [result.status]
+    if result.unmatched_items:
+        reasons.append("unmatched_item_codes")
+    if reasons:
+        return Routing("manual_review", tuple(reasons))
+    return Routing("exceptions" if result.findings else "clear", ())

@@ -61,6 +61,15 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-16 M3 step 4: persistence repository and manual-review routing (Claude Code)
+
+GPT accepted step 3 (`5f91cc2`: Devanagari combining marks kept in identity keys; the cross-supplier test dated before the current invoice). The user chose the schema design for unresolved invoices.
+
+- **Routing** (`match.route`, pure, PRODUCT-SPEC §10): `unknown_supplier`, `supplier_conflict`, `unmatched_po` and unmatched item codes route to `manual_review`, which takes precedence; otherwise `exceptions` or `clear`. Findings are kept whatever the route.
+- **Migration `0003`:** printed `supplier_name` / `supplier_tax_id` on `invoice` (backfilled, never overwritten); `supplier_id` nullable, only on a `pending` invoice; `match_outcome`, keyed by the invoice id (one per invoice; prior invoices need none), with CHECKs tying reasons to the route, the PO to `matched` and the candidate to `supplier_conflict`.
+- **Repository** (`matching/repository.py`): `load_world` maps every row to the pure records (`detect` applies `as_of` itself; unresolved priors are excluded, since they can be neither a candidate of a resolved supplier nor billed); `ingest` stores the invoice as printed; `match_and_save` stores the outcome and exceptions (refusing a second outcome); `ingest_and_match` does all of it in one transaction.
+- **Tests** (`postgres`): for seven cases (all four rules, clear, unknown supplier, supplier conflict, unmatched PO, unmatched item, rounding-warning duplicate), the loaded world equals the original with database ids, and the persisted outcome, routing, exceptions and exact evidence equal in-memory `detect` and `route`; authoritative and printed totals survive persistence; a failure mid-way leaves nothing stored; the 0003 backfill; every new constraint by name. Routing unit tests run in the default suite.
+
 ### 2026-12-16 M3 step 3 review fixes: matching core (Claude Code)
 
 GPT's Linux review of `b1b18e6` (database corrections accepted; 611 default and 11 postgres tests passed independently) found six issues. Fixed, keeping the pure architecture, exact `Decimal` arithmetic and detection-only output:
