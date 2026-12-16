@@ -67,3 +67,30 @@ How LedgerLens stores its domain records in PostgreSQL and matches invoices agai
 **Code references:** `backend/src/ledgerlens/db/models.py` (`ExactNumeric`), `backend/migrations/versions/0002_domain_tables.py`, `backend/tests/db/test_models.py`.
 
 **Self-check:** why is `NUMERIC(15,2)` alone not enough to keep money exact?
+
+---
+
+## 3. Detection versus decision, and testing a rule by its decision table
+
+**Status:** Implemented (M3 step 3).
+
+**What:**
+- *Detection* answers "does this invoice raise this exception?" and records the evidence: computed values and record ids.
+- *Decision* answers "what should be done?" (a label). LedgerLens keeps them apart: `detect()` only flags; the expected labels are written by hand in scenario specs and resolved in M5.
+
+**Why:**
+- If the code that detects an exception also produced the expected label, an evaluation would compare the system with itself.
+- Deterministic evidence is what the agent must later cite, so it must be exact and serialisable: decimals as strings, never floats.
+
+**How it works in LedgerLens:**
+- `ledgerlens/matching/match.py` has no database access. It takes frozen records and returns flags with evidence.
+- Each spec rule is tested **by its table**: every worked example, every decision-table row as a detection case, both sides of each boundary (exactly 1%, 30 vs 31 days, amount = gross), and a negative per rule.
+- Free text (invoice notes, GRN remarks) is never read by the rules, and a test proves that adversarial notes change nothing.
+
+**Node/NestJS analogy:** a pure domain service with no repository injected, tested with table-driven `it.each` cases.
+
+**Limitations:** the rules are only as good as the keys they match on: an extraction error in `po_ref` or `item_code` makes a line unmatched. End-to-end metrics (step 6) measure exactly that.
+
+**Code references:** `backend/src/ledgerlens/matching/`, `backend/tests/matching/test_match.py`.
+
+**Self-check:** why must the expected label never be computed by the code under test?

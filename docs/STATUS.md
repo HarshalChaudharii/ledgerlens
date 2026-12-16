@@ -61,6 +61,21 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-16 M3 step 3: deterministic matching core (Claude Code)
+
+**For independent review.** `ledgerlens/matching/` is pure code: frozen dataclasses (`records.py`) and `detect()` (`match.py`). It never imports SQLAlchemy and never assigns a label.
+
+- **Output:** a status (`matched`, `unknown_supplier`, `unmatched_po`), the resolved supplier and PO revision, unmatched invoice item codes, and one finding per flagged scenario with JSON-safe evidence. Every `Decimal` in evidence is its exact string, so the 1% limit on ₹42.50 is `"0.4250"`.
+- **Rules:** §6.1 per matched line, `|I − P| > P × 0.01`; §6.2 per PO line, `billed > net_received`, counting earlier `approved` invoices only; §6.3 candidates with each decision-table condition as evidence; §6.4 PO gross by §5 arithmetic (`round_money`), and an exception unless one record of the current revision meets all three conditions.
+- **Interpretation choices, where the spec is silent** (please check):
+  - Supplier: a unique exact tax id match, else a unique match on the name normalised as in §6.3; otherwise `unknown_supplier`, and no rule runs.
+  - `po_ref` and `item_code` match **exactly**: no normalisation, so an extraction error in either shows up end to end.
+  - The current revision is the highest one with `order_date ≤ as_of`. If it belongs to another supplier, the status is `unmatched_po`. With `unmatched_po`, only §6.3 runs, because it spans any PO.
+  - The invoice under test is always evaluated; `as_of` filters the world's records.
+  - §6.3: every earlier visible invoice is a candidate source, whatever its disposition (which is recorded). "Same lines" compares the multiset of (item_code, qty, unit_price). Two missing service periods count as equal, and both raw values are recorded.
+  - Several invoice lines with one item code sum for §6.2 and are price-checked separately.
+- **Tests (50, default suite):** every §6.1–6.4 worked example; each §6.3 decision row as a detection case; the 1% and 30-day boundaries; `as_of` and processing-order visibility; dispositions; each §6.4 condition, alone; a negative per rule; all four rules on one invoice; JSON round trip of evidence; notes and GRN remarks (including an injection attempt) never change a result.
+
 ### 2026-12-16 M3 step 2: domain models and migration 0002 (Claude Code)
 
 - **Tables** (`ledgerlens/db/models.py`, PRODUCT-SPEC §4 M3 subset): supplier, purchase_order (per revision), po_line, po_authorization, goods_receipt, grn_line, invoice (disposition, ingest_seq), invoice_line, exception (scenario + JSONB evidence). No contract tables (M4).
