@@ -1,7 +1,10 @@
 """Throwaway-database isolation against a real server (`pnpm run check:db`)."""
 
+from typing import Any
+
+import psycopg
 import pytest
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import ProgrammingError
 
 from tests.db import pg
@@ -27,24 +30,45 @@ def test_the_yielded_engine_is_verified_and_the_database_is_dropped_afterwards()
         admin.dispose()
 
 
-def test_verify_connected_refuses_a_different_database(empty_engine: Engine) -> None:
-    with pytest.raises(RuntimeError, match="refusing to continue"):
-        pg.verify_connected(empty_engine, pg.TEST_PREFIX + "someone_else")
+def test_every_physical_connection_is_verified() -> None:
+    """A pool whose second physical connection reaches another database is refused."""
+    with pg.throwaway_database() as engine:
+        name = engine.url.database
+        assert name is not None
+        libpq = engine.url.set(drivername="postgresql")
+        targets = iter([libpq, libpq.set(database="postgres")])
+
+        def connect() -> psycopg.Connection[Any]:
+            return psycopg.connect(next(targets).render_as_string(hide_password=False))
+
+        switching = create_engine("postgresql+psycopg://", creator=connect)
+        try:
+            pg.verify_connections(switching, name)  # the first connection: the right database
+            # Hold the verified pooled connection, so the next one must be a new physical one.
+            with (
+                switching.connect(),
+                pytest.raises(RuntimeError, match=r"'postgres'.*refusing to continue"),
+            ):
+                switching.connect()  # a second physical connection: the wrong database
+        finally:
+            switching.dispose()
 
 
 def test_a_preexisting_database_survives_a_create_collision(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     admin, _ = pg.admin_engine()
-    name = pg.new_database_name()
     try:
-        with admin.connect() as connection:
-            connection.execute(text(f'CREATE DATABASE "{name}"'))
-        monkeypatch.setattr(pg, "new_database_name", lambda: name)  # force the collision
-        with pytest.raises(ProgrammingError, match="already exists"), pg.throwaway_database():
-            pytest.fail("throwaway_database yielded despite the failed CREATE")
-        assert _exists(admin, name)  # not dropped: the fixture did not create it
+        with pg.throwaway_database() as existing:  # created, and later dropped, by its owner
+            name = existing.url.database
+            assert name is not None
+            with existing.begin() as connection:
+                connection.execute(text("CREATE TABLE marker (id integer)"))
+            monkeypatch.setattr(pg, "new_database_name", lambda: name)  # force the collision
+            with pytest.raises(ProgrammingError, match="already exists"), pg.throwaway_database():
+                pytest.fail("throwaway_database yielded despite the failed CREATE")
+            assert _exists(admin, name)  # the failed fixture did not drop it
+            with existing.connect() as connection:  # and its contents are intact
+                assert connection.scalar(text("SELECT to_regclass('marker')")) == "marker"
     finally:
-        with admin.connect() as connection:
-            connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
         admin.dispose()

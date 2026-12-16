@@ -4,18 +4,19 @@ Each test database is created on the server of LEDGERLENS_DATABASE_URL under a f
 ``ledgerlens_test_<hex>`` name and dropped afterwards. The development database itself is never
 connected to, modified or truncated: administration goes through the ``postgres`` maintenance
 database, ``guard_test_database`` refuses any other name, URL query parameters may not
-override the database, and every connection is checked with ``current_database()``.
+override the database, and every new physical connection is checked with ``current_database()``.
 """
 
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import URL, Connection, Engine, create_engine, make_url, text
+from sqlalchemy import URL, Connection, Engine, create_engine, event, make_url, text
 from sqlalchemy.exc import OperationalError
 
 from ledgerlens.db.engine import database_url
@@ -49,12 +50,24 @@ def describe_server(url: URL) -> str:
     return f"{url.host or 'localhost'}:{url.port or 5432}"
 
 
-def verify_connected(engine: Engine, expected: str) -> None:
-    """Fail unless the engine really connects to ``expected`` (checked by the server)."""
-    with engine.connect() as connection:
-        actual = connection.scalar(text("SELECT current_database()"))
-    if actual != expected:
-        raise RuntimeError(f"connected to {actual!r}, expected {expected!r}; refusing to continue")
+def verify_connections(engine: Engine, expected: str) -> None:
+    """Check every new physical connection of ``engine`` with ``current_database()``, and
+    connect once now so a wrong target fails before any test operation."""
+
+    @event.listens_for(engine, "connect")
+    def _check(dbapi_connection: Any, _record: Any) -> None:
+        with dbapi_connection.cursor() as cursor:
+            cursor.execute("SELECT current_database()")
+            row = cursor.fetchone()
+        dbapi_connection.rollback()  # leave no transaction open for SQLAlchemy's own setup
+        actual = row[0] if row else None
+        if actual != expected:
+            raise RuntimeError(
+                f"connected to {actual!r}, expected {expected!r}; refusing to continue"
+            )
+
+    with engine.connect():
+        pass
 
 
 def new_database_name() -> str:
@@ -68,7 +81,7 @@ def admin_engine() -> tuple[Engine, str]:
     check_url(url)
     engine = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
     try:
-        verify_connected(engine, "postgres")
+        verify_connections(engine, "postgres")
     except OperationalError as error:
         engine.dispose()
         pytest.fail(
@@ -98,7 +111,7 @@ def throwaway_database() -> Iterator[Engine]:
         try:  # from here on, `name` is ours to drop
             engine = create_engine(make_url(database_url()).set(database=name))
             try:
-                verify_connected(engine, name)
+                verify_connections(engine, name)
                 yield engine
             finally:
                 engine.dispose()

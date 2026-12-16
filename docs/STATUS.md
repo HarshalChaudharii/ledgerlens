@@ -68,6 +68,7 @@ Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 - **No silent rounding:** `ExactNumeric` refuses floats, non-finite values and excess decimals, which PostgreSQL would otherwise round (ADR-0008).
 - **`postgres` tests:** exact `Decimal` round trip (₹0.01, the 13-digit maximum, a 4-decimal rate); each CHECK and unique constraint rejects a bad row, by name; the autogenerate diff after upgrade is empty; downgrade to base drops every domain table and keeps pgvector.
 - No matching logic yet (step 3).
+- **Review fixes** (GPT, Linux): every new physical connection is now verified (a `connect` event, not once per engine); the collision regression test no longer drops a database it did not create; the constraint tests now cover all 19 CHECK and 7 UNIQUE constraints, with a test that keeps the list complete.
 
 ### 2026-12-15 M3 step 1: database foundation, ADR-0008 (Claude Code)
 

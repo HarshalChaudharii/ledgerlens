@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import Engine, select
+from sqlalchemy import CheckConstraint, Engine, UniqueConstraint, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -133,6 +133,7 @@ def _set(table: str, field: str, value: object) -> Callable[[Invoice], None]:
             "purchase_order": lambda: _order(invoice),
             "po_line": lambda: _order(invoice).lines[0],
             "grn_line": lambda: _session(invoice).scalars(select(GrnLine)).one(),
+            "po_authorization": lambda: _order(invoice).authorizations[0],
         }
         setattr(targets[table](), field, value)
 
@@ -164,6 +165,31 @@ def _add_duplicate_po_item(invoice: Invoice) -> None:
     )
 
 
+def _add_duplicate_grn_item(invoice: Invoice) -> None:
+    receipt = _session(invoice).scalars(select(GoodsReceipt)).one()
+    receipt.lines.append(
+        GrnLine(item_code=receipt.lines[0].item_code, qty_received=1, qty_rejected=0)
+    )
+
+
+def _add_invoice_like(invoice: Invoice, **same: object) -> None:
+    """A second valid invoice that shares only the given field values with the first."""
+    fields: dict[str, object] = {"source_document_id": "doc-0002", "ingest_seq": 2, **same}
+    _session(invoice).add(
+        Invoice(
+            invoice_number="INV-2",
+            supplier_id=invoice.supplier_id,
+            po_ref=invoice.po_ref,
+            invoice_date=invoice.invoice_date,
+            subtotal=Decimal("0.00"),
+            tax_total=Decimal("0.00"),
+            total=Decimal("0.00"),
+            disposition="pending",
+            **fields,
+        )
+    )
+
+
 def _add_exception(scenario: str) -> Callable[[Invoice], None]:
     def mutate(invoice: Invoice) -> None:
         _session(invoice).add(ExceptionRecord(invoice=invoice, scenario=scenario, evidence={}))
@@ -187,7 +213,46 @@ BAD_ROWS: list[tuple[str, Callable[[Invoice], None]]] = [
     ("ck_invoice_line_qty_positive", _set("invoice_line", "qty", 0)),
     ("ck_invoice_line_line_tax_non_negative", _set("invoice_line", "line_tax", Decimal("-0.01"))),
     ("ck_exception_scenario_known", _add_exception("contract_amendment")),
+    (
+        "ck_po_authorization_approver_limit_non_negative",
+        _set("po_authorization", "approver_limit", Decimal("-0.01")),
+    ),
+    (
+        "ck_po_authorization_approved_amount_non_negative",
+        _set("po_authorization", "approved_amount", Decimal("-0.01")),
+    ),
+    ("ck_invoice_subtotal_non_negative", _set("invoice", "subtotal", Decimal("-0.01"))),
+    ("ck_invoice_tax_total_non_negative", _set("invoice", "tax_total", Decimal("-0.01"))),
+    (
+        "ck_invoice_line_unit_price_non_negative",
+        _set("invoice_line", "unit_price", Decimal("-0.01")),
+    ),
+    ("ck_invoice_line_tax_rate_fraction", _set("invoice_line", "tax_rate", Decimal("1.0001"))),
+    ("ck_invoice_line_tax_rate_fraction", _set("invoice_line", "tax_rate", Decimal("-0.0001"))),
+    ("ck_invoice_line_line_net_non_negative", _set("invoice_line", "line_net", Decimal("-0.01"))),
+    ("uq_grn_line_goods_receipt_id_item_code", _add_duplicate_grn_item),
+    ("uq_invoice_ingest_seq", lambda invoice: _add_invoice_like(invoice, ingest_seq=1)),
+    (
+        "uq_invoice_source_document_id",
+        lambda invoice: _add_invoice_like(invoice, source_document_id="doc-0001"),
+    ),
 ]
+
+CHECKS_AND_UNIQUES = {
+    constraint.name
+    for table in Base.metadata.tables.values()
+    for constraint in table.constraints
+    if isinstance(constraint, CheckConstraint | UniqueConstraint)
+}
+
+
+def test_the_bad_rows_cover_every_check_and_unique_constraint() -> None:
+    tested = {constraint for constraint, _ in BAD_ROWS} | {
+        "uq_supplier_tax_id",
+        "uq_goods_receipt_grn_number",
+    }  # the last two: test_unique_business_keys
+    assert len(CHECKS_AND_UNIQUES) == 26  # 19 CHECK + 7 UNIQUE
+    assert tested == CHECKS_AND_UNIQUES
 
 
 def test_every_constraint_rejects_a_bad_row(migrated_engine: Engine) -> None:

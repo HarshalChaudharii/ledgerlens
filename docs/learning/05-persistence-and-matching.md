@@ -21,7 +21,7 @@ How LedgerLens stores its domain records in PostgreSQL and matches invoices agai
 - **Tests:**
   - Each `postgres` test connects to the server's `postgres` maintenance database, creates `ledgerlens_test_<hex>`, migrates it and drops it with `WITH (FORCE)`.
   - A guard refuses any other database name, so the development database is never connected to.
-  - A name check alone is not enough: a URL query such as `?dbname=ledgerlens` can silently redirect the connection. So such URLs are refused, and each connection asks the server `SELECT current_database()` before anything runs.
+  - A name check alone is not enough: a URL query such as `?dbname=ledgerlens` can silently redirect the connection. So such URLs are refused, and every new physical connection asks the server `SELECT current_database()` (a SQLAlchemy `connect` event; checking one connection per engine is not enough, because a pool opens more).
   - Cleanup drops only what the fixture itself created. If CREATE fails because the name exists, that database belongs to someone else and is left alone.
   - If PostgreSQL is down, the tests **fail** with a message. They never skip, so a missing database cannot be mistaken for a pass.
 - **Running them:** a default `pytest` deselects these tests, so it needs no Docker. `pnpm run check:db` runs them, and it is mandatory at M3 handoffs.

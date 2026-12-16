@@ -45,12 +45,12 @@ ADR-0003 provisioned PostgreSQL 18 + pgvector and deferred the ORM, migrations a
 
 5. **Tests:**
    - **Default suite:** the matching logic is pure code, tested with no database.
-   - **Schema drift:** a `postgres` test asserts that Alembic's autogenerate comparison of the migrated database against the models is empty. Alembic does not compare CHECK constraints, so a second test proves each one, by name, rejects a bad row.
+   - **Schema drift:** a `postgres` test asserts that Alembic's autogenerate comparison of the migrated database against the models is empty. Alembic does not compare CHECK constraints, so a second test proves each one, by name, rejects a bad row, and a third asserts those cases cover every named CHECK and UNIQUE constraint.
    - **Persistence and migration tests** are marked `postgres`. A default `pytest` deselects them, and they run with `pnpm run check:db`.
    - **Isolation:**
      - Each test creates a fresh database named `ledgerlens_test_<hex>` on the configured server, through the `postgres` maintenance database. A guard refuses any other name, including the development database's. The development database is never connected to.
      - A URL whose query parameters could select another database (`dbname`, `database`, `service`) is refused before any connection.
-     - Every connection, admin and test, is checked with `current_database()` against the exact expected name before migrations or test operations run.
+     - Every new physical connection, admin and test, is checked with `current_database()` against the exact expected name (a SQLAlchemy `connect` event), and each engine connects once before migrations or test operations run.
    - **Cleanup:** the database is dropped (`WITH (FORCE)`) only after this fixture has created it, so a CREATE failure (for example a name collision) leaves an existing database untouched. Engines, including the admin engine, are always disposed.
    - **Unavailable server:** the tests fail with an explicit message that names only the host and port, never the URL: user, password and query parameters may hold credentials. They never skip.
    - **`check:db` is mandatory at every M3 handoff** (AGENTS.md, AGENT-WORKFLOW).
