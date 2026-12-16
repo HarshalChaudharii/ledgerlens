@@ -9,28 +9,34 @@ stored in JSONB and parsed back to the same value.
 Keys and visibility:
 - Only records dated on or before ``world.as_of`` are visible. Invoices are processed in
   (``invoice_date``, ``ingest_seq``) order, so "earlier" invoices come before this one in it.
-- Supplier: a unique exact ``supplier_tax_id`` match first, else a unique match on the name
-  normalised as in §6.3; otherwise ``unknown_supplier`` and no rule runs.
+- Identity keys (invoice numbers, supplier names) are normalised as in §6.3, Unicode-aware
+  (``normalise_key``); an empty key never matches anything.
+- Supplier: a unique exact ``supplier_tax_id`` match first, else a unique match on the name key;
+  otherwise ``unknown_supplier``. A name match whose recorded tax id differs from the printed one
+  is never accepted: ``supplier_conflict``. In both cases no rule runs.
 - PO: ``po_ref`` equals ``po_number`` exactly; the current revision is the highest visible one,
   and it must belong to the resolved supplier; otherwise ``unmatched_po`` and only §6.3 runs.
 - Lines: invoice line to PO line by exact ``item_code``.
+- Amounts compared across invoices are the authoritative §5 recomputed values, never the printed
+  ones (a rounding-warning invoice prints a total that differs from its authoritative total).
+- A comparison that cannot be made (a missing service period) is ``None``, never ``True``.
 - Invoice ``notes`` and GRN ``remarks`` are untrusted text and are never read here.
 """
 
-import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 from typing import Any, Literal
 
 from ledgerlens.extraction.schema import Invoice
-from ledgerlens.extraction.validation import round_money
+from ledgerlens.extraction.validation import recompute, round_money
 from ledgerlens.matching.records import PriorInvoice, PurchaseOrder, Supplier, World
 
 Scenario = Literal[
     "price_discrepancy", "quantity_discrepancy", "potential_duplicate", "missing_authorization"
 ]
-Status = Literal["matched", "unknown_supplier", "unmatched_po"]
+Status = Literal["matched", "unknown_supplier", "supplier_conflict", "unmatched_po"]
 
 PRICE_TOLERANCE = Decimal("0.01")  # §6.1: 1% of the PO unit price
 DUPLICATE_WINDOW_DAYS = 30  # §6.3
@@ -52,6 +58,8 @@ class MatchResult:
     purchase_order_id: str | None
     unmatched_items: tuple[str, ...]  # invoice item codes absent from the PO (not a scenario)
     findings: tuple[Finding, ...]
+    # supplier_conflict only: the supplier the name matched, whose tax id differs from the printed
+    supplier_candidate_id: str | None = None
 
     @property
     def flags(self) -> frozenset[Scenario]:
@@ -63,16 +71,25 @@ def dec(value: Decimal) -> str:
     return format(value, "f")
 
 
-def normalise_number(text: str) -> str:
-    """§6.3: uppercase, then remove every non-alphanumeric character."""
-    return re.sub(r"[^0-9A-Z]", "", text.upper())
+def normalise_key(text: str) -> str:
+    """§6.3: uppercase, then remove every non-alphanumeric character. Unicode-aware: NFKC first
+    (fullwidth letters and digits become ASCII), and letters such as "Ü" are kept, not dropped."""
+    return "".join(ch for ch in unicodedata.normalize("NFKC", text).upper() if ch.isalnum())
+
+
+def _same_key(a: str, b: str) -> bool:
+    """Equal non-empty keys: two numbers that normalise to nothing are not "the same"."""
+    key = normalise_key(a)
+    return bool(key) and key == normalise_key(b)
 
 
 def detect(invoice: Invoice, *, document_id: str, ingest_seq: int, world: World) -> MatchResult:
     """Match one invoice against ``world`` and flag the §6.1-6.4 scenarios it raises."""
     _check_identity(document_id, ingest_seq, world)
     with localcontext(_EXACT):
-        supplier = _resolve_supplier(invoice, world.suppliers)
+        supplier, conflict = _resolve_supplier(invoice, world.suppliers)
+        if conflict is not None:
+            return MatchResult(document_id, "supplier_conflict", None, None, (), (), conflict.id)
         if supplier is None:
             return MatchResult(document_id, "unknown_supplier", None, None, (), ())
         earlier = _earlier_invoices(invoice, ingest_seq, world)
@@ -87,7 +104,7 @@ def detect(invoice: Invoice, *, document_id: str, ingest_seq: int, world: World)
         )
         candidates = (
             _price(invoice, order),
-            _quantity(invoice, order, earlier, world),
+            _quantity(invoice, order, supplier, earlier, world),
             duplicate,
             _authorization(order, world),
         )
@@ -103,15 +120,24 @@ def _check_identity(document_id: str, ingest_seq: int, world: World) -> None:
             )
 
 
-def _resolve_supplier(invoice: Invoice, suppliers: Iterable[Supplier]) -> Supplier | None:
+def _resolve_supplier(
+    invoice: Invoice, suppliers: Iterable[Supplier]
+) -> tuple[Supplier | None, Supplier | None]:
+    """(resolved supplier, conflicting name match). The tax id is an identifier and outranks
+    the free-text name; a name match never overrides a different recorded tax id."""
     suppliers = tuple(suppliers)
-    if invoice.supplier_tax_id is not None:
-        by_tax_id = [s for s in suppliers if s.tax_id == invoice.supplier_tax_id]
+    printed = invoice.supplier_tax_id
+    if printed is not None:
+        by_tax_id = [s for s in suppliers if s.tax_id == printed]
         if len(by_tax_id) == 1:
-            return by_tax_id[0]
-    name = normalise_number(invoice.supplier_name)
-    by_name = [s for s in suppliers if normalise_number(s.name) == name]
-    return by_name[0] if len(by_name) == 1 else None
+            return by_tax_id[0], None
+    by_name = [s for s in suppliers if _same_key(s.name, invoice.supplier_name)]
+    if len(by_name) != 1:
+        return None, None
+    (match,) = by_name
+    if printed is not None and match.tax_id is not None and match.tax_id != printed:
+        return None, match
+    return match, None
 
 
 def _current_po(po_ref: str, supplier: Supplier, world: World) -> PurchaseOrder | None:
@@ -163,11 +189,20 @@ def _price(invoice: Invoice, order: PurchaseOrder) -> Finding | None:
 
 
 def _quantity(
-    invoice: Invoice, order: PurchaseOrder, earlier: list[PriorInvoice], world: World
+    invoice: Invoice,
+    order: PurchaseOrder,
+    supplier: Supplier,
+    earlier: list[PriorInvoice],
+    world: World,
 ) -> Finding | None:
-    """§6.2: per PO line, ``billed > net_received`` with zero tolerance."""
+    """§6.2: per PO line, ``billed > net_received`` with zero tolerance. Billed counts this
+    supplier's earlier ``approved`` invoices on the same PO only."""
     approved = [
-        p for p in earlier if p.disposition == "approved" and p.invoice.po_ref == order.po_number
+        p
+        for p in earlier
+        if p.disposition == "approved"
+        and p.supplier_id == supplier.id
+        and p.invoice.po_ref == order.po_number
     ]
     receipts = [
         grn
@@ -212,14 +247,15 @@ def _quantity(
 def _duplicate(invoice: Invoice, supplier: Supplier, earlier: list[PriorInvoice]) -> Finding | None:
     """§6.3 candidates: same supplier, any PO, and an equal normalised number, or an equal total
     with invoice dates at most 30 days apart. The decision-table conditions are evidence only."""
-    number = normalise_number(invoice.invoice_number)
+    total = recompute(invoice).total  # §5: the authoritative total, not the printed one
     candidates = []
     for prior in earlier:
         if prior.supplier_id != supplier.id:
             continue
         other = prior.invoice
-        same_number = normalise_number(other.invoice_number) == number
-        same_total = other.total == invoice.total
+        other_total = recompute(other).total
+        same_number = _same_key(other.invoice_number, invoice.invoice_number)
+        same_total = other_total == total
         days_apart = abs((invoice.invoice_date - other.invoice_date).days)
         if not (same_number or (same_total and days_apart <= DUPLICATE_WINDOW_DAYS)):
             continue
@@ -233,14 +269,22 @@ def _duplicate(invoice: Invoice, supplier: Supplier, earlier: list[PriorInvoice]
                 "days_apart": days_apart,
                 "same_po": other.po_ref == invoice.po_ref,
                 "same_lines": _line_key(other) == _line_key(invoice),
-                "same_service_period": other.service_period == invoice.service_period,
+                "same_service_period": _same_period(other, invoice),
                 "service_periods": [other.service_period, invoice.service_period],
-                "totals": [dec(other.total), dec(invoice.total)],
+                "totals": [dec(other_total), dec(total)],
+                "printed_totals": [dec(other.total), dec(invoice.total)],
             }
         )
     if not candidates:
         return None
     return Finding("potential_duplicate", {"candidates": candidates})
+
+
+def _same_period(a: Invoice, b: Invoice) -> bool | None:
+    """``None`` (unknown) when either period is missing: absence is not equality."""
+    if a.service_period is None or b.service_period is None:
+        return None
+    return a.service_period == b.service_period
 
 
 def _line_key(invoice: Invoice) -> list[tuple[str, int, Decimal]]:
@@ -260,14 +304,16 @@ def po_gross(order: PurchaseOrder) -> Decimal:
 
 def _authorization(order: PurchaseOrder, world: World) -> Finding | None:
     """§6.4: an exception unless some authorization of the current revision has
-    ``approved_at <= as_of``, ``approved_amount >= gross`` and ``approver_limit >= gross``."""
+    ``approved_at <= as_of``, ``approved_amount >= gross`` and ``approver_limit >= gross``.
+    Authorizations dated after ``as_of`` are invisible: they appear nowhere in the evidence."""
     gross = po_gross(order)
     records = []
     for auth in world.authorizations:
+        if auth.approved_at > world.as_of:
+            continue
         if auth.po_number != order.po_number or auth.po_revision != order.revision:
             continue
         checks = {
-            "approved_by_as_of": auth.approved_at <= world.as_of,
             "amount_covers_gross": auth.approved_amount >= gross,
             "limit_covers_gross": auth.approver_limit >= gross,
         }

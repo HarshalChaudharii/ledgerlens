@@ -61,6 +61,19 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-16 M3 step 3 review fixes: matching core (Claude Code)
+
+GPT's Linux review of `b1b18e6` (database corrections accepted; 611 default and 11 postgres tests passed independently) found six issues. Fixed, keeping the pure architecture, exact `Decimal` arithmetic and detection-only output:
+
+1. **Authoritative totals:** §6.3 compares the §5 recomputed totals of both invoices, never the printed ones. Evidence `totals` is the recomputed pair, and `printed_totals` keeps the raw pair. Regression tests with the §5 rounding-warning invoice (printed ₹24.19, authoritative ₹24.20) cover both a false positive and a false negative.
+2. **Future authorizations are invisible:** they are filtered out before evidence is built, and `approved_by_as_of` is gone from the evidence. A test shows adding one leaves the whole result unchanged.
+3. **Billed quantity:** only this supplier's earlier approved invoices count.
+4. **Service periods:** `same_service_period` is `None` (unknown) when either is missing; both raw values are kept.
+5. **Identity keys:** `normalise_key` is Unicode-aware (NFKC, letters such as `Ü` kept), and an empty key never matches.
+6. **Supplier conflicts:** a name match whose recorded tax id differs from the printed one gives the new status `supplier_conflict` (with `supplier_candidate_id`); no rule runs. A unique tax-id match still outranks the name.
+
+Tests: 65 matching tests (15 added or changed). For step 4: invoices with unmatched item codes route to manual review (PRODUCT-SPEC §10).
+
 ### 2026-12-16 M3 step 3: deterministic matching core (Claude Code)
 
 **For independent review.** `ledgerlens/matching/` is pure code: frozen dataclasses (`records.py`) and `detect()` (`match.py`). It never imports SQLAlchemy and never assigns a label.
@@ -68,11 +81,11 @@ Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 - **Output:** a status (`matched`, `unknown_supplier`, `unmatched_po`), the resolved supplier and PO revision, unmatched invoice item codes, and one finding per flagged scenario with JSON-safe evidence. Every `Decimal` in evidence is its exact string, so the 1% limit on ₹42.50 is `"0.4250"`.
 - **Rules:** §6.1 per matched line, `|I − P| > P × 0.01`; §6.2 per PO line, `billed > net_received`, counting earlier `approved` invoices only; §6.3 candidates with each decision-table condition as evidence; §6.4 PO gross by §5 arithmetic (`round_money`), and an exception unless one record of the current revision meets all three conditions.
 - **Interpretation choices, where the spec is silent** (please check):
-  - Supplier: a unique exact tax id match, else a unique match on the name normalised as in §6.3; otherwise `unknown_supplier`, and no rule runs.
+  - Supplier: a unique exact tax id match, else a unique match on the name normalised as in §6.3; otherwise `unknown_supplier`, and no rule runs. *(Since the review fixes: a conflicting tax id gives `supplier_conflict`.)*
   - `po_ref` and `item_code` match **exactly**: no normalisation, so an extraction error in either shows up end to end.
   - The current revision is the highest one with `order_date ≤ as_of`. If it belongs to another supplier, the status is `unmatched_po`. With `unmatched_po`, only §6.3 runs, because it spans any PO.
   - The invoice under test is always evaluated; `as_of` filters the world's records.
-  - §6.3: every earlier visible invoice is a candidate source, whatever its disposition (which is recorded). "Same lines" compares the multiset of (item_code, qty, unit_price). Two missing service periods count as equal, and both raw values are recorded.
+  - §6.3: every earlier visible invoice is a candidate source, whatever its disposition (which is recorded). "Same lines" compares the multiset of (item_code, qty, unit_price). *(Since the review fixes: totals are the §5 recomputed ones, and a missing service period compares as `None`, unknown.)*
   - Several invoice lines with one item code sum for §6.2 and are price-checked separately.
 - **Tests (50, default suite):** every §6.1–6.4 worked example; each §6.3 decision row as a detection case; the 1% and 30-day boundaries; `as_of` and processing-order visibility; dispositions; each §6.4 condition, alone; a negative per rule; all four rules on one invoice; JSON round trip of evidence; notes and GRN remarks (including an injection attempt) never change a result.
 

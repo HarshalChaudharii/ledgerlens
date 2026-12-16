@@ -41,12 +41,14 @@ def invoice(
     po: str = "PO-1001",
     supplier: Supplier = ACME,
     total: str | None = None,
+    tax_total: str | None = None,
     service_period: str | None = None,
     notes: str | None = None,
     tax_id: str | None = "",
 ) -> Invoice:
-    """An invoice whose totals follow §5, unless ``total`` overrides them (detection does not
-    validate arithmetic). ``tax_id=""`` means: print the supplier's own tax id."""
+    """An invoice whose printed totals follow §5, unless ``total`` or ``tax_total`` override them
+    (detection does not validate arithmetic). ``tax_id=""`` means: print the supplier's own tax
+    id."""
     subtotal = sum((ln.line_net for ln in lines), Decimal("0.00"))
     tax = sum((round_money(ln.line_net * ln.tax_rate) for ln in lines), Decimal("0.00"))
     return Invoice.model_validate(
@@ -60,7 +62,7 @@ def invoice(
             "notes": notes,
             "lines": [ln.model_dump(mode="json") for ln in lines],
             "subtotal": str(subtotal),
-            "tax_total": str(tax),
+            "tax_total": tax_total if tax_total is not None else str(tax),
             "total": total if total is not None else str(subtotal + tax),
         }
     )

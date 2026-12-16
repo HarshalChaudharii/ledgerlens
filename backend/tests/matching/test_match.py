@@ -11,7 +11,8 @@ from typing import Any
 import pytest
 
 from ledgerlens.extraction.schema import Invoice
-from ledgerlens.matching.match import MatchResult, detect, normalise_number, po_gross
+from ledgerlens.extraction.validation import validate_invoice
+from ledgerlens.matching.match import MatchResult, detect, normalise_key, po_gross
 from ledgerlens.matching.records import Supplier, World
 from tests.matching.builders import ACME, OTHER, auth, grn, invoice, item, po, prior
 
@@ -190,6 +191,13 @@ def test_receipts_sum_across_grns_and_ignore_other_pos() -> None:
     assert (line["net_received"], line["goods_receipts"]) == (290, ["GRN-1", "GRN-2"])
 
 
+def test_approved_invoices_of_another_supplier_do_not_count_as_billed() -> None:
+    theirs = invoice(item("GLV-01", 300, "42.50", "0.12"), number="O", supplier=OTHER)
+    b = invoice(item("GLV-01", 200, "42.50", "0.12"), number="B", day=date(2026, 1, 20))
+    assert theirs.po_ref == b.po_ref
+    assert run(b, glv_world(prior("doc-o", theirs, seq=1, supplier=OTHER))).flags == frozenset()
+
+
 def test_prior_invoices_for_another_po_or_later_in_order_do_not_count() -> None:
     other_po = invoice(item("GLV-01", 300, "42.50", "0.12"), number="Z", po="PO-2000")
     later = invoice(item("GLV-01", 300, "42.50", "0.12"), number="L", day=date(2026, 3, 1))
@@ -243,8 +251,25 @@ def test_duplicate_and_quantity_flags_both_fire() -> None:
 # --- §6.3 potential duplicate ---------------------------------------------------------------
 
 
-def test_normalisation() -> None:
-    assert normalise_number("INV-2026/0457") == normalise_number("inv 2026 0457") == "INV20260457"
+def test_normalisation_is_unicode_aware() -> None:
+    assert normalise_key("INV-2026/0457") == normalise_key("inv 2026 0457") == "INV20260457"
+    fullwidth = "".join(chr(ord(ch) + 0xFEE0) for ch in "INV-2026/0457")  # U+FF01..U+FF5E
+    assert fullwidth != "INV-2026/0457" and normalise_key(fullwidth) == "INV20260457"
+    assert normalise_key("müller gmbh") == normalise_key("MÜLLER GMBH") == "MÜLLERGMBH"
+    assert normalise_key("Müller GmbH") != normalise_key("Mller GmbH")  # "Ü" is kept
+    assert normalise_key("---") == normalise_key("//") == ""
+
+
+def test_numbers_that_normalise_to_nothing_are_not_the_same_number() -> None:
+    earlier = invoice(MNT, number="---", day=date(2026, 1, 5))
+    this = invoice(item("MNT-01", 2, "16000.00"), number="//", day=date(2026, 1, 9))
+    assert run(this, _dup_world(prior("doc-1", earlier, seq=1))).flags == frozenset()
+
+
+def test_a_supplier_name_that_normalises_to_nothing_never_resolves() -> None:
+    blank = Supplier(id="sup-blank", name="&&&")
+    nameless = invoice(MNT, tax_id=None).model_copy(update={"supplier_name": "---"})
+    assert run(nameless, world(suppliers=(ACME, blank))).status == "unknown_supplier"
 
 
 def _dup_world(*priors: Any) -> World:
@@ -297,8 +322,14 @@ MNT = item("MNT-01", 1, "16000.00")  # ₹16,000.00 + 18% = ₹18,880.00
         pytest.param(  # row 5: different number, same total, nothing to tell them apart
             invoice(MNT, number="INV-1", day=date(2026, 1, 5)),
             invoice(MNT, number="INV-2", day=date(2026, 1, 9)),
-            {"same_service_period": True, "service_periods": [None, None]},
+            {"same_service_period": None, "service_periods": [None, None]},  # unknown
             id="row5-indistinguishable",
+        ),
+        pytest.param(  # one period missing: unknown, not different
+            invoice(MNT, number="INV-1", day=date(2026, 1, 5), service_period="2026-01"),
+            invoice(MNT, number="INV-2", day=date(2026, 1, 9)),
+            {"same_service_period": None, "service_periods": ["2026-01", None]},
+            id="one-period-missing",
         ),
         pytest.param(  # same total but different lines (row 4 "different lines")
             invoice(item("MNT-01", 1, "16000.00"), number="INV-1", day=date(2026, 1, 5)),
@@ -357,6 +388,47 @@ def test_only_earlier_visible_invoices_are_duplicate_candidates() -> None:
     assert run(after_as_of, replace(hidden, invoices=(prior("d", this, seq=1),))).flags == set()
 
 
+# §5 rounding-warning example: two lines of ₹10.25 at 18% are taxed 1.85 + 1.85 = ₹3.70 (total
+# ₹24.20), but the supplier printed the invoice-level tax ₹3.69 and total ₹24.19.
+WARNED = invoice(
+    item("A1", 1, "10.25"),
+    item("A2", 1, "10.25"),
+    number="INV-A",
+    day=date(2026, 1, 5),
+    po="PO-404",
+    tax_total="3.69",
+    total="24.19",
+)
+
+
+def test_the_rounding_warning_fixture_is_what_it_claims() -> None:
+    assert validate_invoice(WARNED).outcome == "rounding_warning"
+
+
+def test_duplicate_totals_are_the_authoritative_ones_no_false_positive() -> None:
+    """Same printed ₹24.19, but the authoritative totals are 24.20 and 24.19."""
+    other = invoice(item("B1", 1, "20.50"), number="INV-B", day=date(2026, 1, 9), po="PO-404")
+    assert other.total == WARNED.total
+    assert run(other, _dup_world(prior("doc-a", WARNED, seq=1))).flags == frozenset()
+
+
+def test_duplicate_totals_are_the_authoritative_ones_no_false_negative() -> None:
+    """Printed totals differ (24.19 vs 24.20), the authoritative totals are both ₹24.20."""
+    again = invoice(
+        item("A1", 1, "10.25"),
+        item("A2", 1, "10.25"),
+        number="INV-C",
+        day=date(2026, 1, 9),
+        po="PO-404",
+    )
+    assert again.total != WARNED.total
+    result = run(again, _dup_world(prior("doc-a", WARNED, seq=1)))
+    (candidate,) = evidence(result, "potential_duplicate")["candidates"]
+    assert candidate["same_total"] is True
+    assert candidate["totals"] == ["24.20", "24.20"]
+    assert candidate["printed_totals"] == ["24.19", "24.20"]
+
+
 def test_rejected_and_pending_priors_are_still_duplicate_candidates() -> None:
     earlier = invoice(MNT, number="INV-1", day=date(2026, 1, 5))
     this = invoice(MNT, number="INV-1", day=date(2026, 1, 9))
@@ -405,13 +477,27 @@ def test_a_revision_dated_after_as_of_is_not_current() -> None:
     [
         (auth("x", amount="68403.99"), "amount_covers_gross"),
         (auth("x", amount="68404.00", limit="68403.99"), "limit_covers_gross"),
-        (auth("x", amount="68404.00", day=date(2026, 4, 1)), "approved_by_as_of"),
     ],
 )
 def test_each_authorization_condition_is_required(record: Any, failed: str) -> None:
     result = run(GLV_INVOICE, _auth_world(record))
     (checked,) = evidence(result, "missing_authorization")["authorizations"]
     assert [key for key, value in checked.items() if value is False] == [failed]
+
+
+@pytest.mark.parametrize(
+    "future",
+    [
+        auth("future-qualifying", amount="68404.00", day=date(2026, 4, 1)),
+        auth("future-short", amount="1.00", day=date(2026, 4, 1)),
+    ],
+)
+@pytest.mark.parametrize("present", [(), (REV1_AUTH,), (auth("short", amount="1.00"),)])
+def test_a_future_authorization_leaves_the_whole_result_unchanged(
+    future: Any, present: tuple[Any, ...]
+) -> None:
+    baseline = run(GLV_INVOICE, _auth_world(*present))
+    assert run(GLV_INVOICE, _auth_world(*present, future)) == baseline
 
 
 def test_boundaries_pass_and_one_qualifying_record_suffices() -> None:
@@ -441,6 +527,29 @@ def test_supplier_resolution() -> None:
     assert run(unknown, w) == MatchResult("doc-this", "unknown_supplier", None, None, (), ())
     twins = replace(w, suppliers=(ACME, replace(ACME, id="sup-twin", tax_id=None)))
     assert run(by_name, twins).status == "unknown_supplier"  # ambiguous name
+
+
+NOTAX = Supplier(id="sup-notax", name="No Tax Co")
+
+
+def test_a_unique_tax_id_outranks_the_printed_name() -> None:
+    other_id = invoice(item("GLV-01", 1, "42.50", "0.12"), tax_id=OTHER.tax_id)
+    assert other_id.supplier_name == ACME.name
+    assert run(other_id, world()).supplier_id == "sup-other"
+
+
+def test_a_conflicting_tax_id_is_never_resolved_through_the_name() -> None:
+    unknown_id = invoice(item("GLV-01", 1, "42.50", "0.12"), tax_id="99ZZZZZ0000Z9Z9")
+    assert run(unknown_id, world()) == MatchResult(
+        "doc-this", "supplier_conflict", None, None, (), (), supplier_candidate_id="sup-acme"
+    )
+
+
+def test_an_unknown_tax_id_resolves_by_name_when_no_tax_id_is_recorded() -> None:
+    content = invoice(MNT, tax_id="99ZZZZZ0000Z9Z9").model_copy(
+        update={"supplier_name": "no tax co."}
+    )
+    assert run(content, world(suppliers=(ACME, NOTAX))).supplier_id == "sup-notax"
 
 
 def test_unmatched_po_still_checks_duplicates() -> None:
