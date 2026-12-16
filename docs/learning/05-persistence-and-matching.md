@@ -87,7 +87,7 @@ How LedgerLens stores its domain records in PostgreSQL and matches invoices agai
 - Each spec rule is tested **by its table**: every worked example, every decision-table row as a detection case, both sides of each boundary (exactly 1%, 30 vs 31 days, amount = gross), and a negative per rule.
 - Free text (invoice notes, GRN remarks) is never read by the rules, and a test proves that adversarial notes change nothing.
 - **Compare authoritative values, not printed ones.** A rounding-warning invoice prints ₹24.19 while its §5 total is ₹24.20. Comparing printed totals would both invent duplicates (two different invoices that print the same figure) and miss them (the same invoice printed two ways). The duplicate check therefore recomputes both totals and records the printed ones beside them.
-- **Unknown is a third value.** Two invoices without a service period have not been shown to cover the same period, so the comparison is `None`, not `True`. The same idea makes an empty normalised key match nothing, and makes a name match that contradicts a printed tax id a `supplier_conflict` instead of a silent resolution.
+- **Unknown is a third value.** Two invoices without a service period have not been shown to cover the same period, so the comparison is `None`, not `True`. Normalising Unicode text also needs care: `str.isalnum()` is false for combining marks, so dropping them merges राम and रमा. LedgerLens keeps marks attached to a kept letter. The same idea makes an empty normalised key match nothing, and makes a name match that contradicts a printed tax id a `supplier_conflict` instead of a silent resolution.
 
 **Node/NestJS analogy:** a pure domain service with no repository injected, tested with table-driven `it.each` cases.
 

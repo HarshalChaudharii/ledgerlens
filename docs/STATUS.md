@@ -72,7 +72,9 @@ GPT's Linux review of `b1b18e6` (database corrections accepted; 611 default and 
 5. **Identity keys:** `normalise_key` is Unicode-aware (NFKC, letters such as `Ü` kept), and an empty key never matches.
 6. **Supplier conflicts:** a name match whose recorded tax id differs from the printed one gives the new status `supplier_conflict` (with `supplier_candidate_id`); no rule runs. A unique tax-id match still outranks the name.
 
-Tests: 65 matching tests (15 added or changed). For step 4: invoices with unmatched item codes route to manual review (PRODUCT-SPEC §10).
+**Follow-up (GPT accepted e14b4eb):** `str.isalnum()` drops Devanagari vowel signs and viramas, so राम ट्रेडर्स and रमा ट्रेडर्स shared a key and an invoice resolved to the wrong supplier. `normalise_key` now keeps a combining mark attached to a kept letter or digit; a mark with no base is still removed, so empty keys stay unmatchable. The cross-supplier billed-quantity test now dates the other supplier's invoice 2026-01-12, before the current one; a mutation check confirmed it fails without the supplier filter (and the Devanagari tests fail with the old normalisation).
+
+Tests: 71 matching tests. For step 4: invoices with unmatched item codes route to manual review (PRODUCT-SPEC §10).
 
 ### 2026-12-16 M3 step 3: deterministic matching core (Claude Code)
 

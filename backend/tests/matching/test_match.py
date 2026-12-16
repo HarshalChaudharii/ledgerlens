@@ -192,9 +192,11 @@ def test_receipts_sum_across_grns_and_ignore_other_pos() -> None:
 
 
 def test_approved_invoices_of_another_supplier_do_not_count_as_billed() -> None:
-    theirs = invoice(item("GLV-01", 300, "42.50", "0.12"), number="O", supplier=OTHER)
+    theirs = invoice(
+        item("GLV-01", 300, "42.50", "0.12"), number="O", day=date(2026, 1, 12), supplier=OTHER
+    )
     b = invoice(item("GLV-01", 200, "42.50", "0.12"), number="B", day=date(2026, 1, 20))
-    assert theirs.po_ref == b.po_ref
+    assert theirs.po_ref == b.po_ref and theirs.invoice_date < b.invoice_date  # earlier: visible
     assert run(b, glv_world(prior("doc-o", theirs, seq=1, supplier=OTHER))).flags == frozenset()
 
 
@@ -258,6 +260,40 @@ def test_normalisation_is_unicode_aware() -> None:
     assert normalise_key("müller gmbh") == normalise_key("MÜLLER GMBH") == "MÜLLERGMBH"
     assert normalise_key("Müller GmbH") != normalise_key("Mller GmbH")  # "Ü" is kept
     assert normalise_key("---") == normalise_key("//") == ""
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("राम ट्रेडर्स", "रमा ट्रेडर्स"),  # vowel sign ा on a different consonant
+        ("कमल", "कमाल"),  # vowel sign ा present or absent
+        ("ABC-कि", "ABC-कु"),  # vowel signs ि vs ु
+    ],
+)
+def test_combining_marks_attached_to_letters_distinguish_keys(a: str, b: str) -> None:
+    assert normalise_key(a) != normalise_key(b)
+    assert normalise_key(a) == normalise_key(a.replace(" ", "").replace("-", ""))
+
+
+def test_marks_without_a_base_give_an_unmatchable_empty_key() -> None:
+    assert normalise_key("-\u093e\u093f") == ""  # vowel signs after a hyphen only
+    earlier = invoice(MNT, number="-\u093e", day=date(2026, 1, 5))
+    this = invoice(item("MNT-01", 2, "16000.00"), number="/\u093e", day=date(2026, 1, 9))
+    assert run(this, _dup_world(prior("doc-1", earlier, seq=1))).flags == frozenset()
+
+
+def test_a_similar_devanagari_name_does_not_resolve_to_the_wrong_supplier() -> None:
+    ram = Supplier(id="sup-ram", name="राम ट्रेडर्स")
+    rama_named = invoice(MNT, tax_id=None).model_copy(update={"supplier_name": "रमा ट्रेडर्स"})
+    assert run(rama_named, world(suppliers=(ram,))).status == "unknown_supplier"
+    ram_named = rama_named.model_copy(update={"supplier_name": "राम ट्रेडर्स"})
+    assert run(ram_named, world(suppliers=(ram,))).supplier_id == "sup-ram"
+
+
+def test_invoice_numbers_differing_only_in_a_vowel_sign_are_not_the_same_number() -> None:
+    earlier = invoice(MNT, number="ABC-कि", day=date(2026, 1, 5))
+    this = invoice(item("MNT-01", 2, "16000.00"), number="ABC-कु", day=date(2026, 1, 9))
+    assert run(this, _dup_world(prior("doc-1", earlier, seq=1))).flags == frozenset()
 
 
 def test_numbers_that_normalise_to_nothing_are_not_the_same_number() -> None:

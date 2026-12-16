@@ -72,9 +72,23 @@ def dec(value: Decimal) -> str:
 
 
 def normalise_key(text: str) -> str:
-    """§6.3: uppercase, then remove every non-alphanumeric character. Unicode-aware: NFKC first
-    (fullwidth letters and digits become ASCII), and letters such as "Ü" are kept, not dropped."""
-    return "".join(ch for ch in unicodedata.normalize("NFKC", text).upper() if ch.isalnum())
+    """§6.3: uppercase, then remove every non-alphanumeric character. Unicode-aware:
+    - NFKC first, so fullwidth letters and digits become ASCII and "Ü" stays one letter;
+    - a combining mark attached to a kept letter or digit is part of it and is kept: Devanagari
+      vowel signs and viramas distinguish names (राम vs रमा, ABC-कि vs ABC-कु);
+    - a mark with no kept base (e.g. after a hyphen) is removed, so marks alone give an empty
+      key, which never matches."""
+    kept: list[str] = []
+    attached = False
+    for ch in unicodedata.normalize("NFKC", text).upper():
+        if ch.isalnum():
+            kept.append(ch)
+            attached = True
+        elif attached and unicodedata.category(ch).startswith("M"):
+            kept.append(ch)
+        else:
+            attached = False
+    return "".join(kept)
 
 
 def _same_key(a: str, b: str) -> bool:
