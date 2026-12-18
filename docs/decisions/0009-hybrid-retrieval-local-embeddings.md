@@ -34,14 +34,14 @@ M4 (ROADMAP) needs contract retrieval for PRODUCT-SPEC §6.5:
 5. **Hybrid:** RRF with k = 60 over the top 50 of each ranking. It uses ranks only, so the two kinds of score never need a common scale.
 6. **Chunking:** one chunk per clause, with the version's header line (contract, version, effective date) prefixed to every chunk.
 7. **Evaluation:** the corpus is indexed inside one database transaction, which is rolled back, so the run leaves no rows behind.
-   - The retrieval phase sees only the runtime files, under the audit hook.
-   - The labels are read afterwards.
-   - The rankings are deterministic: two runs gave a byte-identical `results.json`.
+   - The controller verifies all files before evaluation. The Python file audit then permits the two verified runtime files for input loading and the pinned model files for indexing and search.
+   - Scoring uses the labels after the audit.
+   - Two runs on the same Windows host gave a byte-identical `results.json`. Different hosts may order near-ties differently.
    - Latency depends on the machine, so it is written to its own file.
 
 ## Consequences
 
 - **Reproducibility:** retrieval needs no paid service and runs offline after a one-time 66 MB download. Changing the model is a reviewed change of the pin.
 - **Dependencies:** the main group gains `fastembed`, which pulls `onnxruntime`, `numpy`, `tokenizers` and `huggingface-hub`, and `pgvector` (the SQLAlchemy `Vector` type).
-- **Measured finding** (`evaluations/results/2026-12-18-m4-retrieval-dev/`): text retrieval rarely picks the applicable version among near-identical restated versions (applicable-version@1 is 0.33–0.48). Choosing the version is a deterministic date rule (§6.5) over structured metadata, so M5 should apply it to the retrieved candidates rather than expect ranking to solve it.
+- **Measured finding** (`evaluations/results/2026-12-18-m4-retrieval-dev/`): text retrieval rarely picks the applicable version among near-identical restated versions (applicable-version@1 is 0.33–0.48). Choosing the version is a deterministic date rule (§6.5) over structured metadata, so M5 must apply it to all versions of the PO line's contract (§7). The top k may omit a version, and the latest effective date can have ties.
 - **Deferred to M6:** a hosted embedding model, comparing models, rerankers, and HNSW parameter tuning.

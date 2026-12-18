@@ -5,8 +5,8 @@ Procedure:
 2. **Index**: every contract version is chunked by clause and embedded with the given embedder,
    inside one database transaction that the command line rolls back afterwards.
 3. **Retrieve** (the runtime phase): each query's text, and nothing else, goes to each
-   configuration. An audit hook records the files opened meanwhile; opening any scorer-side
-   label file makes the run invalid. Labels are read only after this phase.
+   configuration. After verification, the audit permits the two runtime inputs for loading
+   and verified model files for indexing and search. Scoring follows the audit.
 4. **Score** (graded labels: 2 = the queried clause in an applicable version, 1 = the same
    clause in another version of the contract):
    - Recall@k (k = 1, 5, 10): share of the grade-2 units found in the top k;
@@ -38,8 +38,8 @@ from sqlalchemy.orm import Session
 from ledgerlens.db.engine import make_engine
 from ledgerlens.db.models import ContractVersion
 from ledgerlens.evaluation.harness import _git_state, _json_file, percentile
-from ledgerlens.evaluation.leakage import opened_under, record_opened_files
-from ledgerlens.retrieval.embeddings import Embedder
+from ledgerlens.evaluation.leakage import record_opened_files
+from ledgerlens.retrieval.embeddings import Embedder, FastEmbedEmbedder
 from ledgerlens.retrieval.store import CONFIGS, ContractRecord, Hit, Retriever, index_contracts
 from ledgerlens.synthetic import contracts
 from ledgerlens.synthetic.dataset import sha256_hex
@@ -136,21 +136,33 @@ def summarise(
     }
 
 
+def _audit(opened: list[str], allowed: frozenset[Path]) -> None:
+    """Check Python file opens against exact paths, including files outside this dataset."""
+    unexpected = sorted({p for p in opened if Path(p).resolve() not in allowed})
+    if unexpected:
+        raise LeakageError(f"retrieval opened scorer-side or unexpected files: {unexpected[:5]}")
+
+
 def evaluate(dataset: Path, session: Session, embedder: Embedder) -> dict[str, Any]:
     problems = contracts.check(dataset)
     if problems:
         raise ValueError(f"the retrieval dataset does not rebuild: {problems[:5]}")
     manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
-    records, queries = load_runtime(dataset)
+    root = dataset.resolve()
+    with record_opened_files() as inputs:
+        records, queries = load_runtime(dataset)
+    _audit(inputs, frozenset({root / "corpus" / "contracts.json", root / "queries.json"}))
+
     if session.scalar(select(func.count()).select_from(ContractVersion)):
         raise ValueError("the database already holds contract versions: refusing to mix them")
-    chunk_count = index_contracts(session, records, embedder)
-    retriever = Retriever(session, embedder)
+    allowed = embedder.verified_files if isinstance(embedder, FastEmbedEmbedder) else frozenset()
+    with record_opened_files() as indexing:
+        chunk_count = index_contracts(session, records, embedder)
+        retriever = Retriever(session, embedder)
+    _audit(indexing, allowed)
 
-    hits, latency, opened = retrieve_all(retriever, queries)  # the runtime phase
-    leaked = opened_under(opened, dataset / "labels")
-    if leaked:
-        raise LeakageError(f"retrieval opened scorer-side files: {leaked[:5]}")
+    hits, latency, opened = retrieve_all(retriever, queries)
+    _audit(opened, allowed)
 
     labels = json.loads((dataset / "labels" / "qrels.json").read_text(encoding="utf-8"))
     meta = {
@@ -217,8 +229,6 @@ def to_markdown(result: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from ledgerlens.retrieval.embeddings import FastEmbedEmbedder
-
     parser = argparse.ArgumentParser(prog="python -m ledgerlens.evaluation.retrieval_eval")
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)

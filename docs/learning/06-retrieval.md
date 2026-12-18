@@ -18,7 +18,7 @@ score = Σ idf(t) · f(t,d)(k1+1) / (f(t,d) + k1(1 − b + b·|d|/avgdl)), with 
 **Why:** BM25 is exact on identifiers. An item code like `TNR-07` or a date string is matched precisely, where an embedding may blur it.
 
 **In LedgerLens:**
-- `ledgerlens/retrieval/bm25.py` is an in-memory inverted index.
+- `ledgerlens/retrieval/bm25.py` stores per-chunk word counts in memory and scores every chunk for each query.
 - Hyphenated tokens are kept whole and also split.
 - PostgreSQL's `ts_rank` was not used: it has no IDF and is not BM25.
 
@@ -36,7 +36,7 @@ score = Σ idf(t) · f(t,d)(k1+1) / (f(t,d) + k1(1 − b + b·|d|/avgdl)), with 
 
 **In LedgerLens:**
 - `ledgerlens/retrieval/embeddings.py` runs BAAI/bge-small-en-v1.5 through fastembed (ONNX, CPU, no API).
-- The model is pinned to one Hugging Face commit, and every file's SHA-256 is checked before loading, so the evaluation can be repeated byte for byte.
+- The model is pinned to one Hugging Face commit, and every file's SHA-256 is checked before loading, so repeat runs use the same inputs. Small numerical differences across hosts can reorder close scores.
 - Tests use `HashEmbedder`, a deterministic stand-in, so they never download anything.
 
 **Node analogy:** pinning a model like a lockfile entry with an integrity hash (`package-lock.json`'s `integrity` field).
@@ -60,7 +60,7 @@ score = Σ idf(t) · f(t,d)(k1+1) / (f(t,d) + k1(1 − b + b·|d|/avgdl)), with 
 
 **Node analogy:** the same as using pgvector from Prisma or Knex with raw SQL; SQLAlchemy has a `Vector` type and `.cosine_distance()`.
 
-**Limitations:** HNSW is approximate. With 219 rows that changes nothing measurable, but at scale recall depends on `m`, `ef_construction` and `ef_search`.
+**Limitations:** HNSW is approximate. PostgreSQL may choose an exact scan and sort for small tables. Check the query plan before attributing speed or recall to HNSW.
 
 ## 4. Hybrid retrieval with reciprocal rank fusion (RRF)
 
@@ -113,6 +113,6 @@ score = Σ idf(t) · f(t,d)(k1+1) / (f(t,d) + k1(1 − b + b·|d|/avgdl)), with 
 
 **Measured lesson:** retrieval found the right contract 88–94% of the time, but the applicable version only 33–48% of the time. "Which version applies on this date?" is a rule over structured metadata (PRODUCT-SPEC §6.5), not a similarity question, so code should answer it after retrieval.
 
-**Node analogy:** full-text search finds the right document, then a `WHERE effective_from <= :date ORDER BY effective_from DESC LIMIT 1` picks the row. You would not ask the search engine to do the date logic.
+**Node analogy.** For the PO line's contract, find the maximum effective date on or before the order date and fetch all versions with that date. Using `LIMIT 1` could hide a conflicting amendment. Compare the cited prices for this item in every tied version and abstain if any price is missing or they disagree.
 
 **Self-check:** why does BM25 score 1.0 on applicable-version@1 for queries dated exactly on an effective date, but 0.0 for the day before? What does that tell you about trusting an aggregate metric?

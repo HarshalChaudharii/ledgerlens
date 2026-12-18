@@ -1,7 +1,9 @@
 """M4 retrieval on PostgreSQL (`pnpm run check:db`): pgvector search and a full evaluation run
 with the deterministic test embedder (the real model is used only by evaluation runs)."""
 
+from collections.abc import Sequence
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -78,3 +80,26 @@ def test_a_database_with_contracts_is_refused(migrated_engine: Engine) -> None:
         index_contracts(session, [record], HashEmbedder())
         with pytest.raises(ValueError, match="already holds contract versions"):
             evaluate(DATASET, session, HashEmbedder())
+
+
+def test_indexing_must_not_read_answers(migrated_engine: Engine) -> None:
+    class LeakyEmbedder(HashEmbedder):
+        def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+            (DATASET / "labels" / "prices.json").read_bytes()
+            return super().embed_documents(texts)
+
+    with Session(migrated_engine) as session, pytest.raises(LeakageError, match=r"prices\.json"):
+        evaluate(DATASET, session, LeakyEmbedder())
+
+
+def test_retrieval_must_not_read_prior_results(migrated_engine: Engine, tmp_path: Path) -> None:
+    previous = tmp_path / "results.json"
+    previous.write_text("{}", encoding="utf-8")
+
+    class LeakyEmbedder(HashEmbedder):
+        def embed_queries(self, texts: Sequence[str]) -> list[list[float]]:
+            previous.read_bytes()
+            return super().embed_queries(texts)
+
+    with Session(migrated_engine) as session, pytest.raises(LeakageError, match=r"results\.json"):
+        evaluate(DATASET, session, LeakyEmbedder())

@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M4 (hybrid retrieval) implemented on `feat/m4-retrieval`, awaiting GPT's review.** M3 is complete and merged into `main` (`7c0a3d0`; the M2 close-out docs merged in `0ea15b9`). No paid model calls are authorised.
+- **Milestone:** **M4 (hybrid retrieval) complete: accepted by GPT's final review (2026-12-18), which verified every headline metric with the real pinned model on Linux.** `feat/m4-retrieval` is ready to merge, pending the user's approval. M3 is complete and merged into `main` (`7c0a3d0`; the M2 close-out docs merged in `0ea15b9`). No paid model calls are authorised.
 - **M4 summary** ([ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md)):
   - **Dataset** `dev-retrieval-v1`: 10 contracts, 31 versions, 219 clause chunks, 80 graded queries.
   - **Migration `0004`:** contract chunks with pgvector HNSW.
@@ -18,10 +18,13 @@
   | MRR@10 | 0.325 | 0.432 | 0.451 |
   | Applicable-version@1 | 0.388 | 0.325 | 0.475 |
 
-  - **Finding:** ranking rarely picks the applicable version among restated versions, so M5 applies the §6.5 date rule in code after retrieval.
+  - **Finding:** ranking rarely picks the applicable version among restated versions.
+  - **Carried into M5 (from GPT's review):**
+    - resolve the applicable versions against the complete contract metadata, not the retrieved top k;
+    - keep every version tied for the latest effective date;
+    - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - GPT reviews `feat/m4-retrieval`;
-  - the user approves and merges it into `main`;
+  - the user approves and merges `feat/m4-retrieval` into `main` with a merge commit;
   - then M5, bounded agent investigation.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
@@ -67,11 +70,24 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m4-retrieval` (all of M4, awaiting review). `main` holds M2 (`ca43f74`) and M3 (`7c0a3d0`). `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
+- **File ownership / active branches:** `feat/m4-retrieval` (all of M4, accepted, ready to merge). `main` holds M2 (`ca43f74`) and M3 (`7c0a3d0`). `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M4 accepted; final review patch applied (Claude Code)
+
+- **Review:** GPT's final M4 review ran the real pinned model on Linux and verified every headline metric. No further M4 review cycle is needed.
+- **The patch, applied as given:**
+  - **Stricter leakage audit:** input loading may open only the two runtime files, and indexing and search only the pinned model files. Anything else fails the run, including answers in the scorer-only `labels/` and an earlier run's results. Two new PostgreSQL tests cover this.
+  - **Documentation corrections:**
+    - **Repeatability across hosts:** lower ranks differed for `q-042` and `q-060`, but every top result and headline metric agreed.
+    - **Query plans:** PostgreSQL chose a scan and sort over HNSW for this small table.
+    - **Query-set biases:** 74 distinct texts among 80 rows, and the on-date and day-before groups use different contracts.
+    - **The M5 version-resolution rule:** all versions of the PO line's contract, ties kept, abstain on conflict or missing evidence.
+- **Re-verified on Windows:** a real-model run under the stricter audit passed, and its `results.json` is byte-identical to the committed one, so the committed results stand.
+- **Frozen:** `dev-retrieval-v1` is unchanged.
 
 ### 2026-12-18 M4: hybrid retrieval, implemented and evaluated (Claude Code)
 

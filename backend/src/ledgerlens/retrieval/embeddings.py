@@ -111,6 +111,8 @@ class FastEmbedEmbedder:
             fetch_model(model, cache_root)
         else:
             verify_model(model, directory)
+        # FastEmbed can reopen its verified config on the first batch.
+        self.verified_files = frozenset(directory.resolve() / name for name in model.files)
         self.name = f"{model.name}@{model.revision[:12]}"
         self.dimensions = DIMENSIONS
         self._model: Any = TextEmbedding(model.name, specific_model_path=str(directory), threads=1)
