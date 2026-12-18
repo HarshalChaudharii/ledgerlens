@@ -1,0 +1,25 @@
+spec_version: 2
+document: doc-0001
+ground_truth_sha256: 36d049e49cdd84c51e82d61abf6e2103c068cfbcfd44a630794a88b308ec1101
+scenario: price-over
+description: HAT-02 billed 398.69 against a PO price of 380.00.
+as_of: '2026-04-20'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      HAT-02: '380.00'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.1 invoice above PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

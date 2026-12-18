@@ -1,0 +1,21 @@
+spec_version: 1
+document: doc-0038
+ground_truth_sha256: 7ce9edf04f2ff23f32cce0668ef23826577c264be0927793fa5d58273fcadc88
+scenario: status-unknown-supplier
+description: Konkan is not in the supplier master.
+as_of: '2026-01-26'
+suppliers:
+  omit:
+  - konkan
+expected:
+  status: unknown_supplier
+  route: manual_review
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

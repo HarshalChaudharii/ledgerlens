@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0016
+ground_truth_sha256: 30942db05918aac60f34a523c05e55fbccc45a97ae437f895764a1108c57772f
+scenario: price-over
+description: LED-12 billed 852.79 against a PO price of 800.00.
+as_of: '2026-12-10'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      LED-12: '800.00'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.1 invoice above PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

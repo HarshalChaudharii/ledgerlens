@@ -1,0 +1,148 @@
+{
+  "document": "doc-0032",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-06-19",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-05-02",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0032-1",
+        "po_number": "PO-1641",
+        "po_revision": 1
+      },
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-06-20",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0032-2",
+        "po_number": "PO-1641",
+        "po_revision": 2
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0032",
+        "lines": [
+          {
+            "item_code": "CTY-03",
+            "qty_received": 25,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "VEST-05",
+            "qty_received": 161,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "GLV-01",
+            "qty_received": 351,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1641",
+        "received_date": "2026-05-31",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1641r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Cable ties, 200 mm (pack of 100)",
+            "item_code": "CTY-03",
+            "qty": 25,
+            "tax_rate": "0.18",
+            "unit_price": "26.41"
+          },
+          {
+            "contract_id": null,
+            "description": "High-visibility vest",
+            "item_code": "VEST-05",
+            "qty": 161,
+            "tax_rate": "0.12",
+            "unit_price": "127.62"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety gloves, nitrile (pair)",
+            "item_code": "GLV-01",
+            "qty": 351,
+            "tax_rate": "0.12",
+            "unit_price": "42.00"
+          }
+        ],
+        "order_date": "2026-05-01",
+        "po_number": "PO-1641",
+        "revision": 1,
+        "supplier_id": "aravalli"
+      },
+      {
+        "id": "PO-1641r2",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Cable ties, 200 mm (pack of 100)",
+            "item_code": "CTY-03",
+            "qty": 25,
+            "tax_rate": "0.18",
+            "unit_price": "26.41"
+          },
+          {
+            "contract_id": null,
+            "description": "High-visibility vest",
+            "item_code": "VEST-05",
+            "qty": 161,
+            "tax_rate": "0.12",
+            "unit_price": "127.62"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety gloves, nitrile (pair)",
+            "item_code": "GLV-01",
+            "qty": 400,
+            "tax_rate": "0.12",
+            "unit_price": "42.00"
+          }
+        ],
+        "order_date": "2026-06-20",
+        "po_number": "PO-1641",
+        "revision": 2,
+        "supplier_id": "aravalli"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "document": "doc-0033",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-11-02",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-09-19",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0033-1",
+        "po_number": "PO-1708",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0033",
+        "lines": [
+          {
+            "item_code": "HAT-02",
+            "qty_received": 225,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "TAPE-09",
+            "qty_received": 418,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "WIRE-11",
+            "qty_received": 98,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1708",
+        "received_date": "2026-10-14",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "pending",
+        "id": "doc-0033-P1",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-10-12",
+          "invoice_number": "nec 2026 5872",
+          "lines": [
+            {
+              "description": "Hard hat with chin strap",
+              "item_code": "HAT-02",
+              "line_net": "77915.25",
+              "line_tax": null,
+              "qty": 225,
+              "tax_rate": "0.18",
+              "unit_price": "346.29"
+            },
+            {
+              "description": "Packing tape, 48 mm",
+              "item_code": "TAPE-09",
+              "line_net": "24068.44",
+              "line_tax": null,
+              "qty": 418,
+              "tax_rate": "0.18",
+              "unit_price": "57.58"
+            },
+            {
+              "description": "Copper wire, 1.5 sq mm (90 m coil)",
+              "item_code": "WIRE-11",
+              "line_net": "206818.22",
+              "line_tax": null,
+              "qty": 98,
+              "tax_rate": "0.18",
+              "unit_price": "2110.39"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1708",
+          "service_period": null,
+          "subtotal": "308801.91",
+          "supplier_name": "Narmada Electricals and Controls",
+          "supplier_tax_id": "SYN-TX-73390",
+          "tax_total": "55584.35",
+          "total": "364386.26"
+        },
+        "supplier_id": "narmada"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-1708r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 225,
+            "tax_rate": "0.18",
+            "unit_price": "346.29"
+          },
+          {
+            "contract_id": null,
+            "description": "Packing tape, 48 mm",
+            "item_code": "TAPE-09",
+            "qty": 418,
+            "tax_rate": "0.18",
+            "unit_price": "57.58"
+          },
+          {
+            "contract_id": null,
+            "description": "Copper wire, 1.5 sq mm (90 m coil)",
+            "item_code": "WIRE-11",
+            "qty": 98,
+            "tax_rate": "0.18",
+            "unit_price": "2110.39"
+          }
+        ],
+        "order_date": "2026-09-19",
+        "po_number": "PO-1708",
+        "revision": 1,
+        "supplier_id": "narmada"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

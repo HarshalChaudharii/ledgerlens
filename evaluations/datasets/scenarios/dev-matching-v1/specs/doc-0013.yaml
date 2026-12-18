@@ -1,0 +1,24 @@
+spec_version: 1
+document: doc-0013
+ground_truth_sha256: 18832d88c905b864e27fa32fcdd1f3a2119e9201170c7379db7988d1f8bc98ad
+scenario: qty-unreceived
+description: 'TNR-07: 400 of 465 received so far.'
+as_of: '2026-12-13'
+receipt_patch:
+  TNR-07:
+  - 400
+  - 0
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: true
+      label: hold_pending_receipt
+      row: 6.2 unreceived balance
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

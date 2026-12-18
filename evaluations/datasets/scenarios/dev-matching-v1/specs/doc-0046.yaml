@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0046
+ground_truth_sha256: e85bbb4a75bf6967137bbbb95d06d9aaba0bb81c0616e00fa5c376689f1a851a
+scenario: dup-other-supplier
+description: 'Aravalli already billed the same invoice number and lines: another supplier.'
+as_of: '2026-11-11'
+prior_invoices:
+- invoice_number: KSE/2026/0327
+  invoice_date: '2026-10-20'
+  disposition: approved
+  service_period: null
+  supplier: aravalli
+  po_ref: PO-1568
+expected:
+  status: matched
+  route: clear
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

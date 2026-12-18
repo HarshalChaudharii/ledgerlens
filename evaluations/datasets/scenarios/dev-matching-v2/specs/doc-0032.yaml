@@ -1,0 +1,35 @@
+spec_version: 2
+document: doc-0032
+ground_truth_sha256: a3076e7c8950b79e0f546650106cbce3fa20d06f38d1e6f1ffffebc1255cb390
+scenario: auth-future-revision
+description: Revision 1 is authorized; revision 2 is dated after as_of, so it is not current.
+as_of: '2026-06-19'
+purchase_order:
+  revisions:
+  - revision: 1
+    order_date: '2026-05-01'
+  - revision: 2
+    order_date: '2026-06-20'
+    quantities:
+      GLV-01: 400
+authorizations:
+- revision: 1
+  amount: '9999999999999.99'
+  limit: '9999999999999.99'
+  approved_at: '2026-05-02'
+- revision: 2
+  amount: '9999999999999.99'
+  limit: '9999999999999.99'
+  approved_at: '2026-06-20'
+expected:
+  status: matched
+  route: clear
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

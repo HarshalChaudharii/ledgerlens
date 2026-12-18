@@ -1,0 +1,119 @@
+{
+  "document": "doc-0039",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-08-01",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-06-18",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0039-1",
+        "po_number": "PO-1045",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0039",
+        "lines": [
+          {
+            "item_code": "LED-12",
+            "qty_received": 92,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "FAK-14",
+            "qty_received": 214,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "TAPE-09",
+            "qty_received": 267,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "GLV-01",
+            "qty_received": 109,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1045",
+        "received_date": "2026-07-13",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1045r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 92,
+            "tax_rate": "0.12",
+            "unit_price": "1422.70"
+          },
+          {
+            "contract_id": null,
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 214,
+            "tax_rate": "0.05",
+            "unit_price": "1250.00"
+          },
+          {
+            "contract_id": null,
+            "description": "Packing tape, 48 mm",
+            "item_code": "TAPE-09",
+            "qty": 267,
+            "tax_rate": "0.18",
+            "unit_price": "64.16"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety gloves, nitrile (pair)",
+            "item_code": "GLV-01",
+            "qty": 109,
+            "tax_rate": "0.12",
+            "unit_price": "65.77"
+          }
+        ],
+        "order_date": "2026-06-18",
+        "po_number": "PO-1045",
+        "revision": 1,
+        "supplier_id": "deccan"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "document": "doc-0040",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-08-19",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-07-06",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0040-1",
+        "po_number": "PO-1285",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0040",
+        "lines": [
+          {
+            "item_code": "FAK-14",
+            "qty_received": 435,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "VEST-05",
+            "qty_received": 389,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "BOOT-04",
+            "qty_received": 480,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "MCB-10",
+            "qty_received": 154,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "HAT-02",
+            "qty_received": 479,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "WIRE-11",
+            "qty_received": 196,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1285",
+        "received_date": "2026-07-31",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "pending",
+        "id": "doc-0040-P1",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-07-20",
+          "invoice_number": "NEC/2026/7001",
+          "lines": [
+            {
+              "description": "First aid kit, workplace",
+              "item_code": "FAK-14",
+              "line_net": "474906.90",
+              "line_tax": null,
+              "qty": 435,
+              "tax_rate": "0.05",
+              "unit_price": "1091.74"
+            },
+            {
+              "description": "High-visibility vest",
+              "item_code": "VEST-05",
+              "line_net": "61473.67",
+              "line_tax": null,
+              "qty": 389,
+              "tax_rate": "0.12",
+              "unit_price": "158.03"
+            },
+            {
+              "description": "Safety boots, steel toe",
+              "item_code": "BOOT-04",
+              "line_net": "466689.60",
+              "line_tax": null,
+              "qty": 480,
+              "tax_rate": "0.18",
+              "unit_price": "972.27"
+            },
+            {
+              "description": "Miniature circuit breaker, 16 A",
+              "item_code": "MCB-10",
+              "line_net": "40227.88",
+              "line_tax": null,
+              "qty": 154,
+              "tax_rate": "0.18",
+              "unit_price": "261.22"
+            },
+            {
+              "description": "Hard hat with chin strap",
+              "item_code": "HAT-02",
+              "line_net": "180012.99",
+              "line_tax": null,
+              "qty": 479,
+              "tax_rate": "0.18",
+              "unit_price": "375.81"
+            },
+            {
+              "description": "Copper wire, 1.5 sq mm (90 m coil)",
+              "item_code": "WIRE-11",
+              "line_net": "437223.08",
+              "line_tax": null,
+              "qty": 196,
+              "tax_rate": "0.18",
+              "unit_price": "2230.73"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1285",
+          "service_period": "March 2026",
+          "subtotal": "1660534.12",
+          "supplier_name": "Narmada Electricals and Controls",
+          "supplier_tax_id": "SYN-TX-73390",
+          "tax_total": "233469.83",
+          "total": "1894003.95"
+        },
+        "supplier_id": "narmada"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-1285r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 435,
+            "tax_rate": "0.05",
+            "unit_price": "1091.74"
+          },
+          {
+            "contract_id": null,
+            "description": "High-visibility vest",
+            "item_code": "VEST-05",
+            "qty": 389,
+            "tax_rate": "0.12",
+            "unit_price": "158.03"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety boots, steel toe",
+            "item_code": "BOOT-04",
+            "qty": 480,
+            "tax_rate": "0.18",
+            "unit_price": "972.27"
+          },
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A",
+            "item_code": "MCB-10",
+            "qty": 154,
+            "tax_rate": "0.18",
+            "unit_price": "261.22"
+          },
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 479,
+            "tax_rate": "0.18",
+            "unit_price": "375.81"
+          },
+          {
+            "contract_id": null,
+            "description": "Copper wire, 1.5 sq mm (90 m coil)",
+            "item_code": "WIRE-11",
+            "qty": 196,
+            "tax_rate": "0.18",
+            "unit_price": "2230.73"
+          }
+        ],
+        "order_date": "2026-07-06",
+        "po_number": "PO-1285",
+        "revision": 1,
+        "supplier_id": "narmada"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

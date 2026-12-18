@@ -1,0 +1,21 @@
+spec_version: 1
+document: doc-0008
+ground_truth_sha256: 9301503ee5de5cb74bb7b9ac8dbec5208161aa8146a5af5e27715f836df7761e
+scenario: auth-none
+description: The PO has no authorization.
+as_of: '2026-07-04'
+authorizations: []
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: true
+      label: escalate_missing_authorization
+      row: '6.4'

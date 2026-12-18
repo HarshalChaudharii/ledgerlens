@@ -1,0 +1,29 @@
+{
+  "document": "doc-0006",
+  "route": "exceptions",
+  "rules": {
+    "missing_authorization": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "potential_duplicate": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "price_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "quantity_discrepancy": {
+      "flag": true,
+      "label": "hold_for_credit_note",
+      "row": "6.2 rejected quantity billed"
+    }
+  },
+  "scenario": "qty-rejected",
+  "spec_sha256": "7e4ee78d1ccbf7621a8ee297eda5225df1daff7d56828424195707b63de781ae",
+  "status": "matched"
+}

@@ -1,0 +1,25 @@
+spec_version: 2
+document: doc-0018
+ground_truth_sha256: c99345f4f15832ff4991d5dcc051e84d3175e62c81cfaebc7f64dc36e9ec6ea7
+scenario: price-over
+description: 'PPR-06 billed 236.34 against 233.99: difference 2.35, just over the 1% limit 2.3399.'
+as_of: '2026-04-20'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      PPR-06: '233.99'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.1 invoice above PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

@@ -1,0 +1,29 @@
+{
+  "document": "doc-0022",
+  "route": "clear",
+  "rules": {
+    "missing_authorization": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "potential_duplicate": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "price_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "quantity_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    }
+  },
+  "scenario": "qty-prior-pending",
+  "spec_sha256": "abb5aab017b54eb11a7895f793e19176683e951c917698d742fbef31f5c0974a",
+  "status": "matched"
+}

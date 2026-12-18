@@ -1,0 +1,88 @@
+{
+  "document": "doc-0038",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-01-26",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2025-12-13",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0038-1",
+        "po_number": "PO-1634",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0038",
+        "lines": [
+          {
+            "item_code": "PPR-06",
+            "qty_received": 73,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "BOOT-04",
+            "qty_received": 57,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1634",
+        "received_date": "2026-01-07",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1634r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "A4 copier paper, 75 gsm (ream)",
+            "item_code": "PPR-06",
+            "qty": 73,
+            "tax_rate": "0.12",
+            "unit_price": "229.33"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety boots, steel toe",
+            "item_code": "BOOT-04",
+            "qty": 57,
+            "tax_rate": "0.18",
+            "unit_price": "2186.40"
+          }
+        ],
+        "order_date": "2025-12-13",
+        "po_number": "PO-1634",
+        "revision": 1,
+        "supplier_id": "konkan"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

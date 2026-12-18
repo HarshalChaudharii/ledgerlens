@@ -57,6 +57,12 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 42 | Conditional vs end-to-end accuracy; errors validation cannot see | M2 step 8 | **High** | Measured | [04 §22](04-controlled-experiments.md#22-conditional-vs-end-to-end-accuracy-and-errors-validation-cannot-see) | [ ] |
 | 43 | Verifying an external dataset before using it | M2 step 9 | **High** | Applied (FATURA v2 mapping) | [04 §23](04-controlled-experiments.md#23-verifying-an-external-dataset-before-using-it) | [ ] |
 | 44 | Hidden environment dependencies in "deterministic" generation | PR #1 review | **High** | Implemented (ADR-0007); verified on Windows and Linux | [04 §24](04-controlled-experiments.md#24-hidden-environment-dependencies-in-deterministic-generation) | [ ] |
+| 45 | ORM, migrations and isolated test databases | M3 step 1 | **High** | Implemented | [05 §1](05-persistence-and-matching.md#1-orm-migrations-and-isolated-test-databases) | [ ] |
+| 46 | Exact money columns without silent rounding | M3 step 2 | **High** | Implemented | [05 §2](05-persistence-and-matching.md#2-exact-money-columns-numeric--decimal-without-silent-rounding) | [ ] |
+| 47 | Detection versus decision; decision-table testing | M3 step 3 | **High** | Implemented | [05 §3](05-persistence-and-matching.md#3-detection-versus-decision-and-testing-a-rule-by-its-decision-table) | [ ] |
+| 48 | Thin repository, atomic writes, routing to manual review | M3 step 4 | **High** | Implemented | [05 §4](05-persistence-and-matching.md#4-a-thin-repository-atomic-writes-and-routing-to-manual-review) | [ ] |
+| 49 | Frozen scenario specs: hand-written expectations, two-sided data | M3 step 5 | **High** | Implemented | [05 §5](05-persistence-and-matching.md#5-frozen-scenario-specs-hand-written-expectations-two-sided-data) | [ ] |
+| 50 | Clean-input vs end-to-end evaluation; error attribution | M3 step 6 | **High** | Implemented | [05 §6](05-persistence-and-matching.md#6-clean-input-versus-end-to-end-evaluation-and-error-attribution) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

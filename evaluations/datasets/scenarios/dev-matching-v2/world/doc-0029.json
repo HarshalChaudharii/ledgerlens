@@ -1,0 +1,249 @@
+{
+  "document": "doc-0029",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-02-03",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2025-12-21",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0029-1",
+        "po_number": "PO-1356",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0029",
+        "lines": [
+          {
+            "item_code": "TNR-07",
+            "qty_received": 409,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "HAT-02",
+            "qty_received": 42,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "MCB-10",
+            "qty_received": 51,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "GLV-01",
+            "qty_received": 45,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "WATER-13",
+            "qty_received": 203,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "CTY-03",
+            "qty_received": 33,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1356",
+        "received_date": "2026-01-15",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "doc-0029-P1",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-01-05",
+          "invoice_number": "KSE/2026/1001",
+          "lines": [
+            {
+              "description": "Laser toner cartridge",
+              "item_code": "TNR-07",
+              "line_net": "962042.00",
+              "line_tax": null,
+              "qty": 200,
+              "tax_rate": "0.18",
+              "unit_price": "4810.21"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1356",
+          "service_period": null,
+          "subtotal": "962042.00",
+          "supplier_name": "Konkan Safety Equipment Co",
+          "supplier_tax_id": "SYN-TX-51983",
+          "tax_total": "173167.56",
+          "total": "1135209.56"
+        },
+        "supplier_id": "konkan"
+      },
+      {
+        "disposition": "pending",
+        "id": "doc-0029-P2",
+        "ingest_seq": 2,
+        "invoice": {
+          "invoice_date": "2026-01-08",
+          "invoice_number": "KSE/2026/1002",
+          "lines": [
+            {
+              "description": "Laser toner cartridge",
+              "item_code": "TNR-07",
+              "line_net": "1967375.89",
+              "line_tax": null,
+              "qty": 409,
+              "tax_rate": "0.18",
+              "unit_price": "4810.21"
+            },
+            {
+              "description": "Hard hat with chin strap",
+              "item_code": "HAT-02",
+              "line_net": "9642.36",
+              "line_tax": null,
+              "qty": 42,
+              "tax_rate": "0.18",
+              "unit_price": "229.58"
+            },
+            {
+              "description": "Miniature circuit breaker, 16 A",
+              "item_code": "MCB-10",
+              "line_net": "15166.38",
+              "line_tax": null,
+              "qty": 51,
+              "tax_rate": "0.18",
+              "unit_price": "297.38"
+            },
+            {
+              "description": "Safety gloves, nitrile (pair)",
+              "item_code": "GLV-01",
+              "line_net": "1278.00",
+              "line_tax": null,
+              "qty": 45,
+              "tax_rate": "0.12",
+              "unit_price": "28.40"
+            },
+            {
+              "description": "Drinking water, 20 L can",
+              "item_code": "WATER-13",
+              "line_net": "8381.87",
+              "line_tax": null,
+              "qty": 203,
+              "tax_rate": "0",
+              "unit_price": "41.29"
+            },
+            {
+              "description": "Cable ties, 200 mm (pack of 100)",
+              "item_code": "CTY-03",
+              "line_net": "424.71",
+              "line_tax": null,
+              "qty": 33,
+              "tax_rate": "0.18",
+              "unit_price": "12.87"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1357",
+          "service_period": null,
+          "subtotal": "2002269.21",
+          "supplier_name": "Konkan Safety Equipment Co",
+          "supplier_tax_id": "SYN-TX-51983",
+          "tax_total": "358823.04",
+          "total": "2361092.25"
+        },
+        "supplier_id": "konkan"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-1356r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Laser toner cartridge",
+            "item_code": "TNR-07",
+            "qty": 409,
+            "tax_rate": "0.18",
+            "unit_price": "4810.21"
+          },
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 42,
+            "tax_rate": "0.18",
+            "unit_price": "229.58"
+          },
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A",
+            "item_code": "MCB-10",
+            "qty": 51,
+            "tax_rate": "0.18",
+            "unit_price": "297.38"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety gloves, nitrile (pair)",
+            "item_code": "GLV-01",
+            "qty": 45,
+            "tax_rate": "0.12",
+            "unit_price": "28.40"
+          },
+          {
+            "contract_id": null,
+            "description": "Drinking water, 20 L can",
+            "item_code": "WATER-13",
+            "qty": 203,
+            "tax_rate": "0",
+            "unit_price": "41.29"
+          },
+          {
+            "contract_id": null,
+            "description": "Cable ties, 200 mm (pack of 100)",
+            "item_code": "CTY-03",
+            "qty": 33,
+            "tax_rate": "0.18",
+            "unit_price": "12.87"
+          }
+        ],
+        "order_date": "2025-12-21",
+        "po_number": "PO-1356",
+        "revision": 1,
+        "supplier_id": "konkan"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

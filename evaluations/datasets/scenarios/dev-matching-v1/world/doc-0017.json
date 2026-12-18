@@ -1,0 +1,80 @@
+{
+  "document": "doc-0017",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-04-13",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-04-14",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0017-1",
+        "po_number": "PO-1680",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0017",
+        "lines": [
+          {
+            "item_code": "MCB-10",
+            "qty_received": 412,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1680",
+        "received_date": "2026-03-25",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1680r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A, single pole, C curve, 10 kA breaking capacity, DIN rail mount",
+            "item_code": "MCB-10",
+            "qty": 412,
+            "tax_rate": "0.18",
+            "unit_price": "167.19"
+          }
+        ],
+        "order_date": "2026-02-28",
+        "po_number": "PO-1680",
+        "revision": 1,
+        "supplier_id": "narmada"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

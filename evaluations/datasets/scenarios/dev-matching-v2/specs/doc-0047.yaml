@@ -1,0 +1,26 @@
+spec_version: 2
+document: doc-0047
+ground_truth_sha256: 0f4ed9bc8073df793b0459b817b859f805756a24a024c99e274a03154af62422
+scenario: dup-indistinguishable
+description: A pending invoice with another number, same PO, lines and total, and no service period on
+  either.
+as_of: '2026-11-19'
+prior_invoices:
+- invoice_number: SPW/2026/8001
+  invoice_date: '2026-10-25'
+  disposition: pending
+  service_period: null
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: true
+      label: abstain
+      row: 6.3 row 5
+    missing_authorization:
+      flag: false

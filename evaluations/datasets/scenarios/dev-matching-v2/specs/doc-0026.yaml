@@ -1,0 +1,27 @@
+spec_version: 2
+document: doc-0026
+ground_truth_sha256: a0152e230e6510e88bf8571815fff2eb96ca1d931ac1ad226ed6f20a4d3bfdb5
+scenario: qty-grn-after-as-of
+description: The only goods receipt is dated after as_of, so nothing is received yet.
+as_of: '2026-05-27'
+goods_receipts:
+- id: GRN-doc-0026
+  received_date: '2026-05-28'
+  lines:
+    MCB-10:
+    - 31
+    - 0
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: true
+      label: hold_pending_receipt
+      row: 6.2 unreceived balance
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false
