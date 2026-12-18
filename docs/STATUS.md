@@ -4,7 +4,11 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) in progress on `feat/m5-investigation`.** GPT verified the round-2 corrections. The **one authorised live gpt-6-luna B+C dev run is done** (2026-12-18, $0.0237606, reconciled) and reported in `evaluations/results/2026-12-18-m5-investigation-live-luna-dev/`. **M5 acceptance is open**, pending GPT's review of the run and the user's decision on the citation-format finding. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
+- **Milestone:** **M5 (bounded agent investigation) in progress on `feat/m5-investigation`.** Two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+  - **v2** (2026-12-18): $0.0237606;
+  - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
+
+  **M5 acceptance is open** until the Codex-authored preliminary benchmark is run (ROADMAP M5: dev **and** preliminary). The preliminary infrastructure is ready offline. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
 - **M5 summary** ([ADR-0010](decisions/0010-bounded-investigation.md)):
   - **Package** `ledgerlens/investigation/`:
     - seven scoped read-only tools;
@@ -24,6 +28,18 @@
     - cost: B $0.0060, C $0.0177.
     - Most downgrades are false rejections: the model wrote contract prices with units, and in two cases version annotations ("INR 298.00 per piece (A2)"). The validator correctly refuses non-canonical values, and `investigate-v3` asks for canonical ones.
     - C showed no measurable benefit over B on this small, author-written set.
+  - **Live dev run v3.1** (prompt `investigate-v3.1`, at `06241c6`):
+    - final accuracy: A 0.8667, B 1.0, C 0.9333;
+    - raw accuracy: B 15/15, C 15/15;
+    - guardrail interventions: B 0, C 1. The one is inv-011: C cited the prior invoice's own record, but validator-v2 requires the `similar:` record, an unstated contract;
+    - cost: B $0.0061, C $0.0209;
+    - B−A successful-investigation accuracy: +0.27, 95% CI [+0.06, +0.58]. C−B: −0.07, [−0.25, 0.0].
+  - **Preliminary infrastructure** (not run):
+    - `dataset.yaml` naming and splits;
+    - `validate`;
+    - paired cluster bootstrap;
+    - `m5-investigation-preliminary.toml` ($1.00, 60k tokens);
+    - the Codex brief `experiments/M5-SCENARIO-AUTHORING-SPEC.md`.
 - **M4 summary** ([ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md)):
   - **Dataset** `dev-retrieval-v1`: 10 contracts, 31 versions, 219 clause chunks, 80 graded queries.
   - **Migration `0004`:** contract chunks with pgvector HNSW.
@@ -43,9 +59,9 @@
     - keep every version tied for the latest effective date;
     - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - GPT reviews round 4 ([review brief](experiments/M5-INVESTIGATION-REVIEW.md)): prompt `investigate-v3` (the canonical claim-value contract) and the preliminary-benchmark proposal. The commits are local only;
-  - **user decisions** (brief §6): a v3 dev rerun (about $0.025); commissioning the Codex task for the preliminary and held-out scenarios; the preliminary cap. Nothing is pushed or merged, and M6 has not started;
-  - the independent held-out scenarios remain a separate Codex task.
+  - GPT reviews round 5 ([review brief](experiments/M5-INVESTIGATION-REVIEW.md)): the v3.1 run, the preliminary infrastructure and the authoring spec. Nothing is merged, and M6 has not started;
+  - Codex writes the 40 preliminary and about 60 held-out scenarios from [the authoring spec](experiments/M5-SCENARIO-AUTHORING-SPEC.md). The held-out set stays sealed until M6;
+  - **user decisions:** whether to make the duplicate-candidate citation contract explicit (inv-011) before the preliminary run; authorising that run.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -95,6 +111,33 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M5: v3.1 live dev run, preliminary infrastructure (Claude Code)
+
+- **User decision:**
+  - GPT accepted round 4;
+  - exactly one gpt-6-luna B+C dev run was authorised (cap $1.00, 60k tokens);
+  - the preliminary infrastructure was to be built offline.
+- **Prompt `investigate-v3.1`** (`06241c6`), with no rule changes: `item_code` is null for claims that are not item-bound, and the formatting example is neutral.
+- **The run:**
+  - pricing re-read, unchanged;
+  - `completed` at a clean `06241c6`, 95 paid calls, **$0.0269752**, reconciled.
+- **Results:**
+  - final accuracy: B 0.6667 → 1.0, C 0.6 → 0.9333;
+  - validator downgrades: B 6 → 0, C 8 → 1;
+  - citation correctness: 1.0 for both;
+  - no operational failures.
+  - **C's remaining downgrade (inv-011):** the candidate invoice was cited from `get_invoice`, not from `similar:`. This is reported and not re-scored.
+  - **C against B:** 3.4× the cost and 2.5× the median latency, with no gain.
+- **Infrastructure:**
+  - `dataset.yaml` (name, split; the frozen dev manifest is unchanged byte for byte);
+  - `investigations validate`;
+  - the manifest split taken from the dataset;
+  - paired cluster bootstrap CIs (1,000 resamples, seed 1234; an injected case is drawn with its clean case);
+  - the preliminary config;
+  - the Codex authoring spec.
+- **Learning:** note 03 §8 (tracker row 65).
+- **Tests:** `check` passed (842 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean.
 
 ### 2026-12-18 M5: investigate-v3 citation contract, preliminary plan (Claude Code)
 

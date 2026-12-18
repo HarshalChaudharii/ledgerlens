@@ -77,6 +77,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 62 | Rules beside retrieval: version resolution from metadata | M5 | **High** | Implemented | [07 §6](07-agents-and-guardrails.md#6-rules-beside-retrieval-version-resolution-from-metadata) | [ ] |
 | 63 | Budget reservations vs forecasts; exact accounting and reconciliation | M5 | **High** | Implemented; used in the live dev run | [07 §7](07-agents-and-guardrails.md#7-budget-reservations-versus-forecasts) | [ ] |
 | 64 | Guardrail false rejections: raw vs final accuracy, the output-format contract | M5 | **High** | Measured on the dev set | [07 §8](07-agents-and-guardrails.md#8-guardrail-false-rejections-the-output-format-contract) | [ ] |
+| 65 | Paired cluster bootstrap confidence intervals | M5 | **High** | Implemented; used on the v3.1 dev run | [03 §8](03-evaluation-metrics.md#8-paired-cluster-bootstrap-confidence-intervals) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.
