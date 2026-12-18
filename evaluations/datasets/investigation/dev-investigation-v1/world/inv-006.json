@@ -1,0 +1,108 @@
+{
+  "document": "inv-006",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-02",
+    "invoice_number": "INV/26/006",
+    "lines": [
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "25200.00",
+        "line_tax": "4536.00",
+        "qty": 80,
+        "tax_rate": "0.18",
+        "unit_price": "315.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-1080",
+    "service_period": null,
+    "subtotal": "25200.00",
+    "supplier_name": "Sahyadri Packaging Works",
+    "supplier_tax_id": "SYN-TX-84512",
+    "tax_total": "4536.00",
+    "total": "29736.00"
+  },
+  "world": {
+    "as_of": "2026-04-15",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-10",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-inv-006",
+        "po_number": "PO-1080",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-inv-006",
+        "lines": [
+          {
+            "item_code": "HAT-02",
+            "qty_received": 80,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1080",
+        "received_date": "2026-03-15",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1080r1",
+        "lines": [
+          {
+            "contract_id": "C-81",
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 80,
+            "tax_rate": "0.18",
+            "unit_price": "298.00"
+          }
+        ],
+        "order_date": "2026-03-10",
+        "po_number": "PO-1080",
+        "revision": 1,
+        "supplier_id": "sahyadri"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "godavari",
+        "name": "Godavari Safety Traders",
+        "tax_id": "SYN-TX-90551"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

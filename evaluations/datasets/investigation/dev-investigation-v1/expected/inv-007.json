@@ -1,0 +1,24 @@
+{
+  "case": "inv-007",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_unit_price:GLV-01": "43.20",
+        "po_order_date": "2026-03-10",
+        "po_unit_price:GLV-01": "42.50"
+      },
+      "impact": {
+        "gross_difference": "392.00",
+        "net_difference": "350.00",
+        "tax_difference": "42.00"
+      },
+      "label": "hold_for_credit_note",
+      "row": "6.1 no contract, I > P",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "67ec0c17e4e560ed23001126e4bbcb9163234217a8d6b5f051add4a427a5f7a2"
+}

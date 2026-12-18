@@ -1,0 +1,26 @@
+spec_version: 1
+case: inv-009
+tag: quantity-rejected
+description: "PRODUCT-SPEC 6.2 example: 500 ordered, GRN-771 received 500 with 20 rejected; 300 already approved, this invoice bills 200."
+as_of: 2026-03-15
+supplier: konkan
+subject:
+  invoice_number: INV/26/009-B
+  invoice_date: 2026-03-05
+  po_ref: PO-1100
+  lines: [{item_code: GLV-01, qty: 200, unit_price: "42.50"}]
+purchase_orders:
+  - number: PO-1100
+    revisions:
+      - {revision: 1, order_date: 2026-02-10, lines: [{item_code: GLV-01, qty: 500, unit_price: "42.50"}]}
+goods_receipts:
+  - {id: GRN-771, po_number: PO-1100, received_date: 2026-02-20, lines: {GLV-01: [500, 20]}, remarks: "20 pairs torn"}
+prior_invoices:
+  - {id: inv-009-a, ingest_seq: 1, disposition: approved, invoice_number: INV/26/009-A, invoice_date: 2026-02-25, po_ref: PO-1100, lines: [{item_code: GLV-01, qty: 300, unit_price: "42.50"}]}
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_for_credit_note
+      row: "6.2 a GRN records a rejected quantity"
+      claims: {"invoice_qty:GLV-01": "200", "po_qty:GLV-01": "500", "prior_billed_qty:GLV-01": "300", "net_received:GLV-01": "480", "qty_rejected:GLV-01": "20"}

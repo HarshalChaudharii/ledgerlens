@@ -1,0 +1,138 @@
+{
+  "document": "inv-011",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-03-25",
+    "invoice_number": "NEC/26/0457",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "18500.00",
+        "line_tax": "3330.00",
+        "qty": 100,
+        "tax_rate": "0.18",
+        "unit_price": "185.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-1120",
+    "service_period": null,
+    "subtotal": "18500.00",
+    "supplier_name": "Narmada Electricals and Controls",
+    "supplier_tax_id": "SYN-TX-73390",
+    "tax_total": "3330.00",
+    "total": "21830.00"
+  },
+  "world": {
+    "as_of": "2026-04-05",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-01",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-inv-011",
+        "po_number": "PO-1120",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-inv-011",
+        "lines": [
+          {
+            "item_code": "MCB-10",
+            "qty_received": 100,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1120",
+        "received_date": "2026-03-06",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "inv-011-a",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-03-20",
+          "invoice_number": "NEC/26/0457",
+          "lines": [
+            {
+              "description": "Miniature circuit breaker, 16 A",
+              "item_code": "MCB-10",
+              "line_net": "18500.00",
+              "line_tax": "3330.00",
+              "qty": 100,
+              "tax_rate": "0.18",
+              "unit_price": "185.00"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1120",
+          "service_period": null,
+          "subtotal": "18500.00",
+          "supplier_name": "Narmada Electricals and Controls",
+          "supplier_tax_id": "SYN-TX-73390",
+          "tax_total": "3330.00",
+          "total": "21830.00"
+        },
+        "supplier_id": "narmada"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-1120r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A",
+            "item_code": "MCB-10",
+            "qty": 100,
+            "tax_rate": "0.18",
+            "unit_price": "185.00"
+          }
+        ],
+        "order_date": "2026-03-01",
+        "po_number": "PO-1120",
+        "revision": 1,
+        "supplier_id": "narmada"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "godavari",
+        "name": "Godavari Safety Traders",
+        "tax_id": "SYN-TX-90551"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

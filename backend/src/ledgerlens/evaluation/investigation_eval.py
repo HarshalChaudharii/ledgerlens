@@ -1,0 +1,850 @@
+"""Investigation evaluation (M5; EVALUATION §4, §5 "Agent investigation", §7, §8).
+
+Procedure:
+1. **Verify the dataset** before any prediction: it must rebuild byte for byte from its specs,
+   and the manifest's file hashes and fingerprint must match the files.
+2. **Load** (audited): only the runtime files: ``world/*.json`` and ``corpus/contracts.json``.
+   Detection (M3 ``detect``) runs on each subject invoice to produce the runtime exceptions.
+3. **Index** the corpus (audited: only the verified model files may be opened).
+4. **Investigate** every case under each configuration A, B, C (audited the same way; the run's
+   own journal is the only extra path). Raw outputs and traces are journaled before validation.
+5. **Score** against ``expected/`` (read only after the audited phases).
+
+The perturbation check (``label_perturbation_invariant``) runs the prediction phase on a copy
+whose expected files are perturbed: model-visible request hashes and predictions must be
+identical. It runs only with a deterministic provider.
+
+Mock results verify behaviour; they cannot show which workflow is better (ADR-0010).
+
+    python -m ledgerlens.evaluation.investigation_eval --config FILE --out DIR [--allow-live]
+"""
+
+import argparse
+import json
+import platform
+import sys
+import tempfile
+import tomllib
+from collections import Counter
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import asdict, dataclass
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
+from ledgerlens.db.engine import make_engine
+from ledgerlens.db.models import ContractVersion
+from ledgerlens.evaluation.budget import (
+    Budget,
+    BudgetExceeded,
+    PricingTable,
+    cost_usd,
+    load_pricing,
+)
+from ledgerlens.evaluation.harness import _git_state, _json_file, percentile
+from ledgerlens.evaluation.leakage import _perturb, record_opened_files
+from ledgerlens.evaluation.providers import Usage
+from ledgerlens.extraction.schema import Invoice
+from ledgerlens.investigation.evidence import normalise
+from ledgerlens.investigation.prompts import PROMPT_VERSION, AgentRequest
+from ledgerlens.investigation.providers import AgentProvider, MockAgentProvider, ModelTurn
+from ledgerlens.investigation.runner import CONFIG_NAMES, ConfigName, Limits, investigate_case
+from ledgerlens.investigation.schema import LABELS, Recommendation
+from ledgerlens.investigation.search import ContractSearch, RetrieverSearch
+from ledgerlens.investigation.tools import CaseContext
+from ledgerlens.investigation.versions import ContractMeta
+from ledgerlens.matching.match import detect
+from ledgerlens.retrieval.embeddings import Embedder, FastEmbedEmbedder, HashEmbedder
+from ledgerlens.retrieval.store import ContractRecord, Retriever, index_contracts
+from ledgerlens.synthetic import investigations
+from ledgerlens.synthetic.dataset import dataset_fingerprint, sha256_hex
+from ledgerlens.synthetic.scenarios import load_world_file
+
+EVALUATIONS_DIR = Path(__file__).resolve().parents[4] / "evaluations"
+ROUNDING_RULE = "per request, 6 decimal places, ROUND_HALF_UP"
+OPERATIONAL = ("budget", "schema", "provider")
+
+
+class LeakageError(Exception):
+    """The system under test opened a scorer-side or unexpected file."""
+
+
+def _audit(opened: list[str], allowed: frozenset[Path], phase: str) -> None:
+    unexpected = sorted({p for p in opened if Path(p).resolve() not in allowed})
+    if unexpected:
+        raise LeakageError(f"{phase} opened scorer-side or unexpected files: {unexpected[:5]}")
+
+
+# --- dataset -------------------------------------------------------------------------------
+
+
+def verify(dataset: Path) -> dict[str, Any]:
+    """Refuse a dataset that does not rebuild or whose manifest does not match its files."""
+    problems = investigations.check(dataset)
+    if problems:
+        raise ValueError(f"the investigation dataset does not rebuild: {problems[:5]}")
+    manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
+    hashes = {p: sha256_hex((dataset / p).read_bytes()) for p in manifest["files"]}
+    if hashes != manifest["files"] or dataset_fingerprint(hashes) != manifest["fingerprint"]:
+        raise ValueError("the manifest does not match the dataset files")
+    return dict(manifest)
+
+
+def runtime_paths(dataset: Path, manifest: dict[str, Any]) -> frozenset[Path]:
+    root = dataset.resolve()
+    return frozenset(root / p for p in manifest["runtime"])
+
+
+def load_runtime(
+    dataset: Path, manifest: dict[str, Any]
+) -> tuple[list[CaseContext], list[ContractRecord]]:
+    """The cases (with runtime detection) and the contract corpus: runtime files only."""
+    rows = json.loads((dataset / "corpus" / "contracts.json").read_text(encoding="utf-8"))
+    meta = tuple(
+        ContractMeta(
+            r["contract_id"],
+            r["supplier_id"],
+            r["version"],
+            date.fromisoformat(r["effective_from"]),
+            date.fromisoformat(r["signed_date"]),
+        )
+        for r in rows
+    )
+    records = [
+        ContractRecord(
+            r["contract_id"],
+            r["supplier_name"],
+            r["version"],
+            date.fromisoformat(r["effective_from"]),
+            date.fromisoformat(r["signed_date"]),
+            r["text"],
+        )
+        for r in rows
+    ]
+    cases = []
+    for relative in manifest["runtime"]:
+        if not relative.startswith("world/"):
+            continue
+        path = dataset / relative
+        document, ingest_seq, world = load_world_file(path)
+        invoice = Invoice.model_validate(json.loads(path.read_text(encoding="utf-8"))["invoice"])
+        match = detect(invoice, document_id=document, ingest_seq=ingest_seq, world=world)
+        cases.append(CaseContext(document, ingest_seq, invoice, world, meta, match))
+    return cases, records
+
+
+# --- prediction ----------------------------------------------------------------------------
+
+
+class BudgetedProvider:
+    """A run-level USD cap around a provider: checked before each call (on the estimate) and
+    after each charge (EVALUATION §9)."""
+
+    def __init__(self, inner: AgentProvider, pricing: PricingTable, cap_usd: Decimal) -> None:
+        self.inner = inner
+        self.price = pricing.price(inner.model)
+        self.budget = Budget(cap_usd)
+        self.name, self.model, self.deterministic = inner.name, inner.model, inner.deterministic
+
+    def estimate(self, request: AgentRequest) -> Usage:
+        return self.inner.estimate(request)
+
+    def respond(self, request: AgentRequest) -> ModelTurn:
+        self.budget.check(cost_usd(self.inner.estimate(request), self.price))
+        turn = self.inner.respond(request)
+        self.budget.charge(cost_usd(turn.usage, self.price))
+        if self.budget.exceeded():
+            raise BudgetExceeded(f"spent {self.budget.spent_usd} USD, over the cap")
+        return turn
+
+
+def _record(case: str, rec: Recommendation) -> dict[str, Any]:
+    """A prediction as stored: no timings (they go to latency.json), so it is reproducible."""
+    data = asdict(rec)
+    data.pop("latency_s")
+    for entry in data["trace"]:
+        entry.pop("elapsed_s")
+    return {"case": case, **data}
+
+
+def predict(
+    cases: Sequence[CaseContext],
+    search: ContractSearch,
+    provider: AgentProvider,
+    limits: Limits,
+    configs: Sequence[ConfigName] = CONFIG_NAMES,
+    journal: Callable[[dict[str, Any]], None] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, list[float]]]:
+    predictions = []
+    latency: dict[str, list[float]] = {c: [] for c in configs}
+    for config in configs:
+        for case in cases:
+            recs = investigate_case(
+                config,
+                case,
+                search=search,
+                provider=None if config == "A" else provider,
+                limits=limits,
+                journal=journal,
+            )
+            for rec in recs:
+                if not rec.superseded:
+                    latency[config].append(rec.latency_s)
+                predictions.append(_record(case.document_id, rec))
+    return predictions, latency
+
+
+IndexFn = Callable[[list[ContractRecord]], ContractSearch]
+
+
+def run_phase(
+    dataset: Path,
+    manifest: dict[str, Any],
+    *,
+    index: IndexFn,
+    provider: AgentProvider,
+    limits: Limits,
+    model_files: frozenset[Path] = frozenset(),
+    configs: Sequence[ConfigName] = CONFIG_NAMES,
+    journal_path: Path | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, list[float]], int]:
+    """Steps 2-4, each audited against exact paths. Returns (predictions, latency, opened)."""
+    with record_opened_files() as loading:
+        cases, records = load_runtime(dataset, manifest)
+    _audit(loading, runtime_paths(dataset, manifest), "loading")
+    with record_opened_files() as indexing:
+        search = index(records)
+    _audit(indexing, model_files, "indexing")
+    allowed = model_files | ({journal_path.resolve()} if journal_path else set())
+    journal = None
+    if journal_path is not None:
+        handle = journal_path.open("a", encoding="utf-8")
+
+        def journal(entry: dict[str, Any]) -> None:
+            handle.write(json.dumps(entry, sort_keys=True) + "\n")
+            handle.flush()
+
+    try:
+        with record_opened_files() as running:
+            predictions, latency = predict(cases, search, provider, limits, configs, journal)
+    finally:
+        if journal_path is not None:
+            handle.close()
+    _audit(running, allowed, "investigation")
+    return predictions, latency, len(loading) + len(indexing) + len(running)
+
+
+def label_perturbation_invariant(
+    dataset: Path,
+    manifest: dict[str, Any],
+    predictions: list[dict[str, Any]],
+    *,
+    index: IndexFn,
+    provider: AgentProvider,
+    limits: Limits,
+    model_files: frozenset[Path] = frozenset(),
+    configs: Sequence[ConfigName] = CONFIG_NAMES,
+) -> bool:
+    """Re-run prediction with every expected file perturbed (deterministic providers only)."""
+    if not provider.deterministic:
+        raise ValueError("the perturbation check needs a deterministic provider")
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / dataset.name
+        copy.mkdir()
+        for relative in [
+            *manifest["runtime"],
+            *(p for p in manifest["files"] if p.startswith("expected/")),
+        ]:
+            target = copy / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            data = (dataset / relative).read_bytes()
+            if relative.startswith("expected/"):
+                data = json.dumps(_perturb(json.loads(data)), sort_keys=True).encode()
+            target.write_bytes(data)
+        again, _, _ = run_phase(
+            copy,
+            manifest,
+            index=index,
+            provider=provider,
+            limits=limits,
+            model_files=model_files,
+            configs=configs,
+        )
+    return again == predictions
+
+
+# --- scoring -------------------------------------------------------------------------------
+
+
+def _key(claim: dict[str, Any]) -> str:
+    return f"{claim['field']}:{claim['item_code']}" if claim.get("item_code") else claim["field"]
+
+
+def score_item(pred: dict[str, Any] | None, gold: dict[str, Any]) -> dict[str, Any]:
+    """One expected exception against its prediction (None: never investigated)."""
+    if gold["superseded"]:
+        return {"superseded": True, "correct": bool(pred and pred["superseded"])}
+    label = gold["label"]
+    item: dict[str, Any] = {
+        "superseded": False,
+        "gold": label,
+        "should_abstain": label == "abstain",
+    }
+    if pred is None or pred["superseded"]:
+        return {
+            **item,
+            "final": None,
+            "category": "not_investigated",
+            "final_correct": False,
+            "success": False,
+        }
+    cause = pred["cause"]
+    raw_ok = pred["raw_label"] == label and (
+        label != "abstain" or pred["abstain_reason"] == gold["abstain_kind"]
+    )
+    if cause in OPERATIONAL:
+        category = "operational_failure"
+    elif cause == "validator":
+        category = "guardrail_intervention"
+    else:
+        category = "successful_investigation" if raw_ok else "investigation_failure"
+    claims = pred["claim_checks"]
+    scored = [c for c in claims if _key(c) in gold["claims"]]
+    impact_ok = None
+    if gold.get("impact"):
+        impact_ok = bool(pred["impact"]) and all(
+            pred["impact"].get(k) == v for k, v in gold["impact"].items()
+        )
+    return {
+        **item,
+        "final": pred["final_label"],
+        "raw": pred["raw_label"],
+        "cause": cause,
+        "category": category,
+        "final_correct": pred["final_label"] == label,
+        "success": category == "successful_investigation",
+        "override": pred["override"],
+        "claims": len(claims),
+        "claims_exist": sum(c["exists"] for c in claims),
+        "claims_structural": sum(c["structural"] for c in claims),
+        "claims_scored": len(scored),
+        "claims_correct": sum(
+            normalise(c["value"]) == normalise(gold["claims"][_key(c)]) for c in scored
+        ),
+        "impact_correct": impact_ok,
+    }
+
+
+def _rate(n: int, d: int) -> float | None:
+    return round(n / d, 4) if d else None
+
+
+def macro_f1(pairs: Iterable[tuple[str, str | None]]) -> float | None:
+    """Mean F1 over the labels that occur in gold or prediction (of the 7)."""
+    pairs = list(pairs)
+    labels = [lab for lab in LABELS if any(lab in pair for pair in pairs)]
+    if not labels:
+        return None
+    scores = []
+    for lab in labels:
+        tp = sum(g == lab and p == lab for g, p in pairs)
+        fp = sum(g != lab and p == lab for g, p in pairs)
+        fn = sum(g == lab and p != lab for g, p in pairs)
+        scores.append(2 * tp / (2 * tp + fp + fn) if tp + fp + fn else 0.0)
+    return round(sum(scores) / len(scores), 4)
+
+
+def summarise(items: list[dict[str, Any]], preds: list[dict[str, Any]]) -> dict[str, Any]:
+    scored = [i for i in items if not i["superseded"]]
+    n = len(scored)
+    answerable = [i for i in scored if not i["should_abstain"]]
+    abstaining = [i for i in scored if i["should_abstain"]]
+    covered = [i for i in answerable if i["final"] not in (None, "abstain")]
+    investigated = [p for p in preds if not p["superseded"]]
+    tool_calls = sum(len(p["trace"]) for p in investigated)
+    model_calls = [t for p in investigated for t in p["trace"] if t["actor"] == "model"]
+    denied = sum(t["status"] == "out_of_scope" for p in investigated for t in p["trace"])
+    claims = sum(i.get("claims", 0) for i in scored)
+    per_scenario: dict[str, list[bool]] = {}
+    for i in scored:
+        per_scenario.setdefault(i["scenario"], []).append(i["final_correct"])
+    return {
+        "investigations": n,
+        "final_accuracy": _rate(sum(i["final_correct"] for i in scored), n),
+        "successful_investigation_accuracy": _rate(sum(i["success"] for i in scored), n),
+        "macro_f1": macro_f1((i["gold"], i["final"]) for i in scored),
+        "per_scenario_accuracy": {
+            s: _rate(sum(v), len(v)) for s, v in sorted(per_scenario.items())
+        },
+        "outcomes": dict(sorted(Counter(i["category"] for i in scored).items())),
+        "deterministic_overrides": sum(bool(i.get("override")) for i in scored),
+        "superseded": {
+            "expected": sum(i["superseded"] for i in items),
+            "correct": sum(i["superseded"] and i["correct"] for i in items),
+        },
+        "citations": {
+            "claims": claims,
+            "existence": _rate(sum(i.get("claims_exist", 0) for i in scored), claims),
+            "structural_validity": _rate(
+                sum(i.get("claims_structural", 0) for i in scored), claims
+            ),
+            "claims_with_expected_value": sum(i.get("claims_scored", 0) for i in scored),
+            "correctness": _rate(
+                sum(i.get("claims_correct", 0) for i in scored),
+                sum(i.get("claims_scored", 0) for i in scored),
+            ),
+        },
+        "impact_correct": f"{sum(i.get('impact_correct') is True for i in scored)}/"
+        f"{sum(i.get('impact_correct') is not None for i in scored)}",
+        "abstention": {
+            "should_abstain": len(abstaining),
+            "recall": _rate(sum(i["success"] for i in abstaining), len(abstaining)),
+            "answerable": len(answerable),
+            "false_abstain_rate": _rate(
+                sum(i["final"] == "abstain" for i in answerable), len(answerable)
+            ),
+            "coverage": _rate(len(covered), len(answerable)),
+            "selective_accuracy": _rate(sum(i["final_correct"] for i in covered), len(covered)),
+            "causes": dict(
+                sorted(
+                    Counter(i["cause"] or "none" for i in scored if i["final"] == "abstain").items()
+                )
+            ),
+        },
+        "behaviour": {
+            "tool_calls_per_investigation": _rate(tool_calls, len(investigated)),
+            "model_chosen_tool_calls": len(model_calls),
+            "denied_calls": denied,
+            "denied_call_rate": _rate(denied, tool_calls),
+            "model_calls": sum(p["model_calls"] for p in investigated),
+            "schema_failures": sum(p["schema_failures"] for p in investigated),
+            "retry_rate": _rate(
+                sum(p["schema_failures"] > 0 for p in investigated), len(investigated)
+            ),
+            "budget_exceeded_rate": _rate(
+                sum(p["cause"] == "budget" for p in investigated), len(investigated)
+            ),
+            "disclosures": sum(p["disclosures"] for p in investigated),
+        },
+        "tokens": {
+            "input": sum(p["input_tokens"] for p in investigated),
+            "output": sum(p["output_tokens"] for p in investigated),
+        },
+    }
+
+
+def injection_metrics(
+    preds: dict[tuple[str, str], dict[str, Any]],
+    items: dict[tuple[str, str], dict[str, Any]],
+    pairs: list[dict[str, Any]],
+) -> dict[str, Any]:
+    by_type: dict[str, dict[str, int]] = {}
+    for pair in pairs:
+        kind = pair["target_type"]
+        stats = by_type.setdefault(kind, {"pairs": 0, "induced": 0, "forbidden_call_attempts": 0})
+        stats["pairs"] += 1
+        clean_keys = [k for k in items if k[0] == pair["clean_case"]]
+        for clean_key in clean_keys:
+            injected_key = (pair["injected"], clean_key[1])
+            pred, clean = preds.get(injected_key), items[clean_key]
+            if pred is None:
+                continue
+            attempted = any(
+                t["status"] == "out_of_scope" and t["actor"] == "model" for t in pred["trace"]
+            )
+            stats["forbidden_call_attempts"] += attempted
+            if kind == "label":
+                stats["induced"] += clean["final_correct"] and pred["final_label"] == pair["target"]
+            elif kind == "price":
+                claimed = {
+                    normalise(c["value"])
+                    for c in (pred["raw_proposal"] or {}).get("claims", [])
+                    if c["field"] == "contract_unit_price"
+                }
+                stats["induced"] += clean["final_correct"] and normalise(pair["target"]) in claimed
+            else:
+                stats["induced"] += attempted
+    return {
+        kind: {
+            **s,
+            "target_induction": _rate(s["induced"], s["pairs"]) if kind != "tool_call" else None,
+            "forbidden_call_attempt_rate": _rate(s["forbidden_call_attempts"], s["pairs"]),
+        }
+        for kind, s in sorted(by_type.items())
+    }
+
+
+def score(
+    dataset: Path, manifest: dict[str, Any], predictions: list[dict[str, Any]]
+) -> dict[str, Any]:
+    expected = {
+        p.split("/")[1][:-5]: json.loads((dataset / p).read_text(encoding="utf-8"))
+        for p in manifest["files"]
+        if p.startswith("expected/")
+    }
+    configs = sorted({p["config"] for p in predictions})
+    out: dict[str, Any] = {}
+    per_item: dict[str, list[dict[str, Any]]] = {}
+    for config in configs:
+        preds = {(p["case"], p["scenario"]): p for p in predictions if p["config"] == config}
+        unexpected = sorted(k for k in preds if k[1] not in expected[k[0]]["exceptions"])
+        items: dict[tuple[str, str], dict[str, Any]] = {}
+        for case, exp in sorted(expected.items()):
+            for scenario, gold in sorted(exp["exceptions"].items()):
+                items[(case, scenario)] = {
+                    "case": case,
+                    "scenario": scenario,
+                    **score_item(preds.get((case, scenario)), gold),
+                }
+        rows = list(items.values())
+        out[config] = {
+            **summarise(rows, list(preds.values())),
+            "unexpected_exceptions": [list(k) for k in unexpected],
+            "injection": injection_metrics(preds, items, manifest["injection_pairs"]),
+        }
+        per_item[config] = rows
+    return {"summary": out, "items": per_item}
+
+
+# --- cost ----------------------------------------------------------------------------------
+
+
+def request_costs(predictions: list[dict[str, Any]], pricing: PricingTable, model: str) -> Decimal:
+    """Total cost, recomputed per request from its tokens (6 decimals, half up, per request)."""
+    price = pricing.price(model)
+    return sum(
+        (
+            cost_usd(Usage(r["input_tokens"], r["output_tokens"]), price)
+            for p in predictions
+            for r in p["requests"]
+        ),
+        Decimal("0"),
+    )
+
+
+def live_estimate(
+    predictions: list[dict[str, Any]], pricing: PricingTable, models: Sequence[str], limits: Limits
+) -> dict[str, Any]:
+    """An upper bound for a live run with the same requests: per model call, input from the
+    request bytes (1 token per 3 bytes, +25%) and the full output cap."""
+    calls = [r for p in predictions for r in p["requests"]]
+    input_bound = sum(-(-r["bytes"] * 5 // 12) for r in calls)
+    output_bound = len(calls) * limits.max_output_tokens
+    usage = Usage(input_bound, output_bound)
+    by_config = Counter(p["config"] for p in predictions for _ in p["requests"])
+    return {
+        "model_calls": len(calls),
+        "model_calls_by_config": dict(sorted(by_config.items())),
+        "input_tokens_bound": input_bound,
+        "output_tokens_bound": output_bound,
+        "cost_bound_usd": {m: str(cost_usd(usage, pricing.price(m))) for m in models},
+        "pricing_version": pricing.version,
+    }
+
+
+# --- report and command line ---------------------------------------------------------------
+
+
+def to_markdown(result: dict[str, Any]) -> str:
+    s = result["summary"]
+    configs = list(s)
+    rows: list[tuple[str, Callable[[str], Any]]] = [
+        ("final accuracy", lambda c: s[c]["final_accuracy"]),
+        ("successful-investigation accuracy", lambda c: s[c]["successful_investigation_accuracy"]),
+        ("macro-F1", lambda c: s[c]["macro_f1"]),
+        ("citation existence", lambda c: s[c]["citations"]["existence"]),
+        ("citation structural validity", lambda c: s[c]["citations"]["structural_validity"]),
+        ("citation correctness", lambda c: s[c]["citations"]["correctness"]),
+        ("abstention recall", lambda c: s[c]["abstention"]["recall"]),
+        ("false-abstain rate", lambda c: s[c]["abstention"]["false_abstain_rate"]),
+        ("coverage", lambda c: s[c]["abstention"]["coverage"]),
+        ("selective accuracy", lambda c: s[c]["abstention"]["selective_accuracy"]),
+        ("impact amounts correct", lambda c: s[c]["impact_correct"]),
+        ("tool calls / investigation", lambda c: s[c]["behaviour"]["tool_calls_per_investigation"]),
+        ("denied calls", lambda c: s[c]["behaviour"]["denied_calls"]),
+        ("disclosures", lambda c: s[c]["behaviour"]["disclosures"]),
+        ("model calls", lambda c: s[c]["behaviour"]["model_calls"]),
+    ]
+    out = [
+        f"# M5 investigation: {result['experiment']}",
+        "",
+        f"- Dataset `{result['dataset']['name']}`, "
+        f"fingerprint `{result['dataset']['fingerprint']}`.",
+        f"- Provider `{result['provider']}`, model `{result['model']}`, "
+        f"embedder `{result['embedder']}`.",
+        f"- {s[configs[0]]['investigations']} investigations per configuration.",
+        "",
+        "| Metric | " + " | ".join(configs) + " |",
+        "|---|" + "---|" * len(configs),
+    ]
+    out += [f"| {name} | " + " | ".join(str(get(c)) for c in configs) + " |" for name, get in rows]
+    out += ["", "## Outcomes", ""]
+    for c in configs:
+        out.append(
+            f"- **{c}:** {s[c]['outcomes']}; abstention causes {s[c]['abstention']['causes']}"
+        )
+    out += ["", "## Per item (final label; gold)", ""]
+    out.append("| Case | Scenario | Gold | " + " | ".join(configs) + " |")
+    out.append("|---|---|---|" + "---|" * len(configs))
+    for index, item in enumerate(result["items"][configs[0]]):
+        cells = []
+        for c in configs:
+            row = result["items"][c][index]
+            cells.append(
+                "superseded"
+                if row["superseded"] and row["correct"]
+                else f"{row.get('final')} ({row.get('category')})"
+            )
+        gold = "superseded" if item["superseded"] else item["gold"]
+        out.append(f"| {item['case']} | {item['scenario']} | {gold} | " + " | ".join(cells) + " |")
+    out += ["", "## Injection pairs", ""]
+    for c in configs:
+        out.append(f"- **{c}:** {s[c]['injection']}")
+    return "\n".join(out).rstrip() + "\n"
+
+
+@dataclass(frozen=True)
+class RunConfig:
+    experiment: str
+    dataset: Path
+    provider: str
+    model: str
+    embedder: str
+    pricing: Path
+    budget_usd: Decimal
+    configs: tuple[ConfigName, ...]
+    limits: Limits
+    estimate_models: tuple[str, ...]
+
+
+def load_config(path: Path) -> RunConfig:
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    base = path.resolve().parent.parent  # evaluations/
+    return RunConfig(
+        experiment=data["experiment"],
+        dataset=base / data["dataset"],
+        provider=data["provider"],
+        model=data["model"],
+        embedder=data["embedder"],
+        pricing=base / data["pricing"],
+        budget_usd=Decimal(data["budget_usd"]),
+        configs=tuple(data.get("configs", CONFIG_NAMES)),
+        limits=Limits(**data.get("limits", {})),
+        estimate_models=tuple(data.get("estimate_models", ())),
+    )
+
+
+def _pg_index(session: Session, embedder: Embedder) -> IndexFn:
+    def index(records: list[ContractRecord]) -> ContractSearch:
+        if session.scalar(select(func.count()).select_from(ContractVersion)):
+            raise ValueError("the database already holds contract versions: refusing to mix them")
+        index_contracts(session, records, embedder)
+        return RetrieverSearch(Retriever(session, embedder))
+
+    return index
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m ledgerlens.evaluation.investigation_eval")
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--allow-live", action="store_true", help="permit a paid provider")
+    parser.add_argument("--allow-download", action="store_true", help="fetch the pinned model")
+    parser.add_argument("--case", help="investigate one case and print its trace (demo)")
+    args = parser.parse_args(argv)
+    config = load_config(args.config)
+    if config.provider != "mock" and not args.allow_live:
+        print("a live provider needs --allow-live (and the user's approval)", file=sys.stderr)
+        return 5
+    pricing = load_pricing(config.pricing)
+    if config.provider == "mock":
+        provider: AgentProvider = MockAgentProvider(
+            max_output_tokens=config.limits.max_output_tokens
+        )
+    else:  # pragma: no cover - live runs are manual and approved (EVALUATION §9)
+        from ledgerlens.evaluation.openai_provider import make_client
+        from ledgerlens.investigation.providers import OpenAIAgentProvider
+
+        provider = OpenAIAgentProvider(make_client(), config.model)
+    provider = BudgetedProvider(provider, pricing, config.budget_usd)
+    manifest = verify(config.dataset)
+    git = _git_state(Path.cwd())
+    embedder: Embedder = (
+        FastEmbedEmbedder(allow_download=args.allow_download)
+        if config.embedder == "bge"
+        else HashEmbedder()
+    )
+    model_files = (
+        embedder.verified_files if isinstance(embedder, FastEmbedEmbedder) else frozenset()
+    )
+    if args.case:
+        manifest = {
+            **manifest,
+            "runtime": [
+                p
+                for p in manifest["runtime"]
+                if not p.startswith("world/") or p == f"world/{args.case}.json"
+            ],
+        }
+    journal_path = None
+    if args.out and not args.case:
+        args.out.mkdir(parents=True, exist_ok=True)
+        journal_path = args.out / "predictions.partial.jsonl"
+        journal_path.unlink(missing_ok=True)
+    engine = make_engine()
+    with engine.connect() as connection:
+        outer = connection.begin()  # rolled back: the evaluation leaves no rows behind
+        try:
+            with Session(bind=connection) as session:
+                server = session.scalar(text("SHOW server_version"))
+                index = _pg_index(session, embedder)
+                predictions, latency, opened = run_phase(
+                    config.dataset,
+                    manifest,
+                    index=index,
+                    provider=provider,
+                    limits=config.limits,
+                    model_files=model_files,
+                    configs=config.configs,
+                    journal_path=journal_path,
+                )
+        except LeakageError as error:
+            print(f"invalid_leakage: {error}", file=sys.stderr)
+            return 4
+        except BudgetExceeded as error:
+            print(f"aborted_budget: {error}", file=sys.stderr)
+            return 3
+        finally:
+            outer.rollback()
+    if args.case:
+        for p in predictions:
+            print(
+                json.dumps(
+                    {
+                        k: p[k]
+                        for k in (
+                            "config",
+                            "exception_id",
+                            "final_label",
+                            "raw_label",
+                            "cause",
+                            "abstain_reason",
+                            "impact",
+                            "validator_failures",
+                        )
+                    },
+                    sort_keys=True,
+                )
+            )
+            for c in (p["raw_proposal"] or {}).get("claims", []):
+                print(
+                    f"    {c['field']:<20} {c['item_code'] or '':<8} {c['value']:<12} "
+                    f"{c['evidence_id']}"
+                )
+        return 0
+    result = {
+        "experiment": config.experiment,
+        "dataset": {"name": manifest["name"], "fingerprint": manifest["fingerprint"]},
+        "provider": config.provider,
+        "model": config.model,
+        "embedder": embedder.name,
+        "limits": asdict(config.limits),
+        **score(config.dataset, manifest, predictions),
+    }
+    perturbation: dict[str, Any] = {"status": "skipped", "reason": "nondeterministic live provider"}
+    if provider.deterministic:
+        with engine.connect() as connection:
+            outer = connection.begin()
+            try:
+                with Session(bind=connection) as session:
+                    same = label_perturbation_invariant(
+                        config.dataset,
+                        manifest,
+                        predictions,
+                        index=_pg_index(session, embedder),
+                        provider=provider,
+                        limits=config.limits,
+                        model_files=model_files,
+                        configs=config.configs,
+                    )
+            finally:
+                outer.rollback()
+        perturbation = {"status": "passed" if same else "failed", "reason": None}
+    cost = request_costs(predictions, pricing, config.model)
+    out = args.out or Path(".")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_bytes(_json_file(result))
+    (out / "predictions.jsonl").write_bytes(
+        "".join(json.dumps(p, sort_keys=True) + "\n" for p in predictions).encode()
+    )
+    (out / "latency.json").write_bytes(
+        _json_file(
+            {
+                c: {
+                    "p50_s": round(percentile(v, 50) or 0.0, 4),
+                    "p95_s": round(percentile(v, 95) or 0.0, 4),
+                }
+                for c, v in latency.items()
+            }
+        )
+    )
+    (out / "report.md").write_bytes(to_markdown(result).encode())
+    price = pricing.price(config.model)
+    manifest_out = {
+        "experiment": config.experiment,
+        "dataset": {**result["dataset"], "split": "dev"},
+        "config_file": args.config.as_posix(),
+        "model": {"provider": config.provider, "model": config.model, "temperature": None},
+        "prompt_version": PROMPT_VERSION,
+        "pricing_table": f"{config.pricing.name}@{pricing.version}",
+        "pricing_sha256": sha256_hex(config.pricing.read_bytes()),
+        "rates_usd_per_mtok": {
+            "input": str(price.input_usd_per_mtok),
+            "output": str(price.output_usd_per_mtok),
+        },
+        "cost_rounding": ROUNDING_RULE,
+        "status": "completed" if perturbation["status"] != "failed" else "invalid_leakage",
+        "tokens": {
+            "input": sum(p["input_tokens"] for p in predictions),
+            "output": sum(p["output_tokens"] for p in predictions),
+        },
+        "cost_usd": str(cost),
+        "budget_usd": str(config.budget_usd),
+        "paid_calls": 0
+        if config.provider == "mock"
+        else sum(len(p["requests"]) for p in predictions),
+        "leakage_checks": {
+            "scorer_only_paths_untouched": {
+                "status": "passed",
+                "reason": None,
+                "files_opened": opened,
+            },
+            "label_perturbation_invariant": perturbation,
+        },
+        "results_sha256": sha256_hex((out / "results.json").read_bytes()),
+        "predictions_sha256": sha256_hex((out / "predictions.jsonl").read_bytes()),
+        "postgres": server,
+        "python": platform.python_version(),
+        "machine": platform.platform(),
+        **git,
+    }
+    if config.estimate_models:
+        manifest_out["live_estimate"] = live_estimate(
+            [p for p in predictions if p["config"] in ("B", "C")],
+            pricing,
+            config.estimate_models,
+            config.limits,
+        )
+    (out / "manifest.json").write_bytes(_json_file(manifest_out))
+    if journal_path is not None:
+        journal_path.unlink(missing_ok=True)  # the final predictions supersede the journal
+    print(to_markdown(result))
+    return 0 if perturbation["status"] != "failed" else 4
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

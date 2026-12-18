@@ -1,0 +1,19 @@
+# M5 dry run: deterministic mock provider, real pinned bge-small embeddings, dev split only.
+# Mock results verify behaviour; they cannot show which workflow is better (ADR-0010).
+experiment = "m5-investigation-mock-dev"
+dataset = "datasets/investigation/dev-investigation-v1"
+provider = "mock"
+model = "mock-investigator-v1"
+embedder = "bge"
+pricing = "configs/pricing.toml"
+budget_usd = "0"
+configs = ["A", "B", "C"]
+# For the live estimate in the manifest (prices re-read from the official page before any run).
+estimate_models = ["gpt-6-luna", "gpt-6.1-terra"]
+
+[limits]
+max_tool_calls = 12
+token_budget = 60000
+wall_clock_s = 120.0
+max_output_tokens = 2000
+schema_retries = 1

@@ -1,0 +1,26 @@
+spec_version: 1
+case: inv-011
+tag: duplicate-before-quantity
+description: "A rescan of an approved invoice (same number, same total) also over-bills the received quantity; the duplicate is investigated first and the quantity exception is superseded."
+as_of: 2026-04-05
+supplier: narmada
+subject:
+  invoice_number: NEC/26/0457
+  invoice_date: 2026-03-25
+  po_ref: PO-1120
+  lines: [{item_code: MCB-10, qty: 100, unit_price: "185.00"}]
+purchase_orders:
+  - number: PO-1120
+    revisions:
+      - {revision: 1, order_date: 2026-03-01, lines: [{item_code: MCB-10, qty: 100, unit_price: "185.00"}]}
+prior_invoices:
+  - {id: inv-011-a, ingest_seq: 1, disposition: approved, invoice_number: NEC/26/0457, invoice_date: 2026-03-20, po_ref: PO-1120, lines: [{item_code: MCB-10, qty: 100, unit_price: "185.00"}]}
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: reject_duplicate
+      row: "6.3 row 1: same number and same total"
+      claims: {"invoice_number": "NEC/26/0457", "total": "21830.00"}
+    quantity_discrepancy:
+      superseded: true

@@ -1,0 +1,22 @@
+{
+  "case": "inv-009",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:GLV-01": "200",
+        "net_received:GLV-01": "480",
+        "po_qty:GLV-01": "500",
+        "prior_billed_qty:GLV-01": "300",
+        "qty_rejected:GLV-01": "20"
+      },
+      "impact": null,
+      "label": "hold_for_credit_note",
+      "row": "6.2 a GRN records a rejected quantity",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "9d91d2d021ee7c7af15aeaede59fd5094bfe553c0022619feddaf304e37a4dbc"
+}

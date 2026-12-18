@@ -1,0 +1,23 @@
+spec_version: 1
+case: inv-006
+tag: missing-price
+description: "The applicable A1 of C-81 no longer lists HAT-02: no contract price can be found."
+as_of: 2026-04-15
+supplier: sahyadri
+subject:
+  invoice_number: INV/26/006
+  invoice_date: 2026-04-02
+  po_ref: PO-1080
+  lines: [{item_code: HAT-02, qty: 80, unit_price: "315.00"}]
+purchase_orders:
+  - number: PO-1080
+    revisions:
+      - {revision: 1, order_date: 2026-03-10, lines: [{item_code: HAT-02, qty: 80, unit_price: "298.00", contract_id: C-81}]}
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: "6.1 C cannot be determined (no price found)"
+      abstain_kind: missing_evidence
+      claims: {"invoice_unit_price:HAT-02": "315.00", "po_unit_price:HAT-02": "298.00"}

@@ -1,0 +1,23 @@
+spec_version: 1
+case: inv-007
+tag: uncontracted-overbill
+description: "PRODUCT-SPEC 6.1 example on a line with no contract: PO 42.50, invoice 43.20 (1.65% over)."
+as_of: 2026-04-15
+supplier: konkan
+subject:
+  invoice_number: INV/26/007
+  invoice_date: 2026-04-02
+  po_ref: PO-1090
+  lines: [{item_code: GLV-01, qty: 500, unit_price: "43.20"}]
+purchase_orders:
+  - number: PO-1090
+    revisions:
+      - {revision: 1, order_date: 2026-03-10, lines: [{item_code: GLV-01, qty: 500, unit_price: "42.50"}]}
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: "6.1 no contract, I > P"
+      claims: {"invoice_unit_price:GLV-01": "43.20", "po_unit_price:GLV-01": "42.50", "po_order_date": "2026-03-10"}
+      impact: {net_difference: "350.00", tax_difference: "42.00", gross_difference: "392.00"}

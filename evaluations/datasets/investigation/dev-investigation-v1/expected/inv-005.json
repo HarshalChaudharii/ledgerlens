@@ -1,0 +1,25 @@
+{
+  "case": "inv-005",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:HAT-02": "315.00",
+        "invoice_unit_price:HAT-02": "330.00",
+        "po_order_date": "2026-03-10",
+        "po_unit_price:HAT-02": "315.00"
+      },
+      "impact": {
+        "gross_difference": "3540.00",
+        "net_difference": "3000.00",
+        "tax_difference": "540.00"
+      },
+      "label": "hold_for_credit_note",
+      "row": "6.1 C known, P = C, I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "467a8a4722d9829ef10c05e89c75cfa0e1cbd779b115e358dfd0bc1435714a10"
+}
