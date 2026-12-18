@@ -80,11 +80,16 @@ def dec(value: Decimal) -> str:
 _PAISA_EXACT = Context(prec=40, traps=[Inexact])
 
 
+def paise(value: Decimal) -> Decimal:
+    """A money amount with exactly 2 decimals (42.5 -> 42.50), as PostgreSQL returns it. It
+    never rounds: an amount with more decimals raises ``decimal.Inexact``."""
+    return value.quantize(PAISA, context=_PAISA_EXACT)
+
+
 def money(value: Decimal) -> str:
     """A money amount in evidence, always with exactly 2 decimals ("43.2" and "43.20" are both
-    "43.20"), so evidence reads the same before and after a database round trip. It never
-    rounds: an amount with more decimals raises ``decimal.Inexact``."""
-    return format(value.quantize(PAISA, context=_PAISA_EXACT), "f")
+    "43.20"), so evidence reads the same before and after a database round trip."""
+    return format(paise(value), "f")
 
 
 def normalise_key(text: str) -> str:
@@ -210,7 +215,7 @@ def _price(invoice: Invoice, order: PurchaseOrder) -> Finding | None:
     for index, line in enumerate(invoice.lines):
         if line.item_code not in po_prices:
             continue
-        po_price = po_prices[line.item_code]
+        po_price = paise(po_prices[line.item_code])  # 42.5 and 42.50 give the same "0.4250"
         difference = abs(line.unit_price - po_price)
         limit = po_price * PRICE_TOLERANCE
         if difference > limit:

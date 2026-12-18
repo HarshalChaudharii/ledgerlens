@@ -152,6 +152,23 @@ def _case_unnormalised_price() -> tuple[Invoice, World]:
     return relined(this, item("GLV-01", 600, "43.2", "0.12")), w
 
 
+def _case_unnormalised_po_price() -> tuple[Invoice, World]:
+    """A PO price held as 42.5: the database returns 42.50; the 1% limit must stay "0.4250"."""
+    this, w = _all_four_world()
+    orders = tuple(
+        replace(
+            order,
+            lines=tuple(
+                replace(ln, unit_price=Decimal("42.5")) if ln.unit_price == Decimal("42.50") else ln
+                for ln in order.lines
+            ),
+        )
+        for order in w.purchase_orders
+    )
+    assert any(str(ln.unit_price) == "42.5" for o in orders for ln in o.lines)
+    return this, replace(w, purchase_orders=orders)
+
+
 def _case_invalid_arithmetic() -> tuple[Invoice, World]:
     this, w = _all_four_world()
     return _with(this, total=this.total + Decimal("0.01")), w  # printed total one paisa off
@@ -194,6 +211,7 @@ CASES: dict[str, tuple[Callable[[], tuple[Invoice, World]], str, str, set[str]]]
         ALL_FOUR,
     ),
     "unnormalised-price": (_case_unnormalised_price, "matched", "exceptions", ALL_FOUR),
+    "unnormalised-po-price": (_case_unnormalised_po_price, "matched", "exceptions", ALL_FOUR),
     "invalid-arithmetic": (_case_invalid_arithmetic, "invalid_arithmetic", "manual_review", set()),
     "rounding-warning-duplicate": (
         _case_rounding_warning_duplicate,

@@ -1,4 +1,7 @@
-"""Frozen matching scenarios (M3 step 5): the specs, the builder and the committed dataset."""
+"""Frozen matching scenarios (M3 step 5): the specs, the builder and the committed datasets.
+
+``dev-matching-v1`` stays frozen as it was first committed, with its two known reference
+defects; ``dev-matching-v2`` is the corrected version, with the same expectations."""
 
 import json
 import shutil
@@ -19,21 +22,38 @@ from ledgerlens.synthetic.scenarios import (
     ScenarioSpec,
     build,
     check,
+    integrity_problems,
     load_world_file,
     world_document,
 )
 
 REPO = Path(__file__).resolve().parents[3]
-SCENARIOS = REPO / "evaluations" / "datasets" / "scenarios" / "dev-matching-v1"
+SCENARIO_ROOT = REPO / "evaluations" / "datasets" / "scenarios"
+SCENARIOS_V1 = SCENARIO_ROOT / "dev-matching-v1"
+SCENARIOS_V2 = SCENARIO_ROOT / "dev-matching-v2"
 SOURCE = REPO / "evaluations" / "datasets" / "synthetic-invoices" / "dev-extraction-v1"
 SOURCE_SHA = "10dd64f48ef0f97841fca0b405fe980c853dcd30a33fc26a5062e5311bf58c09"
-# Pinned: changing any spec, the supplier master or the builder's output changes this value.
-FINGERPRINT = "45f15c506b61f40708ea167341acae6091f74e9bf928e26323fa11752b01188d"
-EXPECTATION_KEYS = {"expected", "flag", "label", "row", "rules", "route", "status"}
+# Pinned: changing any spec, the supplier master or the builder's output changes these values.
+FINGERPRINTS = {
+    "dev-matching-v1": "45f15c506b61f40708ea167341acae6091f74e9bf928e26323fa11752b01188d",
+    "dev-matching-v2": "fb288e7ab4fddd9fef3d47e2c7e3a9b2fdb50b523c4870a76c76e81a18cf267b",
+}
+DATASETS = [SCENARIOS_V1, SCENARIOS_V2]
+IDS = [d.name for d in DATASETS]
+# Nothing author-defined reaches the runtime: no expectation key (below), and no scenario tag or
+# description text (checked against each spec).
+SCORER_KEYS = {"expected", "flag", "label", "row", "rules", "route", "status", "scenario"}
+V1_DEFECTS = {
+    "doc-0038": ["PO PO-1634r1 references absent supplier konkan"],
+    "doc-0048": [
+        "authorization AUTH-doc-0048-1 references absent PO revision PO-1478",
+        "goods receipt GRN-doc-0048 references absent PO PO-1478",
+    ],
+}
 
 
-def _manifest() -> dict[str, Any]:
-    data: dict[str, Any] = json.loads((SCENARIOS / "manifest.json").read_text(encoding="utf-8"))
+def _manifest(dataset: Path) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
     return data
 
 
@@ -47,7 +67,7 @@ def _keys(value: Any) -> set[str]:
 
 def _spec(document: str) -> dict[str, Any]:
     data: dict[str, Any] = yaml.safe_load(
-        (SCENARIOS / "specs" / f"{document}.yaml").read_text(encoding="utf-8")
+        (SCENARIOS_V2 / "specs" / f"{document}.yaml").read_text(encoding="utf-8")
     )
     return data
 
@@ -60,44 +80,54 @@ def _ground_truth(document: str) -> Invoice:
 # --- the committed dataset ---------------------------------------------------------------------
 
 
-def test_committed_dataset_rebuilds_byte_exactly() -> None:
-    assert check(SCENARIOS, SOURCE) == []
+@pytest.mark.parametrize("dataset", DATASETS, ids=IDS)
+def test_committed_dataset_rebuilds_byte_exactly(dataset: Path) -> None:
+    assert check(dataset, SOURCE) == []
 
 
-def test_fingerprint_and_source_are_pinned() -> None:
-    manifest = _manifest()
-    assert manifest["fingerprint"] == FINGERPRINT
+@pytest.mark.parametrize("dataset", DATASETS, ids=IDS)
+def test_fingerprint_and_source_are_pinned(dataset: Path) -> None:
+    manifest = _manifest(dataset)
+    assert manifest["fingerprint"] == FINGERPRINTS[dataset.name]
+    assert manifest["spec_version"] == {"dev-matching-v1": 1, "dev-matching-v2": 2}[dataset.name]
     assert manifest["source_dataset"] == {"name": "dev-extraction-v1", "sha256": SOURCE_SHA}
     assert manifest["count"] == 50
     assert [e["id"] for e in manifest["scenarios"]] == [f"doc-{i:04d}" for i in range(1, 51)]
 
 
-def test_world_files_carry_no_expectations() -> None:
+@pytest.mark.parametrize("dataset", DATASETS, ids=IDS)
+def test_world_files_carry_no_expectations(dataset: Path) -> None:
     """Leakage: the runtime side never sees what the scorer expects."""
-    for path in sorted((SCENARIOS / "world").glob("*.json")):
+    for path in sorted((dataset / "world").glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert not _keys(data) & EXPECTATION_KEYS, path.name
+        assert not _keys(data) & SCORER_KEYS, path.name
+        spec = yaml.safe_load((dataset / "specs" / f"{path.stem}.yaml").read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        assert spec["scenario"] not in text and spec["description"] not in text, path.name
         assert set(data) == {"document", "ingest_seq", "world"}
 
 
-def test_world_files_round_trip_through_the_loader() -> None:
-    for path in sorted((SCENARIOS / "world").glob("*.json")):
+@pytest.mark.parametrize("dataset", DATASETS, ids=IDS)
+def test_world_files_round_trip_through_the_loader(dataset: Path) -> None:
+    for path in sorted((dataset / "world").glob("*.json")):
         document, _, world = load_world_file(path)
         assert json_bytes(world_document(document, world)) == path.read_bytes()
 
 
-def test_every_prior_invoice_is_arithmetically_valid() -> None:
-    for path in sorted((SCENARIOS / "world").glob("*.json")):
+@pytest.mark.parametrize("dataset", DATASETS, ids=IDS)
+def test_every_prior_invoice_is_arithmetically_valid(dataset: Path) -> None:
+    for path in sorted((dataset / "world").glob("*.json")):
         _, _, world = load_world_file(path)
         for prior in world.invoices:
             assert validate_invoice(prior.invoice).outcome == "valid", prior.id
 
 
-def test_clean_input_meets_every_frozen_expectation() -> None:
+@pytest.mark.parametrize("dataset", DATASETS, ids=IDS)
+def test_clean_input_meets_every_frozen_expectation(dataset: Path) -> None:
     """The matcher on ground truth agrees with every hand-written status, route and flag."""
-    for path in sorted((SCENARIOS / "world").glob("*.json")):
+    for path in sorted((dataset / "world").glob("*.json")):
         document, seq, world = load_world_file(path)
-        expected = json.loads((SCENARIOS / "expected" / path.name).read_text(encoding="utf-8"))
+        expected = json.loads((dataset / "expected" / path.name).read_text(encoding="utf-8"))
         result = detect(_ground_truth(document), document_id=document, ingest_seq=seq, world=world)
         assert result.status == expected["status"], document
         assert route(result).route == expected["route"], document
@@ -106,9 +136,10 @@ def test_clean_input_meets_every_frozen_expectation() -> None:
         }, document
 
 
-def test_coverage_has_positives_and_negatives_for_every_rule() -> None:
+@pytest.mark.parametrize("dataset", DATASETS, ids=IDS)
+def test_coverage_has_positives_and_negatives_for_every_rule(dataset: Path) -> None:
     expected = [
-        json.loads(p.read_text(encoding="utf-8")) for p in (SCENARIOS / "expected").glob("*.json")
+        json.loads(p.read_text(encoding="utf-8")) for p in (dataset / "expected").glob("*.json")
     ]
     matched = [e for e in expected if e["status"] == "matched"]
     for rule in RULES:
@@ -122,11 +153,38 @@ def test_coverage_has_positives_and_negatives_for_every_rule() -> None:
     }
 
 
+def test_v2_corrects_only_the_v1_reference_defects() -> None:
+    """Same specs but for the version, same expectations, and only the defective worlds differ."""
+    for dataset, defects in ((SCENARIOS_V1, V1_DEFECTS), (SCENARIOS_V2, {})):
+        found = {
+            p.stem: integrity_problems(load_world_file(p)[2])
+            for p in sorted((dataset / "world").glob("*.json"))
+        }
+        assert {doc: problems for doc, problems in found.items() if problems} == defects
+    for spec_v1 in sorted((SCENARIOS_V1 / "specs").glob("*.yaml")):
+        text_v1 = spec_v1.read_text(encoding="utf-8")
+        text_v2 = (SCENARIOS_V2 / "specs" / spec_v1.name).read_text(encoding="utf-8")
+        assert text_v2 == text_v1.replace("spec_version: 1\n", "spec_version: 2\n", 1)
+    changed = []
+    for world_v1 in sorted((SCENARIOS_V1 / "world").glob("*.json")):
+        name = world_v1.name
+        expected = [
+            json.loads((d / "expected" / name).read_text(encoding="utf-8"))
+            for d in (SCENARIOS_V1, SCENARIOS_V2)
+        ]
+        for e in expected:
+            e.pop("spec_sha256")
+        assert expected[0] == expected[1], name
+        if world_v1.read_bytes() != (SCENARIOS_V2 / "world" / name).read_bytes():
+            changed.append(world_v1.stem)
+    assert changed == sorted(V1_DEFECTS)
+
+
 # --- what the builder derives ------------------------------------------------------------------
 
 
 def test_default_records_mirror_the_invoice() -> None:
-    world = load_world_file(SCENARIOS / "world" / "doc-0002.json")[2]
+    world = load_world_file(SCENARIOS_V2 / "world" / "doc-0002.json")[2]
     invoice = _ground_truth("doc-0002")
     (order,) = world.purchase_orders
     assert (order.id, order.po_number, order.revision, order.supplier_id) == (
@@ -150,7 +208,7 @@ def test_default_records_mirror_the_invoice() -> None:
 
 
 def test_prior_invoice_overrides_and_recomputed_totals() -> None:
-    world = load_world_file(SCENARIOS / "world" / "doc-0035.json")[2]
+    world = load_world_file(SCENARIOS_V2 / "world" / "doc-0035.json")[2]
     (prior,) = world.invoices
     assert (prior.id, prior.ingest_seq, prior.disposition) == ("doc-0035-P1", 1, "pending")
     ppr = next(ln for ln in prior.invoice.lines if ln.item_code == "PPR-06")
@@ -185,7 +243,7 @@ def test_a_valid_spec_parses() -> None:
             lambda s: s.update(goods_receipts=[], receipt_patch={"HAT-02": [1, 0]}),
             "default receipt only",
         ),
-        (lambda s: s.update(spec_version=2), "spec_version"),
+        (lambda s: s.update(spec_version=3), "spec_version"),
     ],
 )
 def test_invalid_specs_are_refused(change: Any, message: str) -> None:
@@ -197,8 +255,8 @@ def test_invalid_specs_are_refused(change: Any, message: str) -> None:
 
 def _copy(tmp_path: Path) -> Path:
     target = tmp_path / "dev-matching-v1"
-    shutil.copytree(SCENARIOS / "specs", target / "specs")
-    shutil.copy(SCENARIOS / "suppliers.yaml", target / "suppliers.yaml")
+    shutil.copytree(SCENARIOS_V2 / "specs", target / "specs")
+    shutil.copy(SCENARIOS_V2 / "suppliers.yaml", target / "suppliers.yaml")
     return target
 
 
@@ -248,3 +306,41 @@ def test_check_reports_an_edited_generated_file(tmp_path: Path) -> None:
     (target / "world" / "doc-0001.json").write_bytes(b"{}\n")
     (target / "world" / "doc-0999.json").write_bytes(b"{}\n")
     assert check(target, SOURCE) == ["world/doc-0001.json", "world/doc-0999.json"]
+
+
+def test_v2_refuses_a_po_of_an_omitted_supplier(tmp_path: Path) -> None:
+    target = _copy(tmp_path)
+    _rewrite(
+        target, "doc-0038", lambda s: s.update(purchase_order={"revisions": [{"revision": 1}]})
+    )
+    with pytest.raises(ValueError, match="references absent supplier konkan"):
+        build(target, SOURCE)
+
+
+def test_v2_refuses_an_authorization_of_an_absent_revision(tmp_path: Path) -> None:
+    target = _copy(tmp_path)
+    _rewrite(
+        target,
+        "doc-0008",
+        lambda s: s.update(
+            authorizations=[
+                {"revision": 2, "amount": "1.00", "limit": "1.00", "approved_at": "2026-06-01"}
+            ]
+        ),
+    )
+    with pytest.raises(ValueError, match="references absent PO revision"):
+        build(target, SOURCE)
+
+
+def test_v2_refuses_receipt_changes_without_a_po(tmp_path: Path) -> None:
+    target = _copy(tmp_path)
+    _rewrite(target, "doc-0048", lambda s: s.update(receipt_patch={"FAK-14": [1, 0]}))
+    with pytest.raises(ValueError, match="there is no PO"):
+        build(target, SOURCE)
+
+
+def test_one_dataset_has_one_spec_version(tmp_path: Path) -> None:
+    target = _copy(tmp_path)
+    _rewrite(target, "doc-0001", lambda s: s.update(spec_version=1))
+    with pytest.raises(ValueError, match="one spec version"):
+        build(target, SOURCE)

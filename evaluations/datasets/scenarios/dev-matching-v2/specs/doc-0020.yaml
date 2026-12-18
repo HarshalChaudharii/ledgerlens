@@ -1,0 +1,23 @@
+spec_version: 2
+document: doc-0020
+ground_truth_sha256: b9db498313ee98e970c5bce04fda9842099bb37e8fa9d7df92829d8900e3c56c
+scenario: price-boundary
+description: 'WATER-13 billed 75.24 against 76.00: difference exactly the 1% limit, not over.'
+as_of: '2026-01-20'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      WATER-13: '76.00'
+expected:
+  status: matched
+  route: clear
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

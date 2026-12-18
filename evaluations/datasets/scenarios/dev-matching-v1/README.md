@@ -1,5 +1,13 @@
 # dev-matching-v1: frozen matching scenarios
 
+> **Superseded by [`dev-matching-v2`](../dev-matching-v2/README.md), which has the same specs and expected outcomes. Use v2 for every result.** This version is kept frozen and unchanged.
+> - **Defect:** two worlds reference records that are absent:
+>   - doc-0038: a PO of the omitted supplier;
+>   - doc-0048: an authorization and a goods receipt of the absent PO.
+>
+>   PostgreSQL refuses them.
+> - **Manifest:** `manifest.json` names each scenario's author tag, so it is controller and scorer only, never runtime input. The table below said "both"; read it as controller and scorer only.
+
 One scenario for each of the 50 invoices in `dev-extraction-v1` (sha256 `10dd64f4…8c09`). Each scenario adds the records that three-way matching needs: suppliers, PO revisions, authorizations, goods receipts and earlier invoices. It also states the outcome the author expects. No new documents are rendered. In the evaluation (M3 step 6), the subject invoice comes from the ground truth (clean input) or from a saved M2 prediction (end to end).
 
 ## Layout

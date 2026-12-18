@@ -1,0 +1,119 @@
+{
+  "document": "doc-0020",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-01-20",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2025-12-07",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0020-1",
+        "po_number": "PO-1838",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0020",
+        "lines": [
+          {
+            "item_code": "WATER-13",
+            "qty_received": 33,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "LED-12",
+            "qty_received": 183,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "MCB-10",
+            "qty_received": 391,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "CTY-03",
+            "qty_received": 417,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1838",
+        "received_date": "2026-01-01",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1838r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+            "item_code": "WATER-13",
+            "qty": 33,
+            "tax_rate": "0",
+            "unit_price": "76.00"
+          },
+          {
+            "contract_id": null,
+            "description": "LED panel light, 36 W, 600 x 600 mm recessed, cool daylight 6500 K, with driver and mounting clips",
+            "item_code": "LED-12",
+            "qty": 183,
+            "tax_rate": "0.12",
+            "unit_price": "1775.52"
+          },
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A, single pole, C curve, 10 kA breaking capacity, DIN rail mount",
+            "item_code": "MCB-10",
+            "qty": 391,
+            "tax_rate": "0.18",
+            "unit_price": "338.75"
+          },
+          {
+            "contract_id": null,
+            "description": "Cable ties, 200 mm x 4.8 mm, nylon 66, UV stabilised black (pack of 100)",
+            "item_code": "CTY-03",
+            "qty": 417,
+            "tax_rate": "0.18",
+            "unit_price": "13.20"
+          }
+        ],
+        "order_date": "2025-12-07",
+        "po_number": "PO-1838",
+        "revision": 1,
+        "supplier_id": "deccan"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

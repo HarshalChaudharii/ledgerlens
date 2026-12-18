@@ -1,0 +1,27 @@
+spec_version: 2
+document: doc-0035
+ground_truth_sha256: 49834beaecff54326306fce5797073a35420352ad90520e0e34b2a444d3acc87
+scenario: dup-same-number-other-total
+description: A pending invoice with the same number but 200 PPR-06 instead of 295.
+as_of: '2026-08-16'
+prior_invoices:
+- invoice_number: AIS/2026/7743
+  invoice_date: '2026-07-20'
+  disposition: pending
+  service_period: null
+  quantities:
+    PPR-06: 200
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: true
+      label: abstain
+      row: 6.3 row 2
+    missing_authorization:
+      flag: false

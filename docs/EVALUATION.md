@@ -117,8 +117,9 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
     A violation is detectable from the run records but not blocked.
   - *Restricted data* (`evaluations/datasets/restricted/`) is git-ignored so that it is never committed. That keeps it out of Git; it does not restrict who can read it locally.
 - **Retrieval relevance:** graded labels per chunk: 2 = from the applicable version and contains the queried clause, 1 = same contract and relevant, 0 = irrelevant. These come from the generator, which knows where each clause was placed, plus a hand-checked sample.
-- **Matching scenarios (M3):** `evaluations/datasets/scenarios/dev-matching-v1/` puts one hand-written scenario around each `dev-extraction-v1` invoice.
-  - Its `world/` files are the runtime input and carry no expectation; its `expected/` files are scorer-only.
+- **Matching scenarios (M3):** `evaluations/datasets/scenarios/dev-matching-v2/` puts one hand-written scenario around each `dev-extraction-v1` invoice. It corrects v1, which stays frozen: the same expectations, and no dangling references.
+  - Its `world/` files are the runtime input and carry no expectation, scenario tag or description.
+  - Its `expected/` files, its specs and its `manifest.json` (which names the author tags) are controller and scorer only.
   - The builder `ledgerlens.synthetic.scenarios` derives records only, never an expectation, and a test pins the dataset fingerprint.
   - The subject invoice is the ground truth (clean input) or a saved M2 prediction (end to end), so the same frozen expectations score both.
 - **Freezing:** once a split is used for a reported number, its version is frozen. Fixes create a new version, and old results stay attributed to the old one.

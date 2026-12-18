@@ -47,7 +47,10 @@ from ledgerlens.matching.records import (
 )
 from ledgerlens.synthetic.dataset import dataset_fingerprint, json_bytes, sha256_hex
 
-SPEC_VERSION = 1
+SPEC_VERSIONS = (1, 2)
+# Spec version 2 (dev-matching-v2) corrects version 1: a default record whose parent is absent
+# (a PO of an omitted supplier; an authorization or receipt of an absent PO) is not generated,
+# and every world must pass ``integrity_problems``. Version 1 builds exactly as it was frozen.
 SUBJECT_INGEST_SEQ = 100  # priors take 1, 2, ...: always earlier in ingest order
 UNLIMITED = "9999999999999.99"  # the largest money value: covers any PO gross
 PO_LEAD_DAYS = 30
@@ -161,7 +164,7 @@ class Expected(_Strict):
 
 
 class ScenarioSpec(_Strict):
-    spec_version: Literal[1]
+    spec_version: Literal[1, 2]
     document: str
     ground_truth_sha256: str
     scenario: str  # a short tag, e.g. "price-overbilled"
@@ -280,8 +283,11 @@ def build_world(spec: ScenarioSpec, invoice: Invoice, registry: dict[str, Suppli
         if key not in spec.suppliers.omit
     )
 
+    corrected = spec.spec_version >= 2
+    supplier_present = subject_key not in spec.suppliers.omit
     orders: tuple[PurchaseOrder, ...] = ()
-    if not spec.no_purchase_order:
+    default_po = spec.purchase_order is None and not (corrected and not supplier_present)
+    if not spec.no_purchase_order and (spec.purchase_order is not None or default_po):
         po_spec = spec.purchase_order or PurchaseOrderSpec(revisions=[RevisionSpec(revision=1)])
         number = po_spec.number or invoice.po_ref
         default_date = invoice.invoice_date - timedelta(days=PO_LEAD_DAYS)
@@ -298,7 +304,9 @@ def build_world(spec: ScenarioSpec, invoice: Invoice, registry: dict[str, Suppli
         )
     po_number = orders[0].po_number if orders else invoice.po_ref
 
-    if spec.authorizations is None:
+    if spec.authorizations is None and corrected and not orders:
+        auth_specs: list[AuthorizationSpec] = []  # no PO: nothing to authorize
+    elif spec.authorizations is None:
         latest = max((po.revision for po in orders), default=1)
         auth_specs = [
             AuthorizationSpec(
@@ -324,7 +332,11 @@ def build_world(spec: ScenarioSpec, invoice: Invoice, registry: dict[str, Suppli
     )
 
     receipt_specs = spec.goods_receipts
-    if receipt_specs is None:
+    if receipt_specs is None and corrected and not orders:
+        if spec.receipt_patch or spec.extra_receipts:
+            raise ValueError(f"{spec.document}: receipts changed, but there is no PO")
+        receipt_specs = []  # no PO: nothing to receive
+    elif receipt_specs is None:
         receipt_specs = [
             ReceiptSpec(
                 id=f"GRN-{spec.document}",
@@ -366,7 +378,7 @@ def build_world(spec: ScenarioSpec, invoice: Invoice, registry: dict[str, Suppli
                 ingest_seq=i,
             )
         )
-    return World(
+    world = World(
         as_of=spec.as_of,
         suppliers=suppliers,
         purchase_orders=orders,
@@ -374,6 +386,42 @@ def build_world(spec: ScenarioSpec, invoice: Invoice, registry: dict[str, Suppli
         goods_receipts=receipts,
         invoices=tuple(priors),
     )
+    problems = integrity_problems(world) if corrected else []
+    if problems:
+        raise ValueError(f"{spec.document}: {'; '.join(problems)}")
+    return world
+
+
+def integrity_problems(world: World) -> list[str]:
+    """References the database would refuse: every reference points at a record of this world,
+    and record ids are unique. Empty when the world can be persisted as it is."""
+    problems = []
+    supplier_ids = [s.id for s in world.suppliers]
+    revisions = {(po.po_number, po.revision) for po in world.purchase_orders}
+    po_numbers = {po.po_number for po in world.purchase_orders}
+    for kind, ids in (
+        ("supplier", supplier_ids),
+        ("purchase order", [po.id for po in world.purchase_orders]),
+        ("purchase order revision", [(po.po_number, po.revision) for po in world.purchase_orders]),
+        ("authorization", [a.id for a in world.authorizations]),
+        ("goods receipt", [g.id for g in world.goods_receipts]),
+        ("invoice", [p.id for p in world.invoices]),
+    ):
+        if len(set(ids)) != len(ids):
+            problems.append(f"duplicate {kind} id")
+    for po in world.purchase_orders:
+        if po.supplier_id not in supplier_ids:
+            problems.append(f"PO {po.id} references absent supplier {po.supplier_id}")
+    for a in world.authorizations:
+        if (a.po_number, a.po_revision) not in revisions:
+            problems.append(f"authorization {a.id} references absent PO revision {a.po_number}")
+    for g in world.goods_receipts:
+        if g.po_number not in po_numbers:
+            problems.append(f"goods receipt {g.id} references absent PO {g.po_number}")
+    for p in world.invoices:
+        if p.supplier_id not in supplier_ids:
+            problems.append(f"invoice {p.id} references absent supplier {p.supplier_id}")
+    return problems
 
 
 # --- serialisation -------------------------------------------------------------------------
@@ -477,6 +525,7 @@ def build(scenario_dir: Path, source_dir: Path) -> dict[str, bytes]:
     registry = _registry(scenario_dir)
     files: dict[str, bytes] = {}
     entries = []
+    versions = set()
     spec_paths = sorted((scenario_dir / "specs").glob("*.yaml"))
     if not spec_paths:
         raise ValueError("no specs")
@@ -485,6 +534,7 @@ def build(scenario_dir: Path, source_dir: Path) -> dict[str, bytes]:
         spec = ScenarioSpec.model_validate(yaml.safe_load(raw))
         if spec_path.stem != spec.document:
             raise ValueError(f"{spec_path.name}: file name must be the document id")
+        versions.add(spec.spec_version)
         if spec.document not in gt_hashes:
             raise ValueError(f"{spec.document}: not in the source dataset")
         gt_bytes = (source_dir / "ground_truth" / f"{spec.document}.json").read_bytes()
@@ -514,6 +564,8 @@ def build(scenario_dir: Path, source_dir: Path) -> dict[str, bytes]:
                 "ground_truth_sha256": spec.ground_truth_sha256,
             }
         )
+    if len(versions) != 1:
+        raise ValueError(f"one dataset, one spec version: found {sorted(versions)}")
     hashed = {e["spec"]: e["spec_sha256"] for e in entries}
     hashed |= {e["world"]: e["world_sha256"] for e in entries}
     hashed |= {e["expected"]: e["expected_sha256"] for e in entries}
@@ -521,7 +573,7 @@ def build(scenario_dir: Path, source_dir: Path) -> dict[str, bytes]:
     files["manifest.json"] = json_bytes(
         {
             "name": scenario_dir.name,
-            "spec_version": SPEC_VERSION,
+            "spec_version": versions.pop(),
             "count": len(entries),
             "source_dataset": {"name": source_dir.name, "sha256": source_sha},
             "suppliers_sha256": hashed["suppliers.yaml"],

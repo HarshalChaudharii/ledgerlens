@@ -1,0 +1,123 @@
+{
+  "document": "doc-0044",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-06-23",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-05-10",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0044-1",
+        "po_number": "PO-1227",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0044",
+        "lines": [
+          {
+            "item_code": "WATER-13",
+            "qty_received": 141,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1227",
+        "received_date": "2026-06-04",
+        "remarks": null
+      },
+      {
+        "id": "GRN-doc-0044-2",
+        "lines": [
+          {
+            "item_code": "WATER-13",
+            "qty_received": 141,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1227",
+        "received_date": "2026-05-05",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "doc-0044-P1",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-05-10",
+          "invoice_number": "KSE/2026/0501",
+          "lines": [
+            {
+              "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+              "item_code": "WATER-13",
+              "line_net": "6428.19",
+              "line_tax": null,
+              "qty": 141,
+              "tax_rate": "0",
+              "unit_price": "45.59"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1227",
+          "service_period": "December 2025",
+          "subtotal": "6428.19",
+          "supplier_name": "Konkan Safety Equipment Co",
+          "supplier_tax_id": "SYN-TX-51983",
+          "tax_total": "0.00",
+          "total": "6428.19"
+        },
+        "supplier_id": "konkan"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-1227r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+            "item_code": "WATER-13",
+            "qty": 141,
+            "tax_rate": "0",
+            "unit_price": "45.59"
+          }
+        ],
+        "order_date": "2026-05-10",
+        "po_number": "PO-1227",
+        "revision": 1,
+        "supplier_id": "konkan"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

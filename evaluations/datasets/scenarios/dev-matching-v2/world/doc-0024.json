@@ -1,0 +1,123 @@
+{
+  "document": "doc-0024",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-04-24",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-11",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0024-1",
+        "po_number": "PO-1562",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0024",
+        "lines": [
+          {
+            "item_code": "MCB-10",
+            "qty_received": 445,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1562",
+        "received_date": "2026-04-05",
+        "remarks": null
+      },
+      {
+        "id": "GRN-doc-0024-2",
+        "lines": [
+          {
+            "item_code": "MCB-10",
+            "qty_received": 445,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1562",
+        "received_date": "2026-03-06",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "doc-0024-P1",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-03-11",
+          "invoice_number": "KSE/2026/7001",
+          "lines": [
+            {
+              "description": "Miniature circuit breaker, 16 A",
+              "item_code": "MCB-10",
+              "line_net": "146249.25",
+              "line_tax": null,
+              "qty": 445,
+              "tax_rate": "0.18",
+              "unit_price": "328.65"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1562",
+          "service_period": "December 2025",
+          "subtotal": "146249.25",
+          "supplier_name": "Konkan Safety Equipment Co",
+          "supplier_tax_id": "SYN-TX-51983",
+          "tax_total": "26324.87",
+          "total": "172574.12"
+        },
+        "supplier_id": "konkan"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-1562r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A",
+            "item_code": "MCB-10",
+            "qty": 445,
+            "tax_rate": "0.18",
+            "unit_price": "328.65"
+          }
+        ],
+        "order_date": "2026-03-11",
+        "po_number": "PO-1562",
+        "revision": 1,
+        "supplier_id": "konkan"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

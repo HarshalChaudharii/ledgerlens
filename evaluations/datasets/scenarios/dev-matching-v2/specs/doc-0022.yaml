@@ -1,0 +1,31 @@
+spec_version: 2
+document: doc-0022
+ground_truth_sha256: 225a9a9d1f0c0ab3515e432f7570ef9bfbe69674ae4cbbed1dfb19024a0345e3
+scenario: qty-prior-pending
+description: 'An earlier pending invoice for 100 HAT-02 on the same PO: pending does not count.'
+as_of: '2026-04-25'
+prior_invoices:
+- invoice_number: SPW/2026/6001
+  invoice_date: '2026-03-25'
+  disposition: pending
+  service_period: null
+  drop:
+  - WATER-13
+  - GLV-01
+  - MCB-10
+  - TAPE-09
+  - BOOT-04
+  quantities:
+    HAT-02: 100
+expected:
+  status: matched
+  route: clear
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

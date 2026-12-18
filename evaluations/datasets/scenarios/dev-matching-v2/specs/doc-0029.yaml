@@ -1,0 +1,41 @@
+spec_version: 2
+document: doc-0029
+ground_truth_sha256: ef0cf861b059358670435ebec56c7b7d46e3d9e2b9a734cfa4b7043c6f34e326
+scenario: multi-quantity-duplicate
+description: An approved invoice billed 200 TNR-07 on this PO, and a pending invoice on another PO has
+  another number and the same total.
+as_of: '2026-02-03'
+prior_invoices:
+- invoice_number: KSE/2026/1001
+  invoice_date: '2026-01-05'
+  disposition: approved
+  service_period: null
+  drop:
+  - HAT-02
+  - MCB-10
+  - GLV-01
+  - WATER-13
+  - CTY-03
+  quantities:
+    TNR-07: 200
+- invoice_number: KSE/2026/1002
+  invoice_date: '2026-01-08'
+  disposition: pending
+  service_period: null
+  po_ref: PO-1357
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: true
+      label: hold_pending_receipt
+      row: 6.2 unreceived balance
+    potential_duplicate:
+      flag: true
+      label: approve
+      row: 6.3 row 4
+    missing_authorization:
+      flag: false

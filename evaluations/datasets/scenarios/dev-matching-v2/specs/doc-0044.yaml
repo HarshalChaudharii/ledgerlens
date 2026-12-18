@@ -1,0 +1,33 @@
+spec_version: 2
+document: doc-0044
+ground_truth_sha256: deb20797acfcc65c886f550022cbf1a5aa1fbd0afead9a0a64c2b268e1964776
+scenario: dup-recurring
+description: An approved invoice for December 2025 with the same total 30 days earlier; both months were
+  delivered.
+as_of: '2026-06-23'
+prior_invoices:
+- invoice_number: KSE/2026/0501
+  invoice_date: '2026-05-10'
+  disposition: approved
+  service_period: December 2025
+extra_receipts:
+- id: GRN-doc-0044-2
+  received_date: '2026-05-05'
+  lines:
+    WATER-13:
+    - 141
+    - 0
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: true
+      label: approve
+      row: 6.3 row 4
+    missing_authorization:
+      flag: false

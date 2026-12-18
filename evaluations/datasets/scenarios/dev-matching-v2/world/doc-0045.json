@@ -1,0 +1,145 @@
+{
+  "document": "doc-0045",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-09-25",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-08-12",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0045-1",
+        "po_number": "PO-1428",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0045",
+        "lines": [
+          {
+            "item_code": "HAT-02",
+            "qty_received": 357,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "TNR-07",
+            "qty_received": 356,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "WIRE-11",
+            "qty_received": 318,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "MCB-10",
+            "qty_received": 245,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "CTY-03",
+            "qty_received": 440,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "BOOT-04",
+            "qty_received": 310,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1428",
+        "received_date": "2026-09-06",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1428r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 357,
+            "tax_rate": "0.18",
+            "unit_price": "362.85"
+          },
+          {
+            "contract_id": null,
+            "description": "Laser toner cartridge",
+            "item_code": "TNR-07",
+            "qty": 356,
+            "tax_rate": "0.18",
+            "unit_price": "3400.00"
+          },
+          {
+            "contract_id": null,
+            "description": "Copper wire, 1.5 sq mm (90 m coil)",
+            "item_code": "WIRE-11",
+            "qty": 318,
+            "tax_rate": "0.18",
+            "unit_price": "1351.79"
+          },
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A",
+            "item_code": "MCB-10",
+            "qty": 245,
+            "tax_rate": "0.18",
+            "unit_price": "297.76"
+          },
+          {
+            "contract_id": null,
+            "description": "Cable ties, 200 mm (pack of 100)",
+            "item_code": "CTY-03",
+            "qty": 440,
+            "tax_rate": "0.18",
+            "unit_price": "19.50"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety boots, steel toe",
+            "item_code": "BOOT-04",
+            "qty": 310,
+            "tax_rate": "0.18",
+            "unit_price": "1235.07"
+          }
+        ],
+        "order_date": "2026-08-12",
+        "po_number": "PO-1428",
+        "revision": 1,
+        "supplier_id": "aravalli"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

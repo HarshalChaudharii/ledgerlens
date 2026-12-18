@@ -1,0 +1,80 @@
+{
+  "document": "doc-0015",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-02-01",
+    "authorizations": [
+      {
+        "approved_amount": "389279.80",
+        "approved_at": "2025-12-19",
+        "approver_limit": "389279.79",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0015-1",
+        "po_number": "PO-1790",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0015",
+        "lines": [
+          {
+            "item_code": "LED-12",
+            "qty_received": 293,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1790",
+        "received_date": "2026-01-13",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1790r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 293,
+            "tax_rate": "0.12",
+            "unit_price": "1186.25"
+          }
+        ],
+        "order_date": "2025-12-19",
+        "po_number": "PO-1790",
+        "revision": 1,
+        "supplier_id": "narmada"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+spec_version: 2
+document: doc-0021
+ground_truth_sha256: b1207aa774e9e78765483427c82dadbdf15635e75ef0396d572d9cb1c1738131
+scenario: auth-old-revision
+description: Revision 1 (without GLV-01) is authorized; the current revision 2 is not.
+as_of: '2026-12-12'
+purchase_order:
+  revisions:
+  - revision: 1
+    order_date: '2026-10-01'
+    drop:
+    - GLV-01
+  - revision: 2
+    order_date: '2026-10-20'
+authorizations:
+- revision: 1
+  amount: '9999999999999.99'
+  limit: '9999999999999.99'
+  approved_at: '2026-10-02'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: true
+      label: escalate_missing_authorization
+      row: '6.4'

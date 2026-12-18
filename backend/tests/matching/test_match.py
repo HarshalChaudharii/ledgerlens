@@ -736,6 +736,17 @@ def test_invalid_prior_invoices_are_not_matching_history() -> None:
     assert run(b, glv_world(prior("doc-a", _invalid(INVOICE_A), seq=1))).flags == frozenset()
 
 
+def test_an_unnormalised_po_price_gives_the_same_threshold() -> None:
+    """A PO price held as 42.5 (in memory) or 42.50 (from PostgreSQL) records "0.4250"."""
+    w = world(
+        purchase_orders=(po(("GLV-01", 500, "42.5", "0.12")),),
+        goods_receipts=(grn("GRN-1", ("GLV-01", 500, 0)),),
+    )
+    result = run(invoice(item("GLV-01", 10, "43.20", "0.12")), w)
+    (line,) = evidence(result, "price_discrepancy")["lines"]
+    assert (line["po_unit_price"], line["limit"]) == ("42.50", "0.4250")
+
+
 def test_money_evidence_has_two_decimals_and_thresholds_keep_full_precision() -> None:
     w = world(goods_receipts=(grn("GRN-1", ("GLV-01", 500, 0)),))
     result = run(invoice(item("GLV-01", 10, "43.2", "0.12")), w)

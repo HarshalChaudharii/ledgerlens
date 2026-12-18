@@ -1,0 +1,25 @@
+spec_version: 2
+document: doc-0011
+ground_truth_sha256: 06cfb557622a25fa6f8514b27cb32353d1cc19695ccdb10e1a60297ff5be2dc2
+scenario: price-over
+description: BOOT-04 billed 1258.41 against a PO price of 1200.00.
+as_of: '2026-04-01'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      BOOT-04: '1200.00'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.1 invoice above PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

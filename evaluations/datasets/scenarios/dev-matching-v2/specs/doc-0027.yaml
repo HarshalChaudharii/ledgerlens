@@ -1,0 +1,29 @@
+spec_version: 2
+document: doc-0027
+ground_truth_sha256: 722514d7823049e91868e354723cc4ba43daae7daf591c8ff3e3ed3d7d0ce21c
+scenario: qty-two-grns
+description: WIRE-11 received in two deliveries, 300 + 154 = 454 billed.
+as_of: '2026-06-26'
+receipt_patch:
+  WIRE-11:
+  - 300
+  - 0
+extra_receipts:
+- id: GRN-doc-0027-2
+  received_date: '2026-06-10'
+  lines:
+    WIRE-11:
+    - 154
+    - 0
+expected:
+  status: matched
+  route: clear
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

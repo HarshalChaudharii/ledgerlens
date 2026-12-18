@@ -1,0 +1,22 @@
+spec_version: 2
+document: doc-0023
+ground_truth_sha256: 7de00fee8b72734edbbff88b0814d3ecd64c2c28ba15432f0e8df5279c377368
+scenario: qty-net-equal
+description: 'HAT-02: 431 received, 10 rejected, 421 billed: exactly covered.'
+as_of: '2026-05-27'
+receipt_patch:
+  HAT-02:
+  - 431
+  - 10
+expected:
+  status: matched
+  route: clear
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

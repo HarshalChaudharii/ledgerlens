@@ -1,0 +1,29 @@
+{
+  "document": "doc-0026",
+  "route": "exceptions",
+  "rules": {
+    "missing_authorization": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "potential_duplicate": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "price_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "quantity_discrepancy": {
+      "flag": true,
+      "label": "hold_pending_receipt",
+      "row": "6.2 unreceived balance"
+    }
+  },
+  "scenario": "qty-grn-after-as-of",
+  "spec_sha256": "d56d8dd5e1bd9011139490c25271714c364cbf10637a82ea899abfb7c07dea24",
+  "status": "matched"
+}

@@ -61,6 +61,20 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-18 M3 step 5 review fixes: dev-matching-v2 (Claude Code)
+
+GPT verified all 200 rule decisions and all 31 positive labels, and accepted step 4. Fixed in one commit:
+
+1. **Dangling references (medium):**
+   - **The defect:** the doc-0038 world had a PO of the omitted supplier; the doc-0048 world had an authorization and a goods receipt of the absent PO. PostgreSQL refuses both.
+   - **The fix:** spec version 2 no longer generates a default record whose parent is absent, and the builder refuses any world that fails `integrity_problems`.
+   - **The test:** all 50 v2 scenarios are persisted, loaded back and matched through PostgreSQL (`tests/db/test_scenarios_db.py`).
+2. **Manifest leakage (medium):** the manifest names the author tags, so it is now classified as controller and scorer only. The runtime receives one world file and the subject invoice. World files are tested to contain no expectation key, scenario tag or description text.
+3. **Threshold formatting (low):** the PO price is canonicalised to paise (`paise`, which never rounds) before the exact 1% limit is computed. A PO price of `Decimal("42.5")` records `"0.4250"` in memory and after PostgreSQL. This is tested in both, and the pure test was mutation-checked.
+4. **Freeze policy:**
+   - `dev-matching-v1` is unchanged, and its byte-exact rebuild still passes.
+   - `dev-matching-v2` (fingerprint `fb288e7a…267b`) has the same specs except `spec_version: 2`, and the same expected outcomes. A test enforces that only doc-0038 and doc-0048 differ, in their worlds.
+
 ### 2026-12-18 M3 step 5: frozen matching scenarios (Claude Code)
 
 - **Dataset** `evaluations/datasets/scenarios/dev-matching-v1/`, fingerprint `45f15c50…188d`: one scenario for each `dev-extraction-v1` invoice. It adds suppliers, PO revisions, authorizations, goods receipts and earlier invoices around the printed invoice; no new documents, no extraction runs, no paid calls.
