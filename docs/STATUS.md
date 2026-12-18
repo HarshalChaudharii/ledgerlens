@@ -36,8 +36,8 @@
     - keep every version tied for the latest effective date;
     - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - GPT reviews `feat/m5-investigation`;
-  - the user decides on the proposed live B/C run (model, cap, number of runs);
+  - GPT reviews the pushed `feat/m5-investigation` ([review brief](experiments/M5-INVESTIGATION-REVIEW.md));
+  - **live run approved by the user (2026-12-18), conditionally:** one gpt-6-luna B+C dev run with a combined $1.00 cap, to be executed **only after** GPT's review confirms budget enforcement. No terra run and no other paid experiment. No merge yet;
   - after an approved run, M5 acceptance is assessed against EVALUATION §7 on the dev set, and the independent held-out scenarios remain a separate Codex task.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
@@ -83,11 +83,20 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m5-investigation` (all of M5 so far; local commits, not pushed). `main` holds M2 (`ca43f74`), M3 (`7c0a3d0`) and M4 (`a43fc24`). `feat/m4-retrieval` is kept, merged. `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
+- **File ownership / active branches:** `feat/m5-investigation` (all of M5 so far; pushed for review, not merged). `main` holds M2 (`ca43f74`), M3 (`7c0a3d0`) and M4 (`a43fc24`). `feat/m4-retrieval` is kept, merged. `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M5: pre-live-run fixes (Claude Code)
+
+- **User decision:** one gpt-6-luna B+C dev run (combined cap $1.00), conditional on GPT confirming budget enforcement. No terra run. The branch is pushed for review; it is not merged.
+- **Budget fix:** `BudgetedProvider` now charges failed requests: the reported usage when billed, and the full estimate when the outcome is uncertain. So the cap covers B retries, every C tool round and uncertain charges. A test reconciles the cap with the per-request costs.
+- **Rule diagnostic:** `rule_check` re-applies the decision tables to the evidence actually returned and flags raw labels that contradict them. It is reported separately and never changes a label.
+- **§6.5 reconciled:** the data and code already used A2 effective 2026-02-01, as in the spec. Note 07 and the first brief said 2026-03-01, and both are corrected. A test now pins the dates.
+- **Tests:** `check` passed (802 tests); `check:reference` 2 passed; `check:db` 41 passed. The cleanup audit found 0 test databases and 0 development rows.
+- **Dry run regenerated** at `c238f74`: the same metrics, plus the diagnostic; a second run was byte-identical.
 
 ### 2026-12-18 M5: bounded investigation, offline implementation and mock dry run (Claude Code)
 

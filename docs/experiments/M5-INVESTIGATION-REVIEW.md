@@ -83,9 +83,9 @@ The branch is `feat/m5-investigation`, on top of `main` `a43fc24`. Design: [ADR-
 | ruff, ruff format, strict mypy | clean on 127 files |
 | `pnpm run check` | passed: 802 backend tests, plus frontend lint, typecheck and build |
 | `pnpm run check:reference` | 2 passed |
-| `pnpm run check:db` | see `docs/STATUS.md` |
+| `pnpm run check:db` | 41 passed |
 | Cleanup audit | 0 test databases, every development table at 0 rows |
-| Mock dry run | `evaluations/results/2026-12-18-m5-investigation-mock-dev/`, regenerated after this round: a behaviour check, not a model comparison |
+| Mock dry run | `evaluations/results/2026-12-18-m5-investigation-mock-dev/`, regenerated at `c238f74`, byte-identical on a rerun: a behaviour check, not a model comparison. Rule contradictions are 0/15 for A, B and C by construction |
 
 ## 6. Open issues
 

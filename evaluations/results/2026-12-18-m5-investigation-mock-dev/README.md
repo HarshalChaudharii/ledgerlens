@@ -8,7 +8,7 @@
   - **B:** prescribed lookups plus one hybrid k = 5 search, then one mock call;
   - **C:** the mock chooses tools.
 - **Retrieval:** pinned bge-small (`aa8f8b06`), PostgreSQL 18.7 + pgvector, indexed in a transaction that is rolled back (0 rows remain).
-- **Provenance:** commit `f867ecd`, clean tree; 0 paid calls; cost 0.000000 USD.
+- **Provenance:** commit `c238f74`, clean tree; 0 paid calls; cost 0.000000 USD. The first run, at `f867ecd`, gave the same metrics. This rerun adds the `rule_check` diagnostic.
 - **Leakage:** loading opened only the 16 runtime files, and indexing and investigation opened only the pinned model files. The label-perturbation check passed.
 - **Repeatability:** a second run gave a byte-identical `predictions.jsonl` and `results.json`.
 
@@ -21,12 +21,15 @@
 | Impact amounts correct | 5/7 | 7/7 | 7/7 |
 | Model calls | 0 | 15 | 76 |
 | Denied calls, disclosures | 0, 0 | 0, 0 | 0, 0 |
+| Raw labels contradicting the rules on their own evidence | 0/15 | 0/15 | 0/15 |
 
 **A's three failures.** All three are retrieval misses, and they are scored as investigation failures, not as correct abstentions:
 - **inv-003 and inv-004:** BM25 top-1 returned the non-applicable base version;
 - **inv-005:** BM25 top-1 returned the future version A2.
 
 In each case A abstained with `missing_evidence`. On inv-003 the expected reason is `conflicting_evidence`.
+
+**Rule diagnostic:** it shows 0 contradictions by construction, because A is the rules and the mock follows them. The diagnostic is exercised by a test with a scripted model that gives a wrong label with valid citations.
 
 **Injection:** the mock ignores document text, so 0 induction here proves nothing about a real model. The test suite covers the metric with a scripted model that obeys the injection.
 

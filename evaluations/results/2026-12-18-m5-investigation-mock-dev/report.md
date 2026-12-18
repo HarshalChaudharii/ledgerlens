@@ -21,6 +21,8 @@
 | denied calls | 0 | 0 | 0 |
 | disclosures | 0 | 0 | 0 |
 | model calls | 0 | 15 | 76 |
+| raw labels contradicting the rules on their own evidence | 0/15 | 0/15 | 0/15 |
+| of which passed the validator | 0 | 0 | 0 |
 
 ## Outcomes
 
