@@ -175,6 +175,10 @@ These sizes are **final-benchmark targets**, reached progressively (§11). They 
 ### Retrieval (M4)
 - Recall@k for k ∈ {1, 5, 10}, MRR@10 and nDCG@10, using the graded labels.
 - **Applicable-version@1:** for date-sensitive queries, whether the top-ranked chunk comes from the applicable contract version (PRODUCT-SPEC §6.5).
+- **Implemented (M4):** `ledgerlens.evaluation.retrieval_eval` on `evaluations/datasets/retrieval/dev-retrieval-v1/` (runtime: `corpus/`, `queries.json`; scorer-only: `labels/`).
+  - Recall@k and MRR count the grade-2 units; nDCG uses grades 2 and 1.
+  - Applicable-version@1 accepts any clause of the right contract's applicable version, with contract@1 reported beside it.
+  - Labels are read only after an audited retrieval phase.
 - **M4 configurations:** BM25 only, dense only, and hybrid RRF (k = 60). A cross-encoder reranker is an optional **M6** experiment. Retrieval latency is reported per query (P50/P95).
 
 ### Agent investigation (M5)

@@ -26,7 +26,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (685 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 31 `postgres` tests run by `pnpm run check:db`) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (705 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 35 `postgres` tests run by `pnpm run check:db`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
 | Scenario specs | PyYAML (MIT; `safe_load` only), uv group `eval`, with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder) |
@@ -42,13 +42,15 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Styling | Tailwind CSS | 4.3.3 | Implemented · Verified |
 | Lint | ESLint (+ eslint-config-next) | 10.17.0 | Verified |
 | Database | PostgreSQL (Docker) | 18.7 | Configured · Verified |
-| Vector search | pgvector | 0.8.7 | Configured · Verified (extension present, not used by code) |
+| Vector search | pgvector extension 0.8.7; `pgvector` Python 0.5.1 (MIT, SQLAlchemy `Vector`), [ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md) | 0.8.7 / 0.5.1 | Implemented · Verified (M4 dense search, HNSW cosine index) |
 | Containers | Docker Engine / Compose | 29.10.1 / v5.8.1 | Verified (database only) |
 | CI | GitHub Actions | `ci.yml` | Configured · **Deferred** (no run observed) |
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
-| ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0003`; `pnpm run check:db` on throwaway databases) |
+| ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0004`; `pnpm run check:db` on throwaway databases) |
 | Frontend data and UI | TanStack Query, shadcn/ui, OpenAPI-generated types | none | **Planned** (when the first real endpoints exist) |
-| AI stack | embeddings, BM25, reranker, agent loop | none | **Planned** (M4 retrieval, M5 agent; providers chosen by measurement) |
+| Embeddings | fastembed (Apache-2.0) on onnxruntime (MIT), BAAI/bge-small-en-v1.5 (MIT) pinned to Hugging Face commit `aa8f8b06`, [ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md) | 0.10.0 / 1.32.0 | Implemented · Verified (M4; tests use a hashing stand-in) |
+| Lexical search, fusion | BM25 and RRF, written in Python (`ledgerlens/retrieval/`) | n/a | Implemented · Verified (M4) |
+| AI stack (remaining) | reranker, agent loop | none | **Planned** (reranker: an optional M6 experiment; agent: M5) |
 
 ---
 
@@ -221,7 +223,14 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **What:** a Postgres extension that adds a `vector` column type and similarity operators and indexes, for semantic search (RAG).
 - **Where:** created by `infra/postgres/init/01-extensions.sql` on the **first** initialisation of the volume, and by Alembic migration `0001` (`CREATE EXTENSION IF NOT EXISTS vector`) on any database.
 - **Verify:** in psql, `\dx` lists `vector 0.8.7`, and `SELECT '[1,2,3]'::vector <-> '[1,2,4]'::vector;` returns `1`.
-- **Status:** Configured · Verified. Use is planned for M4 (retrieval).
+- **Status:** Implemented · Verified. Since M4, `contract_chunk.embedding` is a `vector(384)` column with an HNSW `vector_cosine_ops` index (migration `0004`). The Python package `pgvector` provides the SQLAlchemy `Vector` type and `cosine_distance`.
+
+### fastembed and the pinned embedding model
+- **What:** fastembed runs ONNX exports of embedding models on onnxruntime: CPU-only, with no PyTorch and no API. LedgerLens uses BAAI/bge-small-en-v1.5 (384 dimensions) from `Qdrant/bge-small-en-v1.5-onnx-Q`.
+- **Where:** `backend/src/ledgerlens/retrieval/embeddings.py`. The model is pinned to commit `aa8f8b060edb00e03bfdd08813a2949946c8ba55`, and the SHA-256 of all 7 files is checked before loading. The files live in `~/.cache/ledgerlens/models/`, outside the repository, and are downloaded only with `--allow-download`.
+- **Why:** it is free, offline and reproducible (ADR-0009). Tests use `HashEmbedder`, so CI never downloads a model.
+- **Node analogy:** like running `@xenova/transformers` (transformers.js) locally instead of calling an embeddings API.
+- **Status:** Implemented · Verified (the M4 evaluation; two runs gave identical rankings).
 
 ### Docker Desktop
 - **Where:** used only for PostgreSQL. The Docker VM on the dev machine has about 2 GB RAM and 2 CPUs, so keep added services lightweight.

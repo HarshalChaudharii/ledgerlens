@@ -4,19 +4,26 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M3 complete and merged into `main`** (merge commit `7c0a3d0`, 2026-12-18), after GPT's final review accepted it and reproduced every result. M2 was merged into `main` (`ca43f74`); `docs/m2-closeout` is pushed and not yet merged. No paid model calls are authorised.
-- **M3 summary:**
-  - **Steps 1–2:** the database foundation, the domain models, and migrations 0001–0003.
-  - **Step 3:** the pure matching core (§6.1–6.4).
-  - **Step 4:** the repository, match outcomes and manual-review routing.
-  - **Step 5:** frozen scenarios, `dev-matching-v2` (v1 frozen and superseded).
-  - **Step 6:** the clean-input and end-to-end evaluation, `evaluations/results/2026-12-18-m3-matching-dev/`.
-  - **Step 7:** docs.
-- **M3 acceptance** (ROADMAP M3):
-  - **Clean-input detection: met.** It is 50/50 correct, with precision and recall of 1.0 on every rule, detector negatives included. There is a test per rule, per decision-table row and per worked example.
-  - **End-to-end metrics on M2 output: recorded.** Luna is 50/50 and rules-v2 is 45/50. All 5 rules-v2 errors are attributed to extraction (3 failed extractions, 2 §5-invalid invoices), and there are 0 false flags.
+- **Milestone:** **M4 (hybrid retrieval) implemented on `feat/m4-retrieval`, awaiting GPT's review.** M3 is complete and merged into `main` (`7c0a3d0`; the M2 close-out docs merged in `0ea15b9`). No paid model calls are authorised.
+- **M4 summary** ([ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md)):
+  - **Dataset** `dev-retrieval-v1`: 10 contracts, 31 versions, 219 clause chunks, 80 graded queries.
+  - **Migration `0004`:** contract chunks with pgvector HNSW.
+  - **Retrieval:** BM25, dense search with pinned local bge-small, and hybrid RRF.
+  - **Evaluation:** `evaluations/results/2026-12-18-m4-retrieval-dev/`.
+- **M4 acceptance** (ROADMAP M4): Recall@k, MRR, nDCG, applicable-version@1 and latency are **reported** for BM25, dense and hybrid RRF.
+
+  | | BM25 | Dense | Hybrid |
+  |---|---|---|---|
+  | Recall@10 | 0.725 | 0.894 | 0.819 |
+  | MRR@10 | 0.325 | 0.432 | 0.451 |
+  | Applicable-version@1 | 0.388 | 0.325 | 0.475 |
+
+  - **Finding:** ranking rarely picks the applicable version among restated versions, so M5 applies the §6.5 date rule in code after retrieval.
 - **Next actions:**
-  - then M4, hybrid retrieval: the contract corpus, BM25, pgvector embeddings and RRF.
+  - GPT reviews `feat/m4-retrieval`;
+  - the user approves and merges it into `main`;
+  - then M5, bounded agent investigation.
+- **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
@@ -60,11 +67,32 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** none active. `main` holds M2 (`ca43f74`) and M3 (`7c0a3d0`). `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits. M4 will get its own branch.
+- **File ownership / active branches:** `feat/m4-retrieval` (all of M4, awaiting review). `main` holds M2 (`ca43f74`) and M3 (`7c0a3d0`). `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M4: hybrid retrieval, implemented and evaluated (Claude Code)
+
+- **Decisions (user, 2026-12-18):**
+  - local FastEmbed with a pinned model revision;
+  - the real model for evaluations and a fake embedder for automated tests only;
+  - BM25, dense and hybrid RRF compared;
+  - the OpenAI embeddings comparison and reranking deferred to M6.
+
+  Recorded in ADR-0009.
+- **Dataset** `evaluations/datasets/retrieval/dev-retrieval-v1/` (fingerprint `fb9ebc36…237b`, seeded generator `ledgerlens.synthetic.contracts`, byte-exact rebuild check):
+  - **Contracts:** 10 contracts and 31 restated versions, including 3 same-date conflicts and 2 injected "notes to automated systems". Prices appear only in the text.
+  - **Queries:** 80, with labels graded per (contract, version, clause) by the §6.5 applicable-version rule. 8 were hand-checked.
+  - **Separation:** runtime files (`corpus/`, `queries.json`) are kept apart from the scorer-only `labels/`.
+- **Code:**
+  - migration `0004` (`contract_version`, `contract_chunk` with `vector(384)` and an HNSW cosine index);
+  - `ledgerlens/retrieval/` (clause chunking with version headers, BM25, pgvector dense search, RRF with k = 60, the pinned `FastEmbedEmbedder`, and `HashEmbedder` for tests);
+  - `ledgerlens.evaluation.retrieval_eval`.
+- **Model pin:** `Qdrant/bge-small-en-v1.5-onnx-Q` at commit `aa8f8b06`. All 7 file SHA-256s are verified before loading, and a download happens only with `--allow-download`.
+- **Result** (`evaluations/results/2026-12-18-m4-retrieval-dev/`, commit `951b952`, clean tree, 0 paid calls; two runs gave identical rankings): dense is best on recall and nDCG, and hybrid is best on Recall@1, MRR and applicable-version@1. None picks the applicable version reliably. BM25's version hits on exact effective dates are a string coincidence (1.00 on the date, 0.00 on the day before).
+- **Docs:** ADR-0009, TECH-STACK, ARCHITECTURE, VISUAL-GUIDE, EVALUATION, and learning note 06 with tracker rows 51–56.
 
 ### 2026-12-18 M3 accepted; final review patch applied (Claude Code)
 
