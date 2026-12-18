@@ -1,0 +1,25 @@
+{
+  "contracts": 10,
+  "files": {
+    "corpus/contracts.json": "99fc96394893920d618532ef3d1776c6c7197d53c58d291056a868824579c8fc",
+    "labels/prices.json": "4536383d1ffd9464b73c3dc4438e545cde7d2ee19f5195e3913ef6fc847a0904",
+    "labels/qrels.json": "9c7cd8b78edf80cc573e96d65dba4894e70b68ce3a47e940429282246a77ed7c",
+    "labels/queries.json": "6782b454761459828c01e65efe4bdaae5d60c19a89a31707fe7de3a1af0ce6bf",
+    "queries.json": "e4a9e4a9a2abdd2946eb1c4c9d2418ed765b90a85b40640ab4247d4d257c7950"
+  },
+  "fingerprint": "fb9ebc36d5875117fcaf59b90f5aa357ec66d267c7bc7b7da308944193a2237b",
+  "generator_version": "contracts-0.1.0",
+  "name": "dev-retrieval-v1",
+  "queries": 80,
+  "runtime": [
+    "corpus/contracts.json",
+    "queries.json"
+  ],
+  "scorer_only": [
+    "labels/prices.json",
+    "labels/qrels.json",
+    "labels/queries.json"
+  ],
+  "seed": 20261218,
+  "versions": 31
+}

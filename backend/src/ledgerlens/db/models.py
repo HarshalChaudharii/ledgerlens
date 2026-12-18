@@ -10,11 +10,13 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CheckConstraint,
     Date,
     Dialect,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -308,3 +310,55 @@ class MatchOutcome(Base):
     supplier_candidate_id: Mapped[int | None] = mapped_column(ForeignKey("supplier.id"))
 
     invoice: Mapped[Invoice] = relationship()
+
+
+EMBEDDING_DIMENSIONS = 384  # BAAI/bge-small-en-v1.5 (ledgerlens.retrieval.embeddings)
+
+
+class ContractVersion(Base):
+    """One version of a supplier contract (PRODUCT-SPEC §4). The version metadata is structured;
+    prices exist only in ``text``, which is untrusted and found by retrieval (§6.5)."""
+
+    __tablename__ = "contract_version"
+    __table_args__ = (UniqueConstraint("contract_id", "version"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    contract_id: Mapped[str] = mapped_column(SHORT)
+    supplier_name: Mapped[str] = mapped_column(SHORT)  # the party as written in the contract
+    version: Mapped[str] = mapped_column(SHORT)  # "base", "A1", ...
+    effective_from: Mapped[date] = mapped_column(Date)
+    signed_date: Mapped[date] = mapped_column(Date)
+    text: Mapped[str] = mapped_column(Text)
+
+    chunks: Mapped[list["ContractChunk"]] = relationship(
+        back_populates="contract_version",
+        cascade="all, delete-orphan",
+        order_by="ContractChunk.clause",
+    )
+
+
+class ContractChunk(Base):
+    """One clause of a contract version, with the version's header line prefixed, and its
+    embedding. Dense search is a pgvector cosine-distance query over ``embedding`` (HNSW)."""
+
+    __tablename__ = "contract_chunk"
+    __table_args__ = (
+        UniqueConstraint("contract_version_id", "clause"),
+        Index(
+            "ix_contract_chunk_embedding_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    contract_version_id: Mapped[int] = mapped_column(
+        ForeignKey("contract_version.id", ondelete="CASCADE")
+    )
+    clause: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+    embedding_model: Mapped[str] = mapped_column(SHORT)
+
+    contract_version: Mapped[ContractVersion] = relationship(back_populates="chunks")
