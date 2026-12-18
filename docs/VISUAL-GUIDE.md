@@ -2,7 +2,7 @@
 
 Diagrams of how LedgerLens fits together **today**. Each box is colour-coded by status. Versions and details are in [TECH-STACK.md](TECH-STACK.md), and design rationale is in [ARCHITECTURE.md](ARCHITECTURE.md). The diagrams are Mermaid, which GitHub renders natively.
 
-**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-15.
+**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-18.
 
 ## 1. Overall system architecture
 
@@ -124,7 +124,8 @@ flowchart TB
     synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders<br/>embedded fonts for new datasets (ADR-0007)<br/>scenarios: frozen matching specs (M3)"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
     db["db/ engine + session (SQLAlchemy 2, psycopg 3)<br/>migrations/ (Alembic): 0001 pgvector, 0002 domain tables, 0003 match outcome, 0004 contract chunks (pgvector HNSW)<br/>tests: throwaway databases (check:db)"]
-    evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)<br/>matching_eval: clean + end-to-end detection (M3)<br/>retrieval_eval: BM25 / dense / hybrid (M4)"]
+    evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)<br/>matching_eval: clean + end-to-end detection (M3)<br/>retrieval_eval: BM25 / dense / hybrid (M4)<br/>investigation_eval: A / B / C (M5)"]
+    inv["investigation/ (M5, ADR-0010)<br/>7 scoped read-only tools, version rule,<br/>decision tables, citation validator,<br/>runner A / B / C with budgets<br/>mock + scripted + OpenAI agent providers"]
     openai["OpenAI API<br/>(live runs need --allow-live;<br/>2 approved prototype runs)"]
     tests["tests/<br/>test_health.py, test_logging.py,<br/>extraction/, evaluation/ (mocked HTTP)"]
 
@@ -141,6 +142,10 @@ flowchart TB
     tests --> evalh
     evalh --> extr
     evalh -.-> openai
+    evalh --> inv
+    tests --> inv
+    inv -- "scoped contract search" --> db
+    inv -. "agent calls (mocked tests only)" .-> openai
     extr -.-> tess
     tests --> synth
     synth --> extr
@@ -148,7 +153,7 @@ flowchart TB
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
     classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
-    class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai,synth done
+    class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai,synth,inv done
     class feat planned
     class db done
     class tess done

@@ -25,7 +25,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 10 | Evaluation leakage | M2 steps 2, 5 | **High** | Implemented: audit-hook and perturbation checks (shuffled templates planned) | [02 §6](02-synthetic-data.md#6-evaluation-leakage) | [ ] |
 | 11 | TP, FP and FN | M2 step 3 | **High** | Implemented | [03 §1](03-evaluation-metrics.md#1-tp-fp-fn-precision-recall-and-f1) | [ ] |
 | 12 | Precision, recall and F1 | M2 step 3 | **High** | Implemented | [03 §1](03-evaluation-metrics.md#1-tp-fp-fn-precision-recall-and-f1) | [ ] |
-| 13 | Micro vs macro averaging | M2 step 3, M5 | **High** | Micro implemented; macro planned (M5 labels) | [03 §2](03-evaluation-metrics.md#2-micro-vs-macro-averaging) | [ ] |
+| 13 | Micro vs macro averaging | M2 step 3, M5 | **High** | Implemented (micro M2; macro-F1 over the 7 labels, M5) | [03 §2](03-evaluation-metrics.md#2-micro-vs-macro-averaging) | [ ] |
 | 14 | Exact-match evaluation | M2 step 3 | Medium | Implemented | [03 §3](03-evaluation-metrics.md#3-exact-match-evaluation) | [ ] |
 | 15 | Line-item alignment | M2 step 3 | **High** | Implemented | [03 §4](03-evaluation-metrics.md#4-line-item-alignment) | [ ] |
 | 16 | Hungarian assignment algorithm | M2 step 3 | Medium | Implemented | [03 §5](03-evaluation-metrics.md#5-hungarian-assignment-algorithm) | [ ] |
@@ -68,7 +68,13 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 53 | pgvector and HNSW approximate nearest-neighbour search | M4 | **High** | Implemented | [06 §3](06-retrieval.md#3-vector-search-in-postgresql-pgvector-and-hnsw) | [ ] |
 | 54 | Hybrid retrieval with reciprocal rank fusion | M4 | **High** | Implemented; measured | [06 §4](06-retrieval.md#4-hybrid-retrieval-with-reciprocal-rank-fusion-rrf) | [ ] |
 | 55 | Ranking metrics: Recall@k, MRR, nDCG | M4 | **High** | Implemented | [06 §5](06-retrieval.md#5-ranking-metrics-recallk-mrr-ndcg) | [ ] |
-| 56 | Chunking and versioned documents; similarity vs rules | M4 | **High** | Implemented; version rule planned (M5) | [06 §6](06-retrieval.md#6-chunking-and-the-limits-of-similarity-for-versioned-documents) | [ ] |
+| 56 | Chunking and versioned documents; similarity vs rules | M4 | **High** | Implemented; version rule implemented in M5 ([07 §6](07-agents-and-guardrails.md#6-rules-beside-retrieval-version-resolution-from-metadata)) | [06 §6](06-retrieval.md#6-chunking-and-the-limits-of-similarity-for-versioned-documents) | [ ] |
+| 57 | Tool scoping: least privilege for an agent | M5 | **High** | Implemented | [07 §1](07-agents-and-guardrails.md#1-tool-scoping-least-privilege-for-an-agent) | [ ] |
+| 58 | Structural validation vs correctness of citations | M5 | **High** | Implemented | [07 §2](07-agents-and-guardrails.md#2-structural-validation-versus-correctness) | [ ] |
+| 59 | Abstention causes; final vs successful-investigation accuracy; coverage | M5 | **High** | Implemented | [07 §3](07-agents-and-guardrails.md#3-abstention-its-causes-and-two-accuracies) | [ ] |
+| 60 | Fixed workflow vs agent: controlled A/B/C comparison | M5 | **High** | Implemented; mock dry run only (no live model yet) | [07 §4](07-agents-and-guardrails.md#4-fixed-workflow-versus-agent-a-controlled-comparison) | [ ] |
+| 61 | Prompt injection: paired cases and target induction | M5 | **High** | Implemented on 3 dev pairs; full set planned (M6) | [07 §5](07-agents-and-guardrails.md#5-prompt-injection-paired-cases-and-target-induction) | [ ] |
+| 62 | Rules beside retrieval: version resolution from metadata | M5 | **High** | Implemented | [07 §6](07-agents-and-guardrails.md#6-rules-beside-retrieval-version-resolution-from-metadata) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

@@ -26,7 +26,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (705 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 37 `postgres` tests run by `pnpm run check:db`) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (790 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 41 `postgres` tests run by `pnpm run check:db`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
 | Scenario specs | PyYAML (MIT; `safe_load` only), uv group `eval`, with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder) |
@@ -50,7 +50,8 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Frontend data and UI | TanStack Query, shadcn/ui, OpenAPI-generated types | none | **Planned** (when the first real endpoints exist) |
 | Embeddings | fastembed (Apache-2.0) on onnxruntime (MIT), BAAI/bge-small-en-v1.5 (MIT) pinned to Hugging Face commit `aa8f8b06`, [ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md) | 0.10.0 / 1.32.0 | Implemented · Verified (M4; tests use a hashing stand-in) |
 | Lexical search, fusion | BM25 and RRF, written in Python (`ledgerlens/retrieval/`) | n/a | Implemented · Verified (M4) |
-| AI stack (remaining) | reranker, agent loop | none | **Planned** (reranker: an optional M6 experiment; agent: M5) |
+| Agent loop | Bounded investigation in Python (`ledgerlens/investigation/`), OpenAI Responses function tools through the existing `openai` SDK, [ADR-0010](decisions/0010-bounded-investigation.md) | n/a (no new dependency) | Implemented · Verified offline (M5; mock provider and mocked HTTP only, no live run) |
+| AI stack (remaining) | reranker | none | **Planned** (an optional M6 experiment) |
 
 ---
 

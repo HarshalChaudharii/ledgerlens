@@ -4,7 +4,19 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M4 (hybrid retrieval) complete: accepted by GPT's final review (2026-12-18), which verified every headline metric with the real pinned model on Linux.** `feat/m4-retrieval` is ready to merge, pending the user's approval. M3 is complete and merged into `main` (`7c0a3d0`; the M2 close-out docs merged in `0ea15b9`). No paid model calls are authorised.
+- **Milestone:** **M5 (bounded agent investigation) in progress on `feat/m5-investigation`.** The offline implementation, tests and a mock dry run are done, awaiting GPT's review. **M5 acceptance is open** until a live B/C run is approved by the user and reported. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No paid model calls are authorised.
+- **M5 summary** ([ADR-0010](decisions/0010-bounded-investigation.md)):
+  - **Package** `ledgerlens/investigation/`:
+    - seven scoped read-only tools;
+    - version applicability from metadata, with ties kept;
+    - the decision tables (configuration A);
+    - the structural citation validator;
+    - configurations A, B and C under one set of budgets;
+    - mock, scripted and OpenAI (mocked-transport) providers.
+  - **Retrieval:** `Retriever` takes a supplier scope, applied before ranking.
+  - **Dataset** `dev-investigation-v1`: 15 cases, 12 base and 3 injection counterparts.
+  - **Evaluation** `ledgerlens.evaluation.investigation_eval`, with its dry run in `evaluations/results/2026-12-18-m5-investigation-mock-dev/`: a behaviour check, not a model comparison.
+  - **Proposed live run** (not authorised): `evaluations/configs/m5-investigation-live.toml`, which exits 5 without `--allow-live`.
 - **M4 summary** ([ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md)):
   - **Dataset** `dev-retrieval-v1`: 10 contracts, 31 versions, 219 clause chunks, 80 graded queries.
   - **Migration `0004`:** contract chunks with pgvector HNSW.
@@ -24,8 +36,9 @@
     - keep every version tied for the latest effective date;
     - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - the user approves and merges `feat/m4-retrieval` into `main` with a merge commit;
-  - then M5, bounded agent investigation.
+  - GPT reviews `feat/m5-investigation`;
+  - the user decides on the proposed live B/C run (model, cap, number of runs);
+  - after an approved run, M5 acceptance is assessed against EVALUATION §7 on the dev set, and the independent held-out scenarios remain a separate Codex task.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -49,7 +62,7 @@
     - **Dates:** ambiguous-date handling (a prompt or date-plausibility change), as a new, separately evaluated extraction version.
     - **Diversity:** repeated item codes in a document.
     - **Routing:** hybrid routing (rules for digital, LLM for scans), only as a pre-registered experiment.
-  - **Before the next paid run (follow-up from the PR #1 review):** per-request pricing integrity.
+  - **Before the next paid run (follow-up from the PR #1 review):** per-request pricing integrity. **Done for M5 runs** (2026-12-18): the M5 manifest records the rates, the `pricing.toml` SHA-256 and the rounding rule, and costs are recomputed per request. The M2 `compare` path is unchanged.
     - Today a manifest records only the pricing label (e.g. `pricing.toml@2026-12-14`), so `compare` reconciles cost totals but cannot recompute each request's cost.
     - Future runs should record, in the manifest:
       - the exact input and output token rates used;
@@ -70,11 +83,36 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m4-retrieval` (all of M4, accepted, ready to merge). `main` holds M2 (`ca43f74`) and M3 (`7c0a3d0`). `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
+- **File ownership / active branches:** `feat/m5-investigation` (all of M5 so far; local commits, not pushed). `main` holds M2 (`ca43f74`), M3 (`7c0a3d0`) and M4 (`a43fc24`). `feat/m4-retrieval` is kept, merged. `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M5: bounded investigation, offline implementation and mock dry run (Claude Code)
+
+- **Brief:** GPT's M5 handoff. The user chose OpenAI for the live adapter. No paid calls, push or merge are authorised.
+- **Code** (ADR-0010):
+  - `ledgerlens/investigation/`: tools, versions, evidence, decision, validator, prompts, providers and runner;
+  - the supplier `scope` on `Retriever`;
+  - `ledgerlens.synthetic.investigations`, the dataset builder;
+  - `ledgerlens.evaluation.investigation_eval`.
+- **Dataset** `evaluations/datasets/investigation/dev-investigation-v1/`:
+  - fingerprint `68b53807…b966`;
+  - 15 hand-written specs;
+  - a byte-exact rebuild check;
+  - runtime and scorer-only files kept apart.
+- **Tests:** `pnpm run check` passed (790 tests); `check:reference` 2 passed; `check:db` 41 passed. Afterwards, 0 `ledgerlens_test_%` databases remained, and every development table held 0 rows (migration 0004).
+- **Dry run** (commit `f867ecd`, clean tree, 0 paid calls; a rerun was byte-identical):
+  - B and C: 1.0 on every accuracy and citation metric;
+  - A: 0.8667 final accuracy, with three BM25 top-1 retrieval misses scored as investigation failures.
+
+  This is a mock: it checks behaviour, not model quality.
+- **Docs:**
+  - ADR-0010;
+  - EVALUATION, ARCHITECTURE, TECH-STACK and VISUAL-GUIDE;
+  - learning note 07, with tracker rows 57–62 (rows 13 and 56 updated);
+  - the dataset and results READMEs.
 
 ### 2026-12-18 M4 accepted; final review patch applied (Claude Code)
 
