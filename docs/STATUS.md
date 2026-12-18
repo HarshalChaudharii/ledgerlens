@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) in progress on `feat/m5-investigation`.** The offline implementation, tests and a mock dry run are done, awaiting GPT's review. **M5 acceptance is open** until a live B/C run is approved by the user and reported. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No paid model calls are authorised.
+- **Milestone:** **M5 (bounded agent investigation) in progress on `feat/m5-investigation`.** The offline implementation, tests and mock dry runs are done. The corrections for GPT's review of `d22df32` (ADR-0010 Revision 2) are pushed and await GPT's verification. **M5 acceptance is open** until a live B/C run is approved by the user and reported. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No paid model calls are authorised.
 - **M5 summary** ([ADR-0010](decisions/0010-bounded-investigation.md)):
   - **Package** `ledgerlens/investigation/`:
     - seven scoped read-only tools;
@@ -15,7 +15,9 @@
     - mock, scripted and OpenAI (mocked-transport) providers.
   - **Retrieval:** `Retriever` takes a supplier scope, applied before ranking.
   - **Dataset** `dev-investigation-v1`: 15 cases, 12 base and 3 injection counterparts.
-  - **Evaluation** `ledgerlens.evaluation.investigation_eval`, with its dry run in `evaluations/results/2026-12-18-m5-investigation-mock-dev/`: a behaviour check, not a model comparison.
+  - **Evaluation** `ledgerlens.evaluation.investigation_eval`. Its dry runs are behaviour checks, not model comparisons:
+    - `evaluations/results/2026-12-18-m5-investigation-mock-dev-v2/` is current (validator-v2);
+    - `…-mock-dev/` is kept as development evidence.
   - **Proposed live run** (not authorised): `evaluations/configs/m5-investigation-live.toml`, which exits 5 without `--allow-live`.
 - **M4 summary** ([ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md)):
   - **Dataset** `dev-retrieval-v1`: 10 contracts, 31 versions, 219 clause chunks, 80 graded queries.
@@ -36,8 +38,8 @@
     - keep every version tied for the latest effective date;
     - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - GPT reviews the pushed `feat/m5-investigation` ([review brief](experiments/M5-INVESTIGATION-REVIEW.md));
-  - **live run approved by the user (2026-12-18), conditionally:** one gpt-6-luna B+C dev run with a combined $1.00 cap, to be executed **only after** GPT's review confirms budget enforcement. No terra run and no other paid experiment. No merge yet;
+  - GPT verifies the round-2 corrections on `feat/m5-investigation` ([review brief](experiments/M5-INVESTIGATION-REVIEW.md));
+  - **the live run is held.** GPT's review of `d22df32` held the user's conditional approval (one gpt-6-luna B+C dev run, combined $1.00 cap). Paid calls stay disabled until GPT verifies the corrections. No terra run, no other paid experiment and no merge;
   - after an approved run, M5 acceptance is assessed against EVALUATION §7 on the dev set, and the independent held-out scenarios remain a separate Codex task.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
@@ -88,6 +90,37 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M5: corrections for GPT's review of d22df32 (Claude Code)
+
+- **Review outcome:** GPT held the live run, with three high findings and two medium checks. All five are fixed in `2baece8`, as ADR-0010 Revision 2. Paid calls stay disabled.
+- **Audit-safe live path:**
+  - `warm_openai_sdk()` drives an offline MockTransport exchange before the audited phase;
+  - `AuditGate` re-checks the file audit before every model request;
+  - the allowlist is unchanged.
+  - A fresh-process probe on Windows passed: 48 requests and exit 0. When the probe reads labels or an earlier result, the run stops with exit 4 after request 3. Without the warm-up, it stops with exit 4 after request 1.
+- **Reservations:**
+  - each request reserves the UTF-8 bytes of the exact body, plus a framing allowance, plus the full output cap;
+  - both limits are enforced against the reservation;
+  - an uncertain failure is charged the full reservation;
+  - usage above a reservation aborts the run (exit 3);
+  - `attempts.jsonl` is fsynced before and after each call;
+  - a non-empty live `--out` is refused;
+  - an aborted run writes a manifest with its spend and no results;
+  - ledger, account and predictions must reconcile (exit 6 if not).
+  - The estimate is now an informational `forecast`. The ceiling is 32 investigations, $0.96.
+- **Evidence:**
+  - a contract amount must sit in the claimed item's own price entry;
+  - a conflict abstention must cite the conflict;
+  - a missing-evidence abstention without support is scored `unsupported_abstention`;
+  - versions are now `investigate-v2` and `validator-v2`.
+- **Medium checks:**
+  - `get_invoice` applies M3's earlier-invoice order;
+  - a credit-note impact is suppressed unless the line is an actual overbill.
+- **Dry run v2** at `2baece8`, clean tree, byte-identical on a rerun:
+  - A's successful-investigation accuracy is 0.7333, down from 0.8. On inv-006 A abstained without seeing a schedule, so the abstention is unsupported.
+  - B and C are unchanged.
+- **Tests:** `check` passed (821 tests); `check:reference` 2 passed; `check:db` 44 passed, with the fresh-process probes. The cleanup audit found 0 test databases and 0 development rows. No paid calls.
 
 ### 2026-12-18 M5: pre-live-run fixes (Claude Code)
 

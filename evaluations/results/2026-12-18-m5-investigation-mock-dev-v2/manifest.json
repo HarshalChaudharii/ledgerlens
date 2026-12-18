@@ -1,0 +1,76 @@
+{
+  "accounting": {
+    "attempts": 91,
+    "budget_spent_usd": "0",
+    "ledger_charged_usd": "0",
+    "predictions_usd": "0",
+    "reconciled": true,
+    "recorded_requests": 91
+  },
+  "budget_usd": "0",
+  "config_file": "../evaluations/configs/m5-investigation-mock.toml",
+  "cost_rounding": "per request, 6 decimal places, ROUND_HALF_UP",
+  "cost_usd": "0.000000",
+  "dataset": {
+    "fingerprint": "68b53807bd7272f8426e15c16286c7c7b0b6b4eed711c0eab530ef8b11f4b966",
+    "name": "dev-investigation-v1",
+    "split": "dev"
+  },
+  "experiment": "m5-investigation-mock-dev",
+  "forecast": {
+    "ceiling_usd": {
+      "gpt-6-luna": "0.96",
+      "gpt-6.1-terra": "9.6"
+    },
+    "cost_bound_usd": {
+      "gpt-6-luna": "0.124913",
+      "gpt-6.1-terra": "1.249126"
+    },
+    "input_tokens_bound": 339126,
+    "model_calls": 91,
+    "model_calls_by_config": {
+      "B": 15,
+      "C": 76
+    },
+    "output_tokens_bound": 182000,
+    "possible_llm_investigations": 32,
+    "pricing_version": "2026-12-14"
+  },
+  "git_commit": "2baece89600ca4ec248361df9d42740a2168d98f",
+  "git_dirty": false,
+  "leakage_checks": {
+    "label_perturbation_invariant": {
+      "reason": null,
+      "status": "passed"
+    },
+    "scorer_only_paths_untouched": {
+      "files_opened": 32,
+      "reason": null,
+      "status": "passed"
+    }
+  },
+  "machine": "Windows-11-10.0.26300-SP0",
+  "model": {
+    "model": "mock-investigator-v1",
+    "provider": "mock",
+    "temperature": null
+  },
+  "paid_calls": 0,
+  "postgres": "18.7 (Debian 18.7-1.pgdg13+2)",
+  "predictions_sha256": "df73aa06949d1f0afe8112e21f3f5a120c1a70e130f9fbc5f4b315df313c971f",
+  "pricing_sha256": "1c0b9f240d191865fc8a4da82960e5fae5b1afda0f04cd1fecadf3f33d245917",
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "investigate-v2",
+  "python": "3.13.18",
+  "rates_usd_per_mtok": {
+    "input": "0",
+    "output": "0"
+  },
+  "results_sha256": "5dff752eadcdf27a7f1159049bba23a98feef560b8d147a0d6145733421ea0d0",
+  "status": "completed",
+  "tokens": {
+    "input": 203485,
+    "output": 5109
+  },
+  "validator_version": "validator-v2"
+}
