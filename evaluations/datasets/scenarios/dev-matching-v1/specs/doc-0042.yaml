@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0042
+ground_truth_sha256: 47f2f61b720c85d6b1c83fda4f9ff2f931e9d665b371e6538e8a4806a54ec60f
+scenario: price-under
+description: 'CTY-03 billed 17.82 against 18.01: difference 0.19, just over the 1% limit 0.1801.'
+as_of: '2026-03-18'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      CTY-03: '18.01'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: approve
+      row: 6.1 invoice below PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

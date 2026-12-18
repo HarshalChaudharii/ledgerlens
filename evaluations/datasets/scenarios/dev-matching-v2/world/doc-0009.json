@@ -1,0 +1,145 @@
+{
+  "document": "doc-0009",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-07-04",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-05-21",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0009-1",
+        "po_number": "PO-1887",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0009",
+        "lines": [
+          {
+            "item_code": "HAT-02",
+            "qty_received": 385,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "FAK-14",
+            "qty_received": 58,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "TAPE-09",
+            "qty_received": 179,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "WATER-13",
+            "qty_received": 130,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "CTY-03",
+            "qty_received": 242,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "BOX-08",
+            "qty_received": 320,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1887",
+        "received_date": "2026-06-15",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1887r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 385,
+            "tax_rate": "0.18",
+            "unit_price": "388.96"
+          },
+          {
+            "contract_id": null,
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 58,
+            "tax_rate": "0.05",
+            "unit_price": "1037.34"
+          },
+          {
+            "contract_id": null,
+            "description": "Packing tape, 48 mm",
+            "item_code": "TAPE-09",
+            "qty": 179,
+            "tax_rate": "0.18",
+            "unit_price": "51.22"
+          },
+          {
+            "contract_id": null,
+            "description": "Drinking water, 20 L can",
+            "item_code": "WATER-13",
+            "qty": 130,
+            "tax_rate": "0",
+            "unit_price": "63.91"
+          },
+          {
+            "contract_id": null,
+            "description": "Cable ties, 200 mm (pack of 100)",
+            "item_code": "CTY-03",
+            "qty": 242,
+            "tax_rate": "0.18",
+            "unit_price": "21.53"
+          },
+          {
+            "contract_id": null,
+            "description": "Corrugated carton, 5-ply",
+            "item_code": "BOX-08",
+            "qty": 320,
+            "tax_rate": "0.05",
+            "unit_price": "74.68"
+          }
+        ],
+        "order_date": "2026-05-21",
+        "po_number": "PO-1887",
+        "revision": 1,
+        "supplier_id": "deccan"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

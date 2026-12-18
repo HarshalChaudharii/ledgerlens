@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0039
+ground_truth_sha256: b5a23bcc5b429dd2a5c2523a260a1386238cc74aad42a8fb7ce46b8402b6d91b
+scenario: price-under
+description: FAK-14 billed 1211.04 against a PO price of 1250.00.
+as_of: '2026-08-01'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      FAK-14: '1250.00'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: approve
+      row: 6.1 invoice below PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

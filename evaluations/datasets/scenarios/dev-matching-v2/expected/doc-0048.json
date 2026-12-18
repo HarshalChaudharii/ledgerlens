@@ -1,0 +1,29 @@
+{
+  "document": "doc-0048",
+  "route": "manual_review",
+  "rules": {
+    "missing_authorization": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "potential_duplicate": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "price_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "quantity_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    }
+  },
+  "scenario": "status-unmatched-po",
+  "spec_sha256": "db201a3cd9351b4abdaff0df4a0cb8c85287f56d0713c813091cac529ef2f114",
+  "status": "unmatched_po"
+}

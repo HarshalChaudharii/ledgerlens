@@ -1,0 +1,27 @@
+spec_version: 1
+document: doc-0028
+ground_truth_sha256: c87dbf1062ed8f6775a74afa23fa83b7dc796bd56739ff14be3ff6110953b70c
+scenario: dup-same-number
+description: An approved invoice NEC-2026-0234 (same number once normalised, same total), billed against
+  another PO.
+as_of: '2026-04-28'
+prior_invoices:
+- invoice_number: NEC-2026-0234
+  invoice_date: '2026-04-01'
+  disposition: approved
+  service_period: null
+  po_ref: PO-1999
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: true
+      label: reject_duplicate
+      row: 6.3 row 1
+    missing_authorization:
+      flag: false

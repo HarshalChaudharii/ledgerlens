@@ -1,0 +1,29 @@
+{
+  "document": "doc-0028",
+  "route": "exceptions",
+  "rules": {
+    "missing_authorization": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "potential_duplicate": {
+      "flag": true,
+      "label": "reject_duplicate",
+      "row": "6.3 row 1"
+    },
+    "price_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "quantity_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    }
+  },
+  "scenario": "dup-same-number",
+  "spec_sha256": "49d39214c4f70d66744b034c6dfd8956cf3cfd3b3819d0344504579c581fc582",
+  "status": "matched"
+}

@@ -1,0 +1,132 @@
+{
+  "document": "doc-0011",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-04-01",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-02-16",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0011-1",
+        "po_number": "PO-1128",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0011",
+        "lines": [
+          {
+            "item_code": "PPR-06",
+            "qty_received": 91,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "LED-12",
+            "qty_received": 179,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "MCB-10",
+            "qty_received": 408,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "BOX-08",
+            "qty_received": 250,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "BOOT-04",
+            "qty_received": 203,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1128",
+        "received_date": "2026-03-13",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1128r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "A4 copier paper, 75 gsm, bright white, suitable for laser and inkjet printers (ream of 500 sheets)",
+            "item_code": "PPR-06",
+            "qty": 91,
+            "tax_rate": "0.12",
+            "unit_price": "282.73"
+          },
+          {
+            "contract_id": null,
+            "description": "LED panel light, 36 W, 600 x 600 mm recessed, cool daylight 6500 K, with driver and mounting clips",
+            "item_code": "LED-12",
+            "qty": 179,
+            "tax_rate": "0.12",
+            "unit_price": "1090.93"
+          },
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A, single pole, C curve, 10 kA breaking capacity, DIN rail mount",
+            "item_code": "MCB-10",
+            "qty": 408,
+            "tax_rate": "0.18",
+            "unit_price": "309.14"
+          },
+          {
+            "contract_id": null,
+            "description": "Corrugated carton, 5-ply, 450 x 300 x 300 mm, brown kraft, printed handling marks",
+            "item_code": "BOX-08",
+            "qty": 250,
+            "tax_rate": "0.05",
+            "unit_price": "35.87"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety boots, steel toe cap and midsole, oil resistant PU sole, ankle height, size 9",
+            "item_code": "BOOT-04",
+            "qty": 203,
+            "tax_rate": "0.18",
+            "unit_price": "1200.00"
+          }
+        ],
+        "order_date": "2026-02-16",
+        "po_number": "PO-1128",
+        "revision": 1,
+        "supplier_id": "sahyadri"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

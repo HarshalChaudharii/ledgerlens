@@ -1,0 +1,33 @@
+spec_version: 2
+document: doc-0024
+ground_truth_sha256: 7762fab327bded1bc9eadab8e3edd6d51c67bf2c405418c4e004799e95935d08
+scenario: dup-recurring
+description: An approved invoice for December 2025 with the same total 30 days earlier; both months were
+  delivered.
+as_of: '2026-04-24'
+prior_invoices:
+- invoice_number: KSE/2026/7001
+  invoice_date: '2026-03-11'
+  disposition: approved
+  service_period: December 2025
+extra_receipts:
+- id: GRN-doc-0024-2
+  received_date: '2026-03-06'
+  lines:
+    MCB-10:
+    - 445
+    - 0
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: true
+      label: approve
+      row: 6.3 row 4
+    missing_authorization:
+      flag: false

@@ -1,0 +1,25 @@
+spec_version: 2
+document: doc-0040
+ground_truth_sha256: eda23241b3587cf22b49750575a60c671baf7ef82462a9f98af324507eaa0575
+scenario: dup-resubmitted
+description: A pending invoice with another number but the same PO, lines, total and period.
+as_of: '2026-08-19'
+prior_invoices:
+- invoice_number: NEC/2026/7001
+  invoice_date: '2026-07-20'
+  disposition: pending
+  service_period: March 2026
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: true
+      label: reject_duplicate
+      row: 6.3 row 3
+    missing_authorization:
+      flag: false

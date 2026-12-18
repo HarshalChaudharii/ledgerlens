@@ -17,6 +17,7 @@
     "db:down": "docker compose -f infra/compose.yaml down",
     "db:logs": "docker compose -f infra/compose.yaml logs -f postgres",
     "db:psql": "docker compose -f infra/compose.yaml exec postgres psql",
+    "db:migrate": "uv --directory backend run alembic upgrade head",
     "db:destroy": "docker compose -f infra/compose.yaml down --volumes",
     "format": "uv --directory backend run ruff format .",
     "lint": "pnpm run lint:backend && pnpm run lint:frontend",
@@ -28,6 +29,7 @@
     "test": "uv --directory backend run pytest",
     "build": "pnpm --dir frontend build",
     "check:reference": "uv --directory backend run pytest -W error -m reference_env",
+    "check:db": "uv --directory backend run pytest -W error -m postgres",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
   }
 }

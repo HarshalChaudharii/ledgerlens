@@ -1,0 +1,176 @@
+{
+  "document": "doc-0035",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-08-16",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-07-03",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0035-1",
+        "po_number": "PO-1046",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0035",
+        "lines": [
+          {
+            "item_code": "TNR-07",
+            "qty_received": 197,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "PPR-06",
+            "qty_received": 295,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "MCB-10",
+            "qty_received": 78,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "VEST-05",
+            "qty_received": 472,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1046",
+        "received_date": "2026-07-28",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "pending",
+        "id": "doc-0035-P1",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-07-20",
+          "invoice_number": "AIS/2026/7743",
+          "lines": [
+            {
+              "description": "Laser toner cartridge",
+              "item_code": "TNR-07",
+              "line_net": "537760.75",
+              "line_tax": null,
+              "qty": 197,
+              "tax_rate": "0.18",
+              "unit_price": "2729.75"
+            },
+            {
+              "description": "A4 copier paper, 75 gsm (ream)",
+              "item_code": "PPR-06",
+              "line_net": "53090.00",
+              "line_tax": null,
+              "qty": 200,
+              "tax_rate": "0.12",
+              "unit_price": "265.45"
+            },
+            {
+              "description": "Miniature circuit breaker, 16 A",
+              "item_code": "MCB-10",
+              "line_net": "11793.60",
+              "line_tax": null,
+              "qty": 78,
+              "tax_rate": "0.18",
+              "unit_price": "151.20"
+            },
+            {
+              "description": "High-visibility vest",
+              "item_code": "VEST-05",
+              "line_net": "55851.76",
+              "line_tax": null,
+              "qty": 472,
+              "tax_rate": "0.12",
+              "unit_price": "118.33"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1046",
+          "service_period": null,
+          "subtotal": "658496.11",
+          "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+          "supplier_tax_id": "SYN-TX-40217",
+          "tax_total": "111992.80",
+          "total": "770488.91"
+        },
+        "supplier_id": "aravalli"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-1046r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Laser toner cartridge",
+            "item_code": "TNR-07",
+            "qty": 197,
+            "tax_rate": "0.18",
+            "unit_price": "2729.75"
+          },
+          {
+            "contract_id": null,
+            "description": "A4 copier paper, 75 gsm (ream)",
+            "item_code": "PPR-06",
+            "qty": 295,
+            "tax_rate": "0.12",
+            "unit_price": "265.45"
+          },
+          {
+            "contract_id": null,
+            "description": "Miniature circuit breaker, 16 A",
+            "item_code": "MCB-10",
+            "qty": 78,
+            "tax_rate": "0.18",
+            "unit_price": "151.20"
+          },
+          {
+            "contract_id": null,
+            "description": "High-visibility vest",
+            "item_code": "VEST-05",
+            "qty": 472,
+            "tax_rate": "0.12",
+            "unit_price": "118.33"
+          }
+        ],
+        "order_date": "2026-07-03",
+        "po_number": "PO-1046",
+        "revision": 1,
+        "supplier_id": "aravalli"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

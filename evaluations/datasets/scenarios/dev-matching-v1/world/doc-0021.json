@@ -1,0 +1,152 @@
+{
+  "document": "doc-0021",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-12-12",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-10-02",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0021-1",
+        "po_number": "PO-1478",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0021",
+        "lines": [
+          {
+            "item_code": "VEST-05",
+            "qty_received": 166,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "BOOT-04",
+            "qty_received": 233,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "HAT-02",
+            "qty_received": 364,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "GLV-01",
+            "qty_received": 104,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1478",
+        "received_date": "2026-11-23",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1478r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "High-visibility vest",
+            "item_code": "VEST-05",
+            "qty": 166,
+            "tax_rate": "0.12",
+            "unit_price": "176.03"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety boots, steel toe",
+            "item_code": "BOOT-04",
+            "qty": 233,
+            "tax_rate": "0.18",
+            "unit_price": "2148.25"
+          },
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 364,
+            "tax_rate": "0.18",
+            "unit_price": "198.87"
+          }
+        ],
+        "order_date": "2026-10-01",
+        "po_number": "PO-1478",
+        "revision": 1,
+        "supplier_id": "aravalli"
+      },
+      {
+        "id": "PO-1478r2",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "High-visibility vest",
+            "item_code": "VEST-05",
+            "qty": 166,
+            "tax_rate": "0.12",
+            "unit_price": "176.03"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety boots, steel toe",
+            "item_code": "BOOT-04",
+            "qty": 233,
+            "tax_rate": "0.18",
+            "unit_price": "2148.25"
+          },
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 364,
+            "tax_rate": "0.18",
+            "unit_price": "198.87"
+          },
+          {
+            "contract_id": null,
+            "description": "Safety gloves, nitrile (pair)",
+            "item_code": "GLV-01",
+            "qty": 104,
+            "tax_rate": "0.12",
+            "unit_price": "83.41"
+          }
+        ],
+        "order_date": "2026-10-20",
+        "po_number": "PO-1478",
+        "revision": 2,
+        "supplier_id": "aravalli"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

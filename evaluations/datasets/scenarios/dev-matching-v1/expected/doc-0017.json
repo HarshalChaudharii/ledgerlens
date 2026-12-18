@@ -1,0 +1,29 @@
+{
+  "document": "doc-0017",
+  "route": "exceptions",
+  "rules": {
+    "missing_authorization": {
+      "flag": true,
+      "label": "escalate_missing_authorization",
+      "row": "6.4"
+    },
+    "potential_duplicate": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "price_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "quantity_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    }
+  },
+  "scenario": "auth-future",
+  "spec_sha256": "291c5b69836b433bbcc5259b1d41a14ebfa672b0c3354b617db50d589ec1bb6b",
+  "status": "matched"
+}

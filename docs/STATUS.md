@@ -4,9 +4,20 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M2 complete** (approved by GPT 2026-12-15; all ROADMAP M2 acceptance criteria met). Work is on `feat/m2-extraction`, **on hold** after GPT's PR #1 review:
-  - **Part 1,** evaluation integrity: fixed.
-  - **Part 2,** cross-host scan rendering: fixed by ADR-0007, awaiting GPT's Linux review. It will then merge into `main` with a merge commit, no squash and no rebase. **M3 not started.** No paid model calls are authorised.
+- **Milestone:** **M3 complete: accepted by GPT's final review (2026-12-18), which reproduced every result.** `feat/m3-matching` is ready to merge, pending the user's approval. M2 was merged into `main` (`ca43f74`); `docs/m2-closeout` is pushed and not yet merged. No paid model calls are authorised.
+- **M3 summary:**
+  - **Steps 1–2:** the database foundation, the domain models, and migrations 0001–0003.
+  - **Step 3:** the pure matching core (§6.1–6.4).
+  - **Step 4:** the repository, match outcomes and manual-review routing.
+  - **Step 5:** frozen scenarios, `dev-matching-v2` (v1 frozen and superseded).
+  - **Step 6:** the clean-input and end-to-end evaluation, `evaluations/results/2026-12-18-m3-matching-dev/`.
+  - **Step 7:** docs.
+- **M3 acceptance** (ROADMAP M3):
+  - **Clean-input detection: met.** It is 50/50 correct, with precision and recall of 1.0 on every rule, detector negatives included. There is a test per rule, per decision-table row and per worked example.
+  - **End-to-end metrics on M2 output: recorded.** Luna is 50/50 and rules-v2 is 45/50. All 5 rules-v2 errors are attributed to extraction (3 failed extractions, 2 §5-invalid invoices), and there are 0 false flags.
+- **Next actions:**
+  - the user approves and merges `feat/m3-matching` into `main` with a merge commit;
+  - then M4, hybrid retrieval: the contract corpus, BM25, pgvector embeddings and RRF.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
@@ -18,12 +29,7 @@
     - development results for the baseline and a model: met;
     - FATURA mapping verified: met;
     - the held-out benchmark is deferred to M6 by design.
-- **Next actions:**
-  - GPT reviews the ADR-0007 implementation on Linux;
-  - then the user approves and merges the M2 pull request (`feat/m2-extraction` → `main`) with a merge commit;
-  - then M3 starts on a new branch, and only when asked.
 - **Deferred work, by milestone** (nothing here blocks M2):
-  - **M3:** the end-to-end detection metrics on M2 extraction output (an M3 acceptance criterion).
   - **M5:** the extraction-stage prompt-injection experiment (paired cases, EVALUATION §5), alongside M5's injection and robustness sets.
   - **Before or in M6 (preliminary and final benchmark, EVALUATION §11):**
     - **Templates:** T5–T6 development templates in a new dev dataset version; the step-8 datasets stay frozen.
@@ -55,11 +61,159 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m2-extraction` (all of M2 after step 1; 0 commits behind `main`, ready for a merge commit). Keep it after the merge until the user decides. `main` was fast-forwarded to M2 step 1 on 2026-12-13, and the old per-step branches were deleted.
+- **File ownership / active branches:** `feat/m3-matching` (all of M3; ahead of `main`, awaiting review). `docs/m2-closeout` (pushed, not merged). `feat/m2-extraction` is merged into `main` and kept until the user decides.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M3 accepted; final review patch applied (Claude Code)
+
+- **Review:** GPT's final review accepted M3 and independently reproduced all results. No further M3 review cycle is needed.
+- **The patch,** applied as given and tested independently by GPT:
+  1. **Leakage audit (medium):** detection may now open only the 50 verified world files. Before, a detector reading answers from another dataset or an earlier run's scores went unnoticed, because only paths under the active scenario set were checked.
+  2. **Results README (low):** rules-v2 differs from ground truth on 29 documents (26 with a field difference, 3 failed extractions), not 36. Field differences now compare `Decimal` values, so `0` and `0.00` are equal.
+- **Regenerated results:** `results.json` and `report.md` are byte-identical. Only the manifest's recorded commit changed.
+
+### 2026-12-18 M3 steps 6–7: matching evaluation and docs (Claude Code)
+
+- **Evaluator** `ledgerlens.evaluation.matching_eval`:
+  - **Verification first:** the scenario set is rebuilt byte for byte, and the M2 run records are checked.
+  - **Detection phase:** it reads only `world/` files under the audit hook. Any scorer-side open makes the run invalid (exit 4), and a label-perturbation test confirms that flipped expectations change nothing.
+  - **Failed extractions:** counted, routed to manual review, and scored like any other document.
+  - **Error attribution:** each end-to-end error is attributed to extraction (clean input right, extraction differs) or to matching.
+- **Result** `evaluations/results/2026-12-18-m3-matching-dev/` (commit `a72bf4b`, clean tree, 0 paid calls):
+
+  | Source | Fully correct | False positives | Extraction failures |
+  |---|---|---|---|
+  | clean | 50/50 | 0 | 0 |
+  | Luna | 50/50 | 0 | 0 |
+  | rules-v2 | 45/50 | 0 | 3 |
+
+  rules-v2 recall is 0.8 for price and 0.875 for duplicates, with precision 1.0. All 5 of its errors are caused by extraction.
+- **Docs:** the results README, this status, VISUAL-GUIDE, and learning note 05 §6 with tracker row 50.
+
+### 2026-12-18 M3 step 5 review fixes: dev-matching-v2 (Claude Code)
+
+GPT verified all 200 rule decisions and all 31 positive labels, and accepted step 4. Fixed in one commit:
+
+1. **Dangling references (medium):**
+   - **The defect:** the doc-0038 world had a PO of the omitted supplier; the doc-0048 world had an authorization and a goods receipt of the absent PO. PostgreSQL refuses both.
+   - **The fix:** spec version 2 no longer generates a default record whose parent is absent, and the builder refuses any world that fails `integrity_problems`.
+   - **The test:** all 50 v2 scenarios are persisted, loaded back and matched through PostgreSQL (`tests/db/test_scenarios_db.py`).
+2. **Manifest leakage (medium):** the manifest names the author tags, so it is now classified as controller and scorer only. The runtime receives one world file and the subject invoice. World files are tested to contain no expectation key, scenario tag or description text.
+3. **Threshold formatting (low):** the PO price is canonicalised to paise (`paise`, which never rounds) before the exact 1% limit is computed. A PO price of `Decimal("42.5")` records `"0.4250"` in memory and after PostgreSQL. This is tested in both, and the pure test was mutation-checked.
+4. **Freeze policy:**
+   - `dev-matching-v1` is unchanged, and its byte-exact rebuild still passes.
+   - `dev-matching-v2` (fingerprint `fb288e7a…267b`) has the same specs except `spec_version: 2`, and the same expected outcomes. A test enforces that only doc-0038 and doc-0048 differ, in their worlds.
+
+### 2026-12-18 M3 step 5: frozen matching scenarios (Claude Code)
+
+- **Dataset** `evaluations/datasets/scenarios/dev-matching-v1/`, fingerprint `45f15c50…188d`: one scenario for each `dev-extraction-v1` invoice. It adds suppliers, PO revisions, authorizations, goods receipts and earlier invoices around the printed invoice; no new documents, no extraction runs, no paid calls.
+- **Builder** `ledgerlens.synthetic.scenarios` (`build`, `check`):
+  - Pydantic spec models with `extra="forbid"`;
+  - the ground-truth hash is pinned in every spec;
+  - the output is two-sided: `world/` is runtime only, `expected/` is scorer only;
+  - a byte-exact rebuild check.
+- **Hand-written expectations:** the builder derives records only and never computes an expectation. The specs come from ground truth and PRODUCT-SPEC §6 and §10 only, with no prediction opened. The author's prior knowledge of the M2 errors is disclosed in the dataset README.
+- **Coverage:**
+  - 47 `matched`, plus one each of `unknown_supplier`, `supplier_conflict` and `unmatched_po`;
+  - every rule has at least 6 positives and at least 37 negatives, including the exact 1% price boundaries, an amount and a limit short by 0.01, and §6.3 rows 1–5.
+- **Not covered:** contract prices, contradicting goods receipts and `request_po_amendment` (no records for them yet).
+- **The one check before freezing:** clean-input detection, run once to catch authoring errors. It agreed with all 50 specs and changed none, and is now a regression test.
+- **Dependency:** PyYAML 6.0.4 is now direct, in the `eval` group (it was already transitive through `uvicorn[standard]`), with `types-pyyaml` for mypy.
+- **Next:** step 6, the clean-input and end-to-end evaluation on the saved rules-v2 and Luna predictions.
+
+### 2026-12-18 M3 step 4 review fixes (Claude Code)
+
+GPT's Linux review of `750dba7` (`5f91cc2` accepted) reproduced two high and two lower findings. Fixed in one commit, keeping the architecture:
+
+1. **§5 validation before matching (high):** `detect` validates first. An `invalid` invoice gets the new status `invalid_arithmetic`, routes to manual review, stays unresolved, and is excluded from the matching history (never a duplicate candidate or billed quantity). `valid` and `rounding_warning` proceed as before. GPT's reproduction: an invoice printed ₹47.61 against ₹47.60 recomputed was persisted as `clear`.
+2. **Separate sessions (high):** `match_and_save` takes an invoice id and loads the row through its own session. A regression test ingests in one session, matches in a second, then detects the identical invoice as a duplicate in a third.
+3. **Eligibility and stale suppliers (medium):** only a `pending` invoice is matched; the resolved supplier, `NULL` included, is always written.
+4. **Evidence formatting (low):** money is always 2 decimals (`money`, which never rounds: excess decimals raise); calculated thresholds keep full precision (`"0.4250"`). A price printed `43.2` gives identical evidence before and after PostgreSQL.
+5. **Fixtures:** the unmatched-item fixture recomputes its totals (`relined`). The test helper now refuses a §5-invalid subject unless a test asks for one, so no negative test can pass vacuously.
+
+**Migration `0003` was edited in place** to allow the `invalid_arithmetic` status, instead of adding `0004`. This is safe only because `0003` has not been merged or applied to any persistent database (the development database has no tables).
+
+### 2026-12-16 M3 step 4: persistence repository and manual-review routing (Claude Code)
+
+GPT accepted step 3 (`5f91cc2`: Devanagari combining marks kept in identity keys; the cross-supplier test dated before the current invoice). The user chose the schema design for unresolved invoices.
+
+- **Routing** (`match.route`, pure, PRODUCT-SPEC §10): `unknown_supplier`, `supplier_conflict`, `unmatched_po` and unmatched item codes route to `manual_review`, which takes precedence; otherwise `exceptions` or `clear`. Findings are kept whatever the route.
+- **Migration `0003`:** printed `supplier_name` / `supplier_tax_id` on `invoice` (backfilled, never overwritten); `supplier_id` nullable, only on a `pending` invoice; `match_outcome`, keyed by the invoice id (one per invoice; prior invoices need none), with CHECKs tying reasons to the route, the PO to `matched` and the candidate to `supplier_conflict`.
+- **Repository** (`matching/repository.py`): `load_world` maps every row to the pure records (`detect` applies `as_of` itself; unresolved priors are excluded, since they can be neither a candidate of a resolved supplier nor billed); `ingest` stores the invoice as printed; `match_and_save` stores the outcome and exceptions (refusing a second outcome); `ingest_and_match` does all of it in one transaction.
+- **Tests** (`postgres`): for seven cases (all four rules, clear, unknown supplier, supplier conflict, unmatched PO, unmatched item, rounding-warning duplicate), the loaded world equals the original with database ids, and the persisted outcome, routing, exceptions and exact evidence equal in-memory `detect` and `route`; authoritative and printed totals survive persistence; a failure mid-way leaves nothing stored; the 0003 backfill; every new constraint by name. Routing unit tests run in the default suite.
+
+### 2026-12-16 M3 step 3 review fixes: matching core (Claude Code)
+
+GPT's Linux review of `b1b18e6` (database corrections accepted; 611 default and 11 postgres tests passed independently) found six issues. Fixed, keeping the pure architecture, exact `Decimal` arithmetic and detection-only output:
+
+1. **Authoritative totals:** §6.3 compares the §5 recomputed totals of both invoices, never the printed ones. Evidence `totals` is the recomputed pair, and `printed_totals` keeps the raw pair. Regression tests with the §5 rounding-warning invoice (printed ₹24.19, authoritative ₹24.20) cover both a false positive and a false negative.
+2. **Future authorizations are invisible:** they are filtered out before evidence is built, and `approved_by_as_of` is gone from the evidence. A test shows adding one leaves the whole result unchanged.
+3. **Billed quantity:** only this supplier's earlier approved invoices count.
+4. **Service periods:** `same_service_period` is `None` (unknown) when either is missing; both raw values are kept.
+5. **Identity keys:** `normalise_key` is Unicode-aware (NFKC, letters such as `Ü` kept), and an empty key never matches.
+6. **Supplier conflicts:** a name match whose recorded tax id differs from the printed one gives the new status `supplier_conflict` (with `supplier_candidate_id`); no rule runs. A unique tax-id match still outranks the name.
+
+**Follow-up (GPT accepted e14b4eb):** `str.isalnum()` drops Devanagari vowel signs and viramas, so राम ट्रेडर्स and रमा ट्रेडर्स shared a key and an invoice resolved to the wrong supplier. `normalise_key` now keeps a combining mark attached to a kept letter or digit; a mark with no base is still removed, so empty keys stay unmatchable. The cross-supplier billed-quantity test now dates the other supplier's invoice 2026-01-12, before the current one; a mutation check confirmed it fails without the supplier filter (and the Devanagari tests fail with the old normalisation).
+
+Tests: 71 matching tests. For step 4: invoices with unmatched item codes route to manual review (PRODUCT-SPEC §10).
+
+### 2026-12-16 M3 step 3: deterministic matching core (Claude Code)
+
+**For independent review.** `ledgerlens/matching/` is pure code: frozen dataclasses (`records.py`) and `detect()` (`match.py`). It never imports SQLAlchemy and never assigns a label.
+
+- **Output:** a status (`matched`, `unknown_supplier`, `unmatched_po`), the resolved supplier and PO revision, unmatched invoice item codes, and one finding per flagged scenario with JSON-safe evidence. Every `Decimal` in evidence is its exact string, so the 1% limit on ₹42.50 is `"0.4250"`.
+- **Rules:** §6.1 per matched line, `|I − P| > P × 0.01`; §6.2 per PO line, `billed > net_received`, counting earlier `approved` invoices only; §6.3 candidates with each decision-table condition as evidence; §6.4 PO gross by §5 arithmetic (`round_money`), and an exception unless one record of the current revision meets all three conditions.
+- **Interpretation choices, where the spec is silent** (please check):
+  - Supplier: a unique exact tax id match, else a unique match on the name normalised as in §6.3; otherwise `unknown_supplier`, and no rule runs. *(Since the review fixes: a conflicting tax id gives `supplier_conflict`.)*
+  - `po_ref` and `item_code` match **exactly**: no normalisation, so an extraction error in either shows up end to end.
+  - The current revision is the highest one with `order_date ≤ as_of`. If it belongs to another supplier, the status is `unmatched_po`. With `unmatched_po`, only §6.3 runs, because it spans any PO.
+  - The invoice under test is always evaluated; `as_of` filters the world's records.
+  - §6.3: every earlier visible invoice is a candidate source, whatever its disposition (which is recorded). "Same lines" compares the multiset of (item_code, qty, unit_price). *(Since the review fixes: totals are the §5 recomputed ones, and a missing service period compares as `None`, unknown.)*
+  - Several invoice lines with one item code sum for §6.2 and are price-checked separately.
+- **Tests (50, default suite):** every §6.1–6.4 worked example; each §6.3 decision row as a detection case; the 1% and 30-day boundaries; `as_of` and processing-order visibility; dispositions; each §6.4 condition, alone; a negative per rule; all four rules on one invoice; JSON round trip of evidence; notes and GRN remarks (including an injection attempt) never change a result.
+
+### 2026-12-16 M3 step 2: domain models and migration 0002 (Claude Code)
+
+- **Tables** (`ledgerlens/db/models.py`, PRODUCT-SPEC §4 M3 subset): supplier, purchase_order (per revision), po_line, po_authorization, goods_receipt, grn_line, invoice (disposition, ingest_seq), invoice_line, exception (scenario + JSONB evidence). No contract tables (M4).
+- **Migration `0002`:** autogenerated, then checked by hand.
+- **No silent rounding:** `ExactNumeric` refuses floats, non-finite values and excess decimals, which PostgreSQL would otherwise round (ADR-0008).
+- **`postgres` tests:** exact `Decimal` round trip (₹0.01, the 13-digit maximum, a 4-decimal rate); each CHECK and unique constraint rejects a bad row, by name; the autogenerate diff after upgrade is empty; downgrade to base drops every domain table and keeps pgvector.
+- No matching logic yet (step 3).
+- **Review fixes** (GPT, Linux): every new physical connection is now verified (a `connect` event, not once per engine); the collision regression test no longer drops a database it did not create; the constraint tests now cover all 19 CHECK and 7 UNIQUE constraints, with a test that keeps the list complete.
+
+### 2026-12-15 M3 step 1: database foundation, ADR-0008 (Claude Code)
+
+On `feat/m3-matching`, from `main` (`ca43f74`).
+- The current-state header is updated by `docs/m2-closeout` when it merges. Leaving it untouched here avoids a conflict.
+- The approved M3 plan has steps:
+  1. DB foundation;
+  2. domain models;
+  3. pure matching core;
+  4. repository;
+  5. frozen scenario specs;
+  6. detection evaluation on clean input, rules-v2 and Luna;
+  7. docs.
+
+**Step 1 review fixes** (GPT reproduced four issues in `8bac47a`, on PostgreSQL 18.7 + pgvector 0.8.7):
+- **Isolation (high):** URLs whose query sets `dbname`, `database` or `service` are refused, and every connection is checked with `current_database()` against the exact expected name before migrations or test operations.
+- **Cleanup (high):** a throwaway database is dropped only after the fixture created it; the admin engine is always disposed. A forced name-collision test shows that a pre-existing database survives the failed CREATE.
+- **Redaction (medium):** the unavailable-server message names only host and port; tested with a conventional and a query-string password.
+- **Migration ownership (medium):** the `0001` downgrade keeps pgvector, which may be provisioned by Docker; ADR-0008 and the tests are updated.
+
+**Step 1:**
+- **Dependencies:** SQLAlchemy 2.1.10, Alembic 1.20.1 and psycopg 3.3.10 (binary), all main dependencies.
+- **Code:** `ledgerlens/db/` (engine, session, naming convention).
+- **Migrations:** `backend/migrations/`, where `0001` runs `CREATE EXTENSION IF NOT EXISTS vector`. Applied with `pnpm run db:migrate`.
+- **`postgres` tests:**
+  - deselected by default, and run with `pnpm run check:db`, which is mandatory at M3 handoffs;
+  - each test uses a throwaway `ledgerlens_test_<hex>` database, created through the `postgres` maintenance database and dropped afterwards;
+  - a guard refuses any other name;
+  - with the database down, they fail explicitly (checked: exit 1; the message names only host and port).
+- **Isolation checked after the run:** no test databases remain, and the development database still has no tables.
+- **No readiness probe and no CI Postgres service:** both stay deferred.
 
 ### 2026-12-15 PR #1 review: self-contained dataset rendering implemented, ADR-0007 (Claude Code)
 

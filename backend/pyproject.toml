@@ -4,11 +4,14 @@ version = "0.1.0"
 description = "LedgerLens backend: accounts payable intelligence and exception resolution API"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.168.0",
     "openai>=3.68.0",
     "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
     "pypdfium2>=5.15.2",
+    "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -53,9 +56,12 @@ testpaths = ["tests"]
 # reference_env tests need the recorded reference environment (ADR-0007). They are deselected
 # here, reported as "deselected", never passed, and run explicitly with
 # `pnpm run check:reference` (pytest -m reference_env) at every Windows handoff.
-addopts = "-ra --strict-markers --strict-config -m 'not reference_env'"
+# postgres tests need the Docker database (`pnpm run db:up`); they use throwaway databases only
+# and run with `pnpm run check:db`, mandatory at M3 handoffs (ADR-0008).
+addopts = "-ra --strict-markers --strict-config -m 'not reference_env and not postgres'"
 markers = [
     "reference_env: byte-exact v1 regeneration; needs the recorded reference environment",
+    "postgres: needs a running PostgreSQL; uses an isolated throwaway database",
 ]
 
 [dependency-groups]
@@ -64,9 +70,11 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+    "types-pyyaml>=6.0",
 ]
 eval = [
     "fpdf2>=2.9.0",
+    "pyyaml>=6.0.4",
 ]
 
 [tool.uv]

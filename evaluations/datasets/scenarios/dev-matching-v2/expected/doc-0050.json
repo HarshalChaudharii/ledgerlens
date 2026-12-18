@@ -1,0 +1,29 @@
+{
+  "document": "doc-0050",
+  "route": "manual_review",
+  "rules": {
+    "missing_authorization": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "potential_duplicate": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "price_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "quantity_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    }
+  },
+  "scenario": "status-unmatched-item",
+  "spec_sha256": "45dd1978d478481f22a05c9cdeb0e6d0f0744815c795f870751c8c68de64cca4",
+  "status": "matched"
+}

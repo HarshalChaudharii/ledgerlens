@@ -45,6 +45,8 @@ pnpm run dev:backend  # http://localhost:8000  (API docs at /docs)
 pnpm run dev:frontend # http://localhost:3000
 pnpm run check        # lint + typecheck + test + build: run before handing off
 pnpm run check:reference  # byte-exact v1 dataset rebuild (ADR-0007): mandatory at every Windows handoff
+pnpm run check:db     # PostgreSQL tests on throwaway databases (ADR-0008): mandatory at M3 handoffs; needs db:up
+pnpm run db:migrate   # apply Alembic migrations to the development database
 ```
 
 Database: `pnpm run db:up` starts PostgreSQL 18 + pgvector in Docker on `127.0.0.1:5434`, and `pnpm run db:down` stops it. Never run `db:destroy` (it deletes data) unless the user asks. CI/CD and deployment are deferred: don't work on them unless asked.

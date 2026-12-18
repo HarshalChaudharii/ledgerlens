@@ -1,0 +1,198 @@
+{
+  "document": "doc-0046",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-11-11",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-09-28",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0046-1",
+        "po_number": "PO-1567",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0046",
+        "lines": [
+          {
+            "item_code": "HAT-02",
+            "qty_received": 195,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "FAK-14",
+            "qty_received": 45,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "PPR-06",
+            "qty_received": 158,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "WIRE-11",
+            "qty_received": 255,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "LED-12",
+            "qty_received": 429,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1567",
+        "received_date": "2026-10-23",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "doc-0046-P1",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-10-20",
+          "invoice_number": "KSE/2026/0327",
+          "lines": [
+            {
+              "description": "Hard hat with chin strap",
+              "item_code": "HAT-02",
+              "line_net": "40160.25",
+              "line_tax": null,
+              "qty": 195,
+              "tax_rate": "0.18",
+              "unit_price": "205.95"
+            },
+            {
+              "description": "First aid kit, workplace",
+              "item_code": "FAK-14",
+              "line_net": "50526.00",
+              "line_tax": null,
+              "qty": 45,
+              "tax_rate": "0.05",
+              "unit_price": "1122.80"
+            },
+            {
+              "description": "A4 copier paper, 75 gsm (ream)",
+              "item_code": "PPR-06",
+              "line_net": "38823.76",
+              "line_tax": null,
+              "qty": 158,
+              "tax_rate": "0.12",
+              "unit_price": "245.72"
+            },
+            {
+              "description": "Copper wire, 1.5 sq mm (90 m coil)",
+              "item_code": "WIRE-11",
+              "line_net": "314384.40",
+              "line_tax": null,
+              "qty": 255,
+              "tax_rate": "0.18",
+              "unit_price": "1232.88"
+            },
+            {
+              "description": "LED panel light, 36 W",
+              "item_code": "LED-12",
+              "line_net": "536134.17",
+              "line_tax": null,
+              "qty": 429,
+              "tax_rate": "0.12",
+              "unit_price": "1249.73"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-1568",
+          "service_period": null,
+          "subtotal": "980028.58",
+          "supplier_name": "Aravalli Industrial Supplies Pvt Ltd",
+          "supplier_tax_id": "SYN-TX-40217",
+          "tax_total": "135339.29",
+          "total": "1115367.87"
+        },
+        "supplier_id": "aravalli"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-1567r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 195,
+            "tax_rate": "0.18",
+            "unit_price": "205.95"
+          },
+          {
+            "contract_id": null,
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 45,
+            "tax_rate": "0.05",
+            "unit_price": "1122.80"
+          },
+          {
+            "contract_id": null,
+            "description": "A4 copier paper, 75 gsm (ream)",
+            "item_code": "PPR-06",
+            "qty": 158,
+            "tax_rate": "0.12",
+            "unit_price": "245.72"
+          },
+          {
+            "contract_id": null,
+            "description": "Copper wire, 1.5 sq mm (90 m coil)",
+            "item_code": "WIRE-11",
+            "qty": 255,
+            "tax_rate": "0.18",
+            "unit_price": "1232.88"
+          },
+          {
+            "contract_id": null,
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 429,
+            "tax_rate": "0.12",
+            "unit_price": "1249.73"
+          }
+        ],
+        "order_date": "2026-09-28",
+        "po_number": "PO-1567",
+        "revision": 1,
+        "supplier_id": "konkan"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

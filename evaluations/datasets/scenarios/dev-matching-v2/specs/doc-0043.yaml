@@ -1,0 +1,25 @@
+spec_version: 2
+document: doc-0043
+ground_truth_sha256: e6818a412097b568ecedfb826844dbc672f9e3054bd4b559f89b198aed72bdb9
+scenario: price-over
+description: WIRE-11 billed 1660.32 against a PO price of 1600.00.
+as_of: '2026-11-10'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      WIRE-11: '1600.00'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.1 invoice above PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

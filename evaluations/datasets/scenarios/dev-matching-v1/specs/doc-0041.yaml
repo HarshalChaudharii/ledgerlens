@@ -1,0 +1,21 @@
+spec_version: 1
+document: doc-0041
+ground_truth_sha256: 8413b7edfad93e1520bc026f4675843213e8da38dbb5f53932f5dfd56e9bc495
+scenario: status-supplier-conflict
+description: The printed tax id matches no supplier; the name matches Deccan, whose recorded tax id differs.
+as_of: '2026-06-16'
+suppliers:
+  tax_id:
+    deccan: SYN-TX-00000
+expected:
+  status: supplier_conflict
+  route: manual_review
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

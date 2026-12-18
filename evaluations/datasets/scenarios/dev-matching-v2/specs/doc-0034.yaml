@@ -1,0 +1,18 @@
+spec_version: 2
+document: doc-0034
+ground_truth_sha256: fabbf052d422575cad73729ed73ddf1e3337270785c5649cd412c16c82c46baf
+scenario: clean
+description: 'Every record agrees with the invoice: no rule fires.'
+as_of: '2026-11-25'
+expected:
+  status: matched
+  route: clear
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

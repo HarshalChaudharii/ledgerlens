@@ -1,0 +1,24 @@
+spec_version: 1
+document: doc-0006
+ground_truth_sha256: e64fe2af9726fe6bf4635ef3bbb6253ceaf61925df9c566a0ffeff3e067af125
+scenario: qty-rejected
+description: 'GLV-01: 184 received, 4 rejected, 184 billed.'
+as_of: '2026-09-02'
+receipt_patch:
+  GLV-01:
+  - 184
+  - 4
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.2 rejected quantity billed
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

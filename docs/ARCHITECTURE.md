@@ -28,7 +28,7 @@ Layout: `src/ledgerlens/core/` holds cross-cutting code (config, logging). `src/
 
 API conventions: everything lives under `/api`. `GET /api/health` is a dependency-free liveness probe. *Planned:* a separate readiness probe once the database is wired.
 
-### Database (*planned*, [ADR-0003](decisions/0003-defer-database-layer.md))
+### Database ([ADR-0003](decisions/0003-defer-database-layer.md), [ADR-0008](decisions/0008-persistence-and-database-tests.md))
 
 **Local development database: Docker Compose** (`infra/compose.yaml`, run with `pnpm run db:up`):
 
@@ -41,7 +41,15 @@ API conventions: everything lives under `/api`. `GET /api/health` is a dependenc
 - Credentials: `POSTGRES_*` variables, overridable in `infra/.env`. The backend reads `LEDGERLENS_DATABASE_URL`, whose default matches the compose defaults. URL-encode special characters in passwords.
 - pgvector: `infra/postgres/init/01-extensions.sql` creates the `vector` extension when the volume is first initialised. The first Alembic migration (M3, per ADR-0004) must also run `CREATE EXTENSION IF NOT EXISTS vector`, so that any other database (CI, hosted) gets it through the normal migration path.
 
-`pnpm run db:destroy` deletes the volume and all its data. SQLAlchemy 2, Alembic and the psycopg 3 driver will be added in the first milestone that defines the data model. No entities, migrations or repositories exist yet. `LEDGERLENS_DATABASE_URL` is already configured (`postgresql+psycopg://…`).
+`pnpm run db:destroy` deletes the volume and all its data.
+
+**Persistence (M3, ADR-0008):**
+- **Libraries:** SQLAlchemy 2 with the psycopg 3 driver. The engine and session code is in `backend/src/ledgerlens/db/`.
+- **Migrations:** Alembic, in `backend/migrations/`, applied with `pnpm run db:migrate`. `0001` enables pgvector; `0002` creates the M3 domain tables (`ledgerlens/db/models.py`); `0003` adds `match_outcome` and the printed supplier fields. `ledgerlens/matching/repository.py` is the only matching module that uses SQLAlchemy: it maps rows to the pure records, and stores an invoice, its outcome and its exceptions in one transaction.
+- **Money:** stored as `NUMERIC(15,2)` and read back as `Decimal`.
+- **Tests:**
+  - Database tests (`pnpm run check:db`, mandatory at M3 handoffs) each create a throwaway `ledgerlens_test_<hex>` database and drop it afterwards. They never touch the development database.
+  - They fail explicitly when PostgreSQL is down.
 
 ## Frontend (`frontend/`)
 

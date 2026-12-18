@@ -26,9 +26,10 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (549 tests by default, including the real-Tesseract test, plus 2 `reference_env` tests run by `pnpm run check:reference`) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (685 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 31 `postgres` tests run by `pnpm run check:db`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
+| Scenario specs | PyYAML (MIT; `safe_load` only), uv group `eval`, with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder) |
 | Synthetic PDFs | fpdf2 (LGPL-3.0; pulls fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
 | Embedded dataset fonts | Liberation Sans 2.1.5 Regular/Bold/Italic (SIL OFL 1.1), vendored and hash-pinned in `synthetic/fonts/`, [ADR-0007](decisions/0007-self-contained-dataset-rendering.md) | 2.1.5 (official upstream release) | Implemented · Verified on Windows; Linux verification pending (GPT) |
 | Images | Pillow (MIT-CMU), main dependency | 13.0.0 | Implemented · Verified (seeded scans, OCR page images) |
@@ -45,7 +46,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Containers | Docker Engine / Compose | 29.10.1 / v5.8.1 | Verified (database only) |
 | CI | GitHub Actions | `ci.yml` | Configured · **Deferred** (no run observed) |
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
-| ORM, migrations, driver | SQLAlchemy 2, Alembic, psycopg 3 | none | **Planned** (M3, [ADR-0003](decisions/0003-defer-database-layer.md) / [ADR-0004](decisions/0004-applied-ai-scope.md)) |
+| ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0003`; `pnpm run check:db` on throwaway databases) |
 | Frontend data and UI | TanStack Query, shadcn/ui, OpenAPI-generated types | none | **Planned** (when the first real endpoints exist) |
 | AI stack | embeddings, BM25, reranker, agent loop | none | **Planned** (M4 retrieval, M5 agent; providers chosen by measurement) |
 
@@ -109,6 +110,13 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Where:** `backend/src/ledgerlens/synthetic/render.py`. It lives in the `eval` dependency group (installed by default through `[tool.uv] default-groups`), so the API never depends on it.
 - **Why this one:** small and pure Python, with type hints, and output that is byte-reproducible with a fixed creation date. LGPL-3.0 is fine for an unmodified library dependency.
 - **Status:** Implemented · Verified (`tests/synthetic/`).
+
+### PyYAML (uv dependency group `eval`)
+- **What:** the standard YAML parser. It reads the hand-written matching scenario specs and the supplier master.
+- **Where:** `backend/src/ledgerlens/synthetic/scenarios.py`. Specs are parsed with `yaml.safe_load` only, which builds plain data and never Python objects, and then validated by Pydantic models with `extra="forbid"`.
+- **Why:** YAML is easier than JSON to read and review as hand-written specs. PyYAML was already installed through `uvicorn[standard]`, so it adds no new package; it is now declared directly because our code imports it.
+- **Node analogy:** `js-yaml` with its safe schema, followed by a zod `.strict()` schema.
+- **Status:** Implemented · Verified (`tests/synthetic/test_scenarios.py`).
 
 ### Pillow
 - **What:** the standard Python imaging library. It degrades the synthetic scans (rotation with an enlarged canvas, blur, contrast, seeded additive noise, JPEG) and writes the PNG page images given to OCR.
@@ -207,11 +215,11 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Credentials:** local-only defaults in `infra/compose.yaml`, overridable through `POSTGRES_*` variables. The backend reads `LEDGERLENS_DATABASE_URL`, whose default matches. Never commit real credentials.
 - **Verify:** `pnpm run db:up` (waits until healthy), `pnpm run db:psql`, or `docker compose -f infra/compose.yaml ps`. pgAdmin can connect to 127.0.0.1:5434.
 - **Node analogy:** the usual `docker-compose.yml` with a `postgres` service, next to a NestJS app.
-- **Status:** Configured · Verified (PostgreSQL 18.7, healthy, about 33 MiB idle). **No application code uses the database yet.**
+- **Status:** Configured · Verified (PostgreSQL 18.7, healthy, about 33 MiB idle). Used by the M3 persistence layer (ADR-0008). Tests use throwaway databases only.
 
 ### pgvector
 - **What:** a Postgres extension that adds a `vector` column type and similarity operators and indexes, for semantic search (RAG).
-- **Where:** created by `infra/postgres/init/01-extensions.sql` on the **first** initialisation of the volume. M3 adds the same statement to the first Alembic migration.
+- **Where:** created by `infra/postgres/init/01-extensions.sql` on the **first** initialisation of the volume, and by Alembic migration `0001` (`CREATE EXTENSION IF NOT EXISTS vector`) on any database.
 - **Verify:** in psql, `\dx` lists `vector 0.8.7`, and `SELECT '[1,2,3]'::vector <-> '[1,2,4]'::vector;` returns `1`.
 - **Status:** Configured · Verified. Use is planned for M4 (retrieval).
 

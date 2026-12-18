@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0017
+ground_truth_sha256: 096b09f077a78bc3b04e72a1e0e64b302efa4d5b3fa9ea5baa9f69aa9661530d
+scenario: auth-future
+description: The only authorization is dated the day after as_of.
+as_of: '2026-04-13'
+authorizations:
+- revision: 1
+  amount: '9999999999999.99'
+  limit: '9999999999999.99'
+  approved_at: '2026-04-14'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: true
+      label: escalate_missing_authorization
+      row: '6.4'

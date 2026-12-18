@@ -1,0 +1,23 @@
+spec_version: 1
+document: doc-0050
+ground_truth_sha256: fb313b5291bfd630d9ed2b1b664ba760da13f39c5bc094f044e8e046e0cb55f8
+scenario: status-unmatched-item
+description: TAPE-09 is not on the purchase order.
+as_of: '2026-03-12'
+purchase_order:
+  revisions:
+  - revision: 1
+    drop:
+    - TAPE-09
+expected:
+  status: matched
+  route: manual_review
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

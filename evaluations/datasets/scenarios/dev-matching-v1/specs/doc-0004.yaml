@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0004
+ground_truth_sha256: aba20243b6bbf7c19b8ec409b15b0502bd1dafbbd2a67b51151152d755bb58ff
+scenario: price-over
+description: GLV-01 billed 29.80 against a PO price of 28.00.
+as_of: '2026-05-17'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      GLV-01: '28.00'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.1 invoice above PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

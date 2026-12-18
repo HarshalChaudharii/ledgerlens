@@ -1,0 +1,32 @@
+spec_version: 2
+document: doc-0019
+ground_truth_sha256: da777f5d0cbfba97e944030e65f7447a8ec59dba054744fb729153838647502e
+scenario: qty-prior-approved
+description: An earlier approved invoice billed 100 PPR-06 on the same PO; only 458 received.
+as_of: '2026-03-24'
+prior_invoices:
+- invoice_number: KSE/2026/9001
+  invoice_date: '2026-02-20'
+  disposition: approved
+  service_period: null
+  drop:
+  - GLV-01
+  - TNR-07
+  - CTY-03
+  - FAK-14
+  quantities:
+    PPR-06: 100
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: true
+      label: hold_pending_receipt
+      row: 6.2 unreceived balance
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false
