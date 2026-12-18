@@ -2,6 +2,7 @@
 row as a detection case, boundaries, visibility and a negative per rule. Expected flags are
 written by hand from the spec, never computed."""
 
+import decimal
 import json
 from dataclasses import replace
 from datetime import date
@@ -16,12 +17,13 @@ from ledgerlens.matching.match import (
     MatchResult,
     Routing,
     detect,
+    money,
     normalise_key,
     po_gross,
     route,
 )
 from ledgerlens.matching.records import Supplier, World
-from tests.matching.builders import ACME, OTHER, auth, grn, invoice, item, po, prior
+from tests.matching.builders import ACME, OTHER, auth, grn, invoice, item, po, prior, relined
 
 AS_OF = date(2026, 3, 31)
 
@@ -44,7 +46,18 @@ def world(**records: Any) -> World:
     return World(**{**defaults, **records})
 
 
-def run(content: Invoice, w: World, *, doc: str = "doc-this", seq: int = 100) -> MatchResult:
+def run(
+    content: Invoice,
+    w: World,
+    *,
+    doc: str = "doc-this",
+    seq: int = 100,
+    allow_invalid: bool = False,
+) -> MatchResult:
+    """``detect``, refusing an invalid subject unless asked: otherwise a negative test could
+    pass vacuously because §5 stopped matching before any rule ran."""
+    if not allow_invalid:
+        assert validate_invoice(content).outcome != "invalid", "fixture is §5-invalid"
     return detect(content, document_id=doc, ingest_seq=seq, world=w)
 
 
@@ -684,7 +697,54 @@ def test_routing_sends_every_unresolved_case_to_manual_review_and_keeps_findings
 
 def test_an_unknown_item_code_takes_precedence_over_exceptions() -> None:
     this, w = _all_four_world()
-    with_unknown = this.model_copy(update={"lines": (*this.lines, item("XYZ-99", 1, "1.00"))})
+    with_unknown = relined(this, *this.lines, item("XYZ-99", 1, "1.00"))
+    assert validate_invoice(with_unknown).outcome == "valid"  # only the item code is unknown
     result = run(with_unknown, w)
     assert len(result.flags) == 4  # every exception is still detected
     assert route(result) == Routing("manual_review", ("unmatched_item_codes",))
+
+
+# --- §5 validation before matching; evidence formatting ---------------------------------------
+
+
+def _invalid(content: Invoice) -> Invoice:
+    """Printed total one paisa off subtotal + tax total: §5 invalid."""
+    broken = content.model_copy(update={"total": content.total + Decimal("0.01")})
+    assert validate_invoice(broken).outcome == "invalid"
+    return broken
+
+
+def test_an_invalid_invoice_is_never_matched_and_routes_to_manual_review() -> None:
+    this, w = _all_four_world()
+    result = run(_invalid(this), w, allow_invalid=True)
+    assert result == MatchResult("doc-this", "invalid_arithmetic", None, None, (), ())
+    assert route(result) == Routing("manual_review", ("invalid_arithmetic",))
+
+
+def test_a_rounding_warning_invoice_is_matched_normally() -> None:
+    assert validate_invoice(WARNED).outcome == "rounding_warning"
+    assert run(WARNED, _dup_world(), seq=1).status == "unmatched_po"  # matched as usual (PO-404)
+
+
+def test_invalid_prior_invoices_are_not_matching_history() -> None:
+    earlier = invoice(MNT, number="INV-1", day=date(2026, 1, 5))
+    this = invoice(MNT, number="INV-1", day=date(2026, 1, 9))
+    assert run(this, _dup_world(prior("doc-1", earlier, seq=1))).flags == {"potential_duplicate"}
+    assert run(this, _dup_world(prior("doc-1", _invalid(earlier), seq=1))).flags == frozenset()
+    b = invoice(item("GLV-01", 200, "42.50", "0.12"), number="B", day=date(2026, 1, 20))
+    assert run(b, glv_world(prior("doc-a", INVOICE_A, seq=1))).flags == {"quantity_discrepancy"}
+    assert run(b, glv_world(prior("doc-a", _invalid(INVOICE_A), seq=1))).flags == frozenset()
+
+
+def test_money_evidence_has_two_decimals_and_thresholds_keep_full_precision() -> None:
+    w = world(goods_receipts=(grn("GRN-1", ("GLV-01", 500, 0)),))
+    result = run(invoice(item("GLV-01", 10, "43.2", "0.12")), w)
+    (line,) = evidence(result, "price_discrepancy")["lines"]
+    assert (line["invoice_unit_price"], line["difference"], line["limit"]) == (
+        "43.20",
+        "0.70",
+        "0.4250",
+    )
+    assert money(Decimal("7")) == "7.00" and money(Decimal("68404.0")) == "68404.00"
+    with pytest.raises(decimal.Inexact):
+        money(Decimal("0.005"))  # never rounds

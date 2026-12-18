@@ -10,6 +10,8 @@ all live in ``match.py``. Record ids in evidence are the database ids, as string
   duplicate candidate of a resolved supplier nor billed quantity (only ``approved`` counts, and
   an approved invoice is always resolved).
 - ``ingest_and_match`` stores the invoice, its outcome and its exceptions in one transaction.
+- An arithmetically invalid invoice (§5) is not matched: ``detect`` returns
+  ``invalid_arithmetic``, it routes to manual review, and it stays unresolved and out of history.
 """
 
 from datetime import date
@@ -194,10 +196,18 @@ def ingest(
 
 
 def match_and_save(
-    session: Session, row: models.Invoice, *, as_of: date
+    session: Session, invoice_id: int, *, as_of: date
 ) -> tuple[MatchResult, Routing]:
     """Match a stored invoice and store its outcome and exceptions in the current transaction.
-    An invoice is matched once: a second outcome is refused."""
+
+    The invoice is loaded through ``session`` itself, so it does not matter which session
+    ingested it. Only a ``pending`` invoice without an outcome is eligible: an approved or
+    rejected invoice is part of the history, never re-matched, and a second outcome is refused.
+    The resolved supplier is always written, ``NULL`` included, so an unresolved outcome never
+    keeps a stale supplier."""
+    row = session.get_one(models.Invoice, invoice_id)
+    if row.disposition != "pending":
+        raise ValueError(f"invoice {row.id} is {row.disposition}, not pending: not matched")
     if session.get(models.MatchOutcome, row.id) is not None:
         raise ValueError(f"invoice {row.id} already has a match outcome")
     world = load_world(session, as_of=as_of, exclude_invoice_id=row.id)
@@ -205,8 +215,7 @@ def match_and_save(
         invoice_content(row), document_id=str(row.id), ingest_seq=row.ingest_seq, world=world
     )
     routing = route(result)
-    if result.supplier_id is not None:
-        row.supplier_id = int(result.supplier_id)
+    row.supplier_id = _int(result.supplier_id)
     session.add(
         models.MatchOutcome(
             invoice_id=row.id,
@@ -237,7 +246,7 @@ def ingest_and_match(
     """Store the invoice, its outcome and its exceptions atomically: all of them or none."""
     with session.begin():
         row = ingest(session, content, source_document_id=source_document_id, ingest_seq=ingest_seq)
-        result, routing = match_and_save(session, row, as_of=as_of)
+        result, routing = match_and_save(session, row.id, as_of=as_of)
     return row, result, routing
 
 

@@ -68,7 +68,13 @@ SCENARIOS = (
     "potential_duplicate",
     "missing_authorization",
 )
-STATUSES = ("matched", "unknown_supplier", "supplier_conflict", "unmatched_po")
+STATUSES = (
+    "matched",
+    "invalid_arithmetic",
+    "unknown_supplier",
+    "supplier_conflict",
+    "unmatched_po",
+)
 ROUTES = ("manual_review", "exceptions", "clear")  # PRODUCT-SPEC §10: manual review first
 
 

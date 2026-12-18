@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 from ledgerlens.extraction.schema import Invoice, InvoiceLine
-from ledgerlens.extraction.validation import round_money
+from ledgerlens.extraction.validation import recompute, round_money
 from ledgerlens.matching.records import (
     Authorization,
     Disposition,
@@ -65,6 +65,15 @@ def invoice(
             "tax_total": tax_total if tax_total is not None else str(tax),
             "total": total if total is not None else str(subtotal + tax),
         }
+    )
+
+
+def relined(content: Invoice, *lines: InvoiceLine) -> Invoice:
+    """``content`` with these lines and its printed totals recomputed by §5, so it stays valid."""
+    with_lines = content.model_copy(update={"lines": lines})
+    totals = recompute(with_lines)
+    return with_lines.model_copy(
+        update={"subtotal": totals.subtotal, "tax_total": totals.tax_total, "total": totals.total}
     )
 
 

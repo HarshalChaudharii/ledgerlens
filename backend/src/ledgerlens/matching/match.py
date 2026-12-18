@@ -3,8 +3,9 @@
 ``detect`` computes **flags and evidence only**. It never assigns a label: expected labels are
 written by hand in scenario specs (EVALUATION §1, §4), and resolution belongs to M5. All money
 arithmetic is exact ``Decimal``. Evidence is JSON-safe, with every ``Decimal`` serialised as its
-exact string (``format(value, "f")``, e.g. the 1% limit on 42.50 is ``"0.4250"``), so it can be
-stored in JSONB and parsed back to the same value.
+exact string: money with exactly 2 decimals (``money``), calculated thresholds at full precision
+(``dec``: the 1% limit on 42.50 is ``"0.4250"``), so it can be stored in JSONB and parsed back to
+the same value, and reads identically after a database round trip.
 
 Keys and visibility:
 - Only records dated on or before ``world.as_of`` are visible. Invoices are processed in
@@ -20,23 +21,27 @@ Keys and visibility:
 - Amounts compared across invoices are the authoritative §5 recomputed values, never the printed
   ones (a rounding-warning invoice prints a total that differs from its authoritative total).
 - A comparison that cannot be made (a missing service period) is ``None``, never ``True``.
+- §5 validation comes first: an ``invalid`` invoice is not matched (``invalid_arithmetic``, manual
+  review) and an invalid prior invoice is not part of the matching history.
 - Invoice ``notes`` and GRN ``remarks`` are untrusted text and are never read here.
 """
 
 import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
+from decimal import ROUND_HALF_UP, Context, Decimal, Inexact, localcontext
 from typing import Any, Literal
 
 from ledgerlens.extraction.schema import Invoice
-from ledgerlens.extraction.validation import recompute, round_money
+from ledgerlens.extraction.validation import PAISA, recompute, round_money, validate_invoice
 from ledgerlens.matching.records import PriorInvoice, PurchaseOrder, Supplier, World
 
 Scenario = Literal[
     "price_discrepancy", "quantity_discrepancy", "potential_duplicate", "missing_authorization"
 ]
-Status = Literal["matched", "unknown_supplier", "supplier_conflict", "unmatched_po"]
+Status = Literal[
+    "matched", "invalid_arithmetic", "unknown_supplier", "supplier_conflict", "unmatched_po"
+]
 
 PRICE_TOLERANCE = Decimal("0.01")  # §6.1: 1% of the PO unit price
 DUPLICATE_WINDOW_DAYS = 30  # §6.3
@@ -67,8 +72,19 @@ class MatchResult:
 
 
 def dec(value: Decimal) -> str:
-    """The exact decimal string used in evidence (never a float, never exponent notation)."""
+    """A calculated value at full precision (never a float, never exponent notation): the 1%
+    limit on 42.50 is "0.4250", never rounded to paise."""
     return format(value, "f")
+
+
+_PAISA_EXACT = Context(prec=40, traps=[Inexact])
+
+
+def money(value: Decimal) -> str:
+    """A money amount in evidence, always with exactly 2 decimals ("43.2" and "43.20" are both
+    "43.20"), so evidence reads the same before and after a database round trip. It never
+    rounds: an amount with more decimals raises ``decimal.Inexact``."""
+    return format(value.quantize(PAISA, context=_PAISA_EXACT), "f")
 
 
 def normalise_key(text: str) -> str:
@@ -100,6 +116,8 @@ def _same_key(a: str, b: str) -> bool:
 def detect(invoice: Invoice, *, document_id: str, ingest_seq: int, world: World) -> MatchResult:
     """Match one invoice against ``world`` and flag the §6.1-6.4 scenarios it raises."""
     _check_identity(document_id, ingest_seq, world)
+    if _invalid(invoice):  # §5 first: an invalid invoice is never matched (PRODUCT-SPEC §10)
+        return MatchResult(document_id, "invalid_arithmetic", None, None, (), ())
     with localcontext(_EXACT):
         supplier, conflict = _resolve_supplier(invoice, world.suppliers)
         if conflict is not None:
@@ -166,13 +184,22 @@ def _current_po(po_ref: str, supplier: Supplier, world: World) -> PurchaseOrder 
     return current if current.supplier_id == supplier.id else None
 
 
+def _invalid(invoice: Invoice) -> bool:
+    """§5: ``invalid`` stops matching; ``valid`` and ``rounding_warning`` proceed (the latter
+    with the recomputed values as authoritative)."""
+    return validate_invoice(invoice).outcome == "invalid"
+
+
 def _earlier_invoices(invoice: Invoice, ingest_seq: int, world: World) -> list[PriorInvoice]:
+    """Visible invoices before this one in processing order. Invalid invoices are not part of
+    the matching history: they are neither duplicate candidates nor billed quantity."""
     position = (invoice.invoice_date, ingest_seq)
     return [
         prior
         for prior in world.invoices
         if prior.invoice.invoice_date <= world.as_of
         and (prior.invoice.invoice_date, prior.ingest_seq) < position
+        and not _invalid(prior.invoice)
     ]
 
 
@@ -191,10 +218,10 @@ def _price(invoice: Invoice, order: PurchaseOrder) -> Finding | None:
                 {
                     "line_index": index,
                     "item_code": line.item_code,
-                    "po_unit_price": dec(po_price),
-                    "invoice_unit_price": dec(line.unit_price),
-                    "difference": dec(difference),
-                    "limit": dec(limit),
+                    "po_unit_price": money(po_price),
+                    "invoice_unit_price": money(line.unit_price),
+                    "difference": money(difference),  # of two 2-decimal amounts: exact
+                    "limit": dec(limit),  # calculated threshold: full precision
                 }
             )
     if not lines:
@@ -285,8 +312,8 @@ def _duplicate(invoice: Invoice, supplier: Supplier, earlier: list[PriorInvoice]
                 "same_lines": _line_key(other) == _line_key(invoice),
                 "same_service_period": _same_period(other, invoice),
                 "service_periods": [other.service_period, invoice.service_period],
-                "totals": [dec(other_total), dec(total)],
-                "printed_totals": [dec(other.total), dec(invoice.total)],
+                "totals": [money(other_total), money(total)],
+                "printed_totals": [money(other.total), money(invoice.total)],
             }
         )
     if not candidates:
@@ -336,15 +363,15 @@ def _authorization(order: PurchaseOrder, world: World) -> Finding | None:
         records.append(
             {
                 "authorization_id": auth.id,
-                "approved_amount": dec(auth.approved_amount),
-                "approver_limit": dec(auth.approver_limit),
+                "approved_amount": money(auth.approved_amount),
+                "approver_limit": money(auth.approver_limit),
                 "approved_at": auth.approved_at.isoformat(),
                 **checks,
             }
         )
     return Finding(
         "missing_authorization",
-        {**_po_ids(order), "po_gross": dec(gross), "authorizations": records},
+        {**_po_ids(order), "po_gross": money(gross), "authorizations": records},
     )
 
 

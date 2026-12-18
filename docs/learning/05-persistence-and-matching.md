@@ -120,6 +120,10 @@ How LedgerLens stores its domain records in PostgreSQL and matches invoices agai
 
 **Node/NestJS analogy:** a TypeORM repository used by a domain service, with `dataSource.transaction(...)` around the writes.
 
+**Two lessons from review:**
+- *Validate before you match.* Matching an invoice whose printed arithmetic is invalid produces confident but meaningless results, and storing it would pollute the history later invoices are compared against. So §5 validation gates matching.
+- *An ORM object belongs to its session.* A change to an object from a closed session is not saved by another session. Passing ids and loading the row in the session that writes avoids it.
+
 **Limitations:** matching an invoice twice is refused rather than re-run; re-matching workflows are out of scope (ADR-0004).
 
 **Code references:** `backend/src/ledgerlens/matching/repository.py`, `backend/src/ledgerlens/matching/match.py` (`route`), `backend/tests/db/test_repository.py`.

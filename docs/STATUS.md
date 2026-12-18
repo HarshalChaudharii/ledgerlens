@@ -61,6 +61,18 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-18 M3 step 4 review fixes (Claude Code)
+
+GPT's Linux review of `750dba7` (`5f91cc2` accepted) reproduced two high and two lower findings. Fixed in one commit, keeping the architecture:
+
+1. **§5 validation before matching (high):** `detect` validates first. An `invalid` invoice gets the new status `invalid_arithmetic`, routes to manual review, stays unresolved, and is excluded from the matching history (never a duplicate candidate or billed quantity). `valid` and `rounding_warning` proceed as before. GPT's reproduction: an invoice printed ₹47.61 against ₹47.60 recomputed was persisted as `clear`.
+2. **Separate sessions (high):** `match_and_save` takes an invoice id and loads the row through its own session. A regression test ingests in one session, matches in a second, then detects the identical invoice as a duplicate in a third.
+3. **Eligibility and stale suppliers (medium):** only a `pending` invoice is matched; the resolved supplier, `NULL` included, is always written.
+4. **Evidence formatting (low):** money is always 2 decimals (`money`, which never rounds: excess decimals raise); calculated thresholds keep full precision (`"0.4250"`). A price printed `43.2` gives identical evidence before and after PostgreSQL.
+5. **Fixtures:** the unmatched-item fixture recomputes its totals (`relined`). The test helper now refuses a §5-invalid subject unless a test asks for one, so no negative test can pass vacuously.
+
+**Migration `0003` was edited in place** to allow the `invalid_arithmetic` status, instead of adding `0004`. This is safe only because `0003` has not been merged or applied to any persistent database (the development database has no tables).
+
 ### 2026-12-16 M3 step 4: persistence repository and manual-review routing (Claude Code)
 
 GPT accepted step 3 (`5f91cc2`: Devanagari combining marks kept in identity keys; the cross-supplier test dated before the current invoice). The user chose the schema design for unresolved invoices.

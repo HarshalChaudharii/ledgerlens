@@ -52,7 +52,8 @@ def upgrade() -> None:
             name=op.f("ck_match_outcome_route_known"),
         ),
         sa.CheckConstraint(
-            "status IN ('matched', 'unknown_supplier', 'supplier_conflict', 'unmatched_po')",
+            "status IN ('matched', 'invalid_arithmetic', 'unknown_supplier', "
+            "'supplier_conflict', 'unmatched_po')",
             name=op.f("ck_match_outcome_status_known"),
         ),
         sa.ForeignKeyConstraint(
