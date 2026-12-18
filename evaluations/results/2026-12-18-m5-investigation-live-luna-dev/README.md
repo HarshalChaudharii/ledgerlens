@@ -5,6 +5,12 @@
 - **Data:** `dev-investigation-v1` (15 cases, 15 scored investigations per configuration), a small development set written by the author. **This is not independent held-out evidence.**
 - **Ground rules:** frozen inputs, ground truth and scoring rules were not changed after seeing the results.
 
+**Wording corrections (2026-12-18, after GPT's review of `8af85f4`).** Two descriptions are corrected; no number changed:
+- the rejected values are non-canonical, and not all are verbatim: two carry version annotations;
+- "tied on reasoning" is replaced by "identical raw label accuracy".
+
+The fix is prompt `investigate-v3`. This run was made with `investigate-v2` and is not re-scored.
+
 ## Provenance
 
 - **Code:**
@@ -59,15 +65,18 @@
 
 ## What happened: the validator rejected correct answers
 
-**What B and C got right.** Both proposed the **gold label on all 15 investigations**. The single largest effect in this run is therefore not reasoning but the citation contract.
+**What B and C got right.** B and C have **identical raw label accuracy** on this development set: both proposed the gold label on all 15 investigations. That alone does not show equivalent reasoning ability, but the largest effect on *final* accuracy in this run is the citation contract.
 
-**The failure.** 15 of 22 `contract_unit_price` claims (7 of 11 in B, 8 of 11 in C) quote the clause verbatim, for example `"INR 298.00 per piece"`.
+**The failure.** 15 of 22 `contract_unit_price` claims (7 of 11 in B, 8 of 11 in C) are non-canonical values. Not all are verbatim quotations:
+- 10 are `"INR <amount> per piece"`;
+- 3 are `"<amount> per piece"`;
+- 2 add a version annotation that the clause does not contain: `"INR 298.00 per piece (A2)"` and `"INR 305.00 per piece (A3)"`.
 - The prompt asks for "the value as the cited record states it", and the model did exactly that.
 - `evidence.normalise` strips a leading currency marker but not a trailing unit, so the value is not parsed as an amount and check 2 fails (`value_not_found`).
-- **The correlation is exact:** every quoted value failed, and every bare value (`"298.00"`, 7 claims) passed.
+- **The correlation is exact:** every non-canonical value failed, and every bare value (`"298.00"`, 7 claims) passed.
 - A failed contract claim then makes a required claim missing, and the label is downgraded to `abstain`, with cause `validator`.
 
-**Why the mock did not show this.** The mock always emits bare, normalised values. No test covered a quoted amount with a unit suffix.
+**Why the mock did not show this.** The mock always emits bare, normalised values. No test covered an amount with a unit suffix or a version annotation.
 
 **The design flaw.** This is a contract mismatch between our own prompt and our own normaliser, not a model reasoning error. The guardrail failed safe: it produced no wrong recommendations, only false abstentions. But it hides correct answers.
 
@@ -81,21 +90,21 @@
   - **What C did:** it fetched only the exception and the authorizations, skipped the PO lookup, and still reached the correct `escalate_missing_authorization`.
   - **How it was checked:** both of its claims passed the validator.
   - **The rule contradiction:** the rules, applied to C's thinner evidence, would have abstained, so this case is the one contradiction in the table.
-- **inv-003 (B and C):** the conflict abstention is correct, but its contract-price claims are quoted values, so conflict support fails (`missing_claim:conflict_support`).
+- **inv-003 (B and C):** the conflict abstention is correct, but its contract-price claims are non-canonical values, so conflict support fails (`missing_claim:conflict_support`).
 
 ## B versus C, case by case
 
 | Case | B | C | Why they differ |
 |---|---|---|---|
-| inv-005 | success | downgraded | C quoted the A1 price verbatim; B cited it bare |
-| inv-008 | success | downgraded | C quoted the conflicting price, so conflict support failed |
+| inv-005 | success | downgraded | C wrote the A1 price with a unit (`"315.00 per piece"`); B cited it bare |
+| inv-008 | success | downgraded | C wrote a conflicting price non-canonically, so conflict support failed |
 | inv-010 | success | downgraded | C's `"none"` for the empty receipt |
-| inv-015 | downgraded | success | B quoted, C cited bare |
+| inv-015 | downgraded | success | B wrote the price with a unit, C cited it bare |
 | inv-012 | success | success | C needed 2 tool calls instead of B's prescribed 4 |
 | the other 10 | same | same | |
 
-**No case benefited from agentic investigation in its evidence or reasoning.**
-- **Raw labels:** identical (15/15 in both).
+**No case benefited from agentic investigation in its final outcome or its evidence.**
+- **Raw labels:** identical (15/15 in both). This is identical label accuracy on 15 author-written cases, not proof of equal reasoning ability.
 - **The differences:** every one in final outcome comes from citation formatting or one value error, not from evidence that C found and B missed.
 - **The search budget:** C used a similar number of tool calls (3.87 against 3.93), so it did not search more widely.
 
@@ -108,7 +117,7 @@ On this development set, **the agentic workflow (C) gives no measurable benefit 
 - **Latency:** 2.6× the median (5.4 s against 2.1 s);
 - **Complexity:** a tool loop.
 
-Its final and successful-investigation accuracy is also lower (0.60 and 0.47, against 0.67 and 0.60). Most of that gap is formatting noise, not reasoning, so on this evidence **B and C are tied on reasoning and B is cheaper and faster**.
+Its final and successful-investigation accuracy is also lower (0.60 and 0.47, against 0.67 and 0.60). Most of that gap is citation formatting: canonicalising the price values alone clears 13 of the 14 downgrades in an offline replay (`tests/investigation/test_citation_contract_v3.py`). So on this evidence **B and C have identical raw label accuracy, and B is cheaper and faster**.
 
 **The bigger result:**
 - **What limits both:** the prompt–validator value contract.

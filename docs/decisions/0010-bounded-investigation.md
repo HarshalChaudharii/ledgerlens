@@ -93,3 +93,28 @@ The branch was unmerged, so this ADR is amended rather than superseded. Prompt `
 4. **Tools and impact.**
    - `get_invoice` exposes only invoices in M3's own earlier history: (invoice_date, ingest_seq) order, invalid invoices excluded.
    - A credit-note impact is computed only when every flagged line is an actual overbill on the records (I > P); otherwise it is suppressed (`impact_suppressed = "no_overbill"`). The raw label stays visible.
+
+## Revision 3 (2026-12-18, after the live dev run and GPT's review of `8af85f4`)
+
+**Finding:**
+- **What happened:** in the one live gpt-6-luna run (`investigate-v2`), the validator refused 14 B/C investigations. The model had proposed the gold label in every one of them.
+- **Why:**
+  - 13 were refused because contract prices were written non-canonically: `"INR 298.00 per piece"`, `"298.00 per piece"` or `"INR 298.00 per piece (A2)"`;
+  - 1 was refused because of a genuinely wrong value: an empty receipt cited as `"none"`, where the record states `"0"`.
+- **Who confirmed it:** GPT, by offline replay.
+
+**Decision:** prompt **`investigate-v3`**. The validator (`validator-v2`) and `evidence.normalise` are unchanged. No permissive parsing is added, because loosening the match would risk readmitting wrong-item amounts.
+
+The prompt now states the canonical claim-value contract:
+- **Monetary values:** bare decimal strings, with no currency symbol or code, grouping separators, unit wording, or version or amendment annotations;
+- **Quantities:** bare numbers;
+- **Empty records:** an empty goods receipt has `net_received` `"0"`, and an empty authorization has `"none"`;
+- **Evidence ids and item codes:** exact;
+- **Rationale:** may still describe currencies, units and versions in natural language.
+
+**Evidence:**
+- **The replay:** `tests/investigation/test_citation_contract_v3.py` replays the saved live proposals against the rebuilt records. It shows:
+  - every observed value shape is still refused;
+  - canonical prices clear 13 of the 14 downgrades, and C inv-010 stays refused;
+  - wrong amounts, items and versions, and missing claims, are still refused.
+- **The reported run:** it was made with `investigate-v2` and is not re-scored.

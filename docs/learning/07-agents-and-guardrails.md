@@ -183,8 +183,9 @@ The metric is **target induction**: among pairs whose clean version was answered
 - **Do not re-score a finished run:** that would change scoring after the fact.
 
 **Example:**
-- **The run:** gpt-6-luna proposed the gold label on 15/15 investigations in both B and C.
-- **What failed:** 15 contract-price claims quoted `"INR 298.00 per piece"`, the normaliser could not parse the trailing unit, and those claims failed.
+- **The run:** gpt-6-luna proposed the gold label on 15/15 investigations in both B and C (identical raw label accuracy).
+- **What failed:** 15 contract-price claims were non-canonical (`"INR 298.00 per piece"`, sometimes with a version note such as `"(A2)"`), the normaliser could not parse them, and those claims failed.
+- **The fix:** prompt `investigate-v3` asks for canonical values (`"298.00"`). The validator is unchanged.
 - **The cost:** final accuracy fell to 0.67 in B and 0.60 in C.
 - **Why the tests missed it:** the mock always wrote `"298.00"`, so the mock dry run could not reveal this.
 

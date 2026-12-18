@@ -458,10 +458,11 @@ def test_an_aborted_run_writes_spend_and_no_results(tmp_path: Path) -> None:
     capped = ev.BudgetedProvider(_failing("unknown"), PRICE, Decimal("1.00"))
     with pytest.raises(ProviderError):
         capped.respond(REQ)
-    (tmp_path / "results.json").write_text("{}", encoding="utf-8")  # a stale file
+    (tmp_path / "results.json").write_text("{}", encoding="utf-8")  # stale files from a
+    (tmp_path / "report.md").write_text("# old", encoding="utf-8")  # reused mock directory
     ev._write_aborted(tmp_path, {"experiment": "x"}, "aborted_budget", "over", capped, True)
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
-    assert not (tmp_path / "results.json").exists()
+    assert not (tmp_path / "results.json").exists() and not (tmp_path / "report.md").exists()
     assert (manifest["status"], manifest["spent_usd"], manifest["paid_calls"]) == (
         "aborted_budget",
         "0.11",

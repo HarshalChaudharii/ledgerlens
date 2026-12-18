@@ -22,7 +22,7 @@
     - raw accuracy: B 15/15, C 15/15;
     - final accuracy: A 0.8667, B 0.6667, C 0.6;
     - cost: B $0.0060, C $0.0177.
-    - Most downgrades are false rejections: the model quoted contract prices verbatim ("INR 298.00 per piece"), and the normaliser does not parse that.
+    - Most downgrades are false rejections: the model wrote contract prices with units, and in two cases version annotations ("INR 298.00 per piece (A2)"). The validator correctly refuses non-canonical values, and `investigate-v3` asks for canonical ones.
     - C showed no measurable benefit over B on this small, author-written set.
 - **M4 summary** ([ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md)):
   - **Dataset** `dev-retrieval-v1`: 10 contracts, 31 versions, 219 clause chunks, 80 graded queries.
@@ -43,8 +43,8 @@
     - keep every version tied for the latest effective date;
     - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - GPT reviews the live run and the round-3 commits ([review brief](experiments/M5-INVESTIGATION-REVIEW.md)). The commits are local only: nothing is pushed or merged, and M6 has not started;
-  - **user decision:** whether to fix the claim-value contract (a versioned prompt or schema change) and authorise one more B+C run before assessing M5 acceptance against EVALUATION §7;
+  - GPT reviews round 4 ([review brief](experiments/M5-INVESTIGATION-REVIEW.md)): prompt `investigate-v3` (the canonical claim-value contract) and the preliminary-benchmark proposal. The commits are local only;
+  - **user decisions** (brief §6): a v3 dev rerun (about $0.025); commissioning the Codex task for the preliminary and held-out scenarios; the preliminary cap. Nothing is pushed or merged, and M6 has not started;
   - the independent held-out scenarios remain a separate Codex task.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
@@ -96,6 +96,22 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-18 M5: investigate-v3 citation contract, preliminary plan (Claude Code)
+
+- **GPT's review of `8af85f4`:**
+  - both commits were reproduced on Linux;
+  - 13 of the 14 validator refusals were price formatting only;
+  - C inv-010 is a genuine wrong value.
+- **The fix:**
+  - prompt `investigate-v3` asks for canonical claim values: bare decimals, bare quantities, empty receipt `"0"`, empty authorization `"none"`;
+  - the validator and normaliser are unchanged.
+- **Tests:**
+  - an offline replay of the saved live proposals (`test_citation_contract_v3.py`): every observed shape is still refused; canonical prices clear 13 of 14; wrong amount, item and version are still refused;
+  - `_write_aborted` now also removes a stale `report.md`.
+- **Reporting:** wording is corrected (identical raw label accuracy; non-canonical rather than verbatim, with 2 version annotations). The numbers are unchanged.
+- **Preliminary-benchmark proposal:** 40 Codex-authored scenarios, a forecast of about $0.07, a ceiling of $2.52 at 60k tokens, and paired bootstrap still to be built. A v3 dev rerun is recommended first. Nothing is implemented.
+- **Tests:** `check` passed (832 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean. No paid calls; the commits are local only.
+
 ### 2026-12-18 M5: live gpt-6-luna dev run (Claude Code)
 
 - **User decision:**
@@ -113,7 +129,7 @@ Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 - **Result:**
   - **Raw accuracy:** B 15/15, C 15/15.
   - **Final accuracy:** A 0.8667, B 0.6667, C 0.6.
-  - **Why the gap:** the validator rejected verbatim quoted contract prices (15 of 22 such claims). That is a prompt–normaliser contract mismatch that the mock could not reveal. The run was not re-scored.
+  - **Why the gap:** the validator rejected non-canonical contract prices (15 of 22 such claims; 2 with version annotations). That is a prompt–normaliser contract mismatch that the mock could not reveal. The run was not re-scored.
   - **C against B:** no measurable benefit, at 2.9× the cost and 2.6× the median latency.
 - **Learning:** note 07 §8 (tracker row 64).
 - **Tests:** `check` passed (821 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean. The commits are local only: nothing is pushed.

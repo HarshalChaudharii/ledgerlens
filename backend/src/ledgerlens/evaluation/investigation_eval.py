@@ -808,6 +808,7 @@ def _write_aborted(
 ) -> None:
     """An aborted or invalid run: spend and attempts, and no scored results."""
     (out / "results.json").unlink(missing_ok=True)
+    (out / "report.md").unlink(missing_ok=True)  # a stale report from a reused mock directory
     manifest = {
         **base,
         "status": status,
