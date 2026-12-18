@@ -63,6 +63,12 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 48 | Thin repository, atomic writes, routing to manual review | M3 step 4 | **High** | Implemented | [05 §4](05-persistence-and-matching.md#4-a-thin-repository-atomic-writes-and-routing-to-manual-review) | [ ] |
 | 49 | Frozen scenario specs: hand-written expectations, two-sided data | M3 step 5 | **High** | Implemented | [05 §5](05-persistence-and-matching.md#5-frozen-scenario-specs-hand-written-expectations-two-sided-data) | [ ] |
 | 50 | Clean-input vs end-to-end evaluation; error attribution | M3 step 6 | **High** | Implemented | [05 §6](05-persistence-and-matching.md#6-clean-input-versus-end-to-end-evaluation-and-error-attribution) | [ ] |
+| 51 | BM25 lexical relevance | M4 | **High** | Implemented | [06 §1](06-retrieval.md#1-bm25-lexical-relevance) | [ ] |
+| 52 | Dense embeddings and model pinning | M4 | **High** | Implemented | [06 §2](06-retrieval.md#2-dense-embeddings-and-model-pinning) | [ ] |
+| 53 | pgvector and HNSW approximate nearest-neighbour search | M4 | **High** | Implemented | [06 §3](06-retrieval.md#3-vector-search-in-postgresql-pgvector-and-hnsw) | [ ] |
+| 54 | Hybrid retrieval with reciprocal rank fusion | M4 | **High** | Implemented; measured | [06 §4](06-retrieval.md#4-hybrid-retrieval-with-reciprocal-rank-fusion-rrf) | [ ] |
+| 55 | Ranking metrics: Recall@k, MRR, nDCG | M4 | **High** | Implemented | [06 §5](06-retrieval.md#5-ranking-metrics-recallk-mrr-ndcg) | [ ] |
+| 56 | Chunking and versioned documents; similarity vs rules | M4 | **High** | Implemented; version rule planned (M5) | [06 §6](06-retrieval.md#6-chunking-and-the-limits-of-similarity-for-versioned-documents) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

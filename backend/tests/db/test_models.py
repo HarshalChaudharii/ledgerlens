@@ -13,6 +13,8 @@ from sqlalchemy.orm import Session
 
 from ledgerlens.db.base import Base
 from ledgerlens.db.models import (
+    ContractChunk,
+    ContractVersion,
     ExceptionRecord,
     GoodsReceipt,
     GrnLine,
@@ -305,8 +307,10 @@ def test_the_bad_rows_cover_every_check_and_unique_constraint() -> None:
     tested = {c for c, _ in BAD_ROWS if not c.startswith("pk_")} | {
         "uq_supplier_tax_id",
         "uq_goods_receipt_grn_number",
-    }  # the last two: test_unique_business_keys
-    assert len(CHECKS_AND_UNIQUES) == 32  # 25 CHECK + 7 UNIQUE
+        "uq_contract_version_contract_id_version",
+        "uq_contract_chunk_contract_version_id_clause",
+    }  # the last four: test_unique_business_keys
+    assert len(CHECKS_AND_UNIQUES) == 34  # 25 CHECK + 9 UNIQUE
     assert tested == CHECKS_AND_UNIQUES
 
 
@@ -322,9 +326,34 @@ def test_every_constraint_rejects_a_bad_row(migrated_engine: Engine) -> None:
             invoice = session.scalars(select(Invoice)).one()
 
 
+def _contract(version: str) -> ContractVersion:
+    return ContractVersion(
+        contract_id="C-77",
+        supplier_name="Acme",
+        version=version,
+        effective_from=date(2026, 2, 1),
+        signed_date=date(2026, 1, 20),
+        text="2. Price schedule\nHard hat: INR 298.00 per piece.",
+    )
+
+
+def _chunk(clause: int, contract_version_id: int | None = None) -> ContractChunk:
+    return ContractChunk(
+        contract_version_id=contract_version_id,
+        clause=clause,
+        text="Price schedule",
+        embedding=[0.0] * 384,
+        embedding_model="test",
+    )
+
+
 def test_unique_business_keys(migrated_engine: Engine) -> None:
     with Session(migrated_engine) as session, session.begin():
         invoice = _records(session)
+        existing = _contract("base")
+        existing.chunks.append(_chunk(clause=2))
+        session.add(existing)
+        session.flush()
         for constraint, row in [
             ("uq_supplier_tax_id", Supplier(name="Other", tax_id="27AAACA1234A1Z5")),
             (
@@ -333,6 +362,8 @@ def test_unique_business_keys(migrated_engine: Engine) -> None:
                     grn_number="GRN-771", po_number="PO-1", received_date=date(2026, 1, 10)
                 ),
             ),
+            ("uq_contract_version_contract_id_version", _contract("base")),
+            ("uq_contract_chunk_contract_version_id_clause", _chunk(2, existing.id)),
         ]:
             savepoint = session.begin_nested()
             session.add(row)

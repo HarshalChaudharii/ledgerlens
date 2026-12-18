@@ -9,6 +9,8 @@ from tests.db.pg import alembic_config, migrate
 pytestmark = pytest.mark.postgres
 
 DOMAIN_TABLES = {
+    "contract_version",
+    "contract_chunk",
     "supplier",
     "purchase_order",
     "po_line",
@@ -39,7 +41,7 @@ def test_upgrade_enables_pgvector_and_downgrade_keeps_it(empty_engine: Engine) -
         migrate(connection)
     assert "vector" in _extensions(empty_engine)
     with empty_engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0003"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0004"
     assert _tables(empty_engine) == DOMAIN_TABLES | {"alembic_version"}
     with empty_engine.begin() as connection:
         command.downgrade(alembic_config(connection), "base")

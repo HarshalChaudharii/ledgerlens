@@ -12,3 +12,4 @@ Write an ADR when a decision is significant, hard to reverse, or likely to be qu
 | [0006](0006-fatura-header-only-contract.md) | A separate, nullable, header-only extraction contract for the FATURA benchmark | Accepted (not implemented yet) |
 | [0007](0007-self-contained-dataset-rendering.md) | Self-contained rendering for synthetic datasets; v1 stays frozen with a reference-environment check | Accepted |
 | [0008](0008-persistence-and-database-tests.md) | Persistence layer (SQLAlchemy 2, Alembic, psycopg 3) and isolated database tests | Accepted |
+| [0009](0009-hybrid-retrieval-local-embeddings.md) | Hybrid retrieval with a pinned local embedding model, in-process BM25 and pgvector | Accepted |

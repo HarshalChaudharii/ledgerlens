@@ -1,0 +1,969 @@
+[
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-08",
+    "date": "2026-03-14",
+    "id": "q-001",
+    "item_code": "MCB-10",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-05",
+    "date": "2025-07-27",
+    "id": "q-002",
+    "item_code": "WATER-13",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-02",
+    "date": "2025-07-25",
+    "id": "q-003",
+    "item_code": "BOX-08",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-09",
+    "date": "2025-09-18",
+    "id": "q-004",
+    "item_code": "GLV-01",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-06",
+    "date": "2025-11-01",
+    "id": "q-005",
+    "item_code": "WIRE-11",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-03",
+    "date": "2026-03-20",
+    "id": "q-006",
+    "item_code": "FAK-14",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-10",
+    "date": "2026-04-16",
+    "id": "q-007",
+    "item_code": "TNR-07",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-07",
+    "date": "2025-08-29",
+    "id": "q-008",
+    "item_code": "VEST-05",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-04",
+    "date": "2025-08-30",
+    "id": "q-009",
+    "item_code": "BOOT-04",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-01",
+    "date": "2025-11-27",
+    "id": "q-010",
+    "item_code": "CTY-03",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-08",
+    "date": "2025-09-30",
+    "id": "q-011",
+    "item_code": "MCB-10",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-05",
+    "date": "2025-09-13",
+    "id": "q-012",
+    "item_code": "WATER-13",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-02",
+    "date": "2025-03-05",
+    "id": "q-013",
+    "item_code": "HAT-02",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-09",
+    "date": "2025-04-16",
+    "id": "q-014",
+    "item_code": "GLV-01",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-06",
+    "date": "2025-06-22",
+    "id": "q-015",
+    "item_code": "WIRE-11",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-03",
+    "date": "2026-03-20",
+    "id": "q-016",
+    "item_code": "FAK-14",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-10",
+    "date": "2025-08-15",
+    "id": "q-017",
+    "item_code": "TNR-07",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-07",
+    "date": "2025-12-04",
+    "id": "q-018",
+    "item_code": "VEST-05",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-04",
+    "date": "2025-05-27",
+    "id": "q-019",
+    "item_code": "BOOT-04",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-01",
+    "date": "2025-11-27",
+    "id": "q-020",
+    "item_code": "CTY-03",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-08",
+    "date": "2025-09-30",
+    "id": "q-021",
+    "item_code": "MCB-10",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2",
+      "A3"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-05",
+    "date": "2026-07-27",
+    "id": "q-022",
+    "item_code": "WATER-13",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-02",
+    "date": "2025-02-23",
+    "id": "q-023",
+    "item_code": "BOX-08",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-09",
+    "date": "2025-05-07",
+    "id": "q-024",
+    "item_code": "GLV-01",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-06",
+    "date": "2025-06-22",
+    "id": "q-025",
+    "item_code": "WIRE-11",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-03",
+    "date": "2025-10-20",
+    "id": "q-026",
+    "item_code": "PPR-06",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-10",
+    "date": "2025-11-01",
+    "id": "q-027",
+    "item_code": "TNR-07",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-07",
+    "date": "2025-11-04",
+    "id": "q-028",
+    "item_code": "VEST-05",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-04",
+    "date": "2025-07-20",
+    "id": "q-029",
+    "item_code": "BOOT-04",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-01",
+    "date": "2025-11-27",
+    "id": "q-030",
+    "item_code": "TAPE-09",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-08",
+    "date": "2025-09-30",
+    "id": "q-031",
+    "item_code": "MCB-10",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2",
+      "A3"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-05",
+    "date": "2026-08-04",
+    "id": "q-032",
+    "item_code": "WATER-13",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2",
+      "A3"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-02",
+    "date": "2025-12-06",
+    "id": "q-033",
+    "item_code": "BOX-08",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-09",
+    "date": "2025-07-28",
+    "id": "q-034",
+    "item_code": "GLV-01",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-06",
+    "date": "2025-06-22",
+    "id": "q-035",
+    "item_code": "WIRE-11",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-03",
+    "date": "2026-03-20",
+    "id": "q-036",
+    "item_code": "FAK-14",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-10",
+    "date": "2025-11-24",
+    "id": "q-037",
+    "item_code": "TNR-07",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-07",
+    "date": "2025-07-26",
+    "id": "q-038",
+    "item_code": "VEST-05",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-04",
+    "date": "2025-09-26",
+    "id": "q-039",
+    "item_code": "LED-12",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-01",
+    "date": "2025-07-13",
+    "id": "q-040",
+    "item_code": "TAPE-09",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-08",
+    "date": "2026-03-14",
+    "id": "q-041",
+    "item_code": "MCB-10",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-05",
+    "date": "2025-06-14",
+    "id": "q-042",
+    "item_code": "WATER-13",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-02",
+    "date": "2025-01-30",
+    "id": "q-043",
+    "item_code": "HAT-02",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-09",
+    "date": "2026-04-23",
+    "id": "q-044",
+    "item_code": "GLV-01",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 2,
+    "contract_id": "C-06",
+    "date": "2025-11-01",
+    "id": "q-045",
+    "item_code": "WIRE-11",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "day_before",
+    "clause": 2,
+    "contract_id": "C-03",
+    "date": "2025-10-20",
+    "id": "q-046",
+    "item_code": "PPR-06",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-10",
+    "date": "2026-04-21",
+    "id": "q-047",
+    "item_code": "TNR-07",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 2,
+    "contract_id": "C-07",
+    "date": "2026-01-10",
+    "id": "q-048",
+    "item_code": "VEST-05",
+    "type": "price"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "inside",
+    "clause": 4,
+    "contract_id": "C-04",
+    "date": "2026-01-07",
+    "id": "q-049",
+    "item_code": "LED-12",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 4,
+    "contract_id": "C-01",
+    "date": "2025-11-27",
+    "id": "q-050",
+    "item_code": "TAPE-09",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "day_before",
+    "clause": 4,
+    "contract_id": "C-08",
+    "date": "2026-03-14",
+    "id": "q-051",
+    "item_code": "MCB-10",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 4,
+    "contract_id": "C-05",
+    "date": "2025-03-10",
+    "id": "q-052",
+    "item_code": "WATER-13",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 4,
+    "contract_id": "C-02",
+    "date": "2025-04-27",
+    "id": "q-053",
+    "item_code": "HAT-02",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "A2",
+      "A3"
+    ],
+    "boundary": "inside",
+    "clause": 4,
+    "contract_id": "C-09",
+    "date": "2026-07-09",
+    "id": "q-054",
+    "item_code": "GLV-01",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 4,
+    "contract_id": "C-06",
+    "date": "2025-06-22",
+    "id": "q-055",
+    "item_code": "WIRE-11",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "day_before",
+    "clause": 4,
+    "contract_id": "C-03",
+    "date": "2026-03-20",
+    "id": "q-056",
+    "item_code": "PPR-06",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 4,
+    "contract_id": "C-10",
+    "date": "2025-05-26",
+    "id": "q-057",
+    "item_code": "TNR-07",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 4,
+    "contract_id": "C-07",
+    "date": "2025-06-08",
+    "id": "q-058",
+    "item_code": "VEST-05",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 4,
+    "contract_id": "C-04",
+    "date": "2025-09-22",
+    "id": "q-059",
+    "item_code": "BOOT-04",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 4,
+    "contract_id": "C-01",
+    "date": "2025-07-13",
+    "id": "q-060",
+    "item_code": "CTY-03",
+    "type": "payment terms"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "day_before",
+    "clause": 3,
+    "contract_id": "C-08",
+    "date": "2025-09-30",
+    "id": "q-061",
+    "item_code": "MCB-10",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 3,
+    "contract_id": "C-05",
+    "date": "2025-09-21",
+    "id": "q-062",
+    "item_code": "WATER-13",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "A2",
+      "A3"
+    ],
+    "boundary": "inside",
+    "clause": 3,
+    "contract_id": "C-02",
+    "date": "2026-03-29",
+    "id": "q-063",
+    "item_code": "HAT-02",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 3,
+    "contract_id": "C-09",
+    "date": "2025-07-12",
+    "id": "q-064",
+    "item_code": "GLV-01",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 3,
+    "contract_id": "C-06",
+    "date": "2025-06-22",
+    "id": "q-065",
+    "item_code": "WIRE-11",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "day_before",
+    "clause": 3,
+    "contract_id": "C-03",
+    "date": "2025-10-20",
+    "id": "q-066",
+    "item_code": "FAK-14",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 3,
+    "contract_id": "C-10",
+    "date": "2025-12-23",
+    "id": "q-067",
+    "item_code": "TNR-07",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 3,
+    "contract_id": "C-07",
+    "date": "2026-02-03",
+    "id": "q-068",
+    "item_code": "VEST-05",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 3,
+    "contract_id": "C-04",
+    "date": "2025-06-12",
+    "id": "q-069",
+    "item_code": "LED-12",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 3,
+    "contract_id": "C-01",
+    "date": "2025-11-27",
+    "id": "q-070",
+    "item_code": "TAPE-09",
+    "type": "delivery"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "day_before",
+    "clause": 5,
+    "contract_id": "C-08",
+    "date": "2026-03-14",
+    "id": "q-071",
+    "item_code": "MCB-10",
+    "type": "warranty"
+  },
+  {
+    "applicable_versions": [
+      "A2",
+      "A3"
+    ],
+    "boundary": "inside",
+    "clause": 5,
+    "contract_id": "C-05",
+    "date": "2026-08-02",
+    "id": "q-072",
+    "item_code": "WATER-13",
+    "type": "warranty"
+  },
+  {
+    "applicable_versions": [
+      "A2",
+      "A3"
+    ],
+    "boundary": "inside",
+    "clause": 5,
+    "contract_id": "C-02",
+    "date": "2025-12-31",
+    "id": "q-073",
+    "item_code": "HAT-02",
+    "type": "warranty"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 5,
+    "contract_id": "C-09",
+    "date": "2025-12-12",
+    "id": "q-074",
+    "item_code": "GLV-01",
+    "type": "warranty"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 5,
+    "contract_id": "C-06",
+    "date": "2025-06-22",
+    "id": "q-075",
+    "item_code": "WIRE-11",
+    "type": "warranty"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "day_before",
+    "clause": 7,
+    "contract_id": "C-03",
+    "date": "2025-10-20",
+    "id": "q-076",
+    "item_code": "PPR-06",
+    "type": "termination and governing law"
+  },
+  {
+    "applicable_versions": [
+      "A1"
+    ],
+    "boundary": "inside",
+    "clause": 7,
+    "contract_id": "C-10",
+    "date": "2026-01-10",
+    "id": "q-077",
+    "item_code": "TNR-07",
+    "type": "termination and governing law"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 7,
+    "contract_id": "C-07",
+    "date": "2025-06-23",
+    "id": "q-078",
+    "item_code": "VEST-05",
+    "type": "termination and governing law"
+  },
+  {
+    "applicable_versions": [
+      "base"
+    ],
+    "boundary": "inside",
+    "clause": 7,
+    "contract_id": "C-04",
+    "date": "2025-01-28",
+    "id": "q-079",
+    "item_code": "LED-12",
+    "type": "termination and governing law"
+  },
+  {
+    "applicable_versions": [
+      "A2"
+    ],
+    "boundary": "on_effective_date",
+    "clause": 7,
+    "contract_id": "C-01",
+    "date": "2025-11-27",
+    "id": "q-080",
+    "item_code": "TAPE-09",
+    "type": "termination and governing law"
+  }
+]
