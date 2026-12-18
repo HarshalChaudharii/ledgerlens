@@ -921,7 +921,7 @@ def main(argv: list[str] | None = None) -> int:
         journal_path = args.out / "predictions.partial.jsonl"
         if not live:  # a mock run is regenerable; a live directory is never reused
             journal_path.unlink(missing_ok=True)
-        ledger = (args.out / "attempts.jsonl").open("w", encoding="utf-8")
+        ledger = (args.out / "attempts.jsonl").open("w", encoding="utf-8", newline="\n")
     provider = BudgetedProvider(inner, pricing, config.budget_usd, ledger)
     base = {
         "experiment": config.experiment,
@@ -1024,9 +1024,21 @@ def main(argv: list[str] | None = None) -> int:
                 outer.rollback()
         perturbation = {"status": "passed" if same else "failed", "reason": None}
     cost = request_costs(predictions, pricing, config.model)
+    status = "completed"
+    if perturbation["status"] == "failed":
+        status = "invalid_leakage"
+    elif not accounting["reconciled"]:
+        status = "invalid_accounting"
     out = args.out or Path(".")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_bytes(_json_file(result))
+    # An invalid run publishes no scored results: the manifest, the attempt ledger, the
+    # predictions and the latencies stay as evidence, and a stale results/report is removed.
+    published = status == "completed"
+    if published:
+        (out / "results.json").write_bytes(_json_file(result))
+    else:
+        (out / "results.json").unlink(missing_ok=True)
+        (out / "report.md").unlink(missing_ok=True)
     (out / "predictions.jsonl").write_bytes(
         "".join(json.dumps(p, sort_keys=True) + "\n" for p in predictions).encode()
     )
@@ -1041,13 +1053,9 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
     )
-    (out / "report.md").write_bytes(to_markdown(result).encode())
+    if published:
+        (out / "report.md").write_bytes(to_markdown(result).encode())
     price = pricing.price(config.model)
-    status = "completed"
-    if perturbation["status"] == "failed":
-        status = "invalid_leakage"
-    elif not accounting["reconciled"]:
-        status = "invalid_accounting"
     manifest_out = {
         **base,
         "dataset": {**result["dataset"], "split": "dev"},
@@ -1064,6 +1072,7 @@ def main(argv: list[str] | None = None) -> int:
             "output": sum(p["output_tokens"] for p in predictions),
         },
         "cost_usd": str(cost),
+        "spent_usd": str(provider.budget.spent_usd),
         "accounting": accounting,
         "paid_calls": provider.attempts if live else 0,
         "leakage_checks": {
@@ -1074,7 +1083,7 @@ def main(argv: list[str] | None = None) -> int:
             },
             "label_perturbation_invariant": perturbation,
         },
-        "results_sha256": sha256_hex((out / "results.json").read_bytes()),
+        "results_sha256": sha256_hex((out / "results.json").read_bytes()) if published else None,
         "predictions_sha256": sha256_hex((out / "predictions.jsonl").read_bytes()),
         "postgres": server,
         "python": platform.python_version(),
@@ -1090,7 +1099,8 @@ def main(argv: list[str] | None = None) -> int:
     (out / "manifest.json").write_bytes(_json_file(manifest_out))
     if journal_path is not None:
         journal_path.unlink(missing_ok=True)  # the final predictions supersede the journal
-    print(to_markdown(result))
+    if published:
+        print(to_markdown(result))
     return {"completed": 0, "invalid_leakage": 4, "invalid_accounting": 6}[status]
 
 

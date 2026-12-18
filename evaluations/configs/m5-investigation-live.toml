@@ -7,7 +7,8 @@ provider = "openai"
 model = "gpt-6-luna"
 embedder = "bge"
 pricing = "configs/pricing.toml"
-budget_usd = "1.00"  # covers the hard ceiling: 30 LLM investigations x 60k tokens at the output rate = 0.90
+budget_usd = "1.00"  # covers the conservative ceiling: 32 LLM investigations x 60,000 tokens
+# = 1.92M tokens, all at the recorded gpt-6-luna output rate ($0.50/Mtok) = $0.96
 configs = ["A", "B", "C"]
 
 [limits]

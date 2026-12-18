@@ -58,8 +58,9 @@ def test_a_fresh_process_live_run_passes_the_audit(migrated_engine: Engine, tmp_
     assert manifest["status"] == "completed" and manifest["paid_calls"] == 48
     assert manifest["leakage_checks"]["scorer_only_paths_untouched"]["status"] == "passed"
     assert manifest["accounting"]["reconciled"] is True
-    rows = (out / "attempts.jsonl").read_text(encoding="utf-8").splitlines()
-    assert len(rows) == 2 * 48
+    ledger = (out / "attempts.jsonl").read_bytes()
+    assert b"\r\n" not in ledger  # LF on every platform
+    assert len(ledger.decode("utf-8").splitlines()) == 2 * 48
 
 
 @pytest.mark.parametrize("mode", ["peek-labels", "peek-results"])
@@ -71,3 +72,17 @@ def test_reading_answers_stops_before_the_next_request(
     assert manifest["status"] == "invalid_leakage" and manifest["attempts"] == 3
     assert manifest["ledger_reconciled"] is True and "spent_usd" in manifest
     assert not (out / "results.json").exists()
+
+
+def test_an_unreconciled_run_publishes_no_scored_results(
+    migrated_engine: Engine, tmp_path: Path
+) -> None:
+    result, manifest, out = probe(migrated_engine, tmp_path, "bad-accounting")
+    assert result == {"rc": 6, "requests": 48}
+    assert manifest["status"] == "invalid_accounting"
+    assert manifest["accounting"]["reconciled"] is False and manifest["results_sha256"] is None
+    assert manifest["spent_usd"] == manifest["accounting"]["ledger_charged_usd"]
+    assert not (out / "results.json").exists() and not (out / "report.md").exists()
+    # the evidence stays: the ledger, the predictions and the manifest
+    assert len((out / "attempts.jsonl").read_text(encoding="utf-8").splitlines()) == 2 * 48
+    assert (out / "predictions.jsonl").stat().st_size > 0

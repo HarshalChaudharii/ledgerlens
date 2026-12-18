@@ -4,7 +4,8 @@ transport (no network, no key, no paid call). Run by test_investigation_live_pro
 
 Modes: ``clean`` (an honest scripted model), ``peek-labels`` (the HTTP handler reads a
 scorer-only file on the 3rd request), ``peek-results`` (it reads an earlier run's results),
-``no-warm`` (the offline SDK warm-up is disabled: reproduces GPT's finding 1, diagnostic only).
+``no-warm`` (the offline SDK warm-up is disabled: reproduces GPT's finding 1, diagnostic only),
+``bad-accounting`` (reconciliation is forced to fail, as if a charge were unrecorded).
 """
 
 import json
@@ -116,5 +117,12 @@ from ledgerlens.evaluation import investigation_eval  # noqa: E402
 openai_provider.make_client = fake_client
 if MODE == "no-warm":
     providers.warm_openai_sdk = lambda: None
+if MODE == "bad-accounting":
+    _reconcile = investigation_eval.reconcile
+
+    def _unreconciled(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        return {**_reconcile(*args, **kwargs), "reconciled": False}
+
+    investigation_eval.reconcile = _unreconciled
 rc = investigation_eval.main(["--config", str(CONFIG), "--out", str(OUT), "--allow-live"])
 print(json.dumps({"rc": rc, "requests": len(requests)}))
