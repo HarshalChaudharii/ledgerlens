@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M3 complete: accepted by GPT's final review (2026-12-18), which reproduced every result.** `feat/m3-matching` is ready to merge, pending the user's approval. M2 was merged into `main` (`ca43f74`); `docs/m2-closeout` is pushed and not yet merged. No paid model calls are authorised.
+- **Milestone:** **M3 complete and merged into `main`** (merge commit `7c0a3d0`, 2026-12-18), after GPT's final review accepted it and reproduced every result. M2 was merged into `main` (`ca43f74`); `docs/m2-closeout` is pushed and not yet merged. No paid model calls are authorised.
 - **M3 summary:**
   - **Steps 1–2:** the database foundation, the domain models, and migrations 0001–0003.
   - **Step 3:** the pure matching core (§6.1–6.4).
@@ -16,12 +16,11 @@
   - **Clean-input detection: met.** It is 50/50 correct, with precision and recall of 1.0 on every rule, detector negatives included. There is a test per rule, per decision-table row and per worked example.
   - **End-to-end metrics on M2 output: recorded.** Luna is 50/50 and rules-v2 is 45/50. All 5 rules-v2 errors are attributed to extraction (3 failed extractions, 2 §5-invalid invoices), and there are 0 false flags.
 - **Next actions:**
-  - the user approves and merges `feat/m3-matching` into `main` with a merge commit;
   - then M4, hybrid retrieval: the contract corpus, BM25, pgvector embeddings and RRF.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
-  - **Steps 2–9** are on `feat/m2-extraction`: the generator, metrics, the rules baseline, the harness, the OpenAI provider, the step-7 amount-format experiment, the step-8 development comparison, and the step-9 FATURA mapping.
+  - **Steps 2–9** and the PR #1 review fixes (evaluation integrity; ADR-0007 self-contained dataset rendering) were merged in `ca43f74`: the generator, metrics, the rules baseline, the harness, the OpenAI provider, the step-7 amount-format experiment, the step-8 development comparison, and the step-9 FATURA mapping.
   - **Step 8:** frozen rules-v2 got 45/50 exact against Luna Pipeline B's 49/50; neither McNemar test is significant.
   - **Step 9:** FATURA mapping verified; ADR-0006 records how FATURA will be scored.
   - **Acceptance** (ROADMAP M2):
@@ -61,7 +60,7 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m3-matching` (all of M3; ahead of `main`, awaiting review). `docs/m2-closeout` (pushed, not merged). `feat/m2-extraction` is merged into `main` and kept until the user decides.
+- **File ownership / active branches:** none active. `main` holds M2 (`ca43f74`) and M3 (`7c0a3d0`). `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits. M4 will get its own branch.
 
 ## Log
 
@@ -214,6 +213,30 @@ On `feat/m3-matching`, from `main` (`ca43f74`).
   - with the database down, they fail explicitly (checked: exit 1; the message names only host and port).
 - **Isolation checked after the run:** no test databases remain, and the development database still has no tables.
 - **No readiness probe and no CI Postgres service:** both stay deferred.
+
+### 2026-12-15 M2 merged into main; PR #1 review closed (Claude Code)
+
+**GPT's independent Linux review of `63d9974` approved the merge with no blockers:**
+- **Default suite:** 549 tests passed, and the 2 `reference_env` tests were deselected.
+- **Reference tests run explicitly:** both **failed as designed** on Linux, because they need Windows Arial 7.07.
+- **Lint and typing:** Ruff, formatting and strict mypy passed.
+- **Embedded rendering:**
+  - All 66 embedded sources gave identical pixels across three Linux font configurations.
+  - All 28 scans were byte-identical across those configurations.
+- **Packaging:** the wheel and sdist were verified.
+- **Fonts:** the official upstream Liberation Sans 2.1.5 files are accepted, so the pinned fonts stay.
+- **CI:** the GitHub CI of the branch passed.
+
+**Merge:** GPT merged PR #1 with merge commit `ca43f74`. All 42 commits are preserved, the feature branch is kept, and post-merge backend and frontend CI passed. Local `main` was synced; its tree is identical to `63d9974`.
+
+**Windows hash collection** (the final pinned fonts, at `ca43f74`):
+- **What was hashed:** each of the 66 v1 invoices was re-rendered with `fonts="embedded-liberation-sans"`. For each, the digital PDF and its raster (scans at their own parameters, digital documents at 200 dpi) were hashed; for the 28 scans, also the degraded image, JPEG and scan PDF.
+- **Result:**
+  - identical with and without system fonts;
+  - all three styles were embedded;
+  - fingerprint over all 216 hashes (66 digital PDFs, 66 rasters, and 3 per scan for the 28 scans): `04e5ed05a4d2a108cb5cce359bc4367ce1f6bf447c43c75a73cbd13dcae5a351`.
+- **Status:** GPT completed the direct Windows-to-Linux comparison of these hashes successfully, then confirmed M2 complete with no further verification required. The fingerprint is kept as evidence; the per-document hashes are kept outside the repository.
+- **Correction:** an earlier draft of this entry said 278 hashes; the correct count is 216.
 
 ### 2026-12-15 PR #1 review: self-contained dataset rendering implemented, ADR-0007 (Claude Code)
 
