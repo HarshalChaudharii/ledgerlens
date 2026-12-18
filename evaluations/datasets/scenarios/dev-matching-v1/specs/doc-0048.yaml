@@ -1,0 +1,19 @@
+spec_version: 1
+document: doc-0048
+ground_truth_sha256: fa5c8bfdbf7b49e07f821d5dd1b2e98b00fbb7ec90195c013c6fc8eefaecaf16
+scenario: status-unmatched-po
+description: No purchase order PO-1478 exists.
+as_of: '2026-05-26'
+no_purchase_order: true
+expected:
+  status: unmatched_po
+  route: manual_review
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

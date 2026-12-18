@@ -1,0 +1,106 @@
+{
+  "document": "doc-0023",
+  "ingest_seq": 100,
+  "world": {
+    "as_of": "2026-05-27",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-04-13",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-doc-0023-1",
+        "po_number": "PO-1546",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-doc-0023",
+        "lines": [
+          {
+            "item_code": "WATER-13",
+            "qty_received": 479,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "HAT-02",
+            "qty_received": 431,
+            "qty_rejected": 10
+          },
+          {
+            "item_code": "BOX-08",
+            "qty_received": 226,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1546",
+        "received_date": "2026-05-08",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1546r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Drinking water, 20 L returnable can, packaged and sealed, refill delivery to site pantry",
+            "item_code": "WATER-13",
+            "qty": 479,
+            "tax_rate": "0",
+            "unit_price": "68.75"
+          },
+          {
+            "contract_id": null,
+            "description": "Hard hat with chin strap, HDPE shell, six-point ratchet harness, white, with sweatband",
+            "item_code": "HAT-02",
+            "qty": 421,
+            "tax_rate": "0.18",
+            "unit_price": "247.25"
+          },
+          {
+            "contract_id": null,
+            "description": "Corrugated carton, 5-ply, 450 x 300 x 300 mm, brown kraft, printed handling marks",
+            "item_code": "BOX-08",
+            "qty": 226,
+            "tax_rate": "0.05",
+            "unit_price": "56.50"
+          }
+        ],
+        "order_date": "2026-04-13",
+        "po_number": "PO-1546",
+        "revision": 1,
+        "supplier_id": "narmada"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

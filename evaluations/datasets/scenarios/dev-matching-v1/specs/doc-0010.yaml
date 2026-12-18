@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0010
+ground_truth_sha256: acf1e3509c2f9cbac277a01fafbb7e159f8011daf4e44421a64055bca9b6a63e
+scenario: auth-amount-short
+description: Approved for 65311.24; the PO gross is 65311.25.
+as_of: '2026-03-20'
+authorizations:
+- revision: 1
+  amount: '65311.24'
+  limit: '9999999999999.99'
+  approved_at: '2026-02-04'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: true
+      label: escalate_missing_authorization
+      row: '6.4'

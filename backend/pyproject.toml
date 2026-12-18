@@ -70,9 +70,11 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+    "types-pyyaml>=6.0",
 ]
 eval = [
     "fpdf2>=2.9.0",
+    "pyyaml>=6.0.4",
 ]
 
 [tool.uv]

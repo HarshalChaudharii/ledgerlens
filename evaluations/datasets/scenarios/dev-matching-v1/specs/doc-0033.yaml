@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0033
+ground_truth_sha256: c00b73d36c58c9da38922c081c92fc5a569547dac8d807dbbdabcca36a460833
+scenario: dup-same-number
+description: 'A pending invoice ''nec 2026 5872'': same number, same total.'
+as_of: '2026-11-02'
+prior_invoices:
+- invoice_number: nec 2026 5872
+  invoice_date: '2026-10-12'
+  disposition: pending
+  service_period: null
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: true
+      label: reject_duplicate
+      row: 6.3 row 1
+    missing_authorization:
+      flag: false

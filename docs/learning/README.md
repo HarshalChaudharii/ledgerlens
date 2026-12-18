@@ -61,6 +61,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 46 | Exact money columns without silent rounding | M3 step 2 | **High** | Implemented | [05 §2](05-persistence-and-matching.md#2-exact-money-columns-numeric--decimal-without-silent-rounding) | [ ] |
 | 47 | Detection versus decision; decision-table testing | M3 step 3 | **High** | Implemented | [05 §3](05-persistence-and-matching.md#3-detection-versus-decision-and-testing-a-rule-by-its-decision-table) | [ ] |
 | 48 | Thin repository, atomic writes, routing to manual review | M3 step 4 | **High** | Implemented | [05 §4](05-persistence-and-matching.md#4-a-thin-repository-atomic-writes-and-routing-to-manual-review) | [ ] |
+| 49 | Frozen scenario specs: hand-written expectations, two-sided data | M3 step 5 | **High** | Implemented | [05 §5](05-persistence-and-matching.md#5-frozen-scenario-specs-hand-written-expectations-two-sided-data) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

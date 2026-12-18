@@ -61,6 +61,23 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-18 M3 step 5: frozen matching scenarios (Claude Code)
+
+- **Dataset** `evaluations/datasets/scenarios/dev-matching-v1/`, fingerprint `45f15c50…188d`: one scenario for each `dev-extraction-v1` invoice. It adds suppliers, PO revisions, authorizations, goods receipts and earlier invoices around the printed invoice; no new documents, no extraction runs, no paid calls.
+- **Builder** `ledgerlens.synthetic.scenarios` (`build`, `check`):
+  - Pydantic spec models with `extra="forbid"`;
+  - the ground-truth hash is pinned in every spec;
+  - the output is two-sided: `world/` is runtime only, `expected/` is scorer only;
+  - a byte-exact rebuild check.
+- **Hand-written expectations:** the builder derives records only and never computes an expectation. The specs come from ground truth and PRODUCT-SPEC §6 and §10 only, with no prediction opened. The author's prior knowledge of the M2 errors is disclosed in the dataset README.
+- **Coverage:**
+  - 47 `matched`, plus one each of `unknown_supplier`, `supplier_conflict` and `unmatched_po`;
+  - every rule has at least 6 positives and at least 37 negatives, including the exact 1% price boundaries, an amount and a limit short by 0.01, and §6.3 rows 1–5.
+- **Not covered:** contract prices, contradicting goods receipts and `request_po_amendment` (no records for them yet).
+- **The one check before freezing:** clean-input detection, run once to catch authoring errors. It agreed with all 50 specs and changed none, and is now a regression test.
+- **Dependency:** PyYAML 6.0.4 is now direct, in the `eval` group (it was already transitive through `uvicorn[standard]`), with `types-pyyaml` for mypy.
+- **Next:** step 6, the clean-input and end-to-end evaluation on the saved rules-v2 and Luna predictions.
+
 ### 2026-12-18 M3 step 4 review fixes (Claude Code)
 
 GPT's Linux review of `750dba7` (`5f91cc2` accepted) reproduced two high and two lower findings. Fixed in one commit, keeping the architecture:

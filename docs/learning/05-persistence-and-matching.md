@@ -129,3 +129,29 @@ How LedgerLens stores its domain records in PostgreSQL and matches invoices agai
 **Code references:** `backend/src/ledgerlens/matching/repository.py`, `backend/src/ledgerlens/matching/match.py` (`route`), `backend/tests/db/test_repository.py`.
 
 **Self-check:** why test that a failure part-way through leaves nothing stored?
+
+## 5. Frozen scenario specs: hand-written expectations, two-sided data
+
+**Status:** Implemented (M3 step 5).
+
+**What:** an evaluation scenario states the records around a case and the outcome a person expects, and it is frozen (hashed and pinned) before the system is measured on it.
+
+**Why:**
+- **Never computed by the system:** if LedgerLens computed the expected answer, the evaluation would only prove that the code agrees with itself.
+- **Never shaped by predictions:** writing specs while looking at model errors biases the set towards or away from them.
+- **Two sides:** the runtime side holds no answer, so nothing under test can read one.
+
+**How it works in LedgerLens:**
+- `specs/*.yaml` are written by hand. `ledgerlens.synthetic.scenarios` builds `world/` (runtime) and `expected/` (scorer-only), and derives records only.
+- Each spec pins the hash of the ground truth it was written against. A test pins the dataset fingerprint and rebuilds every file byte for byte.
+- One set of expectations scores both clean input (ground truth) and end-to-end input (saved predictions), so the two can be compared.
+
+**Node/NestJS analogy:** test fixtures checked into the repository with snapshot hashes; the snapshot is the frozen expectation, and regenerating it is a reviewed change.
+
+**Limitations:**
+- The same person wrote the matcher and the specs, so they can share a misreading of the spec (a correlated error). This is why the held-out set is authored independently (EVALUATION §4).
+- A clean-input check before freezing only catches authoring slips. It cannot catch a misreading both sides share.
+
+**Code references:** `backend/src/ledgerlens/synthetic/scenarios.py`, `backend/tests/synthetic/test_scenarios.py`, `evaluations/datasets/scenarios/dev-matching-v1/README.md`.
+
+**Self-check:** why must a scenario's expected flags be literals in the spec, rather than computed by the builder from the records it creates?

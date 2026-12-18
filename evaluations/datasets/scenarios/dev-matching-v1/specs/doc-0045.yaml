@@ -1,0 +1,26 @@
+spec_version: 1
+document: doc-0045
+ground_truth_sha256: f11fe1d0df9a7c3f0c893db65193105a899618e4d4d5e135050cdcff496b3197
+scenario: price-over-two-lines
+description: TNR-07 (3474.00 against 3400.00) and CTY-03 (20.10 against 19.50) both over.
+as_of: '2026-09-25'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      TNR-07: '3400.00'
+      CTY-03: '19.50'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.1 invoice above PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: false

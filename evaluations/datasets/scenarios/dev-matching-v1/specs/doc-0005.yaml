@@ -1,0 +1,28 @@
+spec_version: 1
+document: doc-0005
+ground_truth_sha256: 6001c8b9533316fec97f55b37bfb443613f5a7079f5bc2aee1543990b53be325
+scenario: multi-price-authorization
+description: HAT-02 billed 203.55 against 190.00, and the PO has no authorization.
+as_of: '2026-02-12'
+purchase_order:
+  revisions:
+  - revision: 1
+    prices:
+      HAT-02: '190.00'
+authorizations: []
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: true
+      label: hold_for_credit_note
+      row: 6.1 invoice above PO price, no contract
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: true
+      label: escalate_missing_authorization
+      row: '6.4'

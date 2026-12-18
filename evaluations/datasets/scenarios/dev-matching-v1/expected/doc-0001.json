@@ -1,0 +1,29 @@
+{
+  "document": "doc-0001",
+  "route": "exceptions",
+  "rules": {
+    "missing_authorization": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "potential_duplicate": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "price_discrepancy": {
+      "flag": true,
+      "label": "hold_for_credit_note",
+      "row": "6.1 invoice above PO price, no contract"
+    },
+    "quantity_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    }
+  },
+  "scenario": "price-over",
+  "spec_sha256": "bdad6f857316b9b953d7b510a956f37be04b5c2b9cf2fb9cbcbfbaf79bd8434f",
+  "status": "matched"
+}

@@ -29,6 +29,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (549 tests by default, including the real-Tesseract test, plus 2 `reference_env` tests run by `pnpm run check:reference`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
+| Scenario specs | PyYAML (MIT; `safe_load` only), uv group `eval`, with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder) |
 | Synthetic PDFs | fpdf2 (LGPL-3.0; pulls fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
 | Embedded dataset fonts | Liberation Sans 2.1.5 Regular/Bold/Italic (SIL OFL 1.1), vendored and hash-pinned in `synthetic/fonts/`, [ADR-0007](decisions/0007-self-contained-dataset-rendering.md) | 2.1.5 (official upstream release) | Implemented · Verified on Windows; Linux verification pending (GPT) |
 | Images | Pillow (MIT-CMU), main dependency | 13.0.0 | Implemented · Verified (seeded scans, OCR page images) |
@@ -109,6 +110,13 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Where:** `backend/src/ledgerlens/synthetic/render.py`. It lives in the `eval` dependency group (installed by default through `[tool.uv] default-groups`), so the API never depends on it.
 - **Why this one:** small and pure Python, with type hints, and output that is byte-reproducible with a fixed creation date. LGPL-3.0 is fine for an unmodified library dependency.
 - **Status:** Implemented · Verified (`tests/synthetic/`).
+
+### PyYAML (uv dependency group `eval`)
+- **What:** the standard YAML parser. It reads the hand-written matching scenario specs and the supplier master.
+- **Where:** `backend/src/ledgerlens/synthetic/scenarios.py`. Specs are parsed with `yaml.safe_load` only, which builds plain data and never Python objects, and then validated by Pydantic models with `extra="forbid"`.
+- **Why:** YAML is easier than JSON to read and review as hand-written specs. PyYAML was already installed through `uvicorn[standard]`, so it adds no new package; it is now declared directly because our code imports it.
+- **Node analogy:** `js-yaml` with its safe schema, followed by a zod `.strict()` schema.
+- **Status:** Implemented · Verified (`tests/synthetic/test_scenarios.py`).
 
 ### Pillow
 - **What:** the standard Python imaging library. It degrades the synthetic scans (rotation with an enlarged canvas, blur, contrast, seeded additive noise, JPEG) and writes the PNG page images given to OCR.

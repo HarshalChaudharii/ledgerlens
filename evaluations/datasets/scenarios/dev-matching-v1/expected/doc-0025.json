@@ -1,0 +1,29 @@
+{
+  "document": "doc-0025",
+  "route": "clear",
+  "rules": {
+    "missing_authorization": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "potential_duplicate": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "price_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    },
+    "quantity_discrepancy": {
+      "flag": false,
+      "label": null,
+      "row": null
+    }
+  },
+  "scenario": "auth-exact",
+  "spec_sha256": "01796c3726baeb71bd90d766297d56e4ff5f729872c96917f36a3d476635f12a",
+  "status": "matched"
+}

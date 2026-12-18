@@ -1,0 +1,8 @@
+# Supplier master for dev-matching-v1: the five suppliers of dev-extraction-v1, as the generator
+# names them. A scenario may omit a supplier or replace a recorded tax id (see the specs).
+suppliers:
+  - {key: aravalli, name: Aravalli Industrial Supplies Pvt Ltd, tax_id: SYN-TX-40217}
+  - {key: deccan, name: Deccan Office Solutions, tax_id: SYN-TX-62045}
+  - {key: konkan, name: Konkan Safety Equipment Co, tax_id: SYN-TX-51983}
+  - {key: narmada, name: Narmada Electricals and Controls, tax_id: SYN-TX-73390}
+  - {key: sahyadri, name: Sahyadri Packaging Works, tax_id: SYN-TX-84512}

@@ -1,0 +1,25 @@
+spec_version: 1
+document: doc-0015
+ground_truth_sha256: 806f41d72dbe7640eb50a1d1d5120e6e83ef51e86682d36426057db9f339542a
+scenario: auth-limit-short
+description: Approved for 389279.80 by an approver whose limit is 389279.79.
+as_of: '2026-02-01'
+authorizations:
+- revision: 1
+  amount: '389279.80'
+  limit: '389279.79'
+  approved_at: '2025-12-19'
+expected:
+  status: matched
+  route: exceptions
+  rules:
+    price_discrepancy:
+      flag: false
+    quantity_discrepancy:
+      flag: false
+    potential_duplicate:
+      flag: false
+    missing_authorization:
+      flag: true
+      label: escalate_missing_authorization
+      row: '6.4'
