@@ -366,6 +366,7 @@ def main(argv: list[str] | None = None) -> int:
         if not label or not directory or label == CLEAN or label in runs:
             parser.error(f"bad --run {item!r}")
         runs[label] = Path(directory)
+    git = _git_state(Path.cwd())  # before any output is written into the working tree
     try:
         result = evaluate(args.scenarios, args.dataset, runs)
     except LeakageError as error:
@@ -382,7 +383,7 @@ def main(argv: list[str] | None = None) -> int:
         "results_sha256": sha256_hex((args.out / "results.json").read_bytes()),
         "python": platform.python_version(),
         "paid_calls": 0,
-        **_git_state(Path.cwd()),
+        **git,
     }
     (args.out / "manifest.json").write_bytes(_json_file(run_manifest))
     print(to_markdown(result))
