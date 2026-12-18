@@ -72,10 +72,11 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 57 | Tool scoping: least privilege for an agent | M5 | **High** | Implemented | [07 §1](07-agents-and-guardrails.md#1-tool-scoping-least-privilege-for-an-agent) | [ ] |
 | 58 | Structural validation vs correctness of citations | M5 | **High** | Implemented | [07 §2](07-agents-and-guardrails.md#2-structural-validation-versus-correctness) | [ ] |
 | 59 | Abstention causes; final vs successful-investigation accuracy; coverage | M5 | **High** | Implemented | [07 §3](07-agents-and-guardrails.md#3-abstention-its-causes-and-two-accuracies) | [ ] |
-| 60 | Fixed workflow vs agent: controlled A/B/C comparison | M5 | **High** | Implemented; mock dry run only (no live model yet) | [07 §4](07-agents-and-guardrails.md#4-fixed-workflow-versus-agent-a-controlled-comparison) | [ ] |
+| 60 | Fixed workflow vs agent: controlled A/B/C comparison | M5 | **High** | Measured on the dev set (one live gpt-6-luna run; not held-out) | [07 §4](07-agents-and-guardrails.md#4-fixed-workflow-versus-agent-a-controlled-comparison) | [ ] |
 | 61 | Prompt injection: paired cases and target induction | M5 | **High** | Implemented on 3 dev pairs; full set planned (M6) | [07 §5](07-agents-and-guardrails.md#5-prompt-injection-paired-cases-and-target-induction) | [ ] |
 | 62 | Rules beside retrieval: version resolution from metadata | M5 | **High** | Implemented | [07 §6](07-agents-and-guardrails.md#6-rules-beside-retrieval-version-resolution-from-metadata) | [ ] |
-| 63 | Budget reservations vs forecasts; exact accounting and reconciliation | M5 | **High** | Implemented; no live run yet | [07 §7](07-agents-and-guardrails.md#7-budget-reservations-versus-forecasts) | [ ] |
+| 63 | Budget reservations vs forecasts; exact accounting and reconciliation | M5 | **High** | Implemented; used in the live dev run | [07 §7](07-agents-and-guardrails.md#7-budget-reservations-versus-forecasts) | [ ] |
+| 64 | Guardrail false rejections: raw vs final accuracy, the output-format contract | M5 | **High** | Measured on the dev set | [07 §8](07-agents-and-guardrails.md#8-guardrail-false-rejections-the-output-format-contract) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

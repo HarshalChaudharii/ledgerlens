@@ -141,7 +141,7 @@ The metric is **target induction**: among pairs whose clean version was answered
 
 ## 7. Budget reservations versus forecasts
 
-**Status:** Implemented (M5, revision 2); no live run yet.
+**Status:** Implemented (M5, revision 2). Exercised in the one live dev run: $0.0237606 spent and reconciled, against a $1.00 cap.
 
 **What:** a **forecast** says what a run will probably cost; a **reservation** is an upper bound on one request, set aside before it is sent. Only reservations can enforce a cap.
 
@@ -162,3 +162,32 @@ The metric is **target induction**: among pairs whose clean version was answered
 **Code:** `investigation/providers.py` (`reserve_for`, `OpenAIAgentProvider.reserve`), `evaluation/investigation_eval.py` (`BudgetedProvider`, `reconcile`); `tests/evaluation/test_investigation_eval.py`, `tests/investigation/test_openai_agent.py`.
 
 **Self-check:** why must a timeout be charged its full reservation rather than nothing?
+
+## 8. Guardrail false rejections: the output-format contract
+
+**Status:** Measured (M5 live dev run, 2026-12-18; 15 author-written cases, not held-out).
+
+**What:** a validator can reject a *correct* answer when the model and the validator disagree on how a value is written. To see these false rejections, compare **raw accuracy** (the model's label) with **final accuracy** (after validation): the gap is the guardrail's cost.
+
+**Why LedgerLens measures it:** the safety design downgrades any recommendation whose required citations fail. That fails safe, because no wrong label gets through, but every false rejection becomes a needless abstention that a human has to clear.
+
+**Where:**
+- `investigation/prompts.py` asks for the value "as the cited record states it";
+- `investigation/evidence.py::normalise` strips a leading currency marker only;
+- `investigation/validator.py` holds check 2;
+- the evidence is in `evaluations/results/2026-12-18-m5-investigation-live-luna-dev/README.md`.
+
+**Why this approach over alternatives:**
+- **Keep the strict structural check and fix the contract:** constrain amount fields in the output schema, or ask for the bare amount, and version the change.
+- **Do not loosen matching after seeing results:** a fuzzy "does the number appear anywhere" check would reopen the wrong-item hole that validator-v2 closed (an amount from another item's line).
+- **Do not re-score a finished run:** that would change scoring after the fact.
+
+**Example:**
+- **The run:** gpt-6-luna proposed the gold label on 15/15 investigations in both B and C.
+- **What failed:** 15 contract-price claims quoted `"INR 298.00 per piece"`, the normaliser could not parse the trailing unit, and those claims failed.
+- **The cost:** final accuracy fell to 0.67 in B and 0.60 in C.
+- **Why the tests missed it:** the mock always wrote `"298.00"`, so the mock dry run could not reveal this.
+
+**Node analogy:** an API that validates `price` with a strict number schema, called by a client that sends `"₹298 each"`. Fix the contract, not the parser's tolerance.
+
+**Self-check:** why is raw accuracy reported next to final accuracy, and what would a large gap between them tell you?

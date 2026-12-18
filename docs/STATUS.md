@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) in progress on `feat/m5-investigation`.** The offline implementation, tests and mock dry runs are done. The corrections for GPT's review of `d22df32` (ADR-0010 Revision 2) are pushed and await GPT's verification. **M5 acceptance is open** until a live B/C run is approved by the user and reported. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No paid model calls are authorised.
+- **Milestone:** **M5 (bounded agent investigation) in progress on `feat/m5-investigation`.** GPT verified the round-2 corrections. The **one authorised live gpt-6-luna B+C dev run is done** (2026-12-18, $0.0237606, reconciled) and reported in `evaluations/results/2026-12-18-m5-investigation-live-luna-dev/`. **M5 acceptance is open**, pending GPT's review of the run and the user's decision on the citation-format finding. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
 - **M5 summary** ([ADR-0010](decisions/0010-bounded-investigation.md)):
   - **Package** `ledgerlens/investigation/`:
     - seven scoped read-only tools;
@@ -18,7 +18,12 @@
   - **Evaluation** `ledgerlens.evaluation.investigation_eval`. Its dry runs are behaviour checks, not model comparisons:
     - `evaluations/results/2026-12-18-m5-investigation-mock-dev-v2/` is current (validator-v2);
     - `…-mock-dev/` is kept as development evidence.
-  - **Proposed live run** (not authorised): `evaluations/configs/m5-investigation-live.toml`, which exits 5 without `--allow-live`.
+  - **Live dev run** (`evaluations/configs/m5-investigation-live.toml`, at `6678eb2`):
+    - raw accuracy: B 15/15, C 15/15;
+    - final accuracy: A 0.8667, B 0.6667, C 0.6;
+    - cost: B $0.0060, C $0.0177.
+    - Most downgrades are false rejections: the model quoted contract prices verbatim ("INR 298.00 per piece"), and the normaliser does not parse that.
+    - C showed no measurable benefit over B on this small, author-written set.
 - **M4 summary** ([ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md)):
   - **Dataset** `dev-retrieval-v1`: 10 contracts, 31 versions, 219 clause chunks, 80 graded queries.
   - **Migration `0004`:** contract chunks with pgvector HNSW.
@@ -38,9 +43,9 @@
     - keep every version tied for the latest effective date;
     - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - GPT verifies the round-2 corrections on `feat/m5-investigation` ([review brief](experiments/M5-INVESTIGATION-REVIEW.md));
-  - **the live run is held.** GPT's review of `d22df32` held the user's conditional approval (one gpt-6-luna B+C dev run, combined $1.00 cap). Paid calls stay disabled until GPT verifies the corrections. No terra run, no other paid experiment and no merge;
-  - after an approved run, M5 acceptance is assessed against EVALUATION §7 on the dev set, and the independent held-out scenarios remain a separate Codex task.
+  - GPT reviews the live run and the round-3 commits ([review brief](experiments/M5-INVESTIGATION-REVIEW.md)). The commits are local only: nothing is pushed or merged, and M6 has not started;
+  - **user decision:** whether to fix the claim-value contract (a versioned prompt or schema change) and authorise one more B+C run before assessing M5 acceptance against EVALUATION §7;
+  - the independent held-out scenarios remain a separate Codex task.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -90,6 +95,28 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M5: live gpt-6-luna dev run (Claude Code)
+
+- **User decision:**
+  - GPT verified round 2 on Linux;
+  - exactly one live gpt-6-luna B+C dev run was authorised (cap $1.00), with no terra run.
+- **Pre-run corrections** (`6678eb2`):
+  - an invalid run publishes no `results.json` or `report.md`, and keeps its manifest, ledger and predictions;
+  - `attempts.jsonl` is written with LF;
+  - the live config comment now gives the ceiling as 32 × 60,000 tokens = 1.92M tokens, $0.96;
+  - new probe regression: `bad-accounting`, which exits 6.
+- **Pricing re-read** on the official page on 2026-12-18: unchanged, input $0.10 and output $0.50 per 1M tokens (Standard tier, short context).
+- **The run:**
+  - `completed` at a clean `6678eb2`, audit passed;
+  - 88 paid calls, **$0.0237606**, with ledger, account and predictions reconciled.
+- **Result:**
+  - **Raw accuracy:** B 15/15, C 15/15.
+  - **Final accuracy:** A 0.8667, B 0.6667, C 0.6.
+  - **Why the gap:** the validator rejected verbatim quoted contract prices (15 of 22 such claims). That is a prompt–normaliser contract mismatch that the mock could not reveal. The run was not re-scored.
+  - **C against B:** no measurable benefit, at 2.9× the cost and 2.6× the median latency.
+- **Learning:** note 07 §8 (tracker row 64).
+- **Tests:** `check` passed (821 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean. The commits are local only: nothing is pushed.
 
 ### 2026-12-18 M5: corrections for GPT's review of d22df32 (Claude Code)
 
