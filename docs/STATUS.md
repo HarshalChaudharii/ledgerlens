@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M3 implementation complete, awaiting GPT's final review** on `feat/m3-matching`. M2 was merged into `main` (`ca43f74`); `docs/m2-closeout` is pushed and not yet merged. No paid model calls are authorised.
+- **Milestone:** **M3 complete: accepted by GPT's final review (2026-12-18), which reproduced every result.** `feat/m3-matching` is ready to merge, pending the user's approval. M2 was merged into `main` (`ca43f74`); `docs/m2-closeout` is pushed and not yet merged. No paid model calls are authorised.
 - **M3 summary:**
   - **Steps 1–2:** the database foundation, the domain models, and migrations 0001–0003.
   - **Step 3:** the pure matching core (§6.1–6.4).
@@ -16,8 +16,7 @@
   - **Clean-input detection: met.** It is 50/50 correct, with precision and recall of 1.0 on every rule, detector negatives included. There is a test per rule, per decision-table row and per worked example.
   - **End-to-end metrics on M2 output: recorded.** Luna is 50/50 and rules-v2 is 45/50. All 5 rules-v2 errors are attributed to extraction (3 failed extractions, 2 §5-invalid invoices), and there are 0 false flags.
 - **Next actions:**
-  - GPT's final review of M3: `97f00d1` through the step-7 commit;
-  - the user approves, pushes, and merges `feat/m3-matching` into `main`;
+  - the user approves and merges `feat/m3-matching` into `main` with a merge commit;
   - then M4, hybrid retrieval: the contract corpus, BM25, pgvector embeddings and RRF.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -67,6 +66,14 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M3 accepted; final review patch applied (Claude Code)
+
+- **Review:** GPT's final review accepted M3 and independently reproduced all results. No further M3 review cycle is needed.
+- **The patch,** applied as given and tested independently by GPT:
+  1. **Leakage audit (medium):** detection may now open only the 50 verified world files. Before, a detector reading answers from another dataset or an earlier run's scores went unnoticed, because only paths under the active scenario set were checked.
+  2. **Results README (low):** rules-v2 differs from ground truth on 29 documents (26 with a field difference, 3 failed extractions), not 36. Field differences now compare `Decimal` values, so `0` and `0.00` are equal.
+- **Regenerated results:** `results.json` and `report.md` are byte-identical. Only the manifest's recorded commit changed.
 
 ### 2026-12-18 M3 steps 6–7: matching evaluation and docs (Claude Code)
 

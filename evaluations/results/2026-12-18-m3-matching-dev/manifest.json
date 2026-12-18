@@ -4,7 +4,7 @@
     "sha256": "10dd64f48ef0f97841fca0b405fe980c853dcd30a33fc26a5062e5311bf58c09"
   },
   "experiment": "m3-matching-detection",
-  "git_commit": "a72bf4baeec81f0fc486d6c0f7eff543a7b52eaa",
+  "git_commit": "71ab10c6d5d1f654170d2de8f8812cd9f7d79a62",
   "git_dirty": false,
   "paid_calls": 0,
   "python": "3.13.18",

@@ -26,7 +26,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (681 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 31 `postgres` tests run by `pnpm run check:db`) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (685 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 31 `postgres` tests run by `pnpm run check:db`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
 | Scenario specs | PyYAML (MIT; `safe_load` only), uv group `eval`, with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder) |
