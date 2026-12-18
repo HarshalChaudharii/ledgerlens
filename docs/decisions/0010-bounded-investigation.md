@@ -118,3 +118,7 @@ The prompt now states the canonical claim-value contract:
   - canonical prices clear 13 of the 14 downgrades, and C inv-010 stays refused;
   - wrong amounts, items and versions, and missing claims, are still refused.
 - **The reported run:** it was made with `investigate-v2` and is not re-scored.
+
+**v3.1 (2026-12-19, before the v3 live dev run):** `investigate-v3.1` makes two clarifications, and no rule changes:
+- `item_code` is null for claims that are not item-bound (PO dates, totals, invoice numbers, authorization records);
+- the formatting example is neutral (`"INR 1,234.50 per unit (rev. 2)"` → `"1234.50"`), so it no longer repeats a development-set answer.

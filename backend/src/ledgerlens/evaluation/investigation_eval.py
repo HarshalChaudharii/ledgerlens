@@ -20,9 +20,11 @@ Mock results verify behaviour; they cannot show which workflow is better (ADR-00
 """
 
 import argparse
+import itertools
 import json
 import os
 import platform
+import random
 import sys
 import tempfile
 import tomllib
@@ -95,6 +97,11 @@ def verify(dataset: Path) -> dict[str, Any]:
     if hashes != manifest["files"] or dataset_fingerprint(hashes) != manifest["fingerprint"]:
         raise ValueError("the manifest does not match the dataset files")
     return dict(manifest)
+
+
+def dataset_split(manifest: dict[str, Any]) -> str:
+    """The split a dataset declares (dataset.yaml); the frozen dev set predates it."""
+    return str(manifest.get("split", "dev"))
 
 
 def runtime_paths(dataset: Path, manifest: dict[str, Any]) -> frozenset[Path]:
@@ -653,7 +660,101 @@ def score(
             "injection": injection_metrics(preds, items, manifest["injection_pairs"]),
         }
         per_item[config] = rows
-    return {"summary": out, "items": per_item}
+    return {
+        "summary": out,
+        "items": per_item,
+        "bootstrap": paired_bootstrap(per_item, manifest["injection_pairs"]),
+    }
+
+
+# --- paired bootstrap (EVALUATION §5) ------------------------------------------------------
+
+BOOTSTRAP_RESAMPLES = 1000
+BOOTSTRAP_SEED = 1234
+HEADLINE = ("final_accuracy", "successful_investigation_accuracy", "macro_f1")
+
+
+def _headline(rows: list[dict[str, Any]]) -> dict[str, float | None]:
+    n = len(rows)
+    if not n:
+        return dict.fromkeys(HEADLINE)
+    return {
+        "final_accuracy": sum(r["final_correct"] for r in rows) / n,
+        "successful_investigation_accuracy": sum(r["success"] for r in rows) / n,
+        "macro_f1": macro_f1((r["gold"], r["final"]) for r in rows),
+    }
+
+
+def _round(value: float | None) -> float | None:
+    return None if value is None else round(value, 4)
+
+
+def _interval(values: Iterable[float | None]) -> list[float | None] | None:
+    ordered = sorted(v for v in values if v is not None)
+    if not ordered:
+        return None
+    last = len(ordered) - 1
+    return [_round(ordered[round(0.025 * last)]), _round(ordered[round(0.975 * last)])]
+
+
+def paired_bootstrap(
+    items: dict[str, list[dict[str, Any]]],
+    pairs: list[dict[str, Any]],
+    *,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> dict[str, Any]:
+    """Percentile 95% CIs for each configuration's headline metrics and for the paired
+    differences between configurations.
+
+    The resampled unit is a **cluster**: a case with all its exceptions, and an injected case
+    together with its clean case (they share records, so they are not independent). Every
+    configuration is scored on the same draw of clusters, so the comparisons stay paired."""
+    root = {p["injected"]: p["clean_case"] for p in pairs}
+    configs = sorted(items)
+    clusters: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for config in configs:
+        for row in items[config]:
+            if not row["superseded"]:
+                key = root.get(row["case"], row["case"])
+                clusters.setdefault(key, {c: [] for c in configs})[config].append(row)
+    keys = sorted(clusters)
+
+    def scores(draw: Sequence[str]) -> dict[str, dict[str, float | None]]:
+        return {c: _headline([r for k in draw for r in clusters[k][c]]) for c in configs}
+
+    def diff(s: dict[str, dict[str, float | None]], b: str, a: str, m: str) -> float | None:
+        x, y = s[b][m], s[a][m]
+        return None if x is None or y is None else x - y
+
+    rng = random.Random(seed)  # noqa: S311 - statistics, not security
+    point = scores(keys)
+    samples = [scores(rng.choices(keys, k=len(keys))) for _ in range(resamples)] if keys else []
+    contrasts = [(b, a) for a, b in itertools.combinations(configs, 2)]  # B-A, C-A, C-B
+    return {
+        "method": "paired cluster bootstrap, percentile 95% CI",
+        "resamples": resamples,
+        "seed": seed,
+        "clusters": len(keys),
+        "cluster_unit": "a case with its exceptions; an injected case with its clean case",
+        "metrics": {
+            c: {
+                m: {"estimate": _round(point[c][m]), "ci95": _interval(s[c][m] for s in samples)}
+                for m in HEADLINE
+            }
+            for c in configs
+        },
+        "differences": {
+            f"{b}-{a}": {
+                m: {
+                    "estimate": _round(diff(point, b, a, m)),
+                    "ci95": _interval(diff(s, b, a, m) for s in samples),
+                }
+                for m in HEADLINE
+            }
+            for b, a in contrasts
+        },
+    }
 
 
 # --- cost ----------------------------------------------------------------------------------
@@ -773,6 +874,21 @@ def to_markdown(result: dict[str, Any]) -> str:
     out += ["", "## Injection pairs", ""]
     for c in configs:
         out.append(f"- **{c}:** {s[c]['injection']}")
+    boot = result.get("bootstrap")
+    if boot and boot["clusters"]:
+        out += [
+            "",
+            f"## Paired bootstrap 95% CIs ({boot['clusters']} clusters, "
+            f"{boot['resamples']} resamples, seed {boot['seed']})",
+            "",
+            "| Metric | " + " | ".join([*configs, *boot["differences"]]) + " |",
+            "|---|" + "---|" * (len(configs) + len(boot["differences"])),
+        ]
+        for m in HEADLINE:
+            intervals = [boot["metrics"][c][m] for c in configs]
+            intervals += [boot["differences"][d][m] for d in boot["differences"]]
+            text = " | ".join(f"{x['estimate']} {x['ci95']}" for x in intervals)
+            out.append(f"| {m} | {text} |")
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -1059,7 +1175,7 @@ def main(argv: list[str] | None = None) -> int:
     price = pricing.price(config.model)
     manifest_out = {
         **base,
-        "dataset": {**result["dataset"], "split": "dev"},
+        "dataset": {**result["dataset"], "split": dataset_split(manifest)},
         "pricing_table": f"{config.pricing.name}@{pricing.version}",
         "pricing_sha256": sha256_hex(config.pricing.read_bytes()),
         "rates_usd_per_mtok": {

@@ -1,4 +1,4 @@
-"""investigate-v3: the citation-value contract (GPT review of 8af85f4).
+"""investigate-v3 (now v3.1): the citation-value contract (GPT review of 8af85f4).
 
 The one live gpt-6-luna run (investigate-v2) wrote contract prices as "INR 298.00 per piece",
 "298.00 per piece" or "INR 298.00 per piece (A2)", and one empty receipt as "none". The
@@ -92,19 +92,21 @@ def _downgraded() -> list[dict[str, Any]]:
 
 
 def test_the_prompt_states_the_canonical_value_contract() -> None:
-    assert PROMPT_VERSION == "investigate-v3"
+    assert PROMPT_VERSION == "investigate-v3.1"
     for rule in (
-        'the clause text "INR 298.00 per piece", or a note "INR 298.00 per piece (A2)", '
-        'is claimed as "298.00"',
+        'a clause stating "INR 1,234.50 per unit (rev. 2)" is claimed as "1234.50"',
         "no currency symbol or code, no grouping separators, no unit or per-item wording "
         "and no version or amendment annotation",
-        'a quantity is a bare number ("400")',
+        'a quantity is a bare number ("12")',
         'An empty goods-receipt record has net_received "0"',
         'an empty authorization record has authorization "none"',
-        "every claim cites an evidence_id and item_code exactly as a tool returned them",
+        "every claim cites an evidence_id exactly as a tool returned it",
+        "null for every other claim (PO dates, totals, invoice numbers, authorization records)",
         "never in a claim value",
     ):
         assert rule in SYSTEM_PROMPT
+    # v3.1: the example is neutral, not a development-set answer
+    assert "298.00" not in SYSTEM_PROMPT and '"400"' not in SYSTEM_PROMPT
 
 
 def test_every_observed_live_value_shape_is_still_refused() -> None:

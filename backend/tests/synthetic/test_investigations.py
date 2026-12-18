@@ -8,7 +8,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from ledgerlens.evaluation.investigation_eval import EVALUATIONS_DIR
+from ledgerlens.evaluation.investigation_eval import EVALUATIONS_DIR, dataset_split
 from ledgerlens.synthetic import investigations
 from ledgerlens.synthetic.investigations import CaseSpec
 
@@ -86,3 +86,54 @@ def test_the_hard_hat_contract_matches_product_spec_6_5() -> None:
     assert c77 == {"base": "2025-04-01", "A1": "2025-10-01", "A2": "2026-02-01"}
     world = json.loads((DATASET / "world" / "inv-001.json").read_text(encoding="utf-8"))
     assert "2026-03-10" in json.dumps(world)  # PO-1042's order date
+
+
+def _copy(tmp_path: Path) -> Path:
+    copy = tmp_path / "prelim-investigation-v1"
+    shutil.copytree(DATASET, copy)
+    return copy
+
+
+def test_a_dataset_without_dataset_yaml_keeps_the_frozen_dev_manifest() -> None:
+    manifest = json.loads((DATASET / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["name"] == "dev-investigation-v1" and "split" not in manifest
+    assert investigations.check(DATASET) == []  # unchanged byte for byte
+
+
+def test_a_named_dataset_records_its_name_and_split(tmp_path: Path) -> None:
+    copy = _copy(tmp_path)
+    (copy / "dataset.yaml").write_text(
+        "name: prelim-investigation-v1\nsplit: preliminary\n", encoding="utf-8"
+    )
+    investigations.write(copy)
+    manifest = json.loads((copy / "manifest.json").read_text(encoding="utf-8"))
+    assert (manifest["name"], manifest["split"]) == ("prelim-investigation-v1", "preliminary")
+    assert "dataset.yaml" in manifest["scorer_only"]
+    assert dataset_split(manifest) == "preliminary"
+    assert investigations.check(copy) == []
+
+
+@pytest.mark.parametrize(
+    "text", ["name: prelim\nsplit: preliminary\n", "name: prelim-v1\nsplit: test\n"]
+)
+def test_a_dataset_yaml_must_name_a_version_and_a_known_split(tmp_path: Path, text: str) -> None:
+    copy = _copy(tmp_path)
+    (copy / "dataset.yaml").write_text(text, encoding="utf-8")
+    with pytest.raises(ValidationError):
+        investigations.build(copy)
+
+
+def test_validate_accepts_the_dev_set() -> None:
+    assert investigations.main(["validate", str(DATASET)]) == 0
+
+
+def test_validate_reports_an_expectation_the_core_does_not_raise(tmp_path: Path) -> None:
+    copy = _copy(tmp_path)
+    spec_path = copy / "specs" / "inv-012.yaml"
+    spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    spec["expected"]["route"] = "clear"
+    spec_path.write_text(yaml.safe_dump(spec, sort_keys=False), encoding="utf-8")
+    investigations.write(copy)
+    problems = investigations.detection_problems(copy)
+    assert problems == ["inv-012: route exceptions, expected clear"]
+    assert investigations.main(["validate", str(copy)]) == 1

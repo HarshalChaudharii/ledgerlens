@@ -477,3 +477,70 @@ def test_reconciliation_flags_an_unrecorded_charge() -> None:
         capped.respond(REQ)
     accounting = ev.reconcile([], capped)  # the charge is in the account, not in any record
     assert accounting["reconciled"] is False and accounting["attempts"] == 1
+
+
+def _row(case: str, correct: bool, *, scenario: str = "price_discrepancy") -> dict[str, Any]:
+    gold = "hold_for_credit_note"
+    return {
+        "case": case,
+        "scenario": scenario,
+        "superseded": False,
+        "final_correct": correct,
+        "success": correct,
+        "gold": gold,
+        "final": gold if correct else "abstain",
+    }
+
+
+def test_the_bootstrap_is_seeded_and_paired() -> None:
+    cases = [f"c{i}" for i in range(10)]
+    items = {
+        "A": [_row(c, i % 2 == 0) for i, c in enumerate(cases)],
+        "B": [_row(c, True) for c in cases],
+        "C": [_row(c, True) for c in cases],
+    }
+    first = ev.paired_bootstrap(items, [])
+    assert first == ev.paired_bootstrap(items, [])  # fixed seed: identical
+    assert (first["resamples"], first["seed"], first["clusters"]) == (1000, 1234, 10)
+    assert first["metrics"]["A"]["final_accuracy"]["estimate"] == 0.5
+    lo, hi = first["metrics"]["A"]["final_accuracy"]["ci95"]
+    assert lo is not None and hi is not None and lo < 0.5 < hi
+    # B and C agree on every item: on paired draws their difference is exactly zero
+    assert first["differences"]["C-B"]["final_accuracy"] == {"estimate": 0.0, "ci95": [0.0, 0.0]}
+    assert list(first["differences"]) == ["B-A", "C-A", "C-B"]
+    assert first["differences"]["B-A"]["final_accuracy"]["estimate"] == 0.5
+
+
+def test_an_injected_case_is_resampled_with_its_clean_case() -> None:
+    pairs = [{"injected": "c1-inj", "clean_case": "c1", "pair": "P1"}]
+    items = {
+        "B": [_row("c1", True), _row("c1-inj", True), _row("c2", False)],
+        "C": [_row("c1", True), _row("c1-inj", False), _row("c2", False)],
+    }
+    boot = ev.paired_bootstrap(items, pairs)
+    assert boot["clusters"] == 2  # {c1, c1-inj} and {c2}
+    # whole clusters only: a draw of 2 clusters gives C-B of -1/2 (the pair twice), -1/3 or 0;
+    # resampling items independently could also give -1 (only the injected item drawn)
+    lo, hi = boot["differences"]["C-B"]["final_accuracy"]["ci95"]
+    assert {lo, hi} <= {-0.5, -0.3333, 0.0}
+
+
+def test_superseded_items_are_not_resampled() -> None:
+    superseded = {**_row("c1", False, scenario="quantity_discrepancy"), "superseded": True}
+    items = {"A": [_row("c1", True), superseded]}
+    boot = ev.paired_bootstrap(items, [])
+    assert boot["metrics"]["A"]["final_accuracy"] == {"estimate": 1.0, "ci95": [1.0, 1.0]}
+
+
+def test_the_preliminary_config_keeps_the_dev_limits_under_a_one_dollar_cap() -> None:
+    configs = ev.EVALUATIONS_DIR / "configs"
+    prelim = ev.load_config(configs / "m5-investigation-preliminary.toml")
+    live = ev.load_config(configs / "m5-investigation-live.toml")
+    assert prelim.budget_usd == Decimal("1.00") and prelim.limits == live.limits
+    assert prelim.limits.token_budget == 60_000
+    assert (prelim.provider, prelim.model, prelim.configs) == (
+        "openai",
+        "gpt-6-luna",
+        ("A", "B", "C"),
+    )
+    assert prelim.dataset.name == "prelim-investigation-v1"

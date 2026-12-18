@@ -14,11 +14,20 @@ Two-sided output (EVALUATION §4):
 - scorer-only: ``expected/<case>.json``, ``specs/``, ``manifest.json`` (it names case tags and
   injection pairs).
 
+An optional ``dataset.yaml`` names the dataset and its split (``name``, ``split``: dev,
+preliminary, held_out or adversarial). Without it the dataset is the original dev set, and its
+manifest is unchanged byte for byte.
+
     python -m ledgerlens.synthetic.investigations build <dataset dir>
     python -m ledgerlens.synthetic.investigations check <dataset dir>
+    python -m ledgerlens.synthetic.investigations validate <dataset dir>
+
+``validate`` = ``check`` plus: the deterministic core raises exactly the expected exceptions,
+on the expected route, for every case.
 """
 
 import argparse
+import json
 import sys
 from datetime import date, timedelta
 from decimal import Decimal
@@ -56,13 +65,19 @@ from ledgerlens.synthetic.scenarios import (
 )
 
 GENERATOR_VERSION = "investigations-0.1.0"
-NAME = "dev-investigation-v1"
+NAME = "dev-investigation-v1"  # the name of a dataset without dataset.yaml (frozen)
+Split = Literal["dev", "preliminary", "held_out", "adversarial"]
 RECEIPT_LEAD_DAYS = 5
 CATALOGUE = {item.code: item for item in _ITEMS}
 
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class DatasetSpec(_Strict):
+    name: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*-v\d+$")
+    split: Split
 
 
 class SupplierEntry(_Strict):
@@ -195,6 +210,11 @@ class CaseSpec(_Strict):
 
 def _load_yaml(path: Path) -> Any:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def _dataset(root: Path) -> DatasetSpec | None:
+    path = root / "dataset.yaml"
+    return DatasetSpec.model_validate(_load_yaml(path)) if path.is_file() else None
 
 
 def _registry(root: Path) -> dict[str, SupplierEntry]:
@@ -422,6 +442,7 @@ def case_document(spec: CaseSpec, invoice: Invoice, world: World) -> dict[str, A
 
 
 def build(root: Path) -> dict[str, bytes]:
+    dataset = _dataset(root)
     registry = _registry(root)
     contract_rows = corpus(root)
     files: dict[str, bytes] = {"corpus/contracts.json": json_bytes(contract_rows)}
@@ -450,9 +471,10 @@ def build(root: Path) -> dict[str, bytes]:
                 {"injected": spec.case, **spec.injection.model_dump(mode="json", exclude={"note"})}
             )
     hashes = {p: sha256_hex(d) for p, d in files.items()}
+    named = {"name": dataset.name, "split": dataset.split} if dataset else {"name": NAME}
     files["manifest.json"] = json_bytes(
         {
-            "name": NAME,
+            **named,
             "generator_version": GENERATOR_VERSION,
             "cases": cases,
             "injection_pairs": pairs,
@@ -461,6 +483,7 @@ def build(root: Path) -> dict[str, bytes]:
                 *sorted(p for p in files if p.startswith("expected/")),
                 "manifest.json",
                 "specs/",
+                *(["dataset.yaml"] if dataset else []),
             ],
             "files": hashes,
             "fingerprint": dataset_fingerprint(hashes),
@@ -493,15 +516,37 @@ def check(root: Path) -> list[str]:
     return sorted(problems)
 
 
+def detection_problems(root: Path) -> list[str]:
+    """Cases where the deterministic core's route or exceptions differ from the expectation."""
+    from ledgerlens.evaluation.investigation_eval import load_runtime, verify  # no import cycle
+    from ledgerlens.investigation.runner import exceptions_for
+    from ledgerlens.matching.match import route
+
+    cases, _ = load_runtime(root, verify(root))
+    problems = []
+    for case in cases:
+        expected = json.loads((root / "expected" / f"{case.document_id}.json").read_text("utf-8"))
+        got = route(case.match).route
+        if got != expected["route"]:
+            problems.append(f"{case.document_id}: route {got}, expected {expected['route']}")
+        detected = sorted(e.scenario for e in exceptions_for(case))
+        wanted = sorted(expected["exceptions"])
+        if detected != wanted:
+            problems.append(f"{case.document_id}: exceptions {detected}, expected {wanted}")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m ledgerlens.synthetic.investigations")
-    parser.add_argument("command", choices=("build", "check"))
+    parser.add_argument("command", choices=("build", "check", "validate"))
     parser.add_argument("directory", type=Path)
     args = parser.parse_args(argv)
     if args.command == "build":
         print(write(args.directory))
         return 0
     problems = check(args.directory)
+    if args.command == "validate" and not problems:
+        problems = detection_problems(args.directory)
     for problem in problems:
         print(f"differs: {problem}", file=sys.stderr)
     return 1 if problems else 0
