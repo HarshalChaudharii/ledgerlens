@@ -9,9 +9,9 @@ for three sources of the subject invoice, each reported separately and per rule:
 Integrity and leakage:
 1. **Inputs are verified first.** The scenario set must rebuild byte for byte from its specs and
    point at the dataset given. The runs must pass M2's record checks (``compare``).
-2. **Detection never sees the scorer side.** The detection phase reads only ``world/`` files
-   while an audit hook records every file opened. Any other path under the scenario set (specs,
-   ``expected/``, the manifest) makes the evaluation invalid. Expectations are read only after.
+2. **Only verified worlds may be opened during detection.** The controller supplies invoices
+   in memory. The audit rejects every Python file open by path outside the verified world list,
+   including reads of other datasets or previous scores. Scoring follows detection.
 3. **Nothing is excluded.** A document whose extraction failed (no schema-valid invoice) is
    counted: it is routed to manual review (PRODUCT-SPEC §10), raises no flag, and is scored like
    any other document. Coverage and failures are reported explicitly.
@@ -30,7 +30,7 @@ from typing import Any
 
 from ledgerlens.evaluation.compare import Run, load_run, load_verified_dataset_gold, parsed
 from ledgerlens.evaluation.harness import _git_state, _json_file
-from ledgerlens.evaluation.leakage import opened_under, record_opened_files
+from ledgerlens.evaluation.leakage import record_opened_files
 from ledgerlens.extraction.schema import Invoice
 from ledgerlens.extraction.validation import validate_invoice
 from ledgerlens.matching.match import detect, route
@@ -42,7 +42,7 @@ EXTRACTION_FAILED = "extraction_failed"
 
 
 class LeakageError(Exception):
-    """The detection phase opened a scorer-side file."""
+    """The detection phase opened a file outside its verified inputs."""
 
 
 @dataclass(frozen=True)
@@ -95,12 +95,11 @@ def detect_all(
     return outcomes, list(opened)
 
 
-def audit(opened: list[str], scenarios: Path) -> list[str]:
-    """Scorer-side paths opened during detection: anything under the set except ``world/``."""
-    world = (scenarios / "world").resolve()
-    return [
-        p for p in opened_under(opened, scenarios) if not Path(p).resolve().is_relative_to(world)
-    ]
+def audit(opened: list[str], scenarios: Path, documents: list[str]) -> list[str]:
+    """Reject paths outside the exact world files for the verified document IDs."""
+    world = scenarios.resolve() / "world"
+    allowed = {world / f"{doc}.json" for doc in documents}
+    return sorted({p for p in opened if Path(p).resolve() not in allowed})
 
 
 def _ratio(numerator: int, denominator: int) -> str | None:
@@ -114,7 +113,8 @@ def _rate(numerator: int, denominator: int) -> float | None:
 def _differing_fields(gold: Invoice, predicted: Invoice | None) -> list[str] | None:
     if predicted is None:
         return None
-    a, b = gold.model_dump(mode="json"), predicted.model_dump(mode="json")
+    # Keep Decimal values so scale alone does not contradict extraction_identical.
+    a, b = gold.model_dump(), predicted.model_dump()
     return sorted(k for k in a if a[k] != b.get(k))
 
 
@@ -218,9 +218,9 @@ def evaluate(scenarios: Path, dataset: Path, runs: dict[str, Path]) -> dict[str,
         subjects[label] = {d: parsed(run, d) for d in documents}
 
     outcomes, opened = detect_all(scenarios, subjects)  # the runtime phase
-    leaked = audit(opened, scenarios)
+    leaked = audit(opened, scenarios, documents)
     if leaked:
-        raise LeakageError(f"detection opened scorer-side files: {leaked[:5]}")
+        raise LeakageError(f"detection opened scorer-side or unexpected files: {leaked[:5]}")
 
     expected = {  # the scorer phase: expectations are read only now
         d: json.loads((scenarios / "expected" / f"{d}.json").read_text(encoding="utf-8"))

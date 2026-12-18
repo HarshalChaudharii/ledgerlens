@@ -69,13 +69,14 @@ def test_a_failed_extraction_is_counted_never_excluded() -> None:
 def test_detection_opens_only_world_files() -> None:
     _, opened = detect_all(SCENARIOS_V2, {CLEAN: _gold()})
     assert len(opened) == 50
-    assert audit(opened, SCENARIOS_V2) == []
+    assert audit(opened, SCENARIOS_V2, DOCUMENTS) == []
     scorer_side = [
         str(SCENARIOS_V2 / "expected" / "doc-0001.json"),
         str(SCENARIOS_V2 / "manifest.json"),
+        str(SCENARIOS_V2 / "world" / "unexpected.json"),
         str(SCENARIOS_V2 / "specs" / "doc-0001.yaml"),
     ]
-    assert audit([*opened, *scorer_side], SCENARIOS_V2) == sorted(scorer_side)
+    assert audit([*opened, *scorer_side], SCENARIOS_V2, DOCUMENTS) == sorted(scorer_side)
 
 
 def test_reading_an_expectation_during_detection_invalidates_the_run(
@@ -90,6 +91,37 @@ def test_reading_an_expectation_during_detection_invalidates_the_run(
     monkeypatch.setattr(matching_eval, "load_world_file", leaky)
     with pytest.raises(LeakageError, match="scorer-side"):
         evaluate(SCENARIOS_V2, SOURCE, {})
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        SOURCE / "ground_truth" / "doc-0001.json",
+        SCENARIOS_V2.parent / "dev-matching-v1" / "expected" / "doc-0001.json",
+        RULES_RUN / "scores.jsonl",
+    ],
+)
+def test_detection_rejects_answers_outside_active_scenarios(
+    monkeypatch: pytest.MonkeyPatch, answer: Path
+) -> None:
+    def leaky(path: Path) -> Any:
+        if path.stem == "doc-0001":
+            answer.read_bytes()
+        return load_world_file(path)
+
+    monkeypatch.setattr(matching_eval, "load_world_file", leaky)
+    with pytest.raises(LeakageError):
+        evaluate(SCENARIOS_V2, SOURCE, {"rules-v2": RULES_RUN})
+
+
+def test_decimal_scale_alone_is_not_an_extraction_difference() -> None:
+    invoice = _ground_truth("doc-0009")
+    values = invoice.model_dump(mode="json")
+    line = next(row for row in values["lines"] if row["tax_rate"] == "0")
+    line["tax_rate"] = "0.00"
+    other = Invoice.model_validate(values)
+    assert invoice == other
+    assert matching_eval._differing_fields(invoice, other) == []
 
 
 def test_flipped_expectations_do_not_change_detection(tmp_path: Path) -> None:
@@ -110,6 +142,7 @@ def test_saved_runs_end_to_end() -> None:
     """The committed M3 result, reproduced from the frozen M2 predictions (no model calls)."""
     result = evaluate(SCENARIOS_V2, SOURCE, {"rules-v2": RULES_RUN, "luna": LUNA_RUN})
     rules, luna = result["sources"]["rules-v2"], result["sources"]["luna"]
+    assert (rules["extraction_identical"], luna["extraction_identical"]) == ("21/50", "46/50")
     assert rules["extraction_failures"] == ["doc-0016", "doc-0028", "doc-0048"]
     assert rules["wrong_documents"] == ["doc-0002", "doc-0016", "doc-0028", "doc-0045", "doc-0048"]
     assert {e["cause"] for e in rules["errors"]} == {"extraction"}

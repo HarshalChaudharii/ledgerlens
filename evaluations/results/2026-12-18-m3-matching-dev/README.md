@@ -47,11 +47,11 @@ Per-rule precision and recall:
 - **Failures are safe:** no source raised a false flag, and every rules-v2 error routes the invoice to a person. None clears an invoice that should be held.
 - **An extraction difference doesn't always change the outcome.** Luna's predictions differ from ground truth on 4 documents:
   - doc-0004: the invoice date;
-  - doc-0024, doc-0034, doc-0044: details in the lines.
+  - doc-0024, doc-0034, doc-0044: Luna supplied a line tax where none was printed.
 
-  All 50 Luna outcomes are still right: the date doesn't affect any record visibility here, and duplicate detection compares item code, quantity and price, not descriptions.
+  All 50 Luna outcomes are still right: the date change leaves the outcome unchanged here, and the extra line taxes pass validation. Matching uses recomputed totals.
 
-  rules-v2 differs on 36 documents when every field is compared (descriptions and notes included), yet 45 outcomes are right.
+  For rules-v2, 21 invoices match every field, 26 have at least one different field and 3 failed extraction. Equivalent decimals such as `0` and `0.00` count as equal. Matching outcomes agree on 45 of the 50 documents.
 
 ## Limits
 
