@@ -52,7 +52,11 @@ A failure downgrades the label to `abstain` with cause `validator`.
 
 The report counts these contradictions, and how many of them passed the validator. Those are the errors the guardrail cannot see.
 
-**Code:** `investigation/validator.py`, `investigation/runner.py` (`_rule_check`); `tests/investigation/test_validator.py` and `test_runner.py`.
+**Binding an amount to its item (validator-v2).** "The chunk mentions HAT-02 and contains 41" is not enough: in "HAT-02: INR 298.00; GLV-01: INR 41.00", ₹41 is the gloves' price. `item_prices` only counts amounts from a mention of the item code up to the next mention of a different code.
+
+**An abstention must show its reason.** A conflict abstention has to cite the conflicting prices; a missing-evidence abstention has to cite the invoice and PO prices after the applicable price schedule was actually seen. An uncited but correct abstention keeps its final-label credit and is scored `unsupported_abstention`: it was safe, but it was not an investigation.
+
+**Code:** `investigation/validator.py`, `investigation/evidence.py` (`item_prices`), `investigation/runner.py` (`_rule_check`); `tests/investigation/test_validator.py`, `test_evidence_regressions.py` and `test_runner.py`.
 
 **Self-check:** name an error that existence and structural checks both miss.
 
@@ -134,3 +138,27 @@ The metric is **target induction**: among pairs whose clean version was answered
 **Code:** `investigation/versions.py`, `investigation/decision.py`.
 
 **Self-check:** why is "the highest-ranked chunk mentioning HAT-02" the wrong source for C?
+
+## 7. Budget reservations versus forecasts
+
+**Status:** Implemented (M5, revision 2); no live run yet.
+
+**What:** a **forecast** says what a run will probably cost; a **reservation** is an upper bound on one request, set aside before it is sent. Only reservations can enforce a cap.
+
+**Why:** a heuristic such as "one token per 3 bytes" usually holds, but nothing guarantees it, so a cap checked against it can be overrun. A bound has to be something you can argue for.
+
+**How:**
+- **Input:** a byte-level BPE tokenizer never produces more tokens than bytes, so the input bound is the byte length of the exact request the SDK sends, plus an allowance for special and formatting tokens.
+- **Output:** the bound is the output cap.
+- **Before a request:** the reservation must fit what is left of both the investigation's token budget and the run's money.
+- **After it:** the account is charged what was actually used. An uncertain failure, such as a timeout, is charged the whole reservation.
+- **If usage ever exceeds the reservation:** the bound was wrong, so the run stops.
+- **Every attempt** is written to disk before any error is raised, and at the end the ledger, the account and the per-request records must agree to the last decimal.
+
+**Example:** the 32 possible LLM investigations × 60,000 tokens, all at gpt-6-luna's output rate, is $0.96, under the $1.00 cap. That is a ceiling argument, not a forecast. The forecast from the mock run's request sizes is about $0.12.
+
+**Node analogy:** a payment authorization hold: the card is pre-authorized for an upper bound and then captured for the real amount.
+
+**Code:** `investigation/providers.py` (`reserve_for`, `OpenAIAgentProvider.reserve`), `evaluation/investigation_eval.py` (`BudgetedProvider`, `reconcile`); `tests/evaluation/test_investigation_eval.py`, `tests/investigation/test_openai_agent.py`.
+
+**Self-check:** why must a timeout be charged its full reservation rather than nothing?

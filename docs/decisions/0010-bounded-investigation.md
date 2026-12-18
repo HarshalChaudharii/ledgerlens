@@ -64,3 +64,32 @@ The user chose OpenAI for the live adapter. No paid call is authorised.
 - **Mock results check behaviour only.** They cannot show whether B or C is better; that needs a live run, which needs the user's approval of the model, the cap and the run count.
 - **The dev set is small and authored by Claude.** `dev-investigation-v1` has 15 cases (12 base and 3 injection counterparts), with expectations written by hand from PRODUCT-SPEC. It is for development only. The independent held-out set (EVALUATION §7) is still to be authored by Codex.
 - **Later work is constrained.** Adding a recommendations table later (M7) means a migration. Any change to the validator or prompt needs a new `PROMPT_VERSION` and fresh runs.
+
+## Revision 2 (2026-12-18, GPT review of `d22df32`)
+
+The branch was unmerged, so this ADR is amended rather than superseded. Prompt `investigate-v2`, validator `validator-v2`.
+
+1. **The audited phase is SDK-safe.**
+   - `warm_openai_sdk()` plays one function-call round and one final answer through a separate client on a mocked transport, before the audit starts. This loads the SDK's lazy modules and fills its platform-metadata caches offline.
+   - The file allowlist is not widened.
+   - An `AuditGate` re-checks the audit before **every** model request, so a violation stops the run before the next paid request.
+   - **Residual risk:** an open that happens only on the real transport stops the run after at most one request.
+2. **Reservations replace estimates.**
+   - A provider's `reserve(request)` bound is the UTF-8 byte length of the exact serialized request (a byte-level BPE token is at least one byte), plus 512 + 16 per input item + 16 per tool for framing, plus the full output cap. It fails closed when no bound can be computed.
+   - Both limits, the per-investigation token budget and the run's USD cap, are checked against it before a request is sent.
+   - The run account is exact `Decimal`; reports keep their per-request rounding.
+   - Usage above a reservation is charged, recorded, and stops the run (`aborted_reservation_exceeded`, exit 3).
+   - Every attempt is fsynced to `attempts.jsonl` before any exception.
+   - **Live output directories:** must be empty, which also keeps a partial journal from being deleted.
+   - **Aborted or invalid runs:** write a manifest with spend and no results.
+   - **Reconciliation:** the ledger, the account and the per-request records must agree exactly, otherwise `invalid_accounting`, exit 6.
+   - **Ceiling:** 16 exceptions per configuration (inv-011's quantity exception runs when its duplicate is not rejected), so B and C have 32 LLM investigations; × 60,000 tokens at the output rate = $0.96 on gpt-6-luna. This is conditional arithmetic.
+3. **Evidence is bound to its item, and abstentions must be supported.**
+   - A contract price must be stated within the claimed item's own entry (`evidence.item_prices`: from a mention of the item code to the next mention of a different code). The PRODUCT-SPEC §7 example still passes structurally.
+   - The decision tables use the same binding; one chunk stating two prices for an item is a conflict.
+   - `abstain_support` is computed from passing claims and the ledger only.
+   - A conflict abstention that does not cite the conflict fails validation, since §7 requires the citations.
+   - A missing-evidence abstention may stay uncited, since §7 makes citations optional there, but it is scored `unsupported_abstention`: final-label credit only.
+4. **Tools and impact.**
+   - `get_invoice` exposes only invoices in M3's own earlier history: (invoice_date, ingest_seq) order, invalid invoices excluded.
+   - A credit-note impact is computed only when every flagged line is an actual overbill on the records (I > P); otherwise it is suppressed (`impact_suppressed = "no_overbill"`). The raw label stays visible.

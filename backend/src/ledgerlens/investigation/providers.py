@@ -8,6 +8,13 @@
 - ``OpenAIAgentProvider``: the Responses API with function tools and a strict output schema,
   ``store=False``, no SDK retries, failures classified by billing (as in M2). It is built only
   behind ``--allow-live``; its tests use a mocked HTTP transport.
+
+**Reservations.** ``reserve(request)`` is a per-request *upper bound* on usage, enforced before
+the request is sent (the per-investigation token budget and the run's USD cap). Input: the
+UTF-8 byte length of the exact serialized request plus a framing allowance. A byte-level BPE
+token decodes to at least one byte, so a text never has more tokens than bytes; the allowance
+covers special and formatting tokens per item and per tool. Output: the full output cap. A
+reservation is not a forecast: forecasts (``investigation_eval.forecast``) are informational.
 """
 
 import json
@@ -51,9 +58,28 @@ class AgentProvider(Protocol):
     @property
     def deterministic(self) -> bool: ...
 
-    def estimate(self, request: AgentRequest) -> Usage: ...
+    def reserve(self, request: AgentRequest) -> Usage: ...
 
     def respond(self, request: AgentRequest) -> ModelTurn: ...
+
+
+FRAMING_BASE_TOKENS = 512
+FRAMING_PER_ITEM_TOKENS = 16
+FRAMING_PER_TOOL_TOKENS = 16
+
+
+class ReservationError(Exception):
+    """No defensible upper bound could be established: the request is not sent."""
+
+
+def reserve_for(body: bytes, *, items: int, tools: int, max_output_tokens: int) -> Usage:
+    """Input bound: every byte a token, plus framing; output bound: the full cap."""
+    if max_output_tokens <= 0:
+        raise ReservationError("no output cap")
+    framing = (
+        FRAMING_BASE_TOKENS + FRAMING_PER_ITEM_TOKENS * items + FRAMING_PER_TOOL_TOKENS * tools
+    )
+    return Usage(len(body) + framing, max_output_tokens)
 
 
 def approx_tokens(data: bytes) -> int:
@@ -104,8 +130,13 @@ class MockAgentProvider:
     model: str = "mock-investigator-v1"
     deterministic: bool = True
 
-    def estimate(self, request: AgentRequest) -> Usage:
-        return Usage(approx_tokens(request.canonical()), request.max_output_tokens)
+    def reserve(self, request: AgentRequest) -> Usage:
+        return reserve_for(
+            request.canonical(),
+            items=len(request.messages),
+            tools=len(request.tools),
+            max_output_tokens=request.max_output_tokens,
+        )
 
     def _next_call(
         self, task: dict[str, Any], obs: Observations, issued: list[tuple[str, dict[str, Any]]]
@@ -164,17 +195,19 @@ Step = tuple[str, Any] | Callable[[AgentRequest], "ModelTurn"]
 @dataclass
 class ScriptedProvider:
     """Plays fixed turns: ``("tool", (name, arguments))`` or ``("final", text)``; a callable
-    turn receives the request. Past the script, it repeats the last turn."""
+    turn receives the request. Past the script, it repeats the last turn. ``reservation``
+    (default: ``tokens_per_turn``) lets tests make the reported usage exceed the bound."""
 
     turns: Sequence[Step]
     tokens_per_turn: tuple[int, int] = (100, 50)
+    reservation: tuple[int, int] | None = None
     name: str = "scripted"
     model: str = "scripted-v1"
     deterministic: bool = True
     seen: list[AgentRequest] = field(default_factory=list)
 
-    def estimate(self, request: AgentRequest) -> Usage:
-        return Usage(*self.tokens_per_turn)
+    def reserve(self, request: AgentRequest) -> Usage:
+        return Usage(*(self.reservation or self.tokens_per_turn))
 
     def respond(self, request: AgentRequest) -> ModelTurn:
         self.seen.append(request)
@@ -248,10 +281,20 @@ class OpenAIAgentProvider:
     name: str = "openai"
     deterministic: bool = False  # a live model: the perturbation check is skipped
 
-    def estimate(self, request: AgentRequest) -> Usage:
-        """Conservative: one token per 3 bytes of the request, +25%, and the output cap."""
-        body = json.dumps(openai_body(request, self.model, self.reasoning_effort)).encode()
-        return Usage(math.ceil(len(body) / 3 * 1.25), request.max_output_tokens)
+    def reserve(self, request: AgentRequest) -> Usage:
+        """The bound over the exact SDK body: instructions, input history, tool schemas,
+        output format and model, serialized as sent (UTF-8)."""
+        try:
+            body = openai_body(request, self.model, self.reasoning_effort)
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        except (TypeError, ValueError) as exc:  # fail closed: nothing is sent
+            raise ReservationError(f"cannot serialize the request: {type(exc).__name__}") from None
+        return reserve_for(
+            data,
+            items=len(body["input"]) + 1,  # + the instructions
+            tools=len(body.get("tools", [])),
+            max_output_tokens=request.max_output_tokens,
+        )
 
     def respond(self, request: AgentRequest) -> ModelTurn:
         body = openai_body(request, self.model, self.reasoning_effort)
@@ -288,3 +331,92 @@ class OpenAIAgentProvider:
                 f"response {response.status}: {reason}", billing="billed", usage=usage
             )
         return ModelTurn("final", usage, text=response.output_text, served_model=response.model)
+
+
+def warm_openai_sdk() -> None:
+    """Exercise the SDK offline, before the audited phase, so its lazy imports and cached
+    platform metadata are loaded outside it (GPT review of d22df32, finding 1).
+
+    A separate client on a mocked transport plays one function-call round and one final
+    answer through the same parsing as ``OpenAIAgentProvider.respond``. No network, no key,
+    no paid call. The audit allowlist is not widened.
+    """
+    import httpx2
+
+    replies = iter(
+        [
+            {
+                "type": "function_call",
+                "id": "fc_warm",
+                "call_id": "call-warm",
+                "name": "get_exception",
+                "arguments": '{"exception_id": "EX-warm"}',
+                "status": "completed",
+            },
+            {
+                "type": "message",
+                "id": "msg_warm",
+                "role": "assistant",
+                "status": "completed",
+                "content": [{"type": "output_text", "text": "{}", "annotations": []}],
+            },
+        ]
+    )
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(
+            200,
+            json={
+                "id": "resp_warm",
+                "object": "response",
+                "created_at": 0,
+                "model": "warm-up",
+                "status": "completed",
+                "incomplete_details": None,
+                "output": [next(replies)],
+                "parallel_tool_calls": False,
+                "tool_choice": "auto",
+                "tools": [],
+                "usage": {
+                    "input_tokens": 1,
+                    "input_tokens_details": {"cached_tokens": 0},
+                    "output_tokens": 1,
+                    "output_tokens_details": {"reasoning_tokens": 0},
+                    "total_tokens": 2,
+                },
+            },
+        )
+
+    client = openai.OpenAI(
+        api_key="sk-warmup-offline-not-a-key",
+        base_url="https://api.openai.com/v1",
+        http_client=httpx2.Client(transport=httpx2.MockTransport(handler)),
+        max_retries=0,
+    )
+    from ledgerlens.investigation.tools import tool_specs
+
+    warm = OpenAIAgentProvider(client, "warm-up")
+    first = AgentRequest(
+        ({"role": "system", "content": "warm-up"}, {"role": "user", "content": "warm-up"}),
+        tuple(tool_specs()),
+        16,
+    )
+    turn = warm.respond(first)
+    follow = AgentRequest(
+        (
+            *first.messages,
+            {
+                "role": "assistant",
+                "tool_call": {
+                    "id": "call-warm",
+                    "name": turn.tool or "",
+                    "arguments": turn.arguments,
+                },
+            },
+            {"role": "tool", "call_id": "call-warm", "name": turn.tool, "content": "{}"},
+        ),
+        first.tools,
+        16,
+    )
+    warm.respond(follow)
+    client.close()

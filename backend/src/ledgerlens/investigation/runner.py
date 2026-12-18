@@ -8,7 +8,7 @@
 
 B and C share the model, prompt, schema, validator, tools, retrieval depth and token budget.
 
-Limits (PRODUCT-SPEC §8): at most 12 tool calls, a token budget (estimated before each call and
+Limits (PRODUCT-SPEC §8): at most 12 tool calls, a token budget (reserved before each call and
 checked after it), a wall-clock limit, one schema retry. Exceeding one gives ``abstain``
 (cause ``budget``); a second schema failure gives ``abstain`` (cause ``schema``); a provider
 error gives ``abstain`` (cause ``provider``).
@@ -48,7 +48,7 @@ from ledgerlens.investigation.tools import (
     render_result,
     tool_specs,
 )
-from ledgerlens.investigation.validator import validate
+from ledgerlens.investigation.validator import VALIDATOR_VERSION, validate
 from ledgerlens.matching.match import route
 
 ConfigName = Literal["A", "B", "C"]
@@ -187,30 +187,30 @@ class Investigation:
         if self.provider is None:
             raise ValueError("no provider")
         self._check_clock()
-        estimate = self.provider.estimate(request)
+        reserved = self.provider.reserve(request)  # an upper bound, enforced before sending
         used = self.rec.input_tokens + self.rec.output_tokens
-        if used + estimate.input_tokens + estimate.output_tokens > self.limits.token_budget:
+        if used + reserved.input_tokens + reserved.output_tokens > self.limits.token_budget:
             raise _Stop("budget")
         self.rec.request_hashes.append(request.sha256)
-        self.rec.estimated_input_tokens += estimate.input_tokens
-        self.rec.estimated_output_tokens += estimate.output_tokens
+        self.rec.reserved_input_tokens += reserved.input_tokens
+        self.rec.reserved_output_tokens += reserved.output_tokens
         self.rec.model_calls += 1
         try:
             turn = self.provider.respond(request)
         except ProviderError as error:
             if error.usage is not None:
                 charged, basis = error.usage, "billed"
-            elif error.billing == "unknown":  # an uncertain failure is charged its estimate
-                charged, basis = estimate, "estimated_upper_bound"
+            elif error.billing == "unknown":  # an uncertain failure is charged its reservation
+                charged, basis = reserved, "reserved_upper_bound"
             else:
                 charged, basis = Usage(), "not_billed"
             self.rec.input_tokens += charged.input_tokens
             self.rec.output_tokens += charged.output_tokens
-            self.rec.requests.append(self._request_entry(request, charged, estimate, basis))
+            self.rec.requests.append(self._request_entry(request, charged, reserved, basis))
             raise _Stop("provider") from None
         self.rec.input_tokens += turn.usage.input_tokens
         self.rec.output_tokens += turn.usage.output_tokens
-        self.rec.requests.append(self._request_entry(request, turn.usage, estimate, "reported"))
+        self.rec.requests.append(self._request_entry(request, turn.usage, reserved, "reported"))
         if self.rec.input_tokens + self.rec.output_tokens > self.limits.token_budget:
             raise _Stop("budget")
         self._check_clock()
@@ -218,15 +218,15 @@ class Investigation:
 
     @staticmethod
     def _request_entry(
-        request: AgentRequest, charged: Usage, estimate: Usage, basis: str
+        request: AgentRequest, charged: Usage, reserved: Usage, basis: str
     ) -> dict[str, Any]:
         return {
             "sha256": request.sha256,
             "bytes": len(request.canonical()),
             "input_tokens": charged.input_tokens,
             "output_tokens": charged.output_tokens,
-            "estimated_input_tokens": estimate.input_tokens,
-            "estimated_output_tokens": estimate.output_tokens,
+            "reserved_input_tokens": reserved.input_tokens,
+            "reserved_output_tokens": reserved.output_tokens,
             "basis": basis,
         }
 
@@ -352,6 +352,7 @@ class Investigation:
         else:
             check = validate(proposal, self.exception, self.toolbox.ledger)
             rec.validator_failures, rec.claim_checks = check.failures, check.claim_checks
+            rec.abstain_support = check.abstain_support
             if check.passed:
                 rec.final_label = proposal.label
                 rec.abstained = proposal.abstained
@@ -362,6 +363,7 @@ class Investigation:
         if self.exception.scenario == "missing_authorization":  # §6.4, enforced here
             rec.override = rec.final_label != "escalate_missing_authorization"
             rec.final_label, rec.abstained = "escalate_missing_authorization", False
+        rec.validator_version = VALIDATOR_VERSION
         rec.impact = self._impact() if rec.final_label == "hold_for_credit_note" else None
         rec.rule_check = self._rule_check(proposal)
         rec.latency_s = self.clock() - self.started
@@ -389,6 +391,7 @@ class Investigation:
         contract price on every credit-note row. Decimal, from the records only."""
         if self.exception.scenario != "price_discrepancy":
             return None
+        lines = [self.case.invoice.lines[f["line_index"]] for f in self.exception.evidence["lines"]]
         order = next(
             po
             for po in self.case.world.purchase_orders
@@ -400,8 +403,11 @@ class Investigation:
             "tax_difference": Decimal("0"),
             "gross_difference": Decimal("0"),
         }
-        for flagged in self.exception.evidence["lines"]:
-            line = self.case.invoice.lines[flagged["line_index"]]
+        if any(line.unit_price <= po_lines[line.item_code].unit_price for line in lines):
+            # the records show no overbill: a credit amount would be zero or negative
+            self.rec.impact_suppressed = "no_overbill"
+            return None
+        for line in lines:
             amounts = price_impact(
                 line.qty, line.unit_price, po_lines[line.item_code].unit_price, line.tax_rate
             )

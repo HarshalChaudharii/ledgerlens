@@ -2,6 +2,7 @@
 BM25 index and the mock provider, leakage, perturbation, per-request cost and the run cap."""
 
 import json
+import re
 import shutil
 from decimal import Decimal
 from pathlib import Path
@@ -13,7 +14,7 @@ from ledgerlens.evaluation import investigation_eval as ev
 from ledgerlens.evaluation.budget import BudgetExceeded, Price, PricingTable
 from ledgerlens.evaluation.providers import ProviderError, Usage
 from ledgerlens.investigation.prompts import AgentRequest
-from ledgerlens.investigation.providers import MockAgentProvider, ScriptedProvider
+from ledgerlens.investigation.providers import MockAgentProvider, ModelTurn, ScriptedProvider
 from ledgerlens.investigation.runner import Limits, investigate_case
 from ledgerlens.investigation.search import ChunkHit, ContractSearch
 from ledgerlens.retrieval.bm25 import BM25Index
@@ -179,10 +180,35 @@ def test_score_item_counts_normalised_claim_values_and_impact() -> None:
 
 def test_an_abstention_succeeds_only_with_the_expected_reason() -> None:
     gold = {**GOLD, "label": "abstain", "abstain_kind": "conflicting_evidence", "impact": None}
-    right = _pred(final_label="abstain", raw_label="abstain", abstain_reason="conflicting_evidence")
+    right = _pred(
+        final_label="abstain",
+        raw_label="abstain",
+        abstain_reason="conflicting_evidence",
+        abstain_support={"reason": "conflicting_evidence", "supported": True},
+    )
     assert ev.score_item(right, gold)["success"] is True
     other = {**right, "abstain_reason": "missing_evidence"}
     assert ev.score_item(other, gold)["category"] == "investigation_failure"
+
+
+def test_an_unsupported_abstention_keeps_final_credit_but_not_investigation_credit() -> None:
+    # GPT review of d22df32: inv-006 abstaining as missing evidence with no citations
+    gold = {**GOLD, "label": "abstain", "abstain_kind": "missing_evidence", "impact": None}
+    bare = _pred(
+        final_label="abstain",
+        raw_label="abstain",
+        abstain_reason="missing_evidence",
+        claim_checks=[],
+        abstain_support={"reason": "missing_evidence", "supported": False},
+    )
+    item = ev.score_item(bare, gold)
+    assert (item["category"], item["final_correct"], item["success"]) == (
+        "unsupported_abstention",
+        True,
+        False,
+    )
+    summary = ev.summarise([{**item, "scenario": "price_discrepancy"}], [])
+    assert summary["abstention"]["recall"] == 0.0 and summary["abstention"]["unsupported"] == 1
 
 
 def test_macro_f1_by_hand() -> None:
@@ -279,13 +305,13 @@ def _failing(billing: str, usage: Usage | None = None) -> ScriptedProvider:
     def fail(request: AgentRequest) -> Any:
         raise ProviderError("boom", billing=billing, usage=usage)  # type: ignore[arg-type]
 
-    return ScriptedProvider([fail], tokens_per_turn=(100_000, 0))  # estimate: $0.10
+    return ScriptedProvider([fail], tokens_per_turn=(100_000, 10_000))  # reservation: $0.11
 
 
 @pytest.mark.parametrize(
     ("billing", "usage", "charged"),
     [
-        ("unknown", None, Decimal("0.100000")),  # uncertain: the full estimate
+        ("unknown", None, Decimal("0.11")),  # uncertain: the full reservation
         ("billed", Usage(30_000, 5_000), Decimal("0.035000")),  # reported usage
         ("not_billed", None, Decimal("0")),  # rejected before generation
     ],
@@ -304,7 +330,7 @@ def test_an_uncertain_failure_that_crosses_the_cap_stops_the_run() -> None:
     with pytest.raises(ProviderError):
         capped.respond(REQ)  # 0.10 spent
     with pytest.raises(BudgetExceeded):
-        capped.respond(REQ)  # 0.10 more would cross 0.15: refused before the call
+        capped.respond(REQ)  # 0.11 more would cross 0.15: refused before the call
 
 
 def test_the_cap_and_the_recorded_requests_reconcile_across_retries_and_rounds() -> None:
@@ -327,4 +353,126 @@ def test_the_cap_and_the_recorded_requests_reconcile_across_retries_and_rounds()
     # B: one call; C: one call per tool round; the failure ends one investigation (provider)
     assert sum(p["model_calls"] for p in predictions) == len(scripted.seen) > 4
     assert any(p["cause"] == "provider" for p in predictions)
-    assert ev.request_costs(predictions, pricing, "scripted-v1") == capped.budget.spent_usd
+    accounting = ev.reconcile(predictions, capped)
+    assert accounting["reconciled"] is True  # exact: ledger == account == per-request records
+    assert Decimal(accounting["predictions_usd"]) == capped.budget.spent_usd == capped.charged_usd
+
+
+# --- GPT review of d22df32: reservations, persisted attempts, aborts --------------------------
+
+
+def _inv011() -> Any:
+    manifest = ev.verify(DATASET)
+    cases, records = ev.load_runtime(DATASET, manifest)
+    (case,) = [c for c in cases if c.document_id == "inv-011"]
+    return case, MemorySearch(records)
+
+
+def test_inv011_both_paths_are_accounted() -> None:
+    case, search = _inv011()
+    rejected = investigate_case(
+        "B", case, search=search, provider=MockAgentProvider(), limits=Limits()
+    )
+    assert [(r.scenario, r.superseded, r.model_calls) for r in rejected] == [
+        ("potential_duplicate", False, 1),
+        ("quantity_discrepancy", True, 0),  # closed by the rejected duplicate: no call
+    ]
+
+    def not_rejected(request: AgentRequest) -> Any:
+        exc_id = re.search(r"EX-inv-011-\w+", request.messages[1]["content"]).group()  # type: ignore[union-attr]
+        text = json.dumps(
+            {
+                "exception_id": exc_id,
+                "label": "abstain",
+                "rationale": "r",
+                "claims": [],
+                "confidence": "low",
+                "abstained": True,
+                "abstain_reason": "other",
+            }
+        )
+        return ModelTurn("final", Usage(100, 50), text=text)
+
+    scripted = ScriptedProvider([not_rejected])
+    kept = investigate_case("B", case, search=search, provider=scripted, limits=Limits())
+    assert [(r.scenario, r.superseded, r.model_calls) for r in kept] == [
+        ("potential_duplicate", False, 1),
+        ("quantity_discrepancy", False, 1),  # investigated, and charged
+    ]
+    assert sum(len(r.requests) for r in kept) == len(scripted.seen) == 2
+
+
+def test_an_underestimate_is_charged_persisted_and_stops_the_run(tmp_path: Path) -> None:
+    inner = ScriptedProvider(
+        [("final", "{}")], tokens_per_turn=(1_200, 50), reservation=(1_000, 50)
+    )
+    ledger_path = tmp_path / "attempts.jsonl"
+    with ledger_path.open("w", encoding="utf-8") as ledger:
+        capped = ev.BudgetedProvider(inner, PRICE, Decimal("1.00"), ledger)
+        with pytest.raises(ev.ReservationExceeded):
+            capped.respond(REQ)
+    rows = [json.loads(line) for line in ledger_path.read_text(encoding="utf-8").splitlines()]
+    assert [r["event"] for r in rows] == ["sent", "charged"]  # both written before raising
+    assert rows[1]["input_tokens"] == 1_200 and rows[1]["charged_usd"] == "0.00125"
+    assert capped.budget.spent_usd == capped.charged_usd == Decimal("0.00125")
+
+
+def test_a_timeout_persists_its_reserved_charge(tmp_path: Path) -> None:
+    ledger_path = tmp_path / "attempts.jsonl"
+    with ledger_path.open("w", encoding="utf-8") as ledger:
+        capped = ev.BudgetedProvider(_failing("unknown"), PRICE, Decimal("1.00"), ledger)
+        with pytest.raises(ProviderError):
+            capped.respond(REQ)
+    rows = [json.loads(line) for line in ledger_path.read_text(encoding="utf-8").splitlines()]
+    assert rows[1]["basis"] == "reserved_upper_bound" and rows[1]["charged_usd"] == "0.11"
+
+
+def test_the_boundary_admits_an_exact_fit_and_refuses_one_token_more() -> None:
+    inner = ScriptedProvider([("final", "{}")], tokens_per_turn=(100_000, 10_000))  # $0.11
+    capped = ev.BudgetedProvider(inner, PRICE, Decimal("1.00"))
+    capped.budget.spent_usd = Decimal("0.89")  # exactly one reservation of room remains
+    capped.respond(REQ)
+    assert capped.budget.spent_usd == Decimal("1.00")
+    inner.reservation = (1, 0)
+    with pytest.raises(BudgetExceeded):  # one more token would cross the cap: never sent
+        capped.respond(REQ)
+    assert len(inner.seen) == 1
+
+
+def test_a_live_run_refuses_a_nonempty_output_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("no client before the output directory is checked")
+
+    monkeypatch.setattr("ledgerlens.evaluation.openai_provider.make_client", forbidden)
+    (tmp_path / "predictions.partial.jsonl").write_text("{}\n", encoding="utf-8")
+    config = ev.EVALUATIONS_DIR / "configs" / "m5-investigation-live.toml"
+    argv = ["--config", str(config), "--out", str(tmp_path), "--allow-live"]
+    assert ev.main(argv) == 2
+    assert (tmp_path / "predictions.partial.jsonl").read_text(encoding="utf-8") == "{}\n"
+    assert ev.main(["--config", str(config), "--allow-live"]) == 2  # no --out: no ledger
+
+
+def test_an_aborted_run_writes_spend_and_no_results(tmp_path: Path) -> None:
+    capped = ev.BudgetedProvider(_failing("unknown"), PRICE, Decimal("1.00"))
+    with pytest.raises(ProviderError):
+        capped.respond(REQ)
+    (tmp_path / "results.json").write_text("{}", encoding="utf-8")  # a stale file
+    ev._write_aborted(tmp_path, {"experiment": "x"}, "aborted_budget", "over", capped, True)
+    manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    assert not (tmp_path / "results.json").exists()
+    assert (manifest["status"], manifest["spent_usd"], manifest["paid_calls"]) == (
+        "aborted_budget",
+        "0.11",
+        1,
+    )
+    assert manifest["ledger_reconciled"] is True
+
+
+def test_reconciliation_flags_an_unrecorded_charge() -> None:
+    capped = ev.BudgetedProvider(_failing("unknown"), PRICE, Decimal("1.00"))
+    with pytest.raises(ProviderError):
+        capped.respond(REQ)
+    accounting = ev.reconcile([], capped)  # the charge is in the account, not in any record
+    assert accounting["reconciled"] is False and accounting["attempts"] == 1

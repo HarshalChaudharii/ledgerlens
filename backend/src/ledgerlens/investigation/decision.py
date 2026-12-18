@@ -15,13 +15,13 @@ Price (§6.1 with §6.5):
 ``price_impact`` computes the money at stake in ``Decimal`` (§5 rounding): a model never does.
 """
 
-import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
 from ledgerlens.extraction.validation import round_money
+from ledgerlens.investigation.evidence import item_prices
 from ledgerlens.investigation.schema import AbstainReason, Claim, Proposal
 from ledgerlens.synthetic.scenarios import Label
 
@@ -62,10 +62,10 @@ class Observations:
         return obs
 
 
-def contract_price(text: str, item_code: str) -> Decimal | None:
-    """The price an item-specific clause states for ``item_code``, or None."""
-    match = re.search(rf"\({re.escape(item_code)}\):\s*INR\s*([\d,]+\.\d{{2}})", text)
-    return Decimal(match.group(1).replace(",", "")) if match else None
+def contract_prices(text: str, item_code: str) -> set[Decimal]:
+    """Every price a chunk states within ``item_code``'s own entry (``item_prices``, the same
+    binding the validator uses). Two different prices in one chunk are a conflict."""
+    return {Decimal(p) for p in item_prices(text, item_code)}
 
 
 def _abstain(
@@ -172,9 +172,12 @@ def _price_line(
     for evidence_id, chunk in sorted(obs.chunks.items()):
         if chunk["contract_id"] != contract_id or chunk["version"] not in applicable:
             continue
-        price = contract_price(chunk["text"], item)
-        if price is not None and chunk["version"] not in prices:
-            prices[chunk["version"]] = (price, evidence_id)
+        stated = contract_prices(chunk["text"], item)
+        if len(stated) > 1:
+            why = f"{item}: {evidence_id} states different prices ({sorted(stated)})."
+            return None, "conflicting_evidence", base, why
+        if stated and chunk["version"] not in prices:
+            prices[chunk["version"]] = (stated.pop(), evidence_id)
     contract_claims = [
         Claim(field="contract_unit_price", item_code=item, value=f"{price:.2f}", evidence_id=eid)
         for _, (price, eid) in sorted(prices.items())

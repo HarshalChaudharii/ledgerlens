@@ -159,14 +159,18 @@ class Recommendation:
     # Diagnostic only, never used for the final label: the decision tables re-applied to the
     # evidence this investigation's tools returned, compared with the raw (model) label.
     rule_check: dict[str, Any] | None = None
+    # abstentions: does the raw proposal cite the conflict or the gap? (validator-v2)
+    abstain_support: dict[str, Any] | None = None
+    impact_suppressed: str | None = None  # a credit note without an actual overbill
+    validator_version: str = ""
     trace: list[TraceEntry] = field(default_factory=list)
     request_hashes: list[str] = field(default_factory=list)
     # one entry per model call: request hash and bytes, reported usage (for per-request cost)
     requests: list[dict[str, Any]] = field(default_factory=list)
     input_tokens: int = 0
     output_tokens: int = 0
-    estimated_input_tokens: int = 0
-    estimated_output_tokens: int = 0
+    reserved_input_tokens: int = 0
+    reserved_output_tokens: int = 0
     model_calls: int = 0
     schema_failures: int = 0
     disclosures: int = 0  # out-of-scope records that reached the model (must be 0)

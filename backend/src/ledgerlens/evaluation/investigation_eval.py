@@ -21,6 +21,7 @@ Mock results verify behaviour; they cannot show which workflow is better (ADR-00
 
 import argparse
 import json
+import os
 import platform
 import sys
 import tempfile
@@ -29,9 +30,9 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
@@ -41,6 +42,7 @@ from ledgerlens.db.models import ContractVersion
 from ledgerlens.evaluation.budget import (
     Budget,
     BudgetExceeded,
+    Price,
     PricingTable,
     cost_usd,
     load_pricing,
@@ -56,6 +58,7 @@ from ledgerlens.investigation.runner import CONFIG_NAMES, ConfigName, Limits, in
 from ledgerlens.investigation.schema import LABELS, Recommendation
 from ledgerlens.investigation.search import ContractSearch, RetrieverSearch
 from ledgerlens.investigation.tools import CaseContext
+from ledgerlens.investigation.validator import VALIDATOR_VERSION
 from ledgerlens.investigation.versions import ContractMeta
 from ledgerlens.matching.match import detect
 from ledgerlens.retrieval.embeddings import Embedder, FastEmbedEmbedder, HashEmbedder
@@ -140,44 +143,135 @@ def load_runtime(
 # --- prediction ----------------------------------------------------------------------------
 
 
-class BudgetedProvider:
-    """A run-level USD cap around a provider (EVALUATION §9), shared by every configuration and
-    investigation of one run.
+def exact_cost(usage: Usage, price: Price) -> Decimal:
+    """The unrounded cost: the budget account uses exact amounts (reports round separately)."""
+    with localcontext(prec=50):
+        return (
+            usage.input_tokens * price.input_usd_per_mtok
+            + usage.output_tokens * price.output_usd_per_mtok
+        ) / Decimal(1_000_000)
 
-    Every model request passes through ``respond``: each B call and its schema retry, and each
-    C tool-call round. Before a request, its upper-bound estimate must fit under the cap. After
-    it, the charge is the reported usage; for a failed request it is the reported usage when
-    billed, the full estimate when the outcome is uncertain, and zero only when the provider
-    rejected the request before generation. SDK retries are disabled, so no hidden attempt
-    escapes this accounting.
+
+class ReservationExceeded(BudgetExceeded):
+    """A provider reported more usage than the request's reservation: the bound was wrong."""
+
+
+class BudgetedProvider:
+    """The run-level USD account (EVALUATION §9): one per run, shared by every configuration
+    and investigation, so the cap is the combined maximum.
+
+    Every model request passes through ``respond`` (each B call and its schema retry, each C
+    tool-call round; SDK retries are off). Before a request, the cost of its **reservation**
+    (``reserve``: an upper bound, not a forecast) must fit in what remains. After it, the
+    charge is the reported usage; a failed request is charged its reported usage when billed,
+    its full reservation when the outcome is uncertain, and nothing only when it was rejected
+    before generation. Amounts are exact ``Decimal``. Each attempt is written to the attempt
+    ledger (flushed and fsynced) *before* any exception propagates: a ``sent`` row before the
+    call and a ``charged`` row after it. Usage above the reservation is charged, recorded, and
+    stops the run (``ReservationExceeded``).
     """
 
-    def __init__(self, inner: AgentProvider, pricing: PricingTable, cap_usd: Decimal) -> None:
+    def __init__(
+        self,
+        inner: AgentProvider,
+        pricing: PricingTable,
+        cap_usd: Decimal,
+        ledger: IO[str] | None = None,
+    ) -> None:
         self.inner = inner
-        self.price = pricing.price(inner.model)
+        self.price = pricing.price(inner.model)  # fails closed: no price, no run
         self.budget = Budget(cap_usd)
+        self.ledger = ledger
+        self.attempts = 0
+        self.charged_usd = Decimal("0")  # the ledger's own total, for reconciliation
         self.name, self.model, self.deterministic = inner.name, inner.model, inner.deterministic
 
-    def estimate(self, request: AgentRequest) -> Usage:
-        return self.inner.estimate(request)
+    def reserve(self, request: AgentRequest) -> Usage:
+        return self.inner.reserve(request)
+
+    def _write(self, row: dict[str, Any]) -> None:
+        if self.ledger is not None:
+            self.ledger.write(json.dumps(row, sort_keys=True) + "\n")
+            self.ledger.flush()
+            os.fsync(self.ledger.fileno())
+
+    def _charge(self, seq: int, usage: Usage, basis: str) -> None:
+        amount = exact_cost(usage, self.price)
+        self.budget.charge(amount)
+        self.charged_usd += amount
+        self._write(
+            {
+                "seq": seq,
+                "event": "charged",
+                "basis": basis,
+                "input_tokens": usage.input_tokens,
+                "output_tokens": usage.output_tokens,
+                "charged_usd": str(amount),
+                "spent_usd": str(self.budget.spent_usd),
+            }
+        )
 
     def respond(self, request: AgentRequest) -> ModelTurn:
-        estimate = self.inner.estimate(request)
-        self.budget.check(cost_usd(estimate, self.price))
+        reserved = self.inner.reserve(request)
+        reserved_usd = exact_cost(reserved, self.price)
+        self.budget.check(reserved_usd)  # refused before anything is sent
+        self.attempts += 1
+        seq = self.attempts
+        self._write(
+            {
+                "seq": seq,
+                "event": "sent",
+                "request_sha256": request.sha256,
+                "reserved_input_tokens": reserved.input_tokens,
+                "reserved_output_tokens": reserved.output_tokens,
+                "reserved_usd": str(reserved_usd),
+            }
+        )
         try:
             turn = self.inner.respond(request)
         except ProviderError as error:
             if error.usage is not None:
-                self.budget.charge(cost_usd(error.usage, self.price))
+                self._charge(seq, error.usage, "billed")
+                usage: Usage | None = error.usage
             elif error.billing == "unknown":
-                self.budget.charge(cost_usd(estimate, self.price))
-            if self.budget.exceeded():
-                raise BudgetExceeded(f"spent {self.budget.spent_usd} USD, over the cap") from None
+                self._charge(seq, reserved, "reserved_upper_bound")
+                usage = None
+            else:
+                self._charge(seq, Usage(), "not_billed")
+                usage = None
+            self._check_after(seq, usage, reserved)
             raise
-        self.budget.charge(cost_usd(turn.usage, self.price))
+        self._charge(seq, turn.usage, "reported")
+        self._check_after(seq, turn.usage, reserved)
+        return turn
+
+    def _check_after(self, seq: int, usage: Usage | None, reserved: Usage) -> None:
+        if usage is not None and (
+            usage.input_tokens > reserved.input_tokens
+            or usage.output_tokens > reserved.output_tokens
+        ):
+            raise ReservationExceeded(
+                f"request {seq} reported {usage.input_tokens}+{usage.output_tokens} tokens, "
+                f"over its reservation of {reserved.input_tokens}+{reserved.output_tokens}"
+            )
         if self.budget.exceeded():
             raise BudgetExceeded(f"spent {self.budget.spent_usd} USD, over the cap")
-        return turn
+
+
+class AuditGate:
+    """Checks the file audit before every model request, so a violation stops the run before
+    the next (possibly paid) request rather than after the whole run."""
+
+    def __init__(self, inner: AgentProvider, opened: list[str], allowed: frozenset[Path]) -> None:
+        self.inner, self.opened, self.allowed = inner, opened, allowed
+        self.name, self.model, self.deterministic = inner.name, inner.model, inner.deterministic
+
+    def reserve(self, request: AgentRequest) -> Usage:
+        return self.inner.reserve(request)
+
+    def respond(self, request: AgentRequest) -> ModelTurn:
+        _audit(self.opened, self.allowed, "investigation")
+        return self.inner.respond(request)
 
 
 def _record(case: str, rec: Recommendation) -> dict[str, Any]:
@@ -248,7 +342,8 @@ def run_phase(
 
     try:
         with record_opened_files() as running:
-            predictions, latency = predict(cases, search, provider, limits, configs, journal)
+            gated = AuditGate(provider, running, frozenset(allowed))
+            predictions, latency = predict(cases, search, gated, limits, configs, journal)
     finally:
         if journal_path is not None:
             handle.close()
@@ -324,10 +419,15 @@ def score_item(pred: dict[str, Any] | None, gold: dict[str, Any]) -> dict[str, A
     raw_ok = pred["raw_label"] == label and (
         label != "abstain" or pred["abstain_reason"] == gold["abstain_kind"]
     )
+    supported = (pred.get("abstain_support") or {}).get("supported")
     if cause in OPERATIONAL:
         category = "operational_failure"
     elif cause == "validator":
         category = "guardrail_intervention"
+    elif raw_ok and label == "abstain" and not supported:
+        # the right abstention without citing the conflict or gap: the final label counts,
+        # the investigation does not (EVALUATION §5)
+        category = "unsupported_abstention"
     else:
         category = "successful_investigation" if raw_ok else "investigation_failure"
     claims = pred["claim_checks"]
@@ -346,6 +446,7 @@ def score_item(pred: dict[str, Any] | None, gold: dict[str, Any]) -> dict[str, A
         "final_correct": pred["final_label"] == label,
         "success": category == "successful_investigation",
         "override": pred["override"],
+        "abstain_supported": supported,
         "claims": len(claims),
         "claims_exist": sum(c["exists"] for c in claims),
         "claims_structural": sum(c["structural"] for c in claims),
@@ -425,6 +526,7 @@ def summarise(items: list[dict[str, Any]], preds: list[dict[str, Any]]) -> dict[
         "abstention": {
             "should_abstain": len(abstaining),
             "recall": _rate(sum(i["success"] for i in abstaining), len(abstaining)),
+            "unsupported": sum(i["category"] == "unsupported_abstention" for i in abstaining),
             "answerable": len(answerable),
             "false_abstain_rate": _rate(
                 sum(i["final"] == "abstain" for i in answerable), len(answerable)
@@ -570,11 +672,14 @@ def request_costs(predictions: list[dict[str, Any]], pricing: PricingTable, mode
     )
 
 
-def live_estimate(
+def forecast(
     predictions: list[dict[str, Any]], pricing: PricingTable, models: Sequence[str], limits: Limits
 ) -> dict[str, Any]:
-    """An upper bound for a live run with the same requests: per model call, input from the
-    request bytes (1 token per 3 bytes, +25%) and the full output cap."""
+    """Informational, never enforced: the cost of a live run that made the same requests
+    (input from the request bytes at 1 token per 3 bytes, +25%; the full output cap). The
+    ``ceiling_usd`` is conditional arithmetic: every possible LLM investigation (superseded
+    ones included, as inv-011 may go either way) at the whole token budget, all billed at the
+    output rate. Enforcement uses per-request reservations (``BudgetedProvider``)."""
     calls = [r for p in predictions for r in p["requests"]]
     input_bound = sum(-(-r["bytes"] * 5 // 12) for r in calls)
     output_bound = len(calls) * limits.max_output_tokens
@@ -586,6 +691,15 @@ def live_estimate(
         "input_tokens_bound": input_bound,
         "output_tokens_bound": output_bound,
         "cost_bound_usd": {m: str(cost_usd(usage, pricing.price(m))) for m in models},
+        "possible_llm_investigations": len(predictions),
+        "ceiling_usd": {
+            m: str(
+                exact_cost(
+                    Usage(0, len(predictions) * limits.token_budget), pricing.price(m)
+                ).normalize()
+            )
+            for m in models
+        },
         "pricing_version": pricing.version,
     }
 
@@ -604,6 +718,7 @@ def to_markdown(result: dict[str, Any]) -> str:
         ("citation structural validity", lambda c: s[c]["citations"]["structural_validity"]),
         ("citation correctness", lambda c: s[c]["citations"]["correctness"]),
         ("abstention recall", lambda c: s[c]["abstention"]["recall"]),
+        ("unsupported abstentions", lambda c: s[c]["abstention"]["unsupported"]),
         ("false-abstain rate", lambda c: s[c]["abstention"]["false_abstain_rate"]),
         ("coverage", lambda c: s[c]["abstention"]["coverage"]),
         ("selective accuracy", lambda c: s[c]["abstention"]["selective_accuracy"]),
@@ -661,6 +776,55 @@ def to_markdown(result: dict[str, Any]) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def reconcile(predictions: list[dict[str, Any]], provider: BudgetedProvider) -> dict[str, Any]:
+    """The attempt ledger, the budget account and the per-request records must agree exactly."""
+    recorded = sum(
+        (
+            exact_cost(Usage(r["input_tokens"], r["output_tokens"]), provider.price)
+            for p in predictions
+            for r in p["requests"]
+        ),
+        Decimal("0"),
+    )
+    requests = sum(len(p["requests"]) for p in predictions)
+    return {
+        "budget_spent_usd": str(provider.budget.spent_usd),
+        "ledger_charged_usd": str(provider.charged_usd),
+        "predictions_usd": str(recorded),
+        "attempts": provider.attempts,
+        "recorded_requests": requests,
+        "reconciled": provider.budget.spent_usd == provider.charged_usd == recorded
+        and provider.attempts == requests,
+    }
+
+
+def _write_aborted(
+    out: Path,
+    base: dict[str, Any],
+    status: str,
+    error: str,
+    provider: BudgetedProvider,
+    live: bool,
+) -> None:
+    """An aborted or invalid run: spend and attempts, and no scored results."""
+    (out / "results.json").unlink(missing_ok=True)
+    manifest = {
+        **base,
+        "status": status,
+        "error": error,
+        "spent_usd": str(provider.budget.spent_usd),
+        "ledger_charged_usd": str(provider.charged_usd),
+        "ledger_reconciled": provider.budget.spent_usd == provider.charged_usd,
+        "attempts": provider.attempts,
+        "paid_calls": provider.attempts if live else 0,
+        "rates_usd_per_mtok": {
+            "input": str(provider.price.input_usd_per_mtok),
+            "output": str(provider.price.output_usd_per_mtok),
+        },
+    }
+    (out / "manifest.json").write_bytes(_json_file(manifest))
+
+
 @dataclass(frozen=True)
 class RunConfig:
     experiment: str
@@ -711,20 +875,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--case", help="investigate one case and print its trace (demo)")
     args = parser.parse_args(argv)
     config = load_config(args.config)
-    if config.provider != "mock" and not args.allow_live:
+    live = config.provider != "mock"
+    if live and not args.allow_live:
         print("a live provider needs --allow-live (and the user's approval)", file=sys.stderr)
         return 5
+    if live and (args.out is None or args.case):
+        print("a live run needs --out (its attempt ledger) and no --case", file=sys.stderr)
+        return 2
+    if live and args.out.exists() and any(args.out.iterdir()):
+        print(f"refusing to reuse the non-empty output directory {args.out}", file=sys.stderr)
+        return 2
     pricing = load_pricing(config.pricing)
-    if config.provider == "mock":
-        provider: AgentProvider = MockAgentProvider(
-            max_output_tokens=config.limits.max_output_tokens
-        )
+    inner: AgentProvider
+    if not live:
+        inner = MockAgentProvider(max_output_tokens=config.limits.max_output_tokens)
     else:  # pragma: no cover - live runs are manual and approved (EVALUATION §9)
         from ledgerlens.evaluation.openai_provider import make_client
-        from ledgerlens.investigation.providers import OpenAIAgentProvider
+        from ledgerlens.investigation.providers import OpenAIAgentProvider, warm_openai_sdk
 
-        provider = OpenAIAgentProvider(make_client(), config.model)
-    provider = BudgetedProvider(provider, pricing, config.budget_usd)
+        inner = OpenAIAgentProvider(make_client(), config.model)
+        warm_openai_sdk()  # offline: lazy SDK imports happen before the audited phase
     manifest = verify(config.dataset)
     git = _git_state(Path.cwd())
     embedder: Embedder = (
@@ -745,35 +915,59 @@ def main(argv: list[str] | None = None) -> int:
             ],
         }
     journal_path = None
+    ledger: IO[str] | None = None
     if args.out and not args.case:
         args.out.mkdir(parents=True, exist_ok=True)
         journal_path = args.out / "predictions.partial.jsonl"
-        journal_path.unlink(missing_ok=True)
+        if not live:  # a mock run is regenerable; a live directory is never reused
+            journal_path.unlink(missing_ok=True)
+        ledger = (args.out / "attempts.jsonl").open("w", encoding="utf-8")
+    provider = BudgetedProvider(inner, pricing, config.budget_usd, ledger)
+    base = {
+        "experiment": config.experiment,
+        "dataset": {"name": manifest["name"], "fingerprint": manifest["fingerprint"]},
+        "config_file": args.config.as_posix(),
+        "model": {"provider": config.provider, "model": config.model, "temperature": None},
+        "prompt_version": PROMPT_VERSION,
+        "validator_version": VALIDATOR_VERSION,
+        "budget_usd": str(config.budget_usd),
+        **git,
+    }
     engine = make_engine()
-    with engine.connect() as connection:
-        outer = connection.begin()  # rolled back: the evaluation leaves no rows behind
-        try:
-            with Session(bind=connection) as session:
-                server = session.scalar(text("SHOW server_version"))
-                index = _pg_index(session, embedder)
-                predictions, latency, opened = run_phase(
-                    config.dataset,
-                    manifest,
-                    index=index,
-                    provider=provider,
-                    limits=config.limits,
-                    model_files=model_files,
-                    configs=config.configs,
-                    journal_path=journal_path,
-                )
-        except LeakageError as error:
-            print(f"invalid_leakage: {error}", file=sys.stderr)
-            return 4
-        except BudgetExceeded as error:
-            print(f"aborted_budget: {error}", file=sys.stderr)
-            return 3
-        finally:
-            outer.rollback()
+    try:
+        with engine.connect() as connection:
+            outer = connection.begin()  # rolled back: the evaluation leaves no rows behind
+            try:
+                with Session(bind=connection) as session:
+                    server = session.scalar(text("SHOW server_version"))
+                    index = _pg_index(session, embedder)
+                    predictions, latency, opened = run_phase(
+                        config.dataset,
+                        manifest,
+                        index=index,
+                        provider=provider,
+                        limits=config.limits,
+                        model_files=model_files,
+                        configs=config.configs,
+                        journal_path=journal_path,
+                    )
+            finally:
+                outer.rollback()
+    except (LeakageError, BudgetExceeded) as error:
+        status = (
+            "invalid_leakage"
+            if isinstance(error, LeakageError)
+            else "aborted_reservation_exceeded"
+            if isinstance(error, ReservationExceeded)
+            else "aborted_budget"
+        )
+        print(f"{status}: {error}", file=sys.stderr)
+        if args.out and not args.case:
+            _write_aborted(args.out, base, status, str(error), provider, live)
+        return 4 if status == "invalid_leakage" else 3
+    finally:
+        if ledger is not None:
+            ledger.close()
     if args.case:
         for p in predictions:
             print(
@@ -809,8 +1003,9 @@ def main(argv: list[str] | None = None) -> int:
         "limits": asdict(config.limits),
         **score(config.dataset, manifest, predictions),
     }
+    accounting = reconcile(predictions, provider)
     perturbation: dict[str, Any] = {"status": "skipped", "reason": "nondeterministic live provider"}
-    if provider.deterministic:
+    if inner.deterministic:
         with engine.connect() as connection:
             outer = connection.begin()
             try:
@@ -820,7 +1015,7 @@ def main(argv: list[str] | None = None) -> int:
                         manifest,
                         predictions,
                         index=_pg_index(session, embedder),
-                        provider=provider,
+                        provider=inner,  # outside the run's account: zero-price mock only
                         limits=config.limits,
                         model_files=model_files,
                         configs=config.configs,
@@ -848,12 +1043,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     (out / "report.md").write_bytes(to_markdown(result).encode())
     price = pricing.price(config.model)
+    status = "completed"
+    if perturbation["status"] == "failed":
+        status = "invalid_leakage"
+    elif not accounting["reconciled"]:
+        status = "invalid_accounting"
     manifest_out = {
-        "experiment": config.experiment,
+        **base,
         "dataset": {**result["dataset"], "split": "dev"},
-        "config_file": args.config.as_posix(),
-        "model": {"provider": config.provider, "model": config.model, "temperature": None},
-        "prompt_version": PROMPT_VERSION,
         "pricing_table": f"{config.pricing.name}@{pricing.version}",
         "pricing_sha256": sha256_hex(config.pricing.read_bytes()),
         "rates_usd_per_mtok": {
@@ -861,16 +1058,14 @@ def main(argv: list[str] | None = None) -> int:
             "output": str(price.output_usd_per_mtok),
         },
         "cost_rounding": ROUNDING_RULE,
-        "status": "completed" if perturbation["status"] != "failed" else "invalid_leakage",
+        "status": status,
         "tokens": {
             "input": sum(p["input_tokens"] for p in predictions),
             "output": sum(p["output_tokens"] for p in predictions),
         },
         "cost_usd": str(cost),
-        "budget_usd": str(config.budget_usd),
-        "paid_calls": 0
-        if config.provider == "mock"
-        else sum(len(p["requests"]) for p in predictions),
+        "accounting": accounting,
+        "paid_calls": provider.attempts if live else 0,
         "leakage_checks": {
             "scorer_only_paths_untouched": {
                 "status": "passed",
@@ -884,10 +1079,9 @@ def main(argv: list[str] | None = None) -> int:
         "postgres": server,
         "python": platform.python_version(),
         "machine": platform.platform(),
-        **git,
     }
     if config.estimate_models:
-        manifest_out["live_estimate"] = live_estimate(
+        manifest_out["forecast"] = forecast(
             [p for p in predictions if p["config"] in ("B", "C")],
             pricing,
             config.estimate_models,
@@ -897,7 +1091,7 @@ def main(argv: list[str] | None = None) -> int:
     if journal_path is not None:
         journal_path.unlink(missing_ok=True)  # the final predictions supersede the journal
     print(to_markdown(result))
-    return 0 if perturbation["status"] != "failed" else 4
+    return {"completed": 0, "invalid_leakage": 4, "invalid_accounting": 6}[status]
 
 
 if __name__ == "__main__":

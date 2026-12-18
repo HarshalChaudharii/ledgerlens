@@ -87,6 +87,31 @@ def normalise(value: str) -> str:
     return format(parsed.normalize(), "f")
 
 
+ITEM_CODE = re.compile(r"\b[A-Z]{2,5}-\d{2,3}\b")
+_PRICE = re.compile(r"(?:INR|Rs\.?|₹)\s*(\d[\d,]*(?:\.\d+)?)")
+
+
+def item_spans(text: str, item_code: str) -> list[str]:
+    """The parts of a text that belong to ``item_code``: from each mention of it up to the next
+    mention of a *different* item code (or the end)."""
+    marks = list(ITEM_CODE.finditer(text))
+    spans = []
+    for n, mark in enumerate(marks):
+        if mark.group() != item_code or (n and marks[n - 1].group() == item_code):
+            continue
+        end = next((m.start() for m in marks[n + 1 :] if m.group() != item_code), len(text))
+        spans.append(text[mark.start() : end])
+    return spans
+
+
+def item_prices(text: str, item_code: str) -> set[str]:
+    """Currency amounts stated within ``item_code``'s own spans, normalised. This binds an
+    amount to its item: in "HAT-02: INR 298.00; GLV-01: INR 41.00", 41 is GLV-01's, not
+    HAT-02's. A span may state several (PRODUCT-SPEC §7: "HAT-02 previously cost ₹315; the
+    revised price is ₹298" holds both for HAT-02)."""
+    return {normalise(m) for span in item_spans(text, item_code) for m in _PRICE.findall(span)}
+
+
 def amounts_in(text: str) -> set[str]:
     """Every number written in a text, normalised (for a contract chunk's value check)."""
     return {normalise(match) for match in _AMOUNT.findall(text)}

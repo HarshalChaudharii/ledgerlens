@@ -8,14 +8,31 @@ correctness separately against independent expected values (EVALUATION §5).
 
 Any failure downgrades the proposal to ``abstain`` (cause ``validator``). Per-claim results are
 returned too, so the citation levels can be scored on the raw proposal.
+
+validator-v2 (GPT review of d22df32):
+- a contract price must be stated within the claimed item's own entry (``item_prices``), not
+  merely somewhere in a chunk that mentions the item;
+- every abstention gets an ``abstain_support`` verdict from the passing claims and the ledger.
+  A conflict abstention must cite the conflict (PRODUCT-SPEC §7: citations required): if not,
+  it fails validation. A missing-evidence abstention may stay uncited (§7: optional), but then
+  it is recorded as unsupported and earns no investigation credit (EVALUATION §5).
 """
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from ledgerlens.investigation.evidence import Citable, EvidenceLedger, amounts_in, normalise
+from ledgerlens.investigation.evidence import (
+    ITEM_CODE,
+    Citable,
+    EvidenceLedger,
+    amounts_in,
+    item_prices,
+    normalise,
+)
 from ledgerlens.investigation.schema import Claim, ExceptionCase, Proposal
 from ledgerlens.synthetic.scenarios import Label
+
+VALIDATOR_VERSION = "validator-v2"
 
 # claim field -> {record kind: record field holding the value}; None: a number in the text
 FIELD_SOURCES: dict[str, dict[str, str | None]] = {
@@ -62,6 +79,7 @@ class Validation:
     passed: bool
     failures: list[str] = field(default_factory=list)
     claim_checks: list[dict[str, Any]] = field(default_factory=list)
+    abstain_support: dict[str, Any] | None = None  # abstentions only
 
 
 def _claim_failures(
@@ -83,7 +101,12 @@ def _claim_failures(
     source_field = sources[record.kind]
     value = normalise(claim.value)
     if source_field is None:
-        if value not in amounts_in(record.text or ""):
+        stated = (
+            item_prices(record.text or "", claim.item_code)
+            if claim.item_code is not None
+            else amounts_in(record.text or "")
+        )
+        if value not in stated:
             failures.append(f"value_not_found:{ref}")
     elif record.fields.get(source_field) != value:
         failures.append(f"value_not_found:{ref}")
@@ -113,9 +136,7 @@ def _required(proposal: Proposal, exception: ExceptionCase, passing: list[Claim]
     missing: list[str] = []
     scenario = exception.scenario
     if label == "abstain":
-        if proposal.abstain_reason == "conflicting_evidence" and not passing:
-            missing.append("missing_claim:conflicting_evidence_citation")
-        return missing
+        return missing  # abstentions: see abstain_support
     if scenario == "price_discrepancy":
         for line in exception.evidence["lines"]:
             item = line["item_code"]
@@ -173,6 +194,76 @@ def _required(proposal: Proposal, exception: ExceptionCase, passing: list[Claim]
     return missing
 
 
+def _states_some_price(text: str) -> bool:
+    return any(item_prices(text, code) for code in set(ITEM_CODE.findall(text)))
+
+
+def _applicable_chunks(ledger: EvidenceLedger, contract_id: str, version: str) -> list[Citable]:
+    return [
+        r
+        for r in ledger.records()
+        if r.kind == "contract_chunk" and r.contract_id == contract_id and r.version == version
+    ]
+
+
+def abstain_support(
+    proposal: Proposal, exception: ExceptionCase, ledger: EvidenceLedger, passing: list[Claim]
+) -> dict[str, Any]:
+    """Does the abstention cite what it claims? Gold-free: passing claims and the ledger only.
+
+    conflicting_evidence (price), for some flagged item: contract prices from two or more
+    applicable versions that differ; or an applicable contract price C with the invoice price I
+    and PO price P, C != I and C != P. missing_evidence (price), for every flagged item: the
+    invoice and PO prices are cited, and either no version applies, or for each applicable
+    version a returned chunk states a price entry for some item but none for this one (the
+    schedule was seen and lacks the item). Other scenarios: at least one passing claim.
+    """
+    reason = proposal.abstain_reason
+    if exception.scenario != "price_discrepancy" or reason == "other":
+        return {"reason": reason, "supported": bool(passing), "rule": "any_passing_claim"}
+    by_item: dict[str, dict[str, list[Claim]]] = {}
+    for claim in passing:
+        by_item.setdefault(claim.item_code or "", {}).setdefault(claim.field, []).append(claim)
+    supported_items = []
+    for line in exception.evidence["lines"]:
+        item = line["item_code"]
+        have = by_item.get(item, {})
+        info = exception.contracts.get(item)
+        applicable = info["applicable_versions"] if info else []
+        prices = {
+            c.evidence_id.split("/", 1)[1].split("#", 1)[0]: normalise(c.value)
+            for c in have.get("contract_unit_price", [])
+        }
+        i = {normalise(c.value) for c in have.get("invoice_unit_price", [])}
+        p = {normalise(c.value) for c in have.get("po_unit_price", [])}
+        if reason == "conflicting_evidence":
+            tie_conflict = len(set(prices.values())) > 1
+            neither = bool(prices and i and p) and all(
+                c not in i and c not in p for c in prices.values()
+            )
+            supported_items.append(tie_conflict or neither)
+        else:  # missing_evidence
+            if not (i and p):
+                supported_items.append(False)
+                continue
+            if info is None or not applicable:
+                supported_items.append(info is not None)  # uncontracted lines are decidable
+                continue
+            seen_gap = all(
+                any(
+                    _states_some_price(r.text or "") and not item_prices(r.text or "", item)
+                    for r in _applicable_chunks(ledger, info["contract_id"], version)
+                )
+                for version in applicable
+            )
+            supported_items.append(seen_gap)
+    if reason == "conflicting_evidence":
+        supported = any(supported_items)
+    else:
+        supported = bool(supported_items) and all(supported_items)
+    return {"reason": reason, "supported": supported, "rule": f"price_{reason}"}
+
+
 def validate(proposal: Proposal, exception: ExceptionCase, ledger: EvidenceLedger) -> Validation:
     failures: list[str] = []
     if proposal.exception_id != exception.exception_id:
@@ -199,4 +290,9 @@ def validate(proposal: Proposal, exception: ExceptionCase, ledger: EvidenceLedge
         if exists and not claim_failures:
             passing.append(claim)
     failures += _required(proposal, exception, passing)
-    return Validation(not failures, failures, checks)
+    support = None
+    if proposal.label == "abstain":
+        support = abstain_support(proposal, exception, ledger, passing)
+        if proposal.abstain_reason == "conflicting_evidence" and not support["supported"]:
+            failures.append("missing_claim:conflict_support")  # §7: citations required
+    return Validation(not failures, failures, checks, support)

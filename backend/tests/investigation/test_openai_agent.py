@@ -12,7 +12,14 @@ import pytest
 from ledgerlens.evaluation import investigation_eval
 from ledgerlens.evaluation.providers import ProviderError
 from ledgerlens.investigation.prompts import SYSTEM_PROMPT, AgentRequest
-from ledgerlens.investigation.providers import OpenAIAgentProvider, openai_body
+from ledgerlens.investigation.providers import (
+    FRAMING_BASE_TOKENS,
+    FRAMING_PER_ITEM_TOKENS,
+    FRAMING_PER_TOOL_TOKENS,
+    OpenAIAgentProvider,
+    ReservationError,
+    openai_body,
+)
 from ledgerlens.investigation.tools import tool_specs
 
 SENTINEL_KEY = "sk-test-SENTINEL-never-leaks-0123456789"
@@ -35,6 +42,16 @@ def _client(handler: Handler) -> openai.OpenAI:
         http_client=httpx2.Client(transport=httpx2.MockTransport(handler)),
         max_retries=0,
     )
+
+
+def _final_message(text: str) -> dict[str, Any]:
+    return {
+        "type": "message",
+        "id": "m1",
+        "role": "assistant",
+        "status": "completed",
+        "content": [{"type": "output_text", "text": text, "annotations": []}],
+    }
 
 
 def _response(output: list[dict[str, Any]], status: str = "completed") -> dict[str, Any]:
@@ -182,10 +199,37 @@ def test_a_truncated_final_answer_is_billed() -> None:
     assert error.value.billing == "billed" and error.value.usage is not None
 
 
-def test_the_estimate_bounds_the_request() -> None:
-    usage = OpenAIAgentProvider(_client(lambda r: httpx2.Response(500)), MODEL).estimate(REQUEST)
-    assert usage.output_tokens == 2000
-    assert usage.input_tokens >= len(json.dumps(openai_body(REQUEST, MODEL, None))) // 3
+def test_the_reservation_covers_the_bytes_the_sdk_sends() -> None:
+    sent: list[bytes] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request.content)
+        return httpx2.Response(200, json=_response([_final_message('{"label": "approve"}')]))
+
+    provider = OpenAIAgentProvider(_client(handler), MODEL)
+    reserved = provider.reserve(REQUEST)
+    provider.respond(REQUEST)
+    body = openai_body(REQUEST, MODEL, None)
+    framing = FRAMING_BASE_TOKENS + FRAMING_PER_ITEM_TOKENS * (len(body["input"]) + 1)
+    framing += FRAMING_PER_TOOL_TOKENS * len(body["tools"])
+    # every byte of the exact serialized body counts as a token, plus the framing allowance
+    assert reserved.input_tokens == len(json.dumps(body, ensure_ascii=False).encode()) + framing
+    assert reserved.input_tokens >= len(sent[0]) + framing  # what actually went over the wire
+    assert reserved.output_tokens == REQUEST.max_output_tokens
+
+
+def test_a_request_that_cannot_be_serialized_is_refused_unsent() -> None:
+    calls: list[int] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        calls.append(1)
+        return httpx2.Response(500)
+
+    bad = AgentRequest(({"role": "user", "content": object()},), (), 10)
+    provider = OpenAIAgentProvider(_client(handler), MODEL)
+    with pytest.raises(ReservationError):
+        provider.reserve(bad)
+    assert calls == []
 
 
 def test_a_live_config_needs_allow_live_before_any_client_or_key(

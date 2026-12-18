@@ -36,7 +36,7 @@ from ledgerlens.investigation.versions import (
     applicable_versions,
     visible_versions,
 )
-from ledgerlens.matching.match import MatchResult, money, po_gross
+from ledgerlens.matching.match import MatchResult, _earlier_invoices, money, po_gross
 from ledgerlens.matching.records import PurchaseOrder, World
 from ledgerlens.retrieval.store import Config
 
@@ -266,13 +266,15 @@ class Toolbox:
     def _get_invoice(self, args: InvoiceArgs) -> tuple[dict[str, Any], list[Citable]] | None:
         if args.invoice_id == self.case.document_id:
             return self._invoice_record(args.invoice_id, self.case.invoice)
-        for prior in self.case.world.invoices:
+        # only invoices M3 itself treats as earlier history: visible by as_of, before the subject
+        # in (invoice_date, ingest_seq) order, and not invalid; same supplier and PO
+        earlier = _earlier_invoices(self.case.invoice, self.case.ingest_seq, self.case.world)
+        for prior in earlier:
             if (
                 prior.id == args.invoice_id
                 and prior.supplier_id == self.supplier_id
                 and self.exception.po_number is not None
                 and prior.invoice.po_ref == self.exception.po_number
-                and prior.invoice.invoice_date <= self.as_of
             ):
                 result, records = self._invoice_record(prior.id, prior.invoice)
                 return {**result, "disposition": prior.disposition}, records

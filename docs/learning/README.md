@@ -75,6 +75,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 60 | Fixed workflow vs agent: controlled A/B/C comparison | M5 | **High** | Implemented; mock dry run only (no live model yet) | [07 §4](07-agents-and-guardrails.md#4-fixed-workflow-versus-agent-a-controlled-comparison) | [ ] |
 | 61 | Prompt injection: paired cases and target induction | M5 | **High** | Implemented on 3 dev pairs; full set planned (M6) | [07 §5](07-agents-and-guardrails.md#5-prompt-injection-paired-cases-and-target-induction) | [ ] |
 | 62 | Rules beside retrieval: version resolution from metadata | M5 | **High** | Implemented | [07 §6](07-agents-and-guardrails.md#6-rules-beside-retrieval-version-resolution-from-metadata) | [ ] |
+| 63 | Budget reservations vs forecasts; exact accounting and reconciliation | M5 | **High** | Implemented; no live run yet | [07 §7](07-agents-and-guardrails.md#7-budget-reservations-versus-forecasts) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

@@ -211,7 +211,8 @@ def test_tied_versions_with_different_prices_are_rejected_for_a_decision() -> No
 def test_a_conflict_abstention_needs_a_citation() -> None:
     box = investigated()
     bare = proposal([], label="abstain", reason="conflicting_evidence")
-    assert check(box, bare) == ["missing_claim:conflicting_evidence_citation"]
+    assert check(box, bare) == ["missing_claim:conflict_support"]
+    # §7: citations are optional for missing evidence; support is recorded, not enforced
     assert check(box, proposal([], label="abstain", reason="missing_evidence")) == []
 
 

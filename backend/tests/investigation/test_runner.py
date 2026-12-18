@@ -427,3 +427,37 @@ def test_rules_on_incomplete_evidence_abstain_rather_than_guess() -> None:
         "rule_abstain_reason": "missing_evidence",
         "agrees": False,
     }
+
+
+# --- GPT review of d22df32: impact suppression and reservations ------------------------------
+
+
+def test_a_wrong_credit_note_on_an_underbill_has_no_negative_impact() -> None:
+    case_, search = hard_hat(po_price="315.00", invoice_price="298.00")  # the inv-002 shape
+    rec = run("B", case_, search, ScriptedProvider([_relabelled("hold_for_credit_note")]))
+    assert rec.raw_label == "hold_for_credit_note"  # the model's error stays visible
+    assert rec.impact is None and rec.impact_suppressed == "no_overbill"
+
+
+def test_every_tool_round_and_the_final_answer_are_reserved() -> None:
+    case_, search = hard_hat()
+    tool = ("tool", ("get_exception", {"exception_id": "EX-inv-001-price"}))
+    provider = ScriptedProvider([tool] * 12 + [_valid_final], reservation=(500, 100))
+    rec = run("C", case_, search, provider)
+    assert rec.model_calls == len(provider.seen) == 13  # 12 tool calls, then the answer
+    assert (rec.reserved_input_tokens, rec.reserved_output_tokens) == (13 * 500, 13 * 100)
+    assert len(rec.requests) == 13 and all(r["reserved_input_tokens"] == 500 for r in rec.requests)
+
+
+def test_a_thirteenth_tool_call_ends_in_budget() -> None:
+    case_, search = hard_hat()
+    tool = ("tool", ("get_exception", {"exception_id": "EX-inv-001-price"}))
+    rec = run("C", case_, search, ScriptedProvider([tool]))
+    assert rec.cause == "budget" and rec.model_calls == 13
+
+
+def test_the_token_budget_is_checked_against_the_reservation() -> None:
+    case_, search = hard_hat()
+    big = ScriptedProvider([_valid_final], tokens_per_turn=(10, 10), reservation=(59_001, 1_000))
+    rec = run("B", case_, search, big)  # 59,001 + 1,000 > 60,000: refused before sending
+    assert rec.cause == "budget" and big.seen == [] and rec.model_calls == 0
