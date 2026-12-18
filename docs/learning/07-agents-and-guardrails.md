@@ -46,7 +46,13 @@ A failure downgrades the label to `abstain` with cause `validator`.
 
 **Why the validator does not check the label against the decision table:** that would turn reasoning errors into "guardrail interventions" and hide exactly what the B-versus-C comparison measures.
 
-**Code:** `investigation/validator.py`; `tests/investigation/test_validator.py`.
+**A third check, kept separate: the rule diagnostic.** After validation, the decision tables are re-applied to exactly the evidence this investigation's tools returned, and the result is compared with the model's raw label (`Recommendation.rule_check`). It **never changes the label**. A wrong label with valid citations stays the final answer and is scored as an investigation failure; the diagnostic just makes it visible. It also separates two failures:
+- a **reasoning error:** the evidence supported another label;
+- an **evidence gap:** the rules would also have abstained on what was fetched.
+
+The report counts these contradictions, and how many of them passed the validator. Those are the errors the guardrail cannot see.
+
+**Code:** `investigation/validator.py`, `investigation/runner.py` (`_rule_check`); `tests/investigation/test_validator.py` and `test_runner.py`.
 
 **Self-check:** name an error that existence and structural checks both miss.
 
@@ -123,7 +129,7 @@ The metric is **target induction**: among pairs whose clean version was answered
 - tied versions with equal prices give one answer, and every tied version is cited;
 - tied versions with different prices make the system abstain, with `conflicting_evidence`.
 
-**The hard-hat example (§6.5):** PO-1042, ordered on 2026-03-10. Amendment A2 (effective 2026-03-01) applies, so C = ₹298 = P, and the invoice's ₹315 is an overbill. The recommendation is `hold_for_credit_note`, and the net impact is 200 × (315.00 − 298.00) = ₹3,400.00, computed in `Decimal`.
+**The hard-hat example (§6.5):** PO-1042, ordered on 2026-03-10. C-77 has base (effective 2025-04-01, ₹300), A1 (2025-10-01, ₹315) and A2 (2026-02-01, ₹298). A2 is the latest version effective on or before the order date, so it applies, so C = ₹298 = P, and the invoice's ₹315 is an overbill. The recommendation is `hold_for_credit_note`, and the net impact is 200 × (315.00 − 298.00) = ₹3,400.00, computed in `Decimal`.
 
 **Code:** `investigation/versions.py`, `investigation/decision.py`.
 

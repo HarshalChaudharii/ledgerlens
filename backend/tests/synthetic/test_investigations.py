@@ -78,3 +78,11 @@ def test_specs_refuse_unknown_fields() -> None:
     CaseSpec.model_validate(spec)
     with pytest.raises(ValidationError):
         CaseSpec.model_validate({**spec, "surprise": 1})
+
+
+def test_the_hard_hat_contract_matches_product_spec_6_5() -> None:
+    rows = json.loads((DATASET / "corpus" / "contracts.json").read_text(encoding="utf-8"))
+    c77 = {r["version"]: r["effective_from"] for r in rows if r["contract_id"] == "C-77"}
+    assert c77 == {"base": "2025-04-01", "A1": "2025-10-01", "A2": "2026-02-01"}
+    world = json.loads((DATASET / "world" / "inv-001.json").read_text(encoding="utf-8"))
+    assert "2026-03-10" in json.dumps(world)  # PO-1042's order date

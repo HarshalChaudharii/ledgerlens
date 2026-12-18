@@ -363,7 +363,26 @@ class Investigation:
             rec.override = rec.final_label != "escalate_missing_authorization"
             rec.final_label, rec.abstained = "escalate_missing_authorization", False
         rec.impact = self._impact() if rec.final_label == "hold_for_credit_note" else None
+        rec.rule_check = self._rule_check(proposal)
         rec.latency_s = self.clock() - self.started
+
+    def _rule_check(self, proposal: Proposal | None) -> dict[str, Any] | None:
+        """Does the raw label contradict the decision tables applied to the same evidence?
+
+        Reported beside validation and never applied: it separates reasoning errors (the
+        evidence supported another label) from evidence gaps (the rules would also abstain).
+        """
+        if proposal is None:
+            return None
+        rule = decide(self.exception.exception_id, Observations.from_results(self.toolbox.results))
+        agrees = proposal.label == rule.label and (
+            rule.label != "abstain" or proposal.abstain_reason == rule.abstain_reason
+        )
+        return {
+            "rule_label": rule.label,
+            "rule_abstain_reason": rule.abstain_reason,
+            "agrees": agrees,
+        }
 
     def _impact(self) -> dict[str, str] | None:
         """§6.1 credit note: the overbilled amount against the PO price, which equals the

@@ -143,6 +143,7 @@ class Toolbox:
         self.clock = clock
         self.ledger = EvidenceLedger()
         self.trace: list[TraceEntry] = []
+        self.results: list[tuple[str, dict[str, Any]]] = []  # what was returned, in order
         self.disclosures = 0
         world = case.world
         self.supplier_id = exception.supplier_id
@@ -182,6 +183,7 @@ class Toolbox:
                 self.disclosures += 1
         ids = [r.evidence_id for r in records]
         self._log(step, actor, name, args.model_dump(), "ok", ids, started)
+        self.results.append((name, result))
         return result
 
     def _log(

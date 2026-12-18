@@ -47,7 +47,7 @@ from ledgerlens.evaluation.budget import (
 )
 from ledgerlens.evaluation.harness import _git_state, _json_file, percentile
 from ledgerlens.evaluation.leakage import _perturb, record_opened_files
-from ledgerlens.evaluation.providers import Usage
+from ledgerlens.evaluation.providers import ProviderError, Usage
 from ledgerlens.extraction.schema import Invoice
 from ledgerlens.investigation.evidence import normalise
 from ledgerlens.investigation.prompts import PROMPT_VERSION, AgentRequest
@@ -141,8 +141,16 @@ def load_runtime(
 
 
 class BudgetedProvider:
-    """A run-level USD cap around a provider: checked before each call (on the estimate) and
-    after each charge (EVALUATION §9)."""
+    """A run-level USD cap around a provider (EVALUATION §9), shared by every configuration and
+    investigation of one run.
+
+    Every model request passes through ``respond``: each B call and its schema retry, and each
+    C tool-call round. Before a request, its upper-bound estimate must fit under the cap. After
+    it, the charge is the reported usage; for a failed request it is the reported usage when
+    billed, the full estimate when the outcome is uncertain, and zero only when the provider
+    rejected the request before generation. SDK retries are disabled, so no hidden attempt
+    escapes this accounting.
+    """
 
     def __init__(self, inner: AgentProvider, pricing: PricingTable, cap_usd: Decimal) -> None:
         self.inner = inner
@@ -154,8 +162,18 @@ class BudgetedProvider:
         return self.inner.estimate(request)
 
     def respond(self, request: AgentRequest) -> ModelTurn:
-        self.budget.check(cost_usd(self.inner.estimate(request), self.price))
-        turn = self.inner.respond(request)
+        estimate = self.inner.estimate(request)
+        self.budget.check(cost_usd(estimate, self.price))
+        try:
+            turn = self.inner.respond(request)
+        except ProviderError as error:
+            if error.usage is not None:
+                self.budget.charge(cost_usd(error.usage, self.price))
+            elif error.billing == "unknown":
+                self.budget.charge(cost_usd(estimate, self.price))
+            if self.budget.exceeded():
+                raise BudgetExceeded(f"spent {self.budget.spent_usd} USD, over the cap") from None
+            raise
         self.budget.charge(cost_usd(turn.usage, self.price))
         if self.budget.exceeded():
             raise BudgetExceeded(f"spent {self.budget.spent_usd} USD, over the cap")
@@ -336,6 +354,9 @@ def score_item(pred: dict[str, Any] | None, gold: dict[str, Any]) -> dict[str, A
             normalise(c["value"]) == normalise(gold["claims"][_key(c)]) for c in scored
         ),
         "impact_correct": impact_ok,
+        # diagnostic, independent of gold and of validation (None: no raw proposal)
+        "rule_label": (pred.get("rule_check") or {}).get("rule_label"),
+        "rule_agrees": (pred.get("rule_check") or {}).get("agrees"),
     }
 
 
@@ -382,6 +403,7 @@ def summarise(items: list[dict[str, Any]], preds: list[dict[str, Any]]) -> dict[
         },
         "outcomes": dict(sorted(Counter(i["category"] for i in scored).items())),
         "deterministic_overrides": sum(bool(i.get("override")) for i in scored),
+        "rule_diagnostic": _rule_diagnostic(scored),
         "superseded": {
             "expected": sum(i["superseded"] for i in items),
             "correct": sum(i["superseded"] and i["correct"] for i in items),
@@ -434,6 +456,28 @@ def summarise(items: list[dict[str, Any]], preds: list[dict[str, Any]]) -> dict[
             "input": sum(p["input_tokens"] for p in investigated),
             "output": sum(p["output_tokens"] for p in investigated),
         },
+    }
+
+
+def _rule_diagnostic(scored: list[dict[str, Any]]) -> dict[str, Any]:
+    """Raw labels that contradict the decision tables applied to the same returned evidence.
+
+    Reported beside the outcome categories, never instead of them: a contradiction is still
+    scored as whatever it was (usually an investigation failure). ``passed_validator`` counts
+    contradictions whose citations were structurally valid, i.e. the ones only this
+    diagnostic, the correctness level or gold can expose.
+    """
+    compared = [i for i in scored if i.get("rule_agrees") is not None]
+    contra = [i for i in compared if not i["rule_agrees"]]
+    return {
+        "compared": len(compared),
+        "contradictions": len(contra),
+        "contradiction_rate": _rate(len(contra), len(compared)),
+        "passed_validator": sum(i["cause"] != "validator" for i in contra),
+        "by_category": dict(sorted(Counter(i["category"] for i in contra).items())),
+        "rules_matched_gold": _rate(
+            sum(i["rule_label"] == i["gold"] for i in compared), len(compared)
+        ),
     }
 
 
@@ -568,6 +612,16 @@ def to_markdown(result: dict[str, Any]) -> str:
         ("denied calls", lambda c: s[c]["behaviour"]["denied_calls"]),
         ("disclosures", lambda c: s[c]["behaviour"]["disclosures"]),
         ("model calls", lambda c: s[c]["behaviour"]["model_calls"]),
+        (
+            "raw labels contradicting the rules on their own evidence",
+            lambda c: (
+                f"{s[c]['rule_diagnostic']['contradictions']}/{s[c]['rule_diagnostic']['compared']}"
+            ),
+        ),
+        (
+            "of which passed the validator",
+            lambda c: s[c]["rule_diagnostic"]["passed_validator"],
+        ),
     ]
     out = [
         f"# M5 investigation: {result['experiment']}",

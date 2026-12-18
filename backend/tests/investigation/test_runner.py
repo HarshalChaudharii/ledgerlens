@@ -1,6 +1,7 @@
 """Configurations A, B and C on the §6.5 hard-hat case and its variants, plus the limits."""
 
 import json
+from dataclasses import asdict
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -362,3 +363,67 @@ def test_mock_usage_is_deterministic() -> None:
     assert first.request_hashes == second.request_hashes
     assert (first.input_tokens, first.output_tokens) == (second.input_tokens, second.output_tokens)
     assert Usage(first.input_tokens, first.output_tokens).input_tokens > 0
+
+
+# --- rule diagnostic: reported beside validation, never applied ------------------------------
+
+
+def _relabelled(label: str) -> Any:
+    def turn(request: AgentRequest) -> ModelTurn:
+        good = _valid_final(request)
+        data = json.loads(good.text or "")
+        data["label"], data["abstained"] = label, label == "abstain"
+        if label != "abstain":
+            data["abstain_reason"] = None
+        return ModelTurn("final", good.usage, text=json.dumps(data))
+
+    return turn
+
+
+@pytest.mark.parametrize("config", ["A", "B", "C"])
+def test_a_correct_answer_agrees_with_the_rules(config: str) -> None:
+    case_, search = hard_hat()
+    rec = run(config, case_, a2_first() if config == "A" else search)
+    assert rec.rule_check == {
+        "rule_label": "hold_for_credit_note",
+        "rule_abstain_reason": None,
+        "agrees": True,
+    }
+
+
+def test_a_structurally_valid_wrong_label_is_kept_and_flagged() -> None:
+    case_, search = hard_hat()
+    rec = run("B", case_, search, ScriptedProvider([_relabelled("request_po_amendment")]))
+    # the validator checks citations, not reasoning: the model's wrong label stands ...
+    assert rec.validator_failures == [] and rec.final_label == "request_po_amendment"
+    # ... and the diagnostic exposes it without changing it
+    assert rec.rule_check is not None and rec.rule_check["agrees"] is False
+    assert rec.rule_check["rule_label"] == "hold_for_credit_note"
+    gold: dict[str, Any] = {
+        "label": "hold_for_credit_note",
+        "abstain_kind": None,
+        "superseded": False,
+        "claims": {},
+        "impact": None,
+    }
+    item = score_item(json.loads(json.dumps(asdict(rec))), gold)
+    assert (item["category"], item["rule_agrees"]) == ("investigation_failure", False)
+
+
+def test_no_rule_check_without_a_raw_proposal() -> None:
+    case_, search = hard_hat()
+    rec = run("B", case_, search, ScriptedProvider([("final", "x"), ("final", "x")]))
+    assert rec.cause == "schema" and rec.rule_check is None
+
+
+def test_rules_on_incomplete_evidence_abstain_rather_than_guess() -> None:
+    case_, search = hard_hat()
+    # C claims a credit note without fetching anything: its citations fail, and the rules on
+    # the (empty) evidence it gathered would abstain, so the raw label contradicts them too
+    rec = run("C", case_, search, ScriptedProvider([_relabelled("hold_for_credit_note")]))
+    assert rec.cause == "validator" and rec.final_label == "abstain"
+    assert rec.rule_check == {
+        "rule_label": "abstain",
+        "rule_abstain_reason": "missing_evidence",
+        "agrees": False,
+    }

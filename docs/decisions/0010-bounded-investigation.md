@@ -29,6 +29,7 @@ The user chose OpenAI for the live adapter. No paid call is authorised.
    - **Required claims:** per label, and the label must be allowed for the exception type.
    - **On failure:** the label is downgraded to `abstain` with cause `validator`.
    - **Not checked:** it never asks whether the label follows from the table. That is a reasoning error, which evaluation must see.
+   - **A separate diagnostic:** after validation, the runner re-applies the decision tables to exactly the evidence the investigation's tools returned, and records `rule_check` (the rule label, and whether the raw label agrees). It is reported beside the outcome categories (contradictions, and those that passed the validator) and never alters the final label.
 6. **Deterministic code keeps the final say where the spec requires it.**
    - **Missing authorization:** always `escalate_missing_authorization`, and the raw output is kept.
    - **Duplicates:** a duplicate is investigated before its quantity exception, and a final `reject_duplicate` marks that quantity exception superseded.
@@ -51,7 +52,11 @@ The user chose OpenAI for the live adapter. No paid call is authorised.
    - **Mock:** a deterministic `MockAgentProvider` that reads only the request.
    - **Scripted:** a `ScriptedProvider` for failure paths.
    - **OpenAI:** `OpenAIAgentProvider` (Responses API, strict function tools, `store=False`, no parallel calls, SDK retries off). It is tested only on a mocked transport, and a live run needs `--allow-live` (exit 5 without it).
-10. **Cost integrity** (the STATUS follow-up). The manifest records the token rates, the SHA-256 of `pricing.toml`, and the rule "per request, 6 decimal places, ROUND_HALF_UP". Costs are recomputed per request from tokens. A run-level cap aborts before any call whose estimate would cross it.
+10. **Cost integrity** (the STATUS follow-up). The manifest records the token rates, the SHA-256 of `pricing.toml`, and the rule "per request, 6 decimal places, ROUND_HALF_UP". Costs are recomputed per request from tokens. A run-level cap (`BudgetedProvider`, one per run, shared by B and C) applies to every model request: each B call and its schema retry, and each C tool-call round.
+   - **Before each request:** its upper-bound estimate must fit under the cap.
+   - **After each request:** the charge is the reported usage. A failed request is charged its reported usage if billed, its **full estimate** if the outcome is uncertain, and nothing only if it was rejected before generation.
+   - **SDK retries are off,** so there are no hidden attempts.
+   - **Residual risk:** at most one call's actual cost above its estimate can pass the cap. The run then stops at once (exit 3).
 
 ## Consequences
 

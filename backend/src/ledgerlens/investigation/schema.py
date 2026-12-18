@@ -156,6 +156,9 @@ class Recommendation:
     override: bool = False  # §6.4: the final label was forced
     superseded: bool = False  # §6.2: closed because the duplicate was rejected
     impact: dict[str, str] | None = None  # deterministic Decimal amounts, as strings
+    # Diagnostic only, never used for the final label: the decision tables re-applied to the
+    # evidence this investigation's tools returned, compared with the raw (model) label.
+    rule_check: dict[str, Any] | None = None
     trace: list[TraceEntry] = field(default_factory=list)
     request_hashes: list[str] = field(default_factory=list)
     # one entry per model call: request hash and bytes, reported usage (for per-request cost)

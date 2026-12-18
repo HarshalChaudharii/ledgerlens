@@ -11,6 +11,7 @@ import pytest
 
 from ledgerlens.evaluation import investigation_eval as ev
 from ledgerlens.evaluation.budget import BudgetExceeded, Price, PricingTable
+from ledgerlens.evaluation.providers import ProviderError, Usage
 from ledgerlens.investigation.prompts import AgentRequest
 from ledgerlens.investigation.providers import MockAgentProvider, ScriptedProvider
 from ledgerlens.investigation.runner import Limits, investigate_case
@@ -266,3 +267,64 @@ def test_the_run_cap_stops_before_an_over_budget_call() -> None:
     with pytest.raises(BudgetExceeded):
         capped.respond(req)
     assert len(inner.seen) == 2 and capped.budget.spent_usd == Decimal("0.20")
+
+
+# --- the run cap covers retries, tool rounds and uncertain charges ---------------------------
+
+PRICE = PricingTable("t", {"scripted-v1": Price(Decimal("1.00"), Decimal("1.00"))})
+REQ = AgentRequest(({"role": "user", "content": "x"},), (), 10)
+
+
+def _failing(billing: str, usage: Usage | None = None) -> ScriptedProvider:
+    def fail(request: AgentRequest) -> Any:
+        raise ProviderError("boom", billing=billing, usage=usage)  # type: ignore[arg-type]
+
+    return ScriptedProvider([fail], tokens_per_turn=(100_000, 0))  # estimate: $0.10
+
+
+@pytest.mark.parametrize(
+    ("billing", "usage", "charged"),
+    [
+        ("unknown", None, Decimal("0.100000")),  # uncertain: the full estimate
+        ("billed", Usage(30_000, 5_000), Decimal("0.035000")),  # reported usage
+        ("not_billed", None, Decimal("0")),  # rejected before generation
+    ],
+)
+def test_failed_calls_are_charged_to_the_cap(
+    billing: str, usage: Usage | None, charged: Decimal
+) -> None:
+    capped = ev.BudgetedProvider(_failing(billing, usage), PRICE, Decimal("1.00"))
+    with pytest.raises(ProviderError):
+        capped.respond(REQ)
+    assert capped.budget.spent_usd == charged
+
+
+def test_an_uncertain_failure_that_crosses_the_cap_stops_the_run() -> None:
+    capped = ev.BudgetedProvider(_failing("unknown"), PRICE, Decimal("0.15"))
+    with pytest.raises(ProviderError):
+        capped.respond(REQ)  # 0.10 spent
+    with pytest.raises(BudgetExceeded):
+        capped.respond(REQ)  # 0.10 more would cross 0.15: refused before the call
+
+
+def test_the_cap_and_the_recorded_requests_reconcile_across_retries_and_rounds() -> None:
+    manifest = ev.verify(DATASET)
+    cases, records = ev.load_runtime(DATASET, manifest)
+    chosen = [c for c in cases if c.document_id in ("inv-001", "inv-002")]
+    inner = MockAgentProvider()
+    flaky = {"n": 0}
+
+    def sometimes_failing(request: AgentRequest) -> Any:
+        flaky["n"] += 1
+        if flaky["n"] == 4:  # B makes calls 1-2; call 4 is a C tool round: uncertain failure
+            raise ProviderError("timeout", billing="unknown")
+        return inner.respond(request)
+
+    scripted = ScriptedProvider([sometimes_failing], tokens_per_turn=(5_000, 2_000))
+    pricing = PricingTable("t", {"scripted-v1": Price(Decimal("0.10"), Decimal("0.50"))})
+    capped = ev.BudgetedProvider(scripted, pricing, Decimal("1.00"))
+    predictions, _ = ev.predict(chosen, MemorySearch(records), capped, Limits(), configs=("B", "C"))
+    # B: one call; C: one call per tool round; the failure ends one investigation (provider)
+    assert sum(p["model_calls"] for p in predictions) == len(scripted.seen) > 4
+    assert any(p["cause"] == "provider" for p in predictions)
+    assert ev.request_costs(predictions, pricing, "scripted-v1") == capped.budget.spent_usd
