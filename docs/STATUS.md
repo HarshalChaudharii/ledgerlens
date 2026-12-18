@@ -4,9 +4,21 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M2 complete** (approved by GPT 2026-12-15; all ROADMAP M2 acceptance criteria met). Work is on `feat/m2-extraction`, **on hold** after GPT's PR #1 review:
-  - **Part 1,** evaluation integrity: fixed.
-  - **Part 2,** cross-host scan rendering: fixed by ADR-0007, awaiting GPT's Linux review. It will then merge into `main` with a merge commit, no squash and no rebase. **M3 not started.** No paid model calls are authorised.
+- **Milestone:** **M3 implementation complete, awaiting GPT's final review** on `feat/m3-matching`. M2 was merged into `main` (`ca43f74`); `docs/m2-closeout` is pushed and not yet merged. No paid model calls are authorised.
+- **M3 summary:**
+  - **Steps 1–2:** the database foundation, the domain models, and migrations 0001–0003.
+  - **Step 3:** the pure matching core (§6.1–6.4).
+  - **Step 4:** the repository, match outcomes and manual-review routing.
+  - **Step 5:** frozen scenarios, `dev-matching-v2` (v1 frozen and superseded).
+  - **Step 6:** the clean-input and end-to-end evaluation, `evaluations/results/2026-12-18-m3-matching-dev/`.
+  - **Step 7:** docs.
+- **M3 acceptance** (ROADMAP M3):
+  - **Clean-input detection: met.** It is 50/50 correct, with precision and recall of 1.0 on every rule, detector negatives included. There is a test per rule, per decision-table row and per worked example.
+  - **End-to-end metrics on M2 output: recorded.** Luna is 50/50 and rules-v2 is 45/50. All 5 rules-v2 errors are attributed to extraction (3 failed extractions, 2 §5-invalid invoices), and there are 0 false flags.
+- **Next actions:**
+  - GPT's final review of M3: `97f00d1` through the step-7 commit;
+  - the user approves, pushes, and merges `feat/m3-matching` into `main`;
+  - then M4, hybrid retrieval: the contract corpus, BM25, pgvector embeddings and RRF.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
@@ -18,12 +30,7 @@
     - development results for the baseline and a model: met;
     - FATURA mapping verified: met;
     - the held-out benchmark is deferred to M6 by design.
-- **Next actions:**
-  - GPT reviews the ADR-0007 implementation on Linux;
-  - then the user approves and merges the M2 pull request (`feat/m2-extraction` → `main`) with a merge commit;
-  - then M3 starts on a new branch, and only when asked.
 - **Deferred work, by milestone** (nothing here blocks M2):
-  - **M3:** the end-to-end detection metrics on M2 extraction output (an M3 acceptance criterion).
   - **M5:** the extraction-stage prompt-injection experiment (paired cases, EVALUATION §5), alongside M5's injection and robustness sets.
   - **Before or in M6 (preliminary and final benchmark, EVALUATION §11):**
     - **Templates:** T5–T6 development templates in a new dev dataset version; the step-8 datasets stay frozen.
@@ -55,11 +62,29 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m2-extraction` (all of M2 after step 1; 0 commits behind `main`, ready for a merge commit). Keep it after the merge until the user decides. `main` was fast-forwarded to M2 step 1 on 2026-12-13, and the old per-step branches were deleted.
+- **File ownership / active branches:** `feat/m3-matching` (all of M3; ahead of `main`, awaiting review). `docs/m2-closeout` (pushed, not merged). `feat/m2-extraction` is merged into `main` and kept until the user decides.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-18 M3 steps 6–7: matching evaluation and docs (Claude Code)
+
+- **Evaluator** `ledgerlens.evaluation.matching_eval`:
+  - **Verification first:** the scenario set is rebuilt byte for byte, and the M2 run records are checked.
+  - **Detection phase:** it reads only `world/` files under the audit hook. Any scorer-side open makes the run invalid (exit 4), and a label-perturbation test confirms that flipped expectations change nothing.
+  - **Failed extractions:** counted, routed to manual review, and scored like any other document.
+  - **Error attribution:** each end-to-end error is attributed to extraction (clean input right, extraction differs) or to matching.
+- **Result** `evaluations/results/2026-12-18-m3-matching-dev/` (commit `a72bf4b`, clean tree, 0 paid calls):
+
+  | Source | Fully correct | False positives | Extraction failures |
+  |---|---|---|---|
+  | clean | 50/50 | 0 | 0 |
+  | Luna | 50/50 | 0 | 0 |
+  | rules-v2 | 45/50 | 0 | 3 |
+
+  rules-v2 recall is 0.8 for price and 0.875 for duplicates, with precision 1.0. All 5 of its errors are caused by extraction.
+- **Docs:** the results README, this status, VISUAL-GUIDE, and learning note 05 §6 with tracker row 50.
 
 ### 2026-12-18 M3 step 5 review fixes: dev-matching-v2 (Claude Code)
 

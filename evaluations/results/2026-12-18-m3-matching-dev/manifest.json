@@ -1,0 +1,43 @@
+{
+  "dataset": {
+    "name": "dev-extraction-v1",
+    "sha256": "10dd64f48ef0f97841fca0b405fe980c853dcd30a33fc26a5062e5311bf58c09"
+  },
+  "experiment": "m3-matching-detection",
+  "git_commit": "a72bf4baeec81f0fc486d6c0f7eff543a7b52eaa",
+  "git_dirty": false,
+  "paid_calls": 0,
+  "python": "3.13.18",
+  "results_sha256": "a7b01cb3940d73c51ccd8162e2d3c2107f588239a93ed381621e2c5b3b23bc9f",
+  "runs": {
+    "luna": {
+      "directory": "../evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/luna-run",
+      "manifest_sha256": "b5f6faeb7c7bb474e6bc3f268585decbf557ec29a2ba26ef4d744f25bc075f52",
+      "model": {
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "served_models": [
+          "gpt-6-luna"
+        ],
+        "temperature": null
+      },
+      "prompt_version": "openai-extract-raw-v1"
+    },
+    "rules-v2": {
+      "directory": "../evaluations/results/2026-12-15-m2-08-rules-dev/run",
+      "manifest_sha256": "bc19b446d03ab0ccb064efc74a3e8fb9c7dfc9375a8eb0b07f7c9dfa524d4f41",
+      "model": {
+        "model": "rules-ocr-baseline",
+        "provider": "rules",
+        "served_models": [],
+        "temperature": null
+      },
+      "prompt_version": "rules-v2"
+    }
+  },
+  "scenario_set": {
+    "fingerprint": "fb288e7ab4fddd9fef3d47e2c7e3a9b2fdb50b523c4870a76c76e81a18cf267b",
+    "name": "dev-matching-v2",
+    "spec_version": 2
+  }
+}

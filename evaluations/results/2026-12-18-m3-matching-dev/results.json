@@ -1,0 +1,1534 @@
+{
+  "dataset": {
+    "name": "dev-extraction-v1",
+    "sha256": "10dd64f48ef0f97841fca0b405fe980c853dcd30a33fc26a5062e5311bf58c09"
+  },
+  "leakage": {
+    "files_opened_during_detection": 50,
+    "scorer_side_opened": []
+  },
+  "outcomes": {
+    "clean": {
+      "doc-0001": {
+        "document": "doc-0001",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0002": {
+        "document": "doc-0002",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0003": {
+        "document": "doc-0003",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0004": {
+        "document": "doc-0004",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0005": {
+        "document": "doc-0005",
+        "flags": [
+          "missing_authorization",
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0006": {
+        "document": "doc-0006",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0007": {
+        "document": "doc-0007",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0008": {
+        "document": "doc-0008",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0009": {
+        "document": "doc-0009",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "rounding_warning"
+      },
+      "doc-0010": {
+        "document": "doc-0010",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0011": {
+        "document": "doc-0011",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0012": {
+        "document": "doc-0012",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0013": {
+        "document": "doc-0013",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0014": {
+        "document": "doc-0014",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0015": {
+        "document": "doc-0015",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0016": {
+        "document": "doc-0016",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0017": {
+        "document": "doc-0017",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0018": {
+        "document": "doc-0018",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0019": {
+        "document": "doc-0019",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0020": {
+        "document": "doc-0020",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0021": {
+        "document": "doc-0021",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0022": {
+        "document": "doc-0022",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0023": {
+        "document": "doc-0023",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0024": {
+        "document": "doc-0024",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0025": {
+        "document": "doc-0025",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0026": {
+        "document": "doc-0026",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0027": {
+        "document": "doc-0027",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0028": {
+        "document": "doc-0028",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0029": {
+        "document": "doc-0029",
+        "flags": [
+          "potential_duplicate",
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0030": {
+        "document": "doc-0030",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0031": {
+        "document": "doc-0031",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0032": {
+        "document": "doc-0032",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0033": {
+        "document": "doc-0033",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0034": {
+        "document": "doc-0034",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0035": {
+        "document": "doc-0035",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0036": {
+        "document": "doc-0036",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "rounding_warning"
+      },
+      "doc-0037": {
+        "document": "doc-0037",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0038": {
+        "document": "doc-0038",
+        "flags": [],
+        "route": "manual_review",
+        "status": "unknown_supplier",
+        "validation": "valid"
+      },
+      "doc-0039": {
+        "document": "doc-0039",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0040": {
+        "document": "doc-0040",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0041": {
+        "document": "doc-0041",
+        "flags": [],
+        "route": "manual_review",
+        "status": "supplier_conflict",
+        "validation": "valid"
+      },
+      "doc-0042": {
+        "document": "doc-0042",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0043": {
+        "document": "doc-0043",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0044": {
+        "document": "doc-0044",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0045": {
+        "document": "doc-0045",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0046": {
+        "document": "doc-0046",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0047": {
+        "document": "doc-0047",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0048": {
+        "document": "doc-0048",
+        "flags": [],
+        "route": "manual_review",
+        "status": "unmatched_po",
+        "validation": "valid"
+      },
+      "doc-0049": {
+        "document": "doc-0049",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0050": {
+        "document": "doc-0050",
+        "flags": [],
+        "route": "manual_review",
+        "status": "matched",
+        "validation": "valid"
+      }
+    },
+    "luna": {
+      "doc-0001": {
+        "document": "doc-0001",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0002": {
+        "document": "doc-0002",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0003": {
+        "document": "doc-0003",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0004": {
+        "document": "doc-0004",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0005": {
+        "document": "doc-0005",
+        "flags": [
+          "missing_authorization",
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0006": {
+        "document": "doc-0006",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0007": {
+        "document": "doc-0007",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0008": {
+        "document": "doc-0008",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0009": {
+        "document": "doc-0009",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "rounding_warning"
+      },
+      "doc-0010": {
+        "document": "doc-0010",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0011": {
+        "document": "doc-0011",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0012": {
+        "document": "doc-0012",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0013": {
+        "document": "doc-0013",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0014": {
+        "document": "doc-0014",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0015": {
+        "document": "doc-0015",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0016": {
+        "document": "doc-0016",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0017": {
+        "document": "doc-0017",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0018": {
+        "document": "doc-0018",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0019": {
+        "document": "doc-0019",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0020": {
+        "document": "doc-0020",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0021": {
+        "document": "doc-0021",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0022": {
+        "document": "doc-0022",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0023": {
+        "document": "doc-0023",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0024": {
+        "document": "doc-0024",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0025": {
+        "document": "doc-0025",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0026": {
+        "document": "doc-0026",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0027": {
+        "document": "doc-0027",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0028": {
+        "document": "doc-0028",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0029": {
+        "document": "doc-0029",
+        "flags": [
+          "potential_duplicate",
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0030": {
+        "document": "doc-0030",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0031": {
+        "document": "doc-0031",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0032": {
+        "document": "doc-0032",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0033": {
+        "document": "doc-0033",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0034": {
+        "document": "doc-0034",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0035": {
+        "document": "doc-0035",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0036": {
+        "document": "doc-0036",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "rounding_warning"
+      },
+      "doc-0037": {
+        "document": "doc-0037",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0038": {
+        "document": "doc-0038",
+        "flags": [],
+        "route": "manual_review",
+        "status": "unknown_supplier",
+        "validation": "valid"
+      },
+      "doc-0039": {
+        "document": "doc-0039",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0040": {
+        "document": "doc-0040",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0041": {
+        "document": "doc-0041",
+        "flags": [],
+        "route": "manual_review",
+        "status": "supplier_conflict",
+        "validation": "valid"
+      },
+      "doc-0042": {
+        "document": "doc-0042",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0043": {
+        "document": "doc-0043",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0044": {
+        "document": "doc-0044",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0045": {
+        "document": "doc-0045",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0046": {
+        "document": "doc-0046",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0047": {
+        "document": "doc-0047",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0048": {
+        "document": "doc-0048",
+        "flags": [],
+        "route": "manual_review",
+        "status": "unmatched_po",
+        "validation": "valid"
+      },
+      "doc-0049": {
+        "document": "doc-0049",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0050": {
+        "document": "doc-0050",
+        "flags": [],
+        "route": "manual_review",
+        "status": "matched",
+        "validation": "valid"
+      }
+    },
+    "rules-v2": {
+      "doc-0001": {
+        "document": "doc-0001",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0002": {
+        "document": "doc-0002",
+        "flags": [],
+        "route": "manual_review",
+        "status": "invalid_arithmetic",
+        "validation": "invalid"
+      },
+      "doc-0003": {
+        "document": "doc-0003",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0004": {
+        "document": "doc-0004",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0005": {
+        "document": "doc-0005",
+        "flags": [
+          "missing_authorization",
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0006": {
+        "document": "doc-0006",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0007": {
+        "document": "doc-0007",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0008": {
+        "document": "doc-0008",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0009": {
+        "document": "doc-0009",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "rounding_warning"
+      },
+      "doc-0010": {
+        "document": "doc-0010",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0011": {
+        "document": "doc-0011",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0012": {
+        "document": "doc-0012",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0013": {
+        "document": "doc-0013",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0014": {
+        "document": "doc-0014",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0015": {
+        "document": "doc-0015",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0016": {
+        "document": "doc-0016",
+        "flags": [],
+        "route": "manual_review",
+        "status": "extraction_failed",
+        "validation": null
+      },
+      "doc-0017": {
+        "document": "doc-0017",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0018": {
+        "document": "doc-0018",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0019": {
+        "document": "doc-0019",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0020": {
+        "document": "doc-0020",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0021": {
+        "document": "doc-0021",
+        "flags": [
+          "missing_authorization"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0022": {
+        "document": "doc-0022",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0023": {
+        "document": "doc-0023",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0024": {
+        "document": "doc-0024",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0025": {
+        "document": "doc-0025",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0026": {
+        "document": "doc-0026",
+        "flags": [
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0027": {
+        "document": "doc-0027",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0028": {
+        "document": "doc-0028",
+        "flags": [],
+        "route": "manual_review",
+        "status": "extraction_failed",
+        "validation": null
+      },
+      "doc-0029": {
+        "document": "doc-0029",
+        "flags": [
+          "potential_duplicate",
+          "quantity_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0030": {
+        "document": "doc-0030",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0031": {
+        "document": "doc-0031",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0032": {
+        "document": "doc-0032",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0033": {
+        "document": "doc-0033",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0034": {
+        "document": "doc-0034",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0035": {
+        "document": "doc-0035",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0036": {
+        "document": "doc-0036",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "rounding_warning"
+      },
+      "doc-0037": {
+        "document": "doc-0037",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0038": {
+        "document": "doc-0038",
+        "flags": [],
+        "route": "manual_review",
+        "status": "unknown_supplier",
+        "validation": "valid"
+      },
+      "doc-0039": {
+        "document": "doc-0039",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0040": {
+        "document": "doc-0040",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0041": {
+        "document": "doc-0041",
+        "flags": [],
+        "route": "manual_review",
+        "status": "supplier_conflict",
+        "validation": "valid"
+      },
+      "doc-0042": {
+        "document": "doc-0042",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0043": {
+        "document": "doc-0043",
+        "flags": [
+          "price_discrepancy"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0044": {
+        "document": "doc-0044",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0045": {
+        "document": "doc-0045",
+        "flags": [],
+        "route": "manual_review",
+        "status": "invalid_arithmetic",
+        "validation": "invalid"
+      },
+      "doc-0046": {
+        "document": "doc-0046",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0047": {
+        "document": "doc-0047",
+        "flags": [
+          "potential_duplicate"
+        ],
+        "route": "exceptions",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0048": {
+        "document": "doc-0048",
+        "flags": [],
+        "route": "manual_review",
+        "status": "extraction_failed",
+        "validation": null
+      },
+      "doc-0049": {
+        "document": "doc-0049",
+        "flags": [],
+        "route": "clear",
+        "status": "matched",
+        "validation": "valid"
+      },
+      "doc-0050": {
+        "document": "doc-0050",
+        "flags": [],
+        "route": "manual_review",
+        "status": "matched",
+        "validation": "valid"
+      }
+    }
+  },
+  "runs": {
+    "luna": {
+      "directory": "../evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/luna-run",
+      "manifest_sha256": "b5f6faeb7c7bb474e6bc3f268585decbf557ec29a2ba26ef4d744f25bc075f52",
+      "model": {
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "served_models": [
+          "gpt-6-luna"
+        ],
+        "temperature": null
+      },
+      "prompt_version": "openai-extract-raw-v1"
+    },
+    "rules-v2": {
+      "directory": "../evaluations/results/2026-12-15-m2-08-rules-dev/run",
+      "manifest_sha256": "bc19b446d03ab0ccb064efc74a3e8fb9c7dfc9375a8eb0b07f7c9dfa524d4f41",
+      "model": {
+        "model": "rules-ocr-baseline",
+        "provider": "rules",
+        "served_models": [],
+        "temperature": null
+      },
+      "prompt_version": "rules-v2"
+    }
+  },
+  "scenario_set": {
+    "fingerprint": "fb288e7ab4fddd9fef3d47e2c7e3a9b2fdb50b523c4870a76c76e81a18cf267b",
+    "name": "dev-matching-v2",
+    "spec_version": 2
+  },
+  "sources": {
+    "clean": {
+      "coverage": "50/50",
+      "documents": 50,
+      "extraction_failures": [],
+      "fully_correct": "50/50",
+      "route_agreement": "50/50",
+      "rules": {
+        "missing_authorization": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 44,
+          "tp": 6
+        },
+        "potential_duplicate": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 42,
+          "tp": 8
+        },
+        "price_discrepancy": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 40,
+          "tp": 10
+        },
+        "quantity_discrepancy": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 43,
+          "tp": 7
+        }
+      },
+      "status_agreement": "50/50",
+      "statuses": {
+        "matched": 47,
+        "supplier_conflict": 1,
+        "unknown_supplier": 1,
+        "unmatched_po": 1
+      },
+      "wrong_documents": []
+    },
+    "luna": {
+      "coverage": "50/50",
+      "documents": 50,
+      "errors": [],
+      "extraction_failures": [],
+      "extraction_identical": "46/50",
+      "fully_correct": "50/50",
+      "route_agreement": "50/50",
+      "rules": {
+        "missing_authorization": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 44,
+          "tp": 6
+        },
+        "potential_duplicate": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 42,
+          "tp": 8
+        },
+        "price_discrepancy": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 40,
+          "tp": 10
+        },
+        "quantity_discrepancy": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 43,
+          "tp": 7
+        }
+      },
+      "status_agreement": "50/50",
+      "statuses": {
+        "matched": 47,
+        "supplier_conflict": 1,
+        "unknown_supplier": 1,
+        "unmatched_po": 1
+      },
+      "wrong_documents": []
+    },
+    "rules-v2": {
+      "coverage": "47/50",
+      "documents": 50,
+      "errors": [
+        {
+          "cause": "extraction",
+          "differing_fields": [
+            "lines",
+            "notes"
+          ],
+          "document": "doc-0002",
+          "expected": {
+            "flags": [],
+            "route": "clear",
+            "status": "matched"
+          },
+          "extraction_failed": false,
+          "got": {
+            "flags": [],
+            "route": "manual_review",
+            "status": "invalid_arithmetic"
+          },
+          "validation": "invalid"
+        },
+        {
+          "cause": "extraction",
+          "differing_fields": null,
+          "document": "doc-0016",
+          "expected": {
+            "flags": [
+              "price_discrepancy"
+            ],
+            "route": "exceptions",
+            "status": "matched"
+          },
+          "extraction_failed": true,
+          "got": {
+            "flags": [],
+            "route": "manual_review",
+            "status": "extraction_failed"
+          },
+          "validation": null
+        },
+        {
+          "cause": "extraction",
+          "differing_fields": null,
+          "document": "doc-0028",
+          "expected": {
+            "flags": [
+              "potential_duplicate"
+            ],
+            "route": "exceptions",
+            "status": "matched"
+          },
+          "extraction_failed": true,
+          "got": {
+            "flags": [],
+            "route": "manual_review",
+            "status": "extraction_failed"
+          },
+          "validation": null
+        },
+        {
+          "cause": "extraction",
+          "differing_fields": [
+            "lines"
+          ],
+          "document": "doc-0045",
+          "expected": {
+            "flags": [
+              "price_discrepancy"
+            ],
+            "route": "exceptions",
+            "status": "matched"
+          },
+          "extraction_failed": false,
+          "got": {
+            "flags": [],
+            "route": "manual_review",
+            "status": "invalid_arithmetic"
+          },
+          "validation": "invalid"
+        },
+        {
+          "cause": "extraction",
+          "differing_fields": null,
+          "document": "doc-0048",
+          "expected": {
+            "flags": [],
+            "route": "manual_review",
+            "status": "unmatched_po"
+          },
+          "extraction_failed": true,
+          "got": {
+            "flags": [],
+            "route": "manual_review",
+            "status": "extraction_failed"
+          },
+          "validation": null
+        }
+      ],
+      "extraction_failures": [
+        "doc-0016",
+        "doc-0028",
+        "doc-0048"
+      ],
+      "extraction_identical": "21/50",
+      "fully_correct": "45/50",
+      "route_agreement": "46/50",
+      "rules": {
+        "missing_authorization": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 44,
+          "tp": 6
+        },
+        "potential_duplicate": {
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "tn": 42,
+          "tp": 7
+        },
+        "price_discrepancy": {
+          "fn": 2,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.8,
+          "tn": 40,
+          "tp": 8
+        },
+        "quantity_discrepancy": {
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 43,
+          "tp": 7
+        }
+      },
+      "status_agreement": "45/50",
+      "statuses": {
+        "extraction_failed": 3,
+        "invalid_arithmetic": 2,
+        "matched": 43,
+        "supplier_conflict": 1,
+        "unknown_supplier": 1
+      },
+      "wrong_documents": [
+        "doc-0002",
+        "doc-0016",
+        "doc-0028",
+        "doc-0045",
+        "doc-0048"
+      ]
+    }
+  }
+}

@@ -155,3 +155,31 @@ How LedgerLens stores its domain records in PostgreSQL and matches invoices agai
 **Code references:** `backend/src/ledgerlens/synthetic/scenarios.py`, `backend/tests/synthetic/test_scenarios.py`, `evaluations/datasets/scenarios/dev-matching-v1/README.md`.
 
 **Self-check:** why must a scenario's expected flags be literals in the spec, rather than computed by the builder from the records it creates?
+
+## 6. Clean-input versus end-to-end evaluation, and error attribution
+
+**Status:** Implemented (M3 step 6).
+
+**What:** the same downstream component (matching) is scored twice against the same frozen expectations:
+- on **clean input** (ground truth), to measure the component alone;
+- **end to end**, on what the upstream component (extraction) actually produced, to measure the pipeline.
+
+Each end-to-end error is then attributed to a stage.
+
+**Why:**
+- A pipeline number alone hides where errors come from. In LedgerLens, clean input is 50/50, so every end-to-end error is extraction's, and the fix belongs there, not in matching.
+- **Never drop failures:** dropping failed extractions would inflate the end-to-end score. They are counted and routed to manual review, which is what the product does (PRODUCT-SPEC §10).
+- **A difference is not always an error:** an upstream difference may not change the downstream outcome. Luna's extraction differs from ground truth on 4 documents, yet all 50 matching outcomes are right.
+
+**How it works in LedgerLens:**
+- `ledgerlens/evaluation/matching_eval.py` runs a detection phase, which may read only the runtime files and is audited, then a scoring phase that reads the expectations.
+- Each source is reported per rule (TP, FP, FN, TN, precision, recall).
+- An error counts as caused by extraction when clean input is right on that document and the extraction differs.
+
+**Node/NestJS analogy:** a unit test of a service with fixed inputs, next to an end-to-end test through the real upstream service. When only the end-to-end test fails, you know which layer to look at.
+
+**Limitations:** the attribution is per document and binary. Two compensating errors, one in extraction and one in matching, would be missed. With 50 synthetic documents the rates have wide uncertainty; confidence intervals come in M6.
+
+**Code references:** `backend/src/ledgerlens/evaluation/matching_eval.py`, `backend/tests/evaluation/test_matching_eval.py`, `evaluations/results/2026-12-18-m3-matching-dev/README.md`.
+
+**Self-check:** rules-v2 has 0 false positives but recall 0.8 on price. Which property matters more for an accounts-payable control, and why does routing to manual review make the misses tolerable?
