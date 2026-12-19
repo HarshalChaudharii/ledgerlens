@@ -1,0 +1,726 @@
+{"event": "sent", "request_sha256": "444e6c4bd2f591962ecc64a5acea3a85ce21da3dd9815e3a2f4146c892d32a36", "reserved_input_tokens": 8943, "reserved_output_tokens": 2000, "reserved_usd": "0.0018943", "seq": 1}
+{"basis": "reported", "charged_usd": "0.0003338", "event": "charged", "input_tokens": 1878, "output_tokens": 292, "seq": 1, "spent_usd": "0.0003338"}
+{"event": "sent", "request_sha256": "aa05d242e11411c18ba336c5d34525dc35262528d8de94cc5616979032d4259d", "reserved_input_tokens": 12378, "reserved_output_tokens": 2000, "reserved_usd": "0.0022378", "seq": 2}
+{"basis": "reported", "charged_usd": "0.0004689", "event": "charged", "input_tokens": 2909, "output_tokens": 356, "seq": 2, "spent_usd": "0.0008027"}
+{"event": "sent", "request_sha256": "40f3806637b65c4090ca77357a3a343ffd1cb5bb4b4d0fb732b7569a627f81b4", "reserved_input_tokens": 12453, "reserved_output_tokens": 2000, "reserved_usd": "0.0022453", "seq": 3}
+{"basis": "reported", "charged_usd": "0.0004373", "event": "charged", "input_tokens": 2963, "output_tokens": 282, "seq": 3, "spent_usd": "0.0012400"}
+{"event": "sent", "request_sha256": "2b4944166992e8a467f702ad93e0bec30892c8b02774d7f95f86bc3cf0acd3f1", "reserved_input_tokens": 12339, "reserved_output_tokens": 2000, "reserved_usd": "0.0022339", "seq": 4}
+{"basis": "reported", "charged_usd": "0.0004436", "event": "charged", "input_tokens": 2861, "output_tokens": 315, "seq": 4, "spent_usd": "0.0016836"}
+{"event": "sent", "request_sha256": "554c3e89c30354dde0fc59387228dfd65de0ec8401b526faf692c524b9d0a107", "reserved_input_tokens": 12426, "reserved_output_tokens": 2000, "reserved_usd": "0.0022426", "seq": 5}
+{"basis": "reported", "charged_usd": "0.0004998", "event": "charged", "input_tokens": 2943, "output_tokens": 411, "seq": 5, "spent_usd": "0.0021834"}
+{"event": "sent", "request_sha256": "eb75ef726a910dcc4aa56644794584d0003314e09d71723c03cf71d64b333563", "reserved_input_tokens": 12347, "reserved_output_tokens": 2000, "reserved_usd": "0.0022347", "seq": 6}
+{"basis": "reported", "charged_usd": "0.0004494", "event": "charged", "input_tokens": 2894, "output_tokens": 320, "seq": 6, "spent_usd": "0.0026328"}
+{"event": "sent", "request_sha256": "d18c8398087304b945c26e1b8a3222e90ba60984a3956e5761a4b54fde631051", "reserved_input_tokens": 12559, "reserved_output_tokens": 2000, "reserved_usd": "0.0022559", "seq": 7}
+{"basis": "reported", "charged_usd": "0.0005432", "event": "charged", "input_tokens": 3002, "output_tokens": 486, "seq": 7, "spent_usd": "0.0031760"}
+{"event": "sent", "request_sha256": "38611c3aa03a39b4a07be60bd17e47283e0aaecba3aa75e3905f2d9aa8603cc1", "reserved_input_tokens": 8957, "reserved_output_tokens": 2000, "reserved_usd": "0.0018957", "seq": 8}
+{"basis": "reported", "charged_usd": "0.0003653", "event": "charged", "input_tokens": 1878, "output_tokens": 355, "seq": 8, "spent_usd": "0.0035413"}
+{"event": "sent", "request_sha256": "cf8f596c9cac490df5f46fd763c96c7b5248f9840ad98ab2f21f12ff62777199", "reserved_input_tokens": 12396, "reserved_output_tokens": 2000, "reserved_usd": "0.0022396", "seq": 9}
+{"basis": "reported", "charged_usd": "0.0004975", "event": "charged", "input_tokens": 2885, "output_tokens": 418, "seq": 9, "spent_usd": "0.0040388"}
+{"event": "sent", "request_sha256": "e12b7a302dbb853a0476d0ecb3f9909d88dca829bbe85ee9936450256a219c5a", "reserved_input_tokens": 12818, "reserved_output_tokens": 2000, "reserved_usd": "0.0022818", "seq": 10}
+{"basis": "reported", "charged_usd": "0.0005177", "event": "charged", "input_tokens": 3052, "output_tokens": 425, "seq": 10, "spent_usd": "0.0045565"}
+{"event": "sent", "request_sha256": "06361f8970fd9d30c2a7cfa412a1efea881eae50b7cef79d367c0995a3efa51b", "reserved_input_tokens": 12465, "reserved_output_tokens": 2000, "reserved_usd": "0.0022465", "seq": 11}
+{"basis": "reported", "charged_usd": "0.000457", "event": "charged", "input_tokens": 2915, "output_tokens": 331, "seq": 11, "spent_usd": "0.0050135"}
+{"event": "sent", "request_sha256": "4cb8320ac68d25d2eeebd85f18404feef32094df677a449edde38be6ba50e465", "reserved_input_tokens": 12119, "reserved_output_tokens": 2000, "reserved_usd": "0.0022119", "seq": 12}
+{"basis": "reported", "charged_usd": "0.0004741", "event": "charged", "input_tokens": 2806, "output_tokens": 387, "seq": 12, "spent_usd": "0.0054876"}
+{"event": "sent", "request_sha256": "b7578fda23d51454c7aeec1a01054fb923d1608532732cfb5507a23e8bb9be4d", "reserved_input_tokens": 12832, "reserved_output_tokens": 2000, "reserved_usd": "0.0022832", "seq": 13}
+{"basis": "reported", "charged_usd": "0.000536", "event": "charged", "input_tokens": 3105, "output_tokens": 451, "seq": 13, "spent_usd": "0.0060236"}
+{"event": "sent", "request_sha256": "09d384a6b103f945099cb35b9caa8187beb6a1a3ef96d3c18935ce2417ad39a3", "reserved_input_tokens": 12516, "reserved_output_tokens": 2000, "reserved_usd": "0.0022516", "seq": 14}
+{"basis": "reported", "charged_usd": "0.0005384", "event": "charged", "input_tokens": 2974, "output_tokens": 482, "seq": 14, "spent_usd": "0.0065620"}
+{"event": "sent", "request_sha256": "60d086e8de8b2b61a5562743db4a211fcb13681615037e8a29af1b662e7be183", "reserved_input_tokens": 12423, "reserved_output_tokens": 2000, "reserved_usd": "0.0022423", "seq": 15}
+{"basis": "reported", "charged_usd": "0.0004599", "event": "charged", "input_tokens": 2914, "output_tokens": 337, "seq": 15, "spent_usd": "0.0070219"}
+{"event": "sent", "request_sha256": "c6524c521a1b5711287706543a000fb0af91dcc3dfd4f76dc0a64e1c9d11d450", "reserved_input_tokens": 12370, "reserved_output_tokens": 2000, "reserved_usd": "0.002237", "seq": 16}
+{"basis": "reported", "charged_usd": "0.0004511", "event": "charged", "input_tokens": 2866, "output_tokens": 329, "seq": 16, "spent_usd": "0.0074730"}
+{"event": "sent", "request_sha256": "68de0ba473369a681c9f0ca0ed33e0e8cd35145ffc5c3b6a2a42eb30afac7eed", "reserved_input_tokens": 8934, "reserved_output_tokens": 2000, "reserved_usd": "0.0018934", "seq": 17}
+{"basis": "reported", "charged_usd": "0.0003392", "event": "charged", "input_tokens": 1867, "output_tokens": 305, "seq": 17, "spent_usd": "0.0078122"}
+{"event": "sent", "request_sha256": "00d03a46233a01005e24442773182c6d24b7d6d444846ce233e490b1e2c09616", "reserved_input_tokens": 12385, "reserved_output_tokens": 2000, "reserved_usd": "0.0022385", "seq": 18}
+{"basis": "reported", "charged_usd": "0.0004253", "event": "charged", "input_tokens": 2928, "output_tokens": 265, "seq": 18, "spent_usd": "0.0082375"}
+{"event": "sent", "request_sha256": "eb054c499ebed24ea421c06a6a50732ef977646e4c88234f7ed158eced9291b2", "reserved_input_tokens": 12478, "reserved_output_tokens": 2000, "reserved_usd": "0.0022478", "seq": 19}
+{"basis": "reported", "charged_usd": "0.0004965", "event": "charged", "input_tokens": 2935, "output_tokens": 406, "seq": 19, "spent_usd": "0.0087340"}
+{"event": "sent", "request_sha256": "8740fe093d7db11729485faae2307659159c1da0e213ad8b0301a98f48efc3ca", "reserved_input_tokens": 13714, "reserved_output_tokens": 2000, "reserved_usd": "0.0023714", "seq": 20}
+{"basis": "reported", "charged_usd": "0.0004794", "event": "charged", "input_tokens": 3404, "output_tokens": 278, "seq": 20, "spent_usd": "0.0092134"}
+{"event": "sent", "request_sha256": "cf0ff537c719b938ee62de01177ae28941f5841ccefefb55021ea48ecfceb447", "reserved_input_tokens": 12700, "reserved_output_tokens": 2000, "reserved_usd": "0.00227", "seq": 21}
+{"basis": "reported", "charged_usd": "0.0004598", "event": "charged", "input_tokens": 3058, "output_tokens": 308, "seq": 21, "spent_usd": "0.0096732"}
+{"event": "sent", "request_sha256": "381e4834f425242a608f679955f8be1e99c0c9926e0d1031a3383efa3cb17cc2", "reserved_input_tokens": 12526, "reserved_output_tokens": 2000, "reserved_usd": "0.0022526", "seq": 22}
+{"basis": "reported", "charged_usd": "0.0004938", "event": "charged", "input_tokens": 2978, "output_tokens": 392, "seq": 22, "spent_usd": "0.0101670"}
+{"event": "sent", "request_sha256": "a443797a4d3da54c0229b1f062b95e251ea81567d7372338cc8b52d648628d33", "reserved_input_tokens": 12330, "reserved_output_tokens": 2000, "reserved_usd": "0.002233", "seq": 23}
+{"basis": "reported", "charged_usd": "0.0004515", "event": "charged", "input_tokens": 2855, "output_tokens": 332, "seq": 23, "spent_usd": "0.0106185"}
+{"event": "sent", "request_sha256": "b20bbc256d6a54cb177df842e277e76e68b1a7b2348a6bd09f4aef115b418163", "reserved_input_tokens": 8927, "reserved_output_tokens": 2000, "reserved_usd": "0.0018927", "seq": 24}
+{"basis": "reported", "charged_usd": "0.0003418", "event": "charged", "input_tokens": 1868, "output_tokens": 310, "seq": 24, "spent_usd": "0.0109603"}
+{"event": "sent", "request_sha256": "5b63600a1b7c38d9b1bb2bf53048d931adcc36ae3822e3e8e388490f0faecf08", "reserved_input_tokens": 12369, "reserved_output_tokens": 2000, "reserved_usd": "0.0022369", "seq": 25}
+{"basis": "reported", "charged_usd": "0.0004327", "event": "charged", "input_tokens": 2927, "output_tokens": 280, "seq": 25, "spent_usd": "0.0113930"}
+{"event": "sent", "request_sha256": "9160a47ce65c56e94343abd34cc8eb56a72eb080cd2d8bd63879cac8b4d5a2a8", "reserved_input_tokens": 12429, "reserved_output_tokens": 2000, "reserved_usd": "0.0022429", "seq": 26}
+{"basis": "reported", "charged_usd": "0.0004926", "event": "charged", "input_tokens": 2961, "output_tokens": 393, "seq": 26, "spent_usd": "0.0118856"}
+{"event": "sent", "request_sha256": "0aa26750a83860fd3b206e472d6f3fc00cc2a62d0d84439f39a465cdb06df900", "reserved_input_tokens": 12416, "reserved_output_tokens": 2000, "reserved_usd": "0.0022416", "seq": 27}
+{"basis": "reported", "charged_usd": "0.0004847", "event": "charged", "input_tokens": 2932, "output_tokens": 383, "seq": 27, "spent_usd": "0.0123703"}
+{"event": "sent", "request_sha256": "a2497cda9288e30fe6bdbf1367edf37edd871f12e77f7de7038e2bdc889e7438", "reserved_input_tokens": 12669, "reserved_output_tokens": 2000, "reserved_usd": "0.0022669", "seq": 28}
+{"basis": "reported", "charged_usd": "0.0005563", "event": "charged", "input_tokens": 3053, "output_tokens": 502, "seq": 28, "spent_usd": "0.0129266"}
+{"event": "sent", "request_sha256": "c8ef739f5e5e0533637001634120d6db6a8dcb37531155d6069353ee061e4a8f", "reserved_input_tokens": 12435, "reserved_output_tokens": 2000, "reserved_usd": "0.0022435", "seq": 29}
+{"basis": "reported", "charged_usd": "0.0004493", "event": "charged", "input_tokens": 2903, "output_tokens": 318, "seq": 29, "spent_usd": "0.0133759"}
+{"event": "sent", "request_sha256": "bacec160aebbf196363b5126c81bd44ca8d5d0359d7ac08474f3c69f3614459e", "reserved_input_tokens": 12391, "reserved_output_tokens": 2000, "reserved_usd": "0.0022391", "seq": 30}
+{"basis": "reported", "charged_usd": "0.0004418", "event": "charged", "input_tokens": 2943, "output_tokens": 295, "seq": 30, "spent_usd": "0.0138177"}
+{"event": "sent", "request_sha256": "a7d3a39b88753db6a71f33e33454570583d1cf6465f61599ed6068d4a5347fc9", "reserved_input_tokens": 9893, "reserved_output_tokens": 2000, "reserved_usd": "0.0019893", "seq": 31}
+{"basis": "reported", "charged_usd": "0.0004582", "event": "charged", "input_tokens": 2182, "output_tokens": 480, "seq": 31, "spent_usd": "0.0142759"}
+{"event": "sent", "request_sha256": "f33d6f868bb6e38db6335c2a84c82d480af5b4e40c7a00c5aef10f3f6188acea", "reserved_input_tokens": 9360, "reserved_output_tokens": 2000, "reserved_usd": "0.001936", "seq": 32}
+{"basis": "reported", "charged_usd": "0.0003555", "event": "charged", "input_tokens": 2000, "output_tokens": 311, "seq": 32, "spent_usd": "0.0146314"}
+{"event": "sent", "request_sha256": "7c4847dc356aecce1855f05e76557b148b0c39a82d89d336b5c40590136d0150", "reserved_input_tokens": 9930, "reserved_output_tokens": 2000, "reserved_usd": "0.001993", "seq": 33}
+{"basis": "reported", "charged_usd": "0.000394", "event": "charged", "input_tokens": 2195, "output_tokens": 349, "seq": 33, "spent_usd": "0.0150254"}
+{"event": "sent", "request_sha256": "4ec635ddfe70d24dae17c916471594a93b3327d158f31f73b27c020996ee9d40", "reserved_input_tokens": 11217, "reserved_output_tokens": 2000, "reserved_usd": "0.0021217", "seq": 34}
+{"basis": "reported", "charged_usd": "0.0005567", "event": "charged", "input_tokens": 2607, "output_tokens": 592, "seq": 34, "spent_usd": "0.0155821"}
+{"event": "sent", "request_sha256": "5e52762d688711ca3ab43e846fe76b859755e4729a8aa962e6cef5c1c8c0aa60", "reserved_input_tokens": 10034, "reserved_output_tokens": 2000, "reserved_usd": "0.0020034", "seq": 35}
+{"basis": "reported", "charged_usd": "0.0004899", "event": "charged", "input_tokens": 2234, "output_tokens": 533, "seq": 35, "spent_usd": "0.0160720"}
+{"event": "sent", "request_sha256": "d450983944a0a55f8bdd4cc91cbf6218a6e46d5c74da7e30aff892549b7b692d", "reserved_input_tokens": 10188, "reserved_output_tokens": 2000, "reserved_usd": "0.0020188", "seq": 36}
+{"basis": "reported", "charged_usd": "0.0004107", "event": "charged", "input_tokens": 2282, "output_tokens": 365, "seq": 36, "spent_usd": "0.0164827"}
+{"event": "sent", "request_sha256": "86d5df460d2a00f3d44badd1b04d4c4beda4ea6c42dc0144e34d0dc9f7a939ba", "reserved_input_tokens": 11232, "reserved_output_tokens": 2000, "reserved_usd": "0.0021232", "seq": 37}
+{"basis": "reported", "charged_usd": "0.0004777", "event": "charged", "input_tokens": 2627, "output_tokens": 430, "seq": 37, "spent_usd": "0.0169604"}
+{"event": "sent", "request_sha256": "a78b1d87c9575b333226164bcbbf703db14a5e4618e028dbcc6b7cd2f1448be3", "reserved_input_tokens": 9602, "reserved_output_tokens": 2000, "reserved_usd": "0.0019602", "seq": 38}
+{"basis": "reported", "charged_usd": "0.0003809", "event": "charged", "input_tokens": 2079, "output_tokens": 346, "seq": 38, "spent_usd": "0.0173413"}
+{"event": "sent", "request_sha256": "97e7789ad8bc426609cf9285c3d334de9f699da63c6796bfdbc60fca9ff36ea8", "reserved_input_tokens": 8942, "reserved_output_tokens": 2000, "reserved_usd": "0.0018942", "seq": 39}
+{"basis": "reported", "charged_usd": "0.0003414", "event": "charged", "input_tokens": 1869, "output_tokens": 309, "seq": 39, "spent_usd": "0.0176827"}
+{"event": "sent", "request_sha256": "f914003c91ee343ffdc88b402d7839cbbd64b08301d79caa5371877d8493ab7b", "reserved_input_tokens": 9544, "reserved_output_tokens": 2000, "reserved_usd": "0.0019544", "seq": 40}
+{"basis": "reported", "charged_usd": "0.0004114", "event": "charged", "input_tokens": 2074, "output_tokens": 408, "seq": 40, "spent_usd": "0.0180941"}
+{"event": "sent", "request_sha256": "6b5aa2345604f8363afa3f63247103c4f0a88bf1868fc342ad1616ec49e8617d", "reserved_input_tokens": 9188, "reserved_output_tokens": 2000, "reserved_usd": "0.0019188", "seq": 41}
+{"basis": "reported", "charged_usd": "0.0003582", "event": "charged", "input_tokens": 1922, "output_tokens": 332, "seq": 41, "spent_usd": "0.0184523"}
+{"event": "sent", "request_sha256": "17b1b0cb25f5332179969f14496a8e5e666d56421d84c3f253f48a29d60222b1", "reserved_input_tokens": 9197, "reserved_output_tokens": 2000, "reserved_usd": "0.0019197", "seq": 42}
+{"basis": "reported", "charged_usd": "0.0003298", "event": "charged", "input_tokens": 1923, "output_tokens": 275, "seq": 42, "spent_usd": "0.0187821"}
+{"event": "sent", "request_sha256": "8113768749be9855ae1c138ad7cc47d2954bbaac1bfbae611d8f175998772374", "reserved_input_tokens": 9225, "reserved_output_tokens": 2000, "reserved_usd": "0.0019225", "seq": 43}
+{"basis": "reported", "charged_usd": "0.0003937", "event": "charged", "input_tokens": 1942, "output_tokens": 399, "seq": 43, "spent_usd": "0.0191758"}
+{"event": "sent", "request_sha256": "9f2ebccc5aaa06c6ca5f37ab3196fdae79568832d021f5adee97a3cd6a6bb7be", "reserved_input_tokens": 9239, "reserved_output_tokens": 2000, "reserved_usd": "0.0019239", "seq": 44}
+{"basis": "reported", "charged_usd": "0.00041", "event": "charged", "input_tokens": 1945, "output_tokens": 431, "seq": 44, "spent_usd": "0.0195858"}
+{"event": "sent", "request_sha256": "e4d79f8d55d845cbfbe3aed4a6fb4e1c8132c6ae1176063d2dbf6368d6e6a497", "reserved_input_tokens": 9229, "reserved_output_tokens": 2000, "reserved_usd": "0.0019229", "seq": 45}
+{"basis": "reported", "charged_usd": "0.0004042", "event": "charged", "input_tokens": 1942, "output_tokens": 420, "seq": 45, "spent_usd": "0.0199900"}
+{"event": "sent", "request_sha256": "484f6a4a27820f06fcf399c597d4d36b93c3fa151eb9db0f78b76f546c0774f6", "reserved_input_tokens": 9216, "reserved_output_tokens": 2000, "reserved_usd": "0.0019216", "seq": 46}
+{"basis": "reported", "charged_usd": "0.0003943", "event": "charged", "input_tokens": 1928, "output_tokens": 403, "seq": 46, "spent_usd": "0.0203843"}
+{"event": "sent", "request_sha256": "eac4976b63692cf7d7cc55140372ca8a3daa3ef743683930c335a317adb5089a", "reserved_input_tokens": 9230, "reserved_output_tokens": 2000, "reserved_usd": "0.001923", "seq": 47}
+{"basis": "reported", "charged_usd": "0.0004263", "event": "charged", "input_tokens": 1943, "output_tokens": 464, "seq": 47, "spent_usd": "0.0208106"}
+{"event": "sent", "request_sha256": "94d440c846c96b5e719518c9bfe7279ed9eff28b37e49d21501bb66bfc4ef956", "reserved_input_tokens": 10532, "reserved_output_tokens": 2000, "reserved_usd": "0.0020532", "seq": 48}
+{"basis": "reported", "charged_usd": "0.0004902", "event": "charged", "input_tokens": 2402, "output_tokens": 500, "seq": 48, "spent_usd": "0.0213008"}
+{"event": "sent", "request_sha256": "8acfd088230b96cade612144d94a50be72c0bb5df500854d0e7eb6f6afe7f0f7", "reserved_input_tokens": 9106, "reserved_output_tokens": 2000, "reserved_usd": "0.0019106", "seq": 49}
+{"basis": "reported", "charged_usd": "0.0003045", "event": "charged", "input_tokens": 1895, "output_tokens": 230, "seq": 49, "spent_usd": "0.0216053"}
+{"event": "sent", "request_sha256": "6526eec3fae0d4ae99967ae1dfff77c535e877cccd3fd2643a377655d898b5dd", "reserved_input_tokens": 9061, "reserved_output_tokens": 2000, "reserved_usd": "0.0019061", "seq": 50}
+{"basis": "reported", "charged_usd": "0.0003029", "event": "charged", "input_tokens": 1894, "output_tokens": 227, "seq": 50, "spent_usd": "0.0219082"}
+{"event": "sent", "request_sha256": "88fa78ffa64d82616607f9a607a2cfe2a0669b23a83de4c9e86b0e21ae7b64ef", "reserved_input_tokens": 9816, "reserved_output_tokens": 2000, "reserved_usd": "0.0019816", "seq": 51}
+{"basis": "reported", "charged_usd": "0.0003937", "event": "charged", "input_tokens": 2127, "output_tokens": 362, "seq": 51, "spent_usd": "0.0223019"}
+{"event": "sent", "request_sha256": "fd1ad377ac3a9bc70dcbcc39d6c96260ee3c1b16b921c21da7be8622b03e5933", "reserved_input_tokens": 9037, "reserved_output_tokens": 2000, "reserved_usd": "0.0019037", "seq": 52}
+{"basis": "reported", "charged_usd": "0.0003166", "event": "charged", "input_tokens": 1886, "output_tokens": 256, "seq": 52, "spent_usd": "0.0226185"}
+{"event": "sent", "request_sha256": "254dbd908e5c3b75a80c5bc883a7a1e437b5f5138294e25831af624c32103247", "reserved_input_tokens": 12430, "reserved_output_tokens": 2000, "reserved_usd": "0.002243", "seq": 53}
+{"basis": "reported", "charged_usd": "0.0005051", "event": "charged", "input_tokens": 2961, "output_tokens": 418, "seq": 53, "spent_usd": "0.0231236"}
+{"event": "sent", "request_sha256": "d6ccfbe3fd1cc4e12c9af67755e2f459b709405fea095e8d14cc3937cef08fbf", "reserved_input_tokens": 12539, "reserved_output_tokens": 2000, "reserved_usd": "0.0022539", "seq": 54}
+{"basis": "reported", "charged_usd": "0.0004568", "event": "charged", "input_tokens": 2983, "output_tokens": 317, "seq": 54, "spent_usd": "0.0235804"}
+{"event": "sent", "request_sha256": "c62a35eb0928eb0e57c67e921efafdc90887196de0957deab30f1d404f9a3a62", "reserved_input_tokens": 12465, "reserved_output_tokens": 2000, "reserved_usd": "0.0022465", "seq": 55}
+{"basis": "reported", "charged_usd": "0.0004781", "event": "charged", "input_tokens": 2936, "output_tokens": 369, "seq": 55, "spent_usd": "0.0240585"}
+{"event": "sent", "request_sha256": "9cdd8ec6cc27f857b6082289f3f6953545059bd294f1787e11601b67d1f0b0f0", "reserved_input_tokens": 12596, "reserved_output_tokens": 2000, "reserved_usd": "0.0022596", "seq": 56}
+{"basis": "reported", "charged_usd": "0.0004399", "event": "charged", "input_tokens": 2969, "output_tokens": 286, "seq": 56, "spent_usd": "0.0244984"}
+{"event": "sent", "request_sha256": "a2fe0d6ffc667fb4e03809a5560825dd086b3f2d0dd7bdcce6cdda16ee1dc27c", "reserved_input_tokens": 9607, "reserved_output_tokens": 2000, "reserved_usd": "0.0019607", "seq": 57}
+{"basis": "reported", "charged_usd": "0.00037", "event": "charged", "input_tokens": 2090, "output_tokens": 322, "seq": 57, "spent_usd": "0.0248684"}
+{"event": "sent", "request_sha256": "099088b2b909da87f4670ae81b8117a99860e4c5be6e81e5f4d49fa9f9a00bcb", "reserved_input_tokens": 9728, "reserved_output_tokens": 2000, "reserved_usd": "0.0019728", "seq": 58}
+{"basis": "reported", "charged_usd": "0.0003768", "event": "charged", "input_tokens": 2113, "output_tokens": 331, "seq": 58, "spent_usd": "0.0252452"}
+{"event": "sent", "request_sha256": "15e776fae83956a150db3eeebfcf77530c869e30fdf2bc5da5f5f5191ecde4ad", "reserved_input_tokens": 9090, "reserved_output_tokens": 2000, "reserved_usd": "0.001909", "seq": 59}
+{"basis": "reported", "charged_usd": "0.0002877", "event": "charged", "input_tokens": 1892, "output_tokens": 197, "seq": 59, "spent_usd": "0.0255329"}
+{"event": "sent", "request_sha256": "396a1558691e7f0d774d84337313d3950b379a2581cc77bbd927b7ee5291ff76", "reserved_input_tokens": 9188, "reserved_output_tokens": 2000, "reserved_usd": "0.0019188", "seq": 60}
+{"basis": "reported", "charged_usd": "0.0003003", "event": "charged", "input_tokens": 1908, "output_tokens": 219, "seq": 60, "spent_usd": "0.0258332"}
+{"event": "sent", "request_sha256": "b5536bf72baf8d156b298609dd975a5209e8cdd8264cfe3c2ad34ac6bad77ec1", "reserved_input_tokens": 12402, "reserved_output_tokens": 2000, "reserved_usd": "0.0022402", "seq": 61}
+{"basis": "reported", "charged_usd": "0.0004896", "event": "charged", "input_tokens": 2931, "output_tokens": 393, "seq": 61, "spent_usd": "0.0263228"}
+{"event": "sent", "request_sha256": "fb7cf72052457dba97e232effd9ad53f71c1138cfa0d89baef3e2b6951ded10f", "reserved_input_tokens": 12534, "reserved_output_tokens": 2000, "reserved_usd": "0.0022534", "seq": 62}
+{"basis": "reported", "charged_usd": "0.0004688", "event": "charged", "input_tokens": 2958, "output_tokens": 346, "seq": 62, "spent_usd": "0.0267916"}
+{"event": "sent", "request_sha256": "e1df8508344580b2500ec4f17b9fa50bd0ce20b8b88bd2cc337c8179b25ca150", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 63}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 63, "spent_usd": "0.0269789"}
+{"event": "sent", "request_sha256": "db1125382fbdd869eda5a260900ddec3f950ec4d2dd2193d553a41b988be3bc5", "reserved_input_tokens": 10749, "reserved_output_tokens": 2000, "reserved_usd": "0.0020749", "seq": 64}
+{"basis": "reported", "charged_usd": "0.0002089", "event": "charged", "input_tokens": 1984, "output_tokens": 21, "seq": 64, "spent_usd": "0.0271878"}
+{"event": "sent", "request_sha256": "6a45f32cda5cfd5b4b293a529dbbdc387f3eba8c94b20754ee155d955e061e00", "reserved_input_tokens": 11672, "reserved_output_tokens": 2000, "reserved_usd": "0.0021672", "seq": 65}
+{"basis": "reported", "charged_usd": "0.0002347", "event": "charged", "input_tokens": 2232, "output_tokens": 23, "seq": 65, "spent_usd": "0.0274225"}
+{"event": "sent", "request_sha256": "92dba81d4c60b89bf2e22387c21147e580fa1756f38c3bc4bb8ef68ea15d9c3e", "reserved_input_tokens": 12441, "reserved_output_tokens": 2000, "reserved_usd": "0.0022441", "seq": 66}
+{"basis": "reported", "charged_usd": "0.000377", "event": "charged", "input_tokens": 2435, "output_tokens": 267, "seq": 66, "spent_usd": "0.0277995"}
+{"event": "sent", "request_sha256": "bbb2666260ff904e4c202924203e33c1d9532a08c2b8d1b90afa216100af19dd", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 67}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 67, "spent_usd": "0.0279868"}
+{"event": "sent", "request_sha256": "30c8b4360d8ff818e9c03115fa8667d931570c4f1166d0306a583f23864b2b48", "reserved_input_tokens": 11153, "reserved_output_tokens": 2000, "reserved_usd": "0.0021153", "seq": 68}
+{"basis": "reported", "charged_usd": "0.0002226", "event": "charged", "input_tokens": 2111, "output_tokens": 23, "seq": 68, "spent_usd": "0.0282094"}
+{"event": "sent", "request_sha256": "cf0b100e7256dca5474955c6571fc14c96ac811f784ed31981b0ae37ec3399ad", "reserved_input_tokens": 11920, "reserved_output_tokens": 2000, "reserved_usd": "0.002192", "seq": 69}
+{"basis": "reported", "charged_usd": "0.0002417", "event": "charged", "input_tokens": 2312, "output_tokens": 21, "seq": 69, "spent_usd": "0.0284511"}
+{"event": "sent", "request_sha256": "a9cb201a7a50678455d4d9e24a6b2a26f8e43040ed309d9696f9a1cd4fbfbce4", "reserved_input_tokens": 12840, "reserved_output_tokens": 2000, "reserved_usd": "0.002284", "seq": 70}
+{"basis": "reported", "charged_usd": "0.0002749", "event": "charged", "input_tokens": 2554, "output_tokens": 39, "seq": 70, "spent_usd": "0.0287260"}
+{"event": "sent", "request_sha256": "a74727193544ba84288759a03129c7bc6129b120554ea24a40f0594b0ddd3a1e", "reserved_input_tokens": 16231, "reserved_output_tokens": 2000, "reserved_usd": "0.0026231", "seq": 71}
+{"basis": "reported", "charged_usd": "0.0005074", "event": "charged", "input_tokens": 3524, "output_tokens": 310, "seq": 71, "spent_usd": "0.0292334"}
+{"event": "sent", "request_sha256": "8242621809d251738d6b7e02d3d9cd4cf98ab1c88636f43fe9bb39741a563242", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 72}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 72, "spent_usd": "0.0294207"}
+{"event": "sent", "request_sha256": "116e35e31d493ecf99c66cbbf43c1e8cc7fd2901ad7c19902eceba655a25ff89", "reserved_input_tokens": 11160, "reserved_output_tokens": 2000, "reserved_usd": "0.002116", "seq": 73}
+{"basis": "reported", "charged_usd": "0.000222", "event": "charged", "input_tokens": 2115, "output_tokens": 21, "seq": 73, "spent_usd": "0.0296427"}
+{"event": "sent", "request_sha256": "3031b667a88eb07237d7c6650132d5592ac0b8d417303297fedff2a8cf28ba47", "reserved_input_tokens": 12094, "reserved_output_tokens": 2000, "reserved_usd": "0.0022094", "seq": 74}
+{"basis": "reported", "charged_usd": "0.0002473", "event": "charged", "input_tokens": 2358, "output_tokens": 23, "seq": 74, "spent_usd": "0.0298900"}
+{"event": "sent", "request_sha256": "0ad0fa63dee1c538ee43cb89411170814194008f77cf73e6b2cbb1a4d2edd8ad", "reserved_input_tokens": 12868, "reserved_output_tokens": 2000, "reserved_usd": "0.0022868", "seq": 75}
+{"basis": "reported", "charged_usd": "0.0002753", "event": "charged", "input_tokens": 2563, "output_tokens": 38, "seq": 75, "spent_usd": "0.0301653"}
+{"event": "sent", "request_sha256": "6ccce2178ac0a9c559f4b84dffa490bdf633d1faa52c9270b89af2e3d2854ec0", "reserved_input_tokens": 16318, "reserved_output_tokens": 2000, "reserved_usd": "0.0026318", "seq": 76}
+{"basis": "reported", "charged_usd": "0.0005174", "event": "charged", "input_tokens": 3569, "output_tokens": 321, "seq": 76, "spent_usd": "0.0306827"}
+{"event": "sent", "request_sha256": "87c22548ba34cc2d1f6f385aa567c170f91bf863e070b7aeca280850007fa9d7", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 77}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 77, "spent_usd": "0.0308700"}
+{"event": "sent", "request_sha256": "facf65c4286c642ebecef2b6343079df12ddb9058c4fc94ad5c1bd13b3601cf0", "reserved_input_tokens": 11066, "reserved_output_tokens": 2000, "reserved_usd": "0.0021066", "seq": 78}
+{"basis": "reported", "charged_usd": "0.0002187", "event": "charged", "input_tokens": 2082, "output_tokens": 21, "seq": 78, "spent_usd": "0.0310887"}
+{"event": "sent", "request_sha256": "2fe910cb9a0102e9768ff794bda12d61b2cb7a87afb50f1a2905401d8f4c8dfc", "reserved_input_tokens": 11994, "reserved_output_tokens": 2000, "reserved_usd": "0.0021994", "seq": 79}
+{"basis": "reported", "charged_usd": "0.0002444", "event": "charged", "input_tokens": 2329, "output_tokens": 23, "seq": 79, "spent_usd": "0.0313331"}
+{"event": "sent", "request_sha256": "4afd7745a3b934130f4caa426666af7edbd0df201d736f8c18d576f991cf1a0d", "reserved_input_tokens": 12762, "reserved_output_tokens": 2000, "reserved_usd": "0.0022762", "seq": 80}
+{"basis": "reported", "charged_usd": "0.00027", "event": "charged", "input_tokens": 2530, "output_tokens": 34, "seq": 80, "spent_usd": "0.0316031"}
+{"event": "sent", "request_sha256": "bdb0837a725f308a81b68ca9ccf4ca2a595c5dc22aa7f814ae4474ecee0707de", "reserved_input_tokens": 16110, "reserved_output_tokens": 2000, "reserved_usd": "0.002611", "seq": 81}
+{"basis": "reported", "charged_usd": "0.0005085", "event": "charged", "input_tokens": 3465, "output_tokens": 324, "seq": 81, "spent_usd": "0.0321116"}
+{"event": "sent", "request_sha256": "31881d184f55060e5ae44a67487236a290b54f24d9ff98f3119481f8866f3475", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 82}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 82, "spent_usd": "0.0322989"}
+{"event": "sent", "request_sha256": "bdba03ecc52e4697dca790daebd1c8888aa4e8701e1b5f9875db9d904680df6f", "reserved_input_tokens": 11156, "reserved_output_tokens": 2000, "reserved_usd": "0.0021156", "seq": 83}
+{"basis": "reported", "charged_usd": "0.000222", "event": "charged", "input_tokens": 2115, "output_tokens": 21, "seq": 83, "spent_usd": "0.0325209"}
+{"event": "sent", "request_sha256": "76bb60a4d9fd3202483e443a26b1180565aff19433011ccfc2af6210c55fc0ed", "reserved_input_tokens": 12085, "reserved_output_tokens": 2000, "reserved_usd": "0.0022085", "seq": 84}
+{"basis": "reported", "charged_usd": "0.0002473", "event": "charged", "input_tokens": 2358, "output_tokens": 23, "seq": 84, "spent_usd": "0.0327682"}
+{"event": "sent", "request_sha256": "dbca1a31e685d8a1cd5a1fc550336ae92b8eb782e53e3fa2ead1aa83270cc232", "reserved_input_tokens": 12850, "reserved_output_tokens": 2000, "reserved_usd": "0.002285", "seq": 85}
+{"basis": "reported", "charged_usd": "0.0002728", "event": "charged", "input_tokens": 2558, "output_tokens": 34, "seq": 85, "spent_usd": "0.0330410"}
+{"event": "sent", "request_sha256": "bf1d3e2f36d8cfc3b2bb522bb29cea9137e1d96fc8f0f6285a691c3891cc05d2", "reserved_input_tokens": 16220, "reserved_output_tokens": 2000, "reserved_usd": "0.002622", "seq": 86}
+{"basis": "reported", "charged_usd": "0.0005263", "event": "charged", "input_tokens": 3548, "output_tokens": 343, "seq": 86, "spent_usd": "0.0335673"}
+{"event": "sent", "request_sha256": "4cfba09845d8efbad39b141f33458a134bc35ee245a50cb6653dc98e971f3591", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 87}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 87, "spent_usd": "0.0337546"}
+{"event": "sent", "request_sha256": "6450c49e192abbf485f6c0b91dd1c415532e0ef723d8c1aa0213e0cded93ae9a", "reserved_input_tokens": 11058, "reserved_output_tokens": 2000, "reserved_usd": "0.0021058", "seq": 88}
+{"basis": "reported", "charged_usd": "0.0002186", "event": "charged", "input_tokens": 2081, "output_tokens": 21, "seq": 88, "spent_usd": "0.0339732"}
+{"event": "sent", "request_sha256": "79458de19b1a3a62fb63d564042aa452ac0926df41fbb99c09875e5ba8b14c11", "reserved_input_tokens": 11986, "reserved_output_tokens": 2000, "reserved_usd": "0.0021986", "seq": 89}
+{"basis": "reported", "charged_usd": "0.0002442", "event": "charged", "input_tokens": 2327, "output_tokens": 23, "seq": 89, "spent_usd": "0.0342174"}
+{"event": "sent", "request_sha256": "f03147f1a4fb699ccc87defe04aa7098a08a76ec5e910e1edda145a7017b6471", "reserved_input_tokens": 12759, "reserved_output_tokens": 2000, "reserved_usd": "0.0022759", "seq": 90}
+{"basis": "reported", "charged_usd": "0.0002771", "event": "charged", "input_tokens": 2531, "output_tokens": 48, "seq": 90, "spent_usd": "0.0344945"}
+{"event": "sent", "request_sha256": "1f816e9ccab3e7671313f23534aa5e4dca4962257f1dc64e4a3d1966915e0ce3", "reserved_input_tokens": 16232, "reserved_output_tokens": 2000, "reserved_usd": "0.0026232", "seq": 91}
+{"basis": "reported", "charged_usd": "0.0004955", "event": "charged", "input_tokens": 3525, "output_tokens": 286, "seq": 91, "spent_usd": "0.0349900"}
+{"event": "sent", "request_sha256": "7cbb7af7e1f89f33642587ddc558f48e5fd99ab3f38ed4d1958bc5343371ad86", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 92}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 92, "spent_usd": "0.0351773"}
+{"event": "sent", "request_sha256": "76d8e0418ef8481934752ea7ca28060a44a0da83630d7aee6a5f4167f16073e0", "reserved_input_tokens": 11158, "reserved_output_tokens": 2000, "reserved_usd": "0.0021158", "seq": 93}
+{"basis": "reported", "charged_usd": "0.0002218", "event": "charged", "input_tokens": 2113, "output_tokens": 21, "seq": 93, "spent_usd": "0.0353991"}
+{"event": "sent", "request_sha256": "48a892aeb872d32357fa54c711264b6e70a747790a6d6c6c9fa7eec0e4c14b28", "reserved_input_tokens": 12084, "reserved_output_tokens": 2000, "reserved_usd": "0.0022084", "seq": 94}
+{"basis": "reported", "charged_usd": "0.0002474", "event": "charged", "input_tokens": 2359, "output_tokens": 23, "seq": 94, "spent_usd": "0.0356465"}
+{"event": "sent", "request_sha256": "a2913d345e41e92a2c2dff5380613b4617779c48af6a4c1f6d3e5a6196d4bf2f", "reserved_input_tokens": 12858, "reserved_output_tokens": 2000, "reserved_usd": "0.0022858", "seq": 95}
+{"basis": "reported", "charged_usd": "0.0002771", "event": "charged", "input_tokens": 2566, "output_tokens": 41, "seq": 95, "spent_usd": "0.0359236"}
+{"event": "sent", "request_sha256": "79ce7ecc72509df07e5e65aba7d624436ed0e675fc959f10f7d6328c59d4c054", "reserved_input_tokens": 16210, "reserved_output_tokens": 2000, "reserved_usd": "0.002621", "seq": 96}
+{"basis": "reported", "charged_usd": "0.0005313", "event": "charged", "input_tokens": 3518, "output_tokens": 359, "seq": 96, "spent_usd": "0.0364549"}
+{"event": "sent", "request_sha256": "a873029bb78fc9d42f2e38dde398b9a9917bac532559c8184eb0040a2ce017ce", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 97}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 97, "spent_usd": "0.0366422"}
+{"event": "sent", "request_sha256": "bed4042af5b415f2a12a17685e74d2f9ce9c500d3a1bcb9c36bd13f308d6949f", "reserved_input_tokens": 10751, "reserved_output_tokens": 2000, "reserved_usd": "0.0020751", "seq": 98}
+{"basis": "reported", "charged_usd": "0.0002086", "event": "charged", "input_tokens": 1981, "output_tokens": 21, "seq": 98, "spent_usd": "0.0368508"}
+{"event": "sent", "request_sha256": "43269d5544546e0c6e645d7895ff05075d704734fcd2365c553f4aee16134fc5", "reserved_input_tokens": 11686, "reserved_output_tokens": 2000, "reserved_usd": "0.0021686", "seq": 99}
+{"basis": "reported", "charged_usd": "0.0002345", "event": "charged", "input_tokens": 2230, "output_tokens": 23, "seq": 99, "spent_usd": "0.0370853"}
+{"event": "sent", "request_sha256": "377df47d0fa43f70b55db45334fc2a20a81dc785ec775a48f724685be70e6683", "reserved_input_tokens": 12455, "reserved_output_tokens": 2000, "reserved_usd": "0.0022455", "seq": 100}
+{"basis": "reported", "charged_usd": "0.0002605", "event": "charged", "input_tokens": 2435, "output_tokens": 34, "seq": 100, "spent_usd": "0.0373458"}
+{"event": "sent", "request_sha256": "717fd8fb52052e685724b9bb8c07bbe4d0dcac560eacd5ac2e7cc46c2906629f", "reserved_input_tokens": 15819, "reserved_output_tokens": 2000, "reserved_usd": "0.0025819", "seq": 101}
+{"basis": "reported", "charged_usd": "0.0004872", "event": "charged", "input_tokens": 3422, "output_tokens": 290, "seq": 101, "spent_usd": "0.0378330"}
+{"event": "sent", "request_sha256": "4f43ac7a49101bfa1094c8dd814c6c0cc7078d2b760c21fd3e71fa7a877b5985", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 102}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 102, "spent_usd": "0.0380203"}
+{"event": "sent", "request_sha256": "fabdb988b03ab4928996d5fc777621c937b5b3bd8eb42bad191a10a8119e0a44", "reserved_input_tokens": 11061, "reserved_output_tokens": 2000, "reserved_usd": "0.0021061", "seq": 103}
+{"basis": "reported", "charged_usd": "0.0002195", "event": "charged", "input_tokens": 2080, "output_tokens": 23, "seq": 103, "spent_usd": "0.0382398"}
+{"event": "sent", "request_sha256": "0ca2a45a94b25bb5e79c541978b7de52209aa596dab2fe8035f48493e22f0d81", "reserved_input_tokens": 11829, "reserved_output_tokens": 2000, "reserved_usd": "0.0021829", "seq": 104}
+{"basis": "reported", "charged_usd": "0.0002391", "event": "charged", "input_tokens": 2286, "output_tokens": 21, "seq": 104, "spent_usd": "0.0384789"}
+{"event": "sent", "request_sha256": "0729dcfffa654618e11ac891b02cb1db4e7ffa13eff7da55970e631b19a54f17", "reserved_input_tokens": 12814, "reserved_output_tokens": 2000, "reserved_usd": "0.0022814", "seq": 105}
+{"basis": "reported", "charged_usd": "0.000273", "event": "charged", "input_tokens": 2535, "output_tokens": 39, "seq": 105, "spent_usd": "0.0387519"}
+{"event": "sent", "request_sha256": "1de9e53de566db0f6a2c7c5e92cdb426c38080922e5e0a20a9b141a61546046e", "reserved_input_tokens": 16231, "reserved_output_tokens": 2000, "reserved_usd": "0.0026231", "seq": 106}
+{"basis": "reported", "charged_usd": "0.0004894", "event": "charged", "input_tokens": 3494, "output_tokens": 280, "seq": 106, "spent_usd": "0.0392413"}
+{"event": "sent", "request_sha256": "5fd3bc58f7b6300cde772d84ae08446ef3d15b852c06f85eb82814259dc09560", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 107}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 107, "spent_usd": "0.0394286"}
+{"event": "sent", "request_sha256": "0a6354d7e17af1853004e9c600d7c2fdb1a7914d5b7980ba2e4b000e059c50d6", "reserved_input_tokens": 11058, "reserved_output_tokens": 2000, "reserved_usd": "0.0021058", "seq": 108}
+{"basis": "reported", "charged_usd": "0.0002184", "event": "charged", "input_tokens": 2079, "output_tokens": 21, "seq": 108, "spent_usd": "0.0396470"}
+{"event": "sent", "request_sha256": "93e7ed3fb86fdf63b631af334b5b3fc5b944530520530c5bad1ca18fb02ef04f", "reserved_input_tokens": 12208, "reserved_output_tokens": 2000, "reserved_usd": "0.0022208", "seq": 109}
+{"basis": "reported", "charged_usd": "0.0002516", "event": "charged", "input_tokens": 2401, "output_tokens": 23, "seq": 109, "spent_usd": "0.0398986"}
+{"event": "sent", "request_sha256": "202f3a8325c72c43f536714efae57c1389841d5a9d8cf48fb4fda26cc9053b6c", "reserved_input_tokens": 13193, "reserved_output_tokens": 2000, "reserved_usd": "0.0023193", "seq": 110}
+{"basis": "reported", "charged_usd": "0.0002931", "event": "charged", "input_tokens": 2681, "output_tokens": 50, "seq": 110, "spent_usd": "0.0401917"}
+{"event": "sent", "request_sha256": "9524bb30a4c56ef8085b4753e48be1d7a92280615f0a88755c887df91154fe19", "reserved_input_tokens": 16711, "reserved_output_tokens": 2000, "reserved_usd": "0.0026711", "seq": 111}
+{"basis": "reported", "charged_usd": "0.0005031", "event": "charged", "input_tokens": 3681, "output_tokens": 270, "seq": 111, "spent_usd": "0.0406948"}
+{"event": "sent", "request_sha256": "c9db5f9ac5c0482e2635818d15fa1b8304675c7198459cef9e6e09c818fed642", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 112}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 112, "spent_usd": "0.0408821"}
+{"event": "sent", "request_sha256": "7c7471438d15f3a4fb508e7d042e37b71ccec82f45a051a22f05062e59a02977", "reserved_input_tokens": 11166, "reserved_output_tokens": 2000, "reserved_usd": "0.0021166", "seq": 113}
+{"basis": "reported", "charged_usd": "0.0002235", "event": "charged", "input_tokens": 2120, "output_tokens": 23, "seq": 113, "spent_usd": "0.0411056"}
+{"event": "sent", "request_sha256": "cbb72afd90963b4018c2fc41e36e4057c58cb82ec9de82e42fac7f3863559865", "reserved_input_tokens": 11935, "reserved_output_tokens": 2000, "reserved_usd": "0.0021935", "seq": 114}
+{"basis": "reported", "charged_usd": "0.0002429", "event": "charged", "input_tokens": 2324, "output_tokens": 21, "seq": 114, "spent_usd": "0.0413485"}
+{"event": "sent", "request_sha256": "368e922db45fd87b6e6ab697b5e3d0c05aeb05717562c8098efb2eb628abf4e2", "reserved_input_tokens": 12859, "reserved_output_tokens": 2000, "reserved_usd": "0.0022859", "seq": 115}
+{"basis": "reported", "charged_usd": "0.0002719", "event": "charged", "input_tokens": 2564, "output_tokens": 31, "seq": 115, "spent_usd": "0.0416204"}
+{"event": "sent", "request_sha256": "2bb976de6793a828dfc3c250f99e9c4377d6b9df0c5f71fac838314a4f8386a5", "reserved_input_tokens": 16145, "reserved_output_tokens": 2000, "reserved_usd": "0.0026145", "seq": 116}
+{"basis": "reported", "charged_usd": "0.0004956", "event": "charged", "input_tokens": 3481, "output_tokens": 295, "seq": 116, "spent_usd": "0.0421160"}
+{"event": "sent", "request_sha256": "ee530021494ff92a3a5bafa6111d89a3e6f55c8322cd69e1f518ab46e39faa54", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 117}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 117, "spent_usd": "0.0423033"}
+{"event": "sent", "request_sha256": "cd4a7f902820094e79329e39d0d10628aa491e5d4b8c7ee7c23ff38c0c5e8412", "reserved_input_tokens": 11062, "reserved_output_tokens": 2000, "reserved_usd": "0.0021062", "seq": 118}
+{"basis": "reported", "charged_usd": "0.0002184", "event": "charged", "input_tokens": 2079, "output_tokens": 21, "seq": 118, "spent_usd": "0.0425217"}
+{"event": "sent", "request_sha256": "8ae01388b5e1cc2653ad6dc988deac6ec4fd54fe297bff9b5ba008e61c948de3", "reserved_input_tokens": 11984, "reserved_output_tokens": 2000, "reserved_usd": "0.0021984", "seq": 119}
+{"basis": "reported", "charged_usd": "0.0002441", "event": "charged", "input_tokens": 2326, "output_tokens": 23, "seq": 119, "spent_usd": "0.0427658"}
+{"event": "sent", "request_sha256": "48a893b0287b03a9be815184b78bc7eaa8e70f302450e5803a5feac586492459", "reserved_input_tokens": 12751, "reserved_output_tokens": 2000, "reserved_usd": "0.0022751", "seq": 120}
+{"basis": "reported", "charged_usd": "0.0002729", "event": "charged", "input_tokens": 2529, "output_tokens": 40, "seq": 120, "spent_usd": "0.0430387"}
+{"event": "sent", "request_sha256": "93b2dd2bfeb5523f4aa6c96948760d68ddf059a71f390d778046e2b83be40b91", "reserved_input_tokens": 15950, "reserved_output_tokens": 2000, "reserved_usd": "0.002595", "seq": 121}
+{"basis": "reported", "charged_usd": "0.0004855", "event": "charged", "input_tokens": 3420, "output_tokens": 287, "seq": 121, "spent_usd": "0.0435242"}
+{"event": "sent", "request_sha256": "ba6a5df3a9fff5d73cc79ea5dbc870021d2b39184c88381607963b936f4a1397", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 122}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 122, "spent_usd": "0.0437115"}
+{"event": "sent", "request_sha256": "303b9ff923755ea4358843539c9ea6480c22ae35d018413387591d111f3f0d41", "reserved_input_tokens": 11158, "reserved_output_tokens": 2000, "reserved_usd": "0.0021158", "seq": 123}
+{"basis": "reported", "charged_usd": "0.000222", "event": "charged", "input_tokens": 2115, "output_tokens": 21, "seq": 123, "spent_usd": "0.0439335"}
+{"event": "sent", "request_sha256": "72981f7dfc39e1135b32c1d9b41c129346c80f0f643cdfb0b5af586e22320b7c", "reserved_input_tokens": 12093, "reserved_output_tokens": 2000, "reserved_usd": "0.0022093", "seq": 124}
+{"basis": "reported", "charged_usd": "0.0002481", "event": "charged", "input_tokens": 2366, "output_tokens": 23, "seq": 124, "spent_usd": "0.0441816"}
+{"event": "sent", "request_sha256": "eb7acf593a8ddc119494af26b709bcec6d13a510bbc5208b625871868dc96d07", "reserved_input_tokens": 12873, "reserved_output_tokens": 2000, "reserved_usd": "0.0022873", "seq": 125}
+{"basis": "reported", "charged_usd": "0.0002784", "event": "charged", "input_tokens": 2574, "output_tokens": 42, "seq": 125, "spent_usd": "0.0444600"}
+{"event": "sent", "request_sha256": "1183e92f232ae07ca312421633f71de4557bc72e9466ee620c1f89b487c6686c", "reserved_input_tokens": 16571, "reserved_output_tokens": 2000, "reserved_usd": "0.0026571", "seq": 126}
+{"basis": "reported", "charged_usd": "0.0005294", "event": "charged", "input_tokens": 3699, "output_tokens": 319, "seq": 126, "spent_usd": "0.0449894"}
+{"event": "sent", "request_sha256": "424ffae819be9af19ba6d2b3d1212be934239aae614ba635916cf7d050aa653a", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 127}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 127, "spent_usd": "0.0451767"}
+{"event": "sent", "request_sha256": "c36af59a88860caa377ac8f680183425af7084041a07ecfe976a5064163207be", "reserved_input_tokens": 11248, "reserved_output_tokens": 2000, "reserved_usd": "0.0021248", "seq": 128}
+{"basis": "reported", "charged_usd": "0.0002248", "event": "charged", "input_tokens": 2143, "output_tokens": 21, "seq": 128, "spent_usd": "0.0454015"}
+{"event": "sent", "request_sha256": "1286c633013db8ff25d9d2422c791d9692b13a9ecc413f54cdd5684e9c15c403", "reserved_input_tokens": 12175, "reserved_output_tokens": 2000, "reserved_usd": "0.0022175", "seq": 129}
+{"basis": "reported", "charged_usd": "0.0002498", "event": "charged", "input_tokens": 2383, "output_tokens": 23, "seq": 129, "spent_usd": "0.0456513"}
+{"event": "sent", "request_sha256": "9de5db81e1196e984eaad1afa3b8a6e77bf4a68ac11b122466bf03d6b059010a", "reserved_input_tokens": 12940, "reserved_output_tokens": 2000, "reserved_usd": "0.002294", "seq": 130}
+{"basis": "reported", "charged_usd": "0.000281", "event": "charged", "input_tokens": 2585, "output_tokens": 45, "seq": 130, "spent_usd": "0.0459323"}
+{"event": "sent", "request_sha256": "d8cc0335d55295c3d4051dc0f387f6c642eba84a498a241fbd672243eff1647a", "reserved_input_tokens": 16278, "reserved_output_tokens": 2000, "reserved_usd": "0.0026278", "seq": 131}
+{"basis": "reported", "charged_usd": "0.0005172", "event": "charged", "input_tokens": 3547, "output_tokens": 325, "seq": 131, "spent_usd": "0.0464495"}
+{"event": "sent", "request_sha256": "956a6429b8ae95d0550ea8d0b4eac3cfe7f12ad038c566d002078c0c613a1e6e", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 132}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 132, "spent_usd": "0.0466368"}
+{"event": "sent", "request_sha256": "63613c9681191d4add78ba254eb2bc0145ab778483d246024c4513704477fc52", "reserved_input_tokens": 11161, "reserved_output_tokens": 2000, "reserved_usd": "0.0021161", "seq": 133}
+{"basis": "reported", "charged_usd": "0.0002221", "event": "charged", "input_tokens": 2116, "output_tokens": 21, "seq": 133, "spent_usd": "0.0468589"}
+{"event": "sent", "request_sha256": "5c64a512477c49e46d5b7a5b3cbee40e06fcd341ff3b108e6380f46deca0d480", "reserved_input_tokens": 12083, "reserved_output_tokens": 2000, "reserved_usd": "0.0022083", "seq": 134}
+{"basis": "reported", "charged_usd": "0.0002473", "event": "charged", "input_tokens": 2358, "output_tokens": 23, "seq": 134, "spent_usd": "0.0471062"}
+{"event": "sent", "request_sha256": "92c7a9aaa3da27e86e01fd1d76f92ec6fa7d6d2f2b61b7c5a37c5bc8b234c972", "reserved_input_tokens": 12851, "reserved_output_tokens": 2000, "reserved_usd": "0.0022851", "seq": 135}
+{"basis": "reported", "charged_usd": "0.0002766", "event": "charged", "input_tokens": 2561, "output_tokens": 41, "seq": 135, "spent_usd": "0.0473828"}
+{"event": "sent", "request_sha256": "1498a1142f24287564d1fc3605c9458b00a99284d71697ff3dc2a57741abfdf9", "reserved_input_tokens": 16220, "reserved_output_tokens": 2000, "reserved_usd": "0.002622", "seq": 136}
+{"basis": "reported", "charged_usd": "0.0005359", "event": "charged", "input_tokens": 3534, "output_tokens": 365, "seq": 136, "spent_usd": "0.0479187"}
+{"event": "sent", "request_sha256": "e6766805bd6be944d8a0ab5b893918e62162e694f46722eaab2dac19fcdd4b6c", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 137}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 137, "spent_usd": "0.0481060"}
+{"event": "sent", "request_sha256": "ec410c29bad2f355b96318136abac9fbf465b6d611e8dd2e51f2411913d37e42", "reserved_input_tokens": 11058, "reserved_output_tokens": 2000, "reserved_usd": "0.0021058", "seq": 138}
+{"basis": "reported", "charged_usd": "0.0002184", "event": "charged", "input_tokens": 2079, "output_tokens": 21, "seq": 138, "spent_usd": "0.0483244"}
+{"event": "sent", "request_sha256": "003679b376fc6cc70cd30aa3730d5abea2ee4e0382435e05d3350a67868208a9", "reserved_input_tokens": 11989, "reserved_output_tokens": 2000, "reserved_usd": "0.0021989", "seq": 139}
+{"basis": "reported", "charged_usd": "0.0002434", "event": "charged", "input_tokens": 2319, "output_tokens": 23, "seq": 139, "spent_usd": "0.0485678"}
+{"event": "sent", "request_sha256": "37f36e49d18d48335b211f9e4f0c8cb66c25b7da7715cafbd7c312fab7cc7496", "reserved_input_tokens": 12762, "reserved_output_tokens": 2000, "reserved_usd": "0.0022762", "seq": 140}
+{"basis": "reported", "charged_usd": "0.0002708", "event": "charged", "input_tokens": 2523, "output_tokens": 37, "seq": 140, "spent_usd": "0.0488386"}
+{"event": "sent", "request_sha256": "a49814ee8498ac85e2882f6478d20a49f74e09301ab8ab5eab190f6740791556", "reserved_input_tokens": 16203, "reserved_output_tokens": 2000, "reserved_usd": "0.0026203", "seq": 141}
+{"basis": "reported", "charged_usd": "0.0005042", "event": "charged", "input_tokens": 3492, "output_tokens": 310, "seq": 141, "spent_usd": "0.0493428"}
+{"event": "sent", "request_sha256": "5810a5a87de18676e13c3e62857dfd1f964e4835e8be71fd9bb40558ba362e50", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 142}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 142, "spent_usd": "0.0495301"}
+{"event": "sent", "request_sha256": "cf65d0b3f4ea2bf46ed4385e2397d627e2b82044e2ccdc71c72cb28c7d405743", "reserved_input_tokens": 10749, "reserved_output_tokens": 2000, "reserved_usd": "0.0020749", "seq": 143}
+{"basis": "reported", "charged_usd": "0.0002087", "event": "charged", "input_tokens": 1982, "output_tokens": 21, "seq": 143, "spent_usd": "0.0497388"}
+{"event": "sent", "request_sha256": "9396d030691e4f7266c6fd34e4cdb3f84581930a96de3cde667b3cc3e8c5bc75", "reserved_input_tokens": 11672, "reserved_output_tokens": 2000, "reserved_usd": "0.0021672", "seq": 144}
+{"basis": "reported", "charged_usd": "0.0002339", "event": "charged", "input_tokens": 2224, "output_tokens": 23, "seq": 144, "spent_usd": "0.0499727"}
+{"event": "sent", "request_sha256": "8a93d3841cab5719dd32bc37303e0a63765fbd3347f226cbfeb3e6b9fdad8aa1", "reserved_input_tokens": 12432, "reserved_output_tokens": 2000, "reserved_usd": "0.0022432", "seq": 145}
+{"basis": "reported", "charged_usd": "0.0002536", "event": "charged", "input_tokens": 2421, "output_tokens": 23, "seq": 145, "spent_usd": "0.0502263"}
+{"event": "sent", "request_sha256": "0902f21ec1ceb0107bc81a0acc3f361ad8ba90b3d9b13a839691b615ca11d8f2", "reserved_input_tokens": 13313, "reserved_output_tokens": 2000, "reserved_usd": "0.0023313", "seq": 146}
+{"basis": "reported", "charged_usd": "0.0004057", "event": "charged", "input_tokens": 2642, "output_tokens": 283, "seq": 146, "spent_usd": "0.0506320"}
+{"event": "sent", "request_sha256": "0ebc332bf15ae41b436c272a4332b056a7a409c2bc8b6bccb3b02cf7949eda96", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 147}
+{"basis": "reported", "charged_usd": "0.0002048", "event": "charged", "input_tokens": 1758, "output_tokens": 58, "seq": 147, "spent_usd": "0.0508368"}
+{"event": "sent", "request_sha256": "376dd03cd1c9877bea76d0091fea952f2e3df28f6c47fbf1147a132d74211f1c", "reserved_input_tokens": 11158, "reserved_output_tokens": 2000, "reserved_usd": "0.0021158", "seq": 148}
+{"basis": "reported", "charged_usd": "0.0002221", "event": "charged", "input_tokens": 2116, "output_tokens": 21, "seq": 148, "spent_usd": "0.0510589"}
+{"event": "sent", "request_sha256": "24d177591b3218cfc01a0ca0d1e5a5ce1bf69f7aa4fee1297ccdb77f7dc47ab1", "reserved_input_tokens": 12088, "reserved_output_tokens": 2000, "reserved_usd": "0.0022088", "seq": 149}
+{"basis": "reported", "charged_usd": "0.0002474", "event": "charged", "input_tokens": 2359, "output_tokens": 23, "seq": 149, "spent_usd": "0.0513063"}
+{"event": "sent", "request_sha256": "1e5e0b233dd3add77789c48f933d497c78569c8d0a2d6177eaaa6f2343749044", "reserved_input_tokens": 12856, "reserved_output_tokens": 2000, "reserved_usd": "0.0022856", "seq": 150}
+{"basis": "reported", "charged_usd": "0.0002776", "event": "charged", "input_tokens": 2561, "output_tokens": 43, "seq": 150, "spent_usd": "0.0515839"}
+{"event": "sent", "request_sha256": "65da7621dbfae5b7bbefb07555669cc39e1c48866091c1f417f06a90753715bf", "reserved_input_tokens": 16232, "reserved_output_tokens": 2000, "reserved_usd": "0.0026232", "seq": 151}
+{"basis": "reported", "charged_usd": "0.0005005", "event": "charged", "input_tokens": 3545, "output_tokens": 292, "seq": 151, "spent_usd": "0.0520844"}
+{"event": "sent", "request_sha256": "15b0988e4bc12f77cc85761e364e0fb5969771bf1b4f2b077dbe1190c7a33959", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 152}
+{"basis": "reported", "charged_usd": "0.0001968", "event": "charged", "input_tokens": 1758, "output_tokens": 42, "seq": 152, "spent_usd": "0.0522812"}
+{"event": "sent", "request_sha256": "fca80b522ac31f88f6d3685c78b797705b4c316bda9572ce5c3743e98482cac6", "reserved_input_tokens": 11150, "reserved_output_tokens": 2000, "reserved_usd": "0.002115", "seq": 153}
+{"basis": "reported", "charged_usd": "0.0002216", "event": "charged", "input_tokens": 2111, "output_tokens": 21, "seq": 153, "spent_usd": "0.0525028"}
+{"event": "sent", "request_sha256": "b6b1c373bd8f2025f7189f3b9ac57b5ba11d2caa956f6725ec1942cf7afd7b13", "reserved_input_tokens": 12078, "reserved_output_tokens": 2000, "reserved_usd": "0.0022078", "seq": 154}
+{"basis": "reported", "charged_usd": "0.0002468", "event": "charged", "input_tokens": 2353, "output_tokens": 23, "seq": 154, "spent_usd": "0.0527496"}
+{"event": "sent", "request_sha256": "1b604a580073f76c9c0ed1fe6f0a4effd2c3a6f926f3b0b42c97430dd2dc25ca", "reserved_input_tokens": 12851, "reserved_output_tokens": 2000, "reserved_usd": "0.0022851", "seq": 155}
+{"basis": "reported", "charged_usd": "0.0002764", "event": "charged", "input_tokens": 2554, "output_tokens": 42, "seq": 155, "spent_usd": "0.0530260"}
+{"event": "sent", "request_sha256": "4c06a95ccbf35624d63cbfe611434141ef4bd3489753dff27891bc8fd9180ee0", "reserved_input_tokens": 16166, "reserved_output_tokens": 2000, "reserved_usd": "0.0026166", "seq": 156}
+{"basis": "reported", "charged_usd": "0.000504", "event": "charged", "input_tokens": 3505, "output_tokens": 307, "seq": 156, "spent_usd": "0.0535300"}
+{"event": "sent", "request_sha256": "124fae756abf49387fec2231a0433ba4e504a1289ece02f72c54faaecfb4bedb", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 157}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 157, "spent_usd": "0.0537173"}
+{"event": "sent", "request_sha256": "07e50deb37fdd9d02016d695e4d263b615da87af7fe763b09f98440a5fd047ed", "reserved_input_tokens": 11153, "reserved_output_tokens": 2000, "reserved_usd": "0.0021153", "seq": 158}
+{"basis": "reported", "charged_usd": "0.0002219", "event": "charged", "input_tokens": 2114, "output_tokens": 21, "seq": 158, "spent_usd": "0.0539392"}
+{"event": "sent", "request_sha256": "e00ceecb21ee0db6e7f6cc6caff73515a2c22bda8938fca65aed4390300d9662", "reserved_input_tokens": 12542, "reserved_output_tokens": 2000, "reserved_usd": "0.0022542", "seq": 159}
+{"basis": "reported", "charged_usd": "0.0002636", "event": "charged", "input_tokens": 2521, "output_tokens": 23, "seq": 159, "spent_usd": "0.0542028"}
+{"event": "sent", "request_sha256": "006b51654b9e240e55d20a8ffecd8a72b633c2c9914df52a6a752e0477c8e5f3", "reserved_input_tokens": 13769, "reserved_output_tokens": 2000, "reserved_usd": "0.0023769", "seq": 160}
+{"basis": "reported", "charged_usd": "0.0003095", "event": "charged", "input_tokens": 2885, "output_tokens": 42, "seq": 160, "spent_usd": "0.0545123"}
+{"event": "sent", "request_sha256": "5513c6993bd32386083260a5215612d1132cedde05ca342e83e0cde4d347e8a9", "reserved_input_tokens": 17584, "reserved_output_tokens": 2000, "reserved_usd": "0.0027584", "seq": 161}
+{"basis": "reported", "charged_usd": "0.0005548", "event": "charged", "input_tokens": 4023, "output_tokens": 305, "seq": 161, "spent_usd": "0.0550671"}
+{"event": "sent", "request_sha256": "c93ead7eb1282238753e65c50d205de8bbea115b004293dc41e49e509e208d75", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 162}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 162, "spent_usd": "0.0552544"}
+{"event": "sent", "request_sha256": "e3d5e77d2b93759d31da73216d3dabee9bfead022273eb05a07598ef381a3862", "reserved_input_tokens": 11245, "reserved_output_tokens": 2000, "reserved_usd": "0.0021245", "seq": 163}
+{"basis": "reported", "charged_usd": "0.0002246", "event": "charged", "input_tokens": 2141, "output_tokens": 21, "seq": 163, "spent_usd": "0.0554790"}
+{"event": "sent", "request_sha256": "6ff92dde005db377743be6919f23d6fea490bc93826de33c5a6fc04c551de09b", "reserved_input_tokens": 12175, "reserved_output_tokens": 2000, "reserved_usd": "0.0022175", "seq": 164}
+{"basis": "reported", "charged_usd": "0.0002502", "event": "charged", "input_tokens": 2387, "output_tokens": 23, "seq": 164, "spent_usd": "0.0557292"}
+{"event": "sent", "request_sha256": "038b078359dae30bb0a572e4215c68186f00c2c02f213ae2b871114a02341d94", "reserved_input_tokens": 12950, "reserved_output_tokens": 2000, "reserved_usd": "0.002295", "seq": 165}
+{"basis": "reported", "charged_usd": "0.0002774", "event": "charged", "input_tokens": 2594, "output_tokens": 36, "seq": 165, "spent_usd": "0.0560066"}
+{"event": "sent", "request_sha256": "787b4157889db006e0a2b86193c74e9ceac1528968bfac29ae863e20edef8df3", "reserved_input_tokens": 16496, "reserved_output_tokens": 2000, "reserved_usd": "0.0026496", "seq": 166}
+{"basis": "reported", "charged_usd": "0.0004174", "event": "charged", "input_tokens": 3659, "output_tokens": 103, "seq": 166, "spent_usd": "0.0564240"}
+{"event": "sent", "request_sha256": "48fff55627ba7e290210968c9a001ee3fbe05f181e4e5570e4c4f521e2e96989", "reserved_input_tokens": 20156, "reserved_output_tokens": 2000, "reserved_usd": "0.0030156", "seq": 167}
+{"basis": "reported", "charged_usd": "0.0006856", "event": "charged", "input_tokens": 4761, "output_tokens": 419, "seq": 167, "spent_usd": "0.0571096"}
+{"event": "sent", "request_sha256": "293055e3149412cf3151509fbf4ea7e010ac8fe1fc01fb3614bb46bb5f29a161", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 168}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 168, "spent_usd": "0.0572969"}
+{"event": "sent", "request_sha256": "48a0cca5f96fd8107696fcc6e851dd543506e58fa15149ee0c22d3079206ead5", "reserved_input_tokens": 11256, "reserved_output_tokens": 2000, "reserved_usd": "0.0021256", "seq": 169}
+{"basis": "reported", "charged_usd": "0.0002252", "event": "charged", "input_tokens": 2147, "output_tokens": 21, "seq": 169, "spent_usd": "0.0575221"}
+{"event": "sent", "request_sha256": "1953a63482d9d58e590efc9d57f9e39e27ffe88332b69290bb5c2b31dc43d491", "reserved_input_tokens": 12184, "reserved_output_tokens": 2000, "reserved_usd": "0.0022184", "seq": 170}
+{"basis": "reported", "charged_usd": "0.0002502", "event": "charged", "input_tokens": 2387, "output_tokens": 23, "seq": 170, "spent_usd": "0.0577723"}
+{"event": "sent", "request_sha256": "301b7ad2fb21b8ccdafbba4a6458dfbe2ce541b00990f3df89be64e3a17317c2", "reserved_input_tokens": 12950, "reserved_output_tokens": 2000, "reserved_usd": "0.002295", "seq": 171}
+{"basis": "reported", "charged_usd": "0.0002762", "event": "charged", "input_tokens": 2587, "output_tokens": 35, "seq": 171, "spent_usd": "0.0580485"}
+{"event": "sent", "request_sha256": "25d660c8f6cccd91fa5a5fc8835ab7ce0b2b01da5b9e9fed3cf71421b30f61a0", "reserved_input_tokens": 16380, "reserved_output_tokens": 2000, "reserved_usd": "0.002638", "seq": 172}
+{"basis": "reported", "charged_usd": "0.0005353", "event": "charged", "input_tokens": 3583, "output_tokens": 354, "seq": 172, "spent_usd": "0.0585838"}
+{"event": "sent", "request_sha256": "29edf1246053bceb00ff254a49897aaa92f44e9b2f9aaf20280b2fe697dda10d", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 173}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 173, "spent_usd": "0.0587711"}
+{"event": "sent", "request_sha256": "e151238884015001190086954718a75051785c2f151d6a281c6e11f3aeaa368f", "reserved_input_tokens": 11064, "reserved_output_tokens": 2000, "reserved_usd": "0.0021064", "seq": 174}
+{"basis": "reported", "charged_usd": "0.0002182", "event": "charged", "input_tokens": 2077, "output_tokens": 21, "seq": 174, "spent_usd": "0.0589893"}
+{"event": "sent", "request_sha256": "545bac2fc8f8493bf38d4aee76972357d31cb634f9db877d436dd9ba5f96e583", "reserved_input_tokens": 11986, "reserved_output_tokens": 2000, "reserved_usd": "0.0021986", "seq": 175}
+{"basis": "reported", "charged_usd": "0.0002436", "event": "charged", "input_tokens": 2321, "output_tokens": 23, "seq": 175, "spent_usd": "0.0592329"}
+{"event": "sent", "request_sha256": "db85bc7a6e9b931f7b22209153a5223a18d06a39c4776585aca0bd8e0e455cef", "reserved_input_tokens": 12750, "reserved_output_tokens": 2000, "reserved_usd": "0.002275", "seq": 176}
+{"basis": "reported", "charged_usd": "0.0002685", "event": "charged", "input_tokens": 2520, "output_tokens": 33, "seq": 176, "spent_usd": "0.0595014"}
+{"event": "sent", "request_sha256": "3ade4286915e77aa5ee415d8f322cf405c9b165229ef2463c1b365cc0766eb89", "reserved_input_tokens": 16116, "reserved_output_tokens": 2000, "reserved_usd": "0.0026116", "seq": 177}
+{"basis": "reported", "charged_usd": "0.0005185", "event": "charged", "input_tokens": 3450, "output_tokens": 347, "seq": 177, "spent_usd": "0.0600199"}
+{"event": "sent", "request_sha256": "6697ce49e43aac7a60f62cbe38a94b9cdf576d84abf7e0e68d8738884841c600", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 178}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 178, "spent_usd": "0.0602072"}
+{"event": "sent", "request_sha256": "705b6e35060180b610662edc082006919ce5a89bf79e2f2ae50cc449c5878e58", "reserved_input_tokens": 10751, "reserved_output_tokens": 2000, "reserved_usd": "0.0020751", "seq": 179}
+{"basis": "reported", "charged_usd": "0.0002081", "event": "charged", "input_tokens": 1976, "output_tokens": 21, "seq": 179, "spent_usd": "0.0604153"}
+{"event": "sent", "request_sha256": "462bdb8a8bd3db93689037700e356ba696b2c1ad2590fb484c47fd0d4fa9a112", "reserved_input_tokens": 11667, "reserved_output_tokens": 2000, "reserved_usd": "0.0021667", "seq": 180}
+{"basis": "reported", "charged_usd": "0.0002334", "event": "charged", "input_tokens": 2219, "output_tokens": 23, "seq": 180, "spent_usd": "0.0606487"}
+{"event": "sent", "request_sha256": "f1296ae48becb84f4c8fdb3356772886c66cc2a03274f8c6598cf10b81adb1d6", "reserved_input_tokens": 12425, "reserved_output_tokens": 2000, "reserved_usd": "0.0022425", "seq": 181}
+{"basis": "reported", "charged_usd": "0.0003781", "event": "charged", "input_tokens": 2416, "output_tokens": 273, "seq": 181, "spent_usd": "0.0610268"}
+{"event": "sent", "request_sha256": "ae9a5acd93a11f060b3cb79b4fb1ac93f65ad20b5028adc2d1c5159ff9b6f6b2", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 182}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 182, "spent_usd": "0.0612141"}
+{"event": "sent", "request_sha256": "fd291125c92662c171cd084770ff877718f740a7741eaae2234d31f7c318a90f", "reserved_input_tokens": 11160, "reserved_output_tokens": 2000, "reserved_usd": "0.002116", "seq": 183}
+{"basis": "reported", "charged_usd": "0.0002232", "event": "charged", "input_tokens": 2117, "output_tokens": 23, "seq": 183, "spent_usd": "0.0614373"}
+{"event": "sent", "request_sha256": "03be4e73c9e7ea4cc296e5f623a9c2e267dfc39e500ef215ebf07c2ba5a1d3ea", "reserved_input_tokens": 11922, "reserved_output_tokens": 2000, "reserved_usd": "0.0021922", "seq": 184}
+{"basis": "reported", "charged_usd": "0.0002424", "event": "charged", "input_tokens": 2319, "output_tokens": 21, "seq": 184, "spent_usd": "0.0616797"}
+{"event": "sent", "request_sha256": "4e07d10c655d39248d068ffc42392665eff319f4afab53dde50c36b8d300679c", "reserved_input_tokens": 12844, "reserved_output_tokens": 2000, "reserved_usd": "0.0022844", "seq": 185}
+{"basis": "reported", "charged_usd": "0.0002771", "event": "charged", "input_tokens": 2561, "output_tokens": 42, "seq": 185, "spent_usd": "0.0619568"}
+{"event": "sent", "request_sha256": "8894abf028aafecce8d324d6500255faf51355647001c351bf5ed90ff3b12986", "reserved_input_tokens": 16275, "reserved_output_tokens": 2000, "reserved_usd": "0.0026275", "seq": 186}
+{"basis": "reported", "charged_usd": "0.0005985", "event": "charged", "input_tokens": 3550, "output_tokens": 487, "seq": 186, "spent_usd": "0.0625553"}
+{"event": "sent", "request_sha256": "5d5f06f83973cfea30ee02eb3e7f11dd841a23ac525c5e955650b57c6b101dd7", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 187}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 187, "spent_usd": "0.0627426"}
+{"event": "sent", "request_sha256": "052dcfe681ecbae2bcc1b70ed012deb1076d21d0cebd239212824e19095dbeaa", "reserved_input_tokens": 11066, "reserved_output_tokens": 2000, "reserved_usd": "0.0021066", "seq": 188}
+{"basis": "reported", "charged_usd": "0.0002195", "event": "charged", "input_tokens": 2080, "output_tokens": 23, "seq": 188, "spent_usd": "0.0629621"}
+{"event": "sent", "request_sha256": "a517c5d3497167248c35c814c4823a6cd5505048ef11adfbb48e4bf28430c3d2", "reserved_input_tokens": 11846, "reserved_output_tokens": 2000, "reserved_usd": "0.0021846", "seq": 189}
+{"basis": "reported", "charged_usd": "0.0002395", "event": "charged", "input_tokens": 2290, "output_tokens": 21, "seq": 189, "spent_usd": "0.0632016"}
+{"event": "sent", "request_sha256": "21e2d14944815e02bc8eb7e670ea6ba65dd8d486d0ed90d2084dcb5342104819", "reserved_input_tokens": 12778, "reserved_output_tokens": 2000, "reserved_usd": "0.0022778", "seq": 190}
+{"basis": "reported", "charged_usd": "0.0002728", "event": "charged", "input_tokens": 2543, "output_tokens": 37, "seq": 190, "spent_usd": "0.0634744"}
+{"event": "sent", "request_sha256": "2681efba45c53e856ddfb201d0255d4129a09ad1e6f0b383efef8b1c24448bfe", "reserved_input_tokens": 16239, "reserved_output_tokens": 2000, "reserved_usd": "0.0026239", "seq": 191}
+{"basis": "reported", "charged_usd": "0.0005155", "event": "charged", "input_tokens": 3565, "output_tokens": 318, "seq": 191, "spent_usd": "0.0639899"}
+{"event": "sent", "request_sha256": "0c7637866fb5e41e06d5ad16959e7505f28c13cb55b9bc2d1e780648b849f6ad", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 192}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 192, "spent_usd": "0.0641772"}
+{"event": "sent", "request_sha256": "63138403aa610d582a08f52c8af9379eb28d2807ce98c74d3ef59edd8eba7717", "reserved_input_tokens": 11150, "reserved_output_tokens": 2000, "reserved_usd": "0.002115", "seq": 193}
+{"basis": "reported", "charged_usd": "0.0002216", "event": "charged", "input_tokens": 2111, "output_tokens": 21, "seq": 193, "spent_usd": "0.0643988"}
+{"event": "sent", "request_sha256": "33890bfd85b50fb6d8c6bbc58f9ca056b869a9076f94e94f8317f7daf898c767", "reserved_input_tokens": 12080, "reserved_output_tokens": 2000, "reserved_usd": "0.002208", "seq": 194}
+{"basis": "reported", "charged_usd": "0.0002471", "event": "charged", "input_tokens": 2356, "output_tokens": 23, "seq": 194, "spent_usd": "0.0646459"}
+{"event": "sent", "request_sha256": "84975df489e8e379a63f22b1a54b86641648fcee8e6c769c5ededdfcb6413740", "reserved_input_tokens": 12848, "reserved_output_tokens": 2000, "reserved_usd": "0.0022848", "seq": 195}
+{"basis": "reported", "charged_usd": "0.0002727", "event": "charged", "input_tokens": 2557, "output_tokens": 34, "seq": 195, "spent_usd": "0.0649186"}
+{"event": "sent", "request_sha256": "4ad04cb82225e76b1539cfc9090bec00c9a2aaaf54cb4d89037f998e85e2b6c0", "reserved_input_tokens": 16203, "reserved_output_tokens": 2000, "reserved_usd": "0.0026203", "seq": 196}
+{"basis": "reported", "charged_usd": "0.0005088", "event": "charged", "input_tokens": 3528, "output_tokens": 312, "seq": 196, "spent_usd": "0.0654274"}
+{"event": "sent", "request_sha256": "2913776c9a676feaa95a16f2fcc45be134fecfc2806de908fca346b47079c6c5", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 197}
+{"basis": "reported", "charged_usd": "0.0002038", "event": "charged", "input_tokens": 1758, "output_tokens": 56, "seq": 197, "spent_usd": "0.0656312"}
+{"event": "sent", "request_sha256": "4d6b4543f9391ad5f0517ff82ff703e03d17f42c21107d7e5d176c914c1907e5", "reserved_input_tokens": 11161, "reserved_output_tokens": 2000, "reserved_usd": "0.0021161", "seq": 198}
+{"basis": "reported", "charged_usd": "0.0002228", "event": "charged", "input_tokens": 2113, "output_tokens": 23, "seq": 198, "spent_usd": "0.0658540"}
+{"event": "sent", "request_sha256": "bb48d0b859fad06dbd70dcdcfc9a4f924f41606e73d02af6d92daa09d7ebe095", "reserved_input_tokens": 11935, "reserved_output_tokens": 2000, "reserved_usd": "0.0021935", "seq": 199}
+{"basis": "reported", "charged_usd": "0.0002423", "event": "charged", "input_tokens": 2318, "output_tokens": 21, "seq": 199, "spent_usd": "0.0660963"}
+{"event": "sent", "request_sha256": "fa2444eaa6594df3285bdf0bc8936a522010b5d17f20c1e2c5c056ae5ac69c74", "reserved_input_tokens": 12862, "reserved_output_tokens": 2000, "reserved_usd": "0.0022862", "seq": 200}
+{"basis": "reported", "charged_usd": "0.0002759", "event": "charged", "input_tokens": 2564, "output_tokens": 39, "seq": 200, "spent_usd": "0.0663722"}
+{"event": "sent", "request_sha256": "1fa5c294d2dd222f989c806ff075a44607965cf8204b4339705e161257a47ee7", "reserved_input_tokens": 16432, "reserved_output_tokens": 2000, "reserved_usd": "0.0026432", "seq": 201}
+{"basis": "reported", "charged_usd": "0.0005266", "event": "charged", "input_tokens": 3641, "output_tokens": 325, "seq": 201, "spent_usd": "0.0668988"}
+{"event": "sent", "request_sha256": "80f85164bf684ed92a8973e7150576a8d9c9d10bff7fcfbfe867d01074ebd48c", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 202}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 202, "spent_usd": "0.0670861"}
+{"event": "sent", "request_sha256": "851da90f0d9cc844c70fb681ff216823e0cbeb17a20ef4e5287f8fc3d565a961", "reserved_input_tokens": 11153, "reserved_output_tokens": 2000, "reserved_usd": "0.0021153", "seq": 203}
+{"basis": "reported", "charged_usd": "0.0002216", "event": "charged", "input_tokens": 2111, "output_tokens": 21, "seq": 203, "spent_usd": "0.0673077"}
+{"event": "sent", "request_sha256": "153b1672d0c73fc95ace6999bcd2a6045647b3b7eda1b454d4e84a49541334a0", "reserved_input_tokens": 12079, "reserved_output_tokens": 2000, "reserved_usd": "0.0022079", "seq": 204}
+{"basis": "reported", "charged_usd": "0.0002467", "event": "charged", "input_tokens": 2352, "output_tokens": 23, "seq": 204, "spent_usd": "0.0675544"}
+{"event": "sent", "request_sha256": "0267766c6aa5bccda23e28eefa0afcd702131055c28a3e446716d99b1b8663fe", "reserved_input_tokens": 12847, "reserved_output_tokens": 2000, "reserved_usd": "0.0022847", "seq": 205}
+{"basis": "reported", "charged_usd": "0.0002737", "event": "charged", "input_tokens": 2552, "output_tokens": 37, "seq": 205, "spent_usd": "0.0678281"}
+{"event": "sent", "request_sha256": "2edb2a7fd115cb7b362107c8f16364dd850d74441e73896ceb6ffafa69816075", "reserved_input_tokens": 16157, "reserved_output_tokens": 2000, "reserved_usd": "0.0026157", "seq": 206}
+{"basis": "reported", "charged_usd": "0.000522", "event": "charged", "input_tokens": 3485, "output_tokens": 347, "seq": 206, "spent_usd": "0.0683501"}
+{"event": "sent", "request_sha256": "9a1af026df12eb49b1196d23283fdd86ce864e0f9234b8813deb7ddd3be9931a", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 207}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 207, "spent_usd": "0.0685374"}
+{"event": "sent", "request_sha256": "e0d00740247c06f09dbb478c36b6e6463b2c08e7f750b4e86934ab04aad48ce8", "reserved_input_tokens": 11153, "reserved_output_tokens": 2000, "reserved_usd": "0.0021153", "seq": 208}
+{"basis": "reported", "charged_usd": "0.0002218", "event": "charged", "input_tokens": 2113, "output_tokens": 21, "seq": 208, "spent_usd": "0.0687592"}
+{"event": "sent", "request_sha256": "d7b2476d28947c4fedf90a21ba756759fa0c1824be60245c46455586837752a0", "reserved_input_tokens": 12088, "reserved_output_tokens": 2000, "reserved_usd": "0.0022088", "seq": 209}
+{"basis": "reported", "charged_usd": "0.0002476", "event": "charged", "input_tokens": 2361, "output_tokens": 23, "seq": 209, "spent_usd": "0.0690068"}
+{"event": "sent", "request_sha256": "38ab02676ba5df79d7b0bfe97db5e1c055c5d346e84c563dc5b425515be8db19", "reserved_input_tokens": 12861, "reserved_output_tokens": 2000, "reserved_usd": "0.0022861", "seq": 210}
+{"basis": "reported", "charged_usd": "0.0002781", "event": "charged", "input_tokens": 2566, "output_tokens": 43, "seq": 210, "spent_usd": "0.0692849"}
+{"event": "sent", "request_sha256": "369fd2d8fccf0b37a70bf0f5cb40931bff05e87b968be13f3561f2a9ed3c22e1", "reserved_input_tokens": 16252, "reserved_output_tokens": 2000, "reserved_usd": "0.0026252", "seq": 211}
+{"basis": "reported", "charged_usd": "0.0005111", "event": "charged", "input_tokens": 3561, "output_tokens": 310, "seq": 211, "spent_usd": "0.0697960"}
+{"event": "sent", "request_sha256": "013e7b335b5ca8f99d09f22346a361db5ca5be4ab48cb17ff59f23371c7b8795", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 212}
+{"basis": "reported", "charged_usd": "0.0001999", "event": "charged", "input_tokens": 1759, "output_tokens": 48, "seq": 212, "spent_usd": "0.0699959"}
+{"event": "sent", "request_sha256": "34f9dfc7cc12fe43a1c5c1867d25cac82015adf14f3eed64b1c61531aaad9dc6", "reserved_input_tokens": 10960, "reserved_output_tokens": 2000, "reserved_usd": "0.002096", "seq": 213}
+{"basis": "reported", "charged_usd": "0.0002152", "event": "charged", "input_tokens": 2047, "output_tokens": 21, "seq": 213, "spent_usd": "0.0702111"}
+{"event": "sent", "request_sha256": "420b0b789bd14a22c512cd0c6f4fc560d63e539f671bd3b75b7a469f18feae1f", "reserved_input_tokens": 11889, "reserved_output_tokens": 2000, "reserved_usd": "0.0021889", "seq": 214}
+{"basis": "reported", "charged_usd": "0.0002411", "event": "charged", "input_tokens": 2291, "output_tokens": 24, "seq": 214, "spent_usd": "0.0704522"}
+{"event": "sent", "request_sha256": "f8bad539d1083ad9ef6a780c8830019063a18144129de03a6aab67209b435289", "reserved_input_tokens": 12942, "reserved_output_tokens": 2000, "reserved_usd": "0.0022942", "seq": 215}
+{"basis": "reported", "charged_usd": "0.000339", "event": "charged", "input_tokens": 2590, "output_tokens": 160, "seq": 215, "spent_usd": "0.0707912"}
+{"event": "sent", "request_sha256": "1415ea5a8bffce4ebf66bb1b441310b18d391941cd14b0914b5eb076c8529f2b", "reserved_input_tokens": 13711, "reserved_output_tokens": 2000, "reserved_usd": "0.0023711", "seq": 216}
+{"basis": "reported", "charged_usd": "0.0004947", "event": "charged", "input_tokens": 2792, "output_tokens": 431, "seq": 216, "spent_usd": "0.0712859"}
+{"event": "sent", "request_sha256": "bc36759690621d502f65fafa1887bbdedc10b426a4ef8b5e1fda039a329d0691", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 217}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 217, "spent_usd": "0.0714738"}
+{"event": "sent", "request_sha256": "6db98775f9639eb384a03dba93293964ae1be76b230674a6b99f6d84f60daaff", "reserved_input_tokens": 10932, "reserved_output_tokens": 2000, "reserved_usd": "0.0020932", "seq": 218}
+{"basis": "reported", "charged_usd": "0.0002145", "event": "charged", "input_tokens": 2040, "output_tokens": 21, "seq": 218, "spent_usd": "0.0716883"}
+{"event": "sent", "request_sha256": "d031754bd1845c4bda2e18626b0c69b9fda2c8e235654226f7b8c748641de87b", "reserved_input_tokens": 11919, "reserved_output_tokens": 2000, "reserved_usd": "0.0021919", "seq": 219}
+{"basis": "reported", "charged_usd": "0.0002416", "event": "charged", "input_tokens": 2301, "output_tokens": 23, "seq": 219, "spent_usd": "0.0719299"}
+{"event": "sent", "request_sha256": "e7a15f10eacbc0b612d425c10d02aefc8ec9ace9cfacf3363085091b17ab3c10", "reserved_input_tokens": 12694, "reserved_output_tokens": 2000, "reserved_usd": "0.0022694", "seq": 220}
+{"basis": "reported", "charged_usd": "0.0002626", "event": "charged", "input_tokens": 2506, "output_tokens": 24, "seq": 220, "spent_usd": "0.0721925"}
+{"event": "sent", "request_sha256": "bf2cf7828955f27c331965c5899641938c434e22dd15c6c8bca43558a9a64c73", "reserved_input_tokens": 13178, "reserved_output_tokens": 2000, "reserved_usd": "0.0023178", "seq": 221}
+{"basis": "reported", "charged_usd": "0.0004261", "event": "charged", "input_tokens": 2611, "output_tokens": 330, "seq": 221, "spent_usd": "0.0726186"}
+{"event": "sent", "request_sha256": "e8ecb6dd3a5e87f22c6ee042aee998f8adc3b8541500be76a9b16de8cf037a7e", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 222}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 222, "spent_usd": "0.0728065"}
+{"event": "sent", "request_sha256": "b2982505dced75452c422fa457d482046e17d0f10d26d81d769b3390a30ea4a6", "reserved_input_tokens": 10968, "reserved_output_tokens": 2000, "reserved_usd": "0.0020968", "seq": 223}
+{"basis": "reported", "charged_usd": "0.0002158", "event": "charged", "input_tokens": 2053, "output_tokens": 21, "seq": 223, "spent_usd": "0.0730223"}
+{"event": "sent", "request_sha256": "291e174722946dbc67f1842842d1185f7e28a01b299c7d98c7eb5fa7b69563e9", "reserved_input_tokens": 11956, "reserved_output_tokens": 2000, "reserved_usd": "0.0021956", "seq": 224}
+{"basis": "reported", "charged_usd": "0.0002419", "event": "charged", "input_tokens": 2304, "output_tokens": 23, "seq": 224, "spent_usd": "0.0732642"}
+{"event": "sent", "request_sha256": "58c834a05cbc477953923c8bd762c079fb322237e412a00355b12fa0fdb5cd61", "reserved_input_tokens": 12722, "reserved_output_tokens": 2000, "reserved_usd": "0.0022722", "seq": 225}
+{"basis": "reported", "charged_usd": "0.0002628", "event": "charged", "input_tokens": 2508, "output_tokens": 24, "seq": 225, "spent_usd": "0.0735270"}
+{"event": "sent", "request_sha256": "d1cf9be4bb11cd98d9fed07317bd7a4378339aa2800676cfdc16e6a7cf7de697", "reserved_input_tokens": 13748, "reserved_output_tokens": 2000, "reserved_usd": "0.0023748", "seq": 226}
+{"basis": "reported", "charged_usd": "0.000456", "event": "charged", "input_tokens": 2805, "output_tokens": 351, "seq": 226, "spent_usd": "0.0739830"}
+{"event": "sent", "request_sha256": "3d0ffb2a4d779b2c6276fbd23de2b624a113f7fe43e5a8ce1bbfab91a3f3b9ed", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 227}
+{"basis": "reported", "charged_usd": "0.0002059", "event": "charged", "input_tokens": 1759, "output_tokens": 60, "seq": 227, "spent_usd": "0.0741889"}
+{"event": "sent", "request_sha256": "f9c18d82ce97b5b2a86ba13051770423586b4a6af4acc93de12f438fb0274fb6", "reserved_input_tokens": 10988, "reserved_output_tokens": 2000, "reserved_usd": "0.0020988", "seq": 228}
+{"basis": "reported", "charged_usd": "0.0002163", "event": "charged", "input_tokens": 2058, "output_tokens": 21, "seq": 228, "spent_usd": "0.0744052"}
+{"event": "sent", "request_sha256": "f67c8a3903319621b82e7fa7c812f8e83d2c95e12fa0925ae80d8c5670e332cf", "reserved_input_tokens": 11914, "reserved_output_tokens": 2000, "reserved_usd": "0.0021914", "seq": 229}
+{"basis": "reported", "charged_usd": "0.0002423", "event": "charged", "input_tokens": 2303, "output_tokens": 24, "seq": 229, "spent_usd": "0.0746475"}
+{"event": "sent", "request_sha256": "fac1099298db0c4bf80f797ec06ad9fd35c3834a2ce036a0d681faa99f6370ff", "reserved_input_tokens": 12967, "reserved_output_tokens": 2000, "reserved_usd": "0.0022967", "seq": 230}
+{"basis": "reported", "charged_usd": "0.00032", "event": "charged", "input_tokens": 2600, "output_tokens": 120, "seq": 230, "spent_usd": "0.0749675"}
+{"event": "sent", "request_sha256": "9f4328a3e6d4c222e2bbac0070ccd497dbf0d910eec2add0d67130ea17236fa5", "reserved_input_tokens": 13735, "reserved_output_tokens": 2000, "reserved_usd": "0.0023735", "seq": 231}
+{"basis": "reported", "charged_usd": "0.0003285", "event": "charged", "input_tokens": 2800, "output_tokens": 97, "seq": 231, "spent_usd": "0.0752960"}
+{"event": "sent", "request_sha256": "4a31d47181528c383cb644853b03f8562e91594344857ee192275f0f3dd7c9ba", "reserved_input_tokens": 14696, "reserved_output_tokens": 2000, "reserved_usd": "0.0024696", "seq": 232}
+{"basis": "reported", "charged_usd": "0.0003163", "event": "charged", "input_tokens": 3053, "output_tokens": 22, "seq": 232, "spent_usd": "0.0756123"}
+{"event": "sent", "request_sha256": "082741565f871b43af029f0b8d28e106f5ec797b988337369fd0968aec67381b", "reserved_input_tokens": 15657, "reserved_output_tokens": 2000, "reserved_usd": "0.0025657", "seq": 233}
+{"basis": "reported", "charged_usd": "0.000558", "event": "charged", "input_tokens": 3310, "output_tokens": 454, "seq": 233, "spent_usd": "0.0761703"}
+{"event": "sent", "request_sha256": "20c1c95d851dffb73c8f6a992aa041deec8f0faf50b7db4147ea370fb4f8cf45", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 234}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 234, "spent_usd": "0.0763582"}
+{"event": "sent", "request_sha256": "5e9b45823f6755487612eaf4c0135e9d165cef2d6a293d0cf76a002c79454811", "reserved_input_tokens": 10958, "reserved_output_tokens": 2000, "reserved_usd": "0.0020958", "seq": 235}
+{"basis": "reported", "charged_usd": "0.0002155", "event": "charged", "input_tokens": 2050, "output_tokens": 21, "seq": 235, "spent_usd": "0.0765737"}
+{"event": "sent", "request_sha256": "012a472a169e50d15c1c211c13549781fe84837958c723bd1b47a1b75112784e", "reserved_input_tokens": 11877, "reserved_output_tokens": 2000, "reserved_usd": "0.0021877", "seq": 236}
+{"basis": "reported", "charged_usd": "0.0002412", "event": "charged", "input_tokens": 2292, "output_tokens": 24, "seq": 236, "spent_usd": "0.0768149"}
+{"event": "sent", "request_sha256": "cba275690e0730fb9db4487753f5c5878457a49ffa83e5c044493b89a2a55234", "reserved_input_tokens": 13087, "reserved_output_tokens": 2000, "reserved_usd": "0.0023087", "seq": 237}
+{"basis": "reported", "charged_usd": "0.0003417", "event": "charged", "input_tokens": 2642, "output_tokens": 155, "seq": 237, "spent_usd": "0.0771566"}
+{"event": "sent", "request_sha256": "8322f3010e257620f3cfeaf8b36aff0aab1d44092ac5e20ecaa22f1351781324", "reserved_input_tokens": 13852, "reserved_output_tokens": 2000, "reserved_usd": "0.0023852", "seq": 238}
+{"basis": "reported", "charged_usd": "0.0005008", "event": "charged", "input_tokens": 2843, "output_tokens": 433, "seq": 238, "spent_usd": "0.0776574"}
+{"event": "sent", "request_sha256": "9e02006a64e83273980f402f59bdfd43ee2fae87f19ea2e53509bed6ec9a4c5e", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 239}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 239, "spent_usd": "0.0778453"}
+{"event": "sent", "request_sha256": "33e462c5f6c33306bb3f41af5ff6a9df31170c8facc9403cea9077b9c70c5969", "reserved_input_tokens": 10943, "reserved_output_tokens": 2000, "reserved_usd": "0.0020943", "seq": 240}
+{"basis": "reported", "charged_usd": "0.000215", "event": "charged", "input_tokens": 2045, "output_tokens": 21, "seq": 240, "spent_usd": "0.0780603"}
+{"event": "sent", "request_sha256": "de2fa1f33ad4297210f0edea39a929e9bca5ad0a166299ce742488b2aa3cddd0", "reserved_input_tokens": 12092, "reserved_output_tokens": 2000, "reserved_usd": "0.0022092", "seq": 241}
+{"basis": "reported", "charged_usd": "0.000248", "event": "charged", "input_tokens": 2360, "output_tokens": 24, "seq": 241, "spent_usd": "0.0783083"}
+{"event": "sent", "request_sha256": "7a6e8840508d24eed9f6ac25d20d043e0c3c8bce5bc92cdee74ad9d02be8ae29", "reserved_input_tokens": 13019, "reserved_output_tokens": 2000, "reserved_usd": "0.0023019", "seq": 242}
+{"basis": "reported", "charged_usd": "0.0003417", "event": "charged", "input_tokens": 2617, "output_tokens": 160, "seq": 242, "spent_usd": "0.0786500"}
+{"event": "sent", "request_sha256": "dd9fa63fda112de3d2e639e45d9c3a91ed845a80a2df07c50470b0a6838e52b0", "reserved_input_tokens": 14006, "reserved_output_tokens": 2000, "reserved_usd": "0.0024006", "seq": 243}
+{"basis": "reported", "charged_usd": "0.0004797", "event": "charged", "input_tokens": 2892, "output_tokens": 381, "seq": 243, "spent_usd": "0.0791297"}
+{"event": "sent", "request_sha256": "84d2d1865cb21b88f34d86e1776ba3ba869fa9bfd5f523b09c4c1fea4b474e56", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 244}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 244, "spent_usd": "0.0793176"}
+{"event": "sent", "request_sha256": "3e5183be283e7de354088dad5d20784e167127725af30ce43aee9b647f60e5a6", "reserved_input_tokens": 10985, "reserved_output_tokens": 2000, "reserved_usd": "0.0020985", "seq": 245}
+{"basis": "reported", "charged_usd": "0.0002169", "event": "charged", "input_tokens": 2064, "output_tokens": 21, "seq": 245, "spent_usd": "0.0795345"}
+{"event": "sent", "request_sha256": "e8a81b7c626a8a51a43c5ad190c8d2f00c6afa3bf6dcb07f2824626de0503435", "reserved_input_tokens": 11917, "reserved_output_tokens": 2000, "reserved_usd": "0.0021917", "seq": 246}
+{"basis": "reported", "charged_usd": "0.0002428", "event": "charged", "input_tokens": 2313, "output_tokens": 23, "seq": 246, "spent_usd": "0.0797773"}
+{"event": "sent", "request_sha256": "5060f0bbe3bcb4ffa21ddc5a34dc4f184cd2adc2f3c2e2044baadf472e420bed", "reserved_input_tokens": 12698, "reserved_output_tokens": 2000, "reserved_usd": "0.0022698", "seq": 247}
+{"basis": "reported", "charged_usd": "0.0002638", "event": "charged", "input_tokens": 2518, "output_tokens": 24, "seq": 247, "spent_usd": "0.0800411"}
+{"event": "sent", "request_sha256": "691e7599be36538234f9b25b498b436245a923723d562b4d94bb0ed3a5f8588e", "reserved_input_tokens": 13739, "reserved_output_tokens": 2000, "reserved_usd": "0.0023739", "seq": 248}
+{"basis": "reported", "charged_usd": "0.0002925", "event": "charged", "input_tokens": 2815, "output_tokens": 22, "seq": 248, "spent_usd": "0.0803336"}
+{"event": "sent", "request_sha256": "916ee72678391053dafd31c48570bce7ea39466aa9fba78628baf45b87a5f33d", "reserved_input_tokens": 14705, "reserved_output_tokens": 2000, "reserved_usd": "0.0024705", "seq": 249}
+{"basis": "reported", "charged_usd": "0.0003187", "event": "charged", "input_tokens": 3077, "output_tokens": 22, "seq": 249, "spent_usd": "0.0806523"}
+{"event": "sent", "request_sha256": "00e1bf41fac34444ba85e75178249243c331daad816d2cba3a8ee3990aa62524", "reserved_input_tokens": 15672, "reserved_output_tokens": 2000, "reserved_usd": "0.0025672", "seq": 250}
+{"basis": "reported", "charged_usd": "0.0005487", "event": "charged", "input_tokens": 3337, "output_tokens": 430, "seq": 250, "spent_usd": "0.0812010"}
+{"event": "sent", "request_sha256": "b4442c499b354ad42c07c0dc88219f343e8d821b3f580ab0452fdbc9956a750c", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 251}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 251, "spent_usd": "0.0813889"}
+{"event": "sent", "request_sha256": "fd321a192a5b8363dd9b5bb89b37d13aff31009fc3844b0cf7ac54784e62d410", "reserved_input_tokens": 10948, "reserved_output_tokens": 2000, "reserved_usd": "0.0020948", "seq": 252}
+{"basis": "reported", "charged_usd": "0.0002148", "event": "charged", "input_tokens": 2043, "output_tokens": 21, "seq": 252, "spent_usd": "0.0816037"}
+{"event": "sent", "request_sha256": "5383cdf136508dbaf8920c83301aa51f4e5ebf37aee27c62f34b29f3043ed612", "reserved_input_tokens": 11872, "reserved_output_tokens": 2000, "reserved_usd": "0.0021872", "seq": 253}
+{"basis": "reported", "charged_usd": "0.0002397", "event": "charged", "input_tokens": 2282, "output_tokens": 23, "seq": 253, "spent_usd": "0.0818434"}
+{"event": "sent", "request_sha256": "64f5c4a350a211c2a5dc1cad21ca182fdc705b832bdc772abc1eaea779a45af3", "reserved_input_tokens": 12639, "reserved_output_tokens": 2000, "reserved_usd": "0.0022639", "seq": 254}
+{"basis": "reported", "charged_usd": "0.0002603", "event": "charged", "input_tokens": 2483, "output_tokens": 24, "seq": 254, "spent_usd": "0.0821037"}
+{"event": "sent", "request_sha256": "2accf6d8413e58f238efb5adfcc5522f5cef98eb2e4c1e84e523f9172e8dea93", "reserved_input_tokens": 13420, "reserved_output_tokens": 2000, "reserved_usd": "0.002342", "seq": 255}
+{"basis": "reported", "charged_usd": "0.0004268", "event": "charged", "input_tokens": 2683, "output_tokens": 317, "seq": 255, "spent_usd": "0.0825305"}
+{"event": "sent", "request_sha256": "f58814c167f97f6adf1e03e8bfd45b03d674d22ebaa0081526ed69cfbd7f8945", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 256}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 256, "spent_usd": "0.0827178"}
+{"event": "sent", "request_sha256": "10cf0d3a4eebff41f9740f8139e2f0606161b0fc347002c63b5c54d51b212daf", "reserved_input_tokens": 10749, "reserved_output_tokens": 2000, "reserved_usd": "0.0020749", "seq": 257}
+{"basis": "reported", "charged_usd": "0.0002084", "event": "charged", "input_tokens": 1979, "output_tokens": 21, "seq": 257, "spent_usd": "0.0829262"}
+{"event": "sent", "request_sha256": "d9ac7aa0ac3c2db028fe0569d88f75d2b9ede0f5b3e1ae3ca8b683a88f2460c8", "reserved_input_tokens": 11673, "reserved_output_tokens": 2000, "reserved_usd": "0.0021673", "seq": 258}
+{"basis": "reported", "charged_usd": "0.0002336", "event": "charged", "input_tokens": 2221, "output_tokens": 23, "seq": 258, "spent_usd": "0.0831598"}
+{"event": "sent", "request_sha256": "d8cc035d5804c44f73b2c863402e169cc6fd45b21cc7f89b2019c7953cd5f79a", "reserved_input_tokens": 12440, "reserved_output_tokens": 2000, "reserved_usd": "0.002244", "seq": 259}
+{"basis": "reported", "charged_usd": "0.000352", "event": "charged", "input_tokens": 2420, "output_tokens": 220, "seq": 259, "spent_usd": "0.0835118"}
+{"event": "sent", "request_sha256": "100ab26b90e697da7fb13e1c17d27cc93355f22b94890b42f7ad90a831c38280", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 260}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 260, "spent_usd": "0.0836997"}
+{"event": "sent", "request_sha256": "1d279da9a1c0a520404b3db30c863e085c011468181bbdc60f84ca6b76639c67", "reserved_input_tokens": 10946, "reserved_output_tokens": 2000, "reserved_usd": "0.0020946", "seq": 261}
+{"basis": "reported", "charged_usd": "0.0002151", "event": "charged", "input_tokens": 2046, "output_tokens": 21, "seq": 261, "spent_usd": "0.0839148"}
+{"event": "sent", "request_sha256": "c544b48372513088817abf027b4d037182aef8e9231ba34b477e2250174cbb8d", "reserved_input_tokens": 11868, "reserved_output_tokens": 2000, "reserved_usd": "0.0021868", "seq": 262}
+{"basis": "reported", "charged_usd": "0.0002411", "event": "charged", "input_tokens": 2291, "output_tokens": 24, "seq": 262, "spent_usd": "0.0841559"}
+{"event": "sent", "request_sha256": "c3ffd6734c1c089eb46cbca68b90c5a5008428d8c113e93125a557a6c8d4016f", "reserved_input_tokens": 12600, "reserved_output_tokens": 2000, "reserved_usd": "0.00226", "seq": 263}
+{"basis": "reported", "charged_usd": "0.0002916", "event": "charged", "input_tokens": 2486, "output_tokens": 86, "seq": 263, "spent_usd": "0.0844475"}
+{"event": "sent", "request_sha256": "3f6c1a331c99ee7b17f8452f15621edf7b7d37842d5387d324479219c6de86f7", "reserved_input_tokens": 13362, "reserved_output_tokens": 2000, "reserved_usd": "0.0023362", "seq": 264}
+{"basis": "reported", "charged_usd": "0.00046", "event": "charged", "input_tokens": 2690, "output_tokens": 382, "seq": 264, "spent_usd": "0.0849075"}
+{"event": "sent", "request_sha256": "5f24c2aa680bbcf0d0f4dee148ecbe2317fd8f7ed4e62b53b8ed1b1b3900a052", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 265}
+{"basis": "reported", "charged_usd": "0.0001876", "event": "charged", "input_tokens": 1756, "output_tokens": 24, "seq": 265, "spent_usd": "0.0850951"}
+{"event": "sent", "request_sha256": "afbd58c134aeff3637e4f328a28c1d17c61afbc38f2db974067237e336d5397d", "reserved_input_tokens": 10880, "reserved_output_tokens": 2000, "reserved_usd": "0.002088", "seq": 266}
+{"basis": "reported", "charged_usd": "0.0002124", "event": "charged", "input_tokens": 2004, "output_tokens": 24, "seq": 266, "spent_usd": "0.0853075"}
+{"event": "sent", "request_sha256": "ffdf625419ff838581b96e5e1a0177ef7f954436501b666ef56c7d0f65d80703", "reserved_input_tokens": 11769, "reserved_output_tokens": 2000, "reserved_usd": "0.0021769", "seq": 267}
+{"basis": "reported", "charged_usd": "0.0002339", "event": "charged", "input_tokens": 2234, "output_tokens": 21, "seq": 267, "spent_usd": "0.0855414"}
+{"event": "sent", "request_sha256": "3db3b89f32d5e2786f511507b3c9e34fa5d8fc12439da428764447367d680cce", "reserved_input_tokens": 12693, "reserved_output_tokens": 2000, "reserved_usd": "0.0022693", "seq": 268}
+{"basis": "reported", "charged_usd": "0.0004514", "event": "charged", "input_tokens": 2479, "output_tokens": 407, "seq": 268, "spent_usd": "0.0859928"}
+{"event": "sent", "request_sha256": "08d186e8b2def295371426c2f5cebb2894d956c4582249256a90d0dd142f6ddf", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 269}
+{"basis": "reported", "charged_usd": "0.0001876", "event": "charged", "input_tokens": 1756, "output_tokens": 24, "seq": 269, "spent_usd": "0.0861804"}
+{"event": "sent", "request_sha256": "6fe2fb024ed65e04cef1fbf04eec3c706b3d566fd909c6fb06033adc0dafa052", "reserved_input_tokens": 10887, "reserved_output_tokens": 2000, "reserved_usd": "0.0020887", "seq": 270}
+{"basis": "reported", "charged_usd": "0.0002109", "event": "charged", "input_tokens": 2004, "output_tokens": 21, "seq": 270, "spent_usd": "0.0863913"}
+{"event": "sent", "request_sha256": "6b5cdfae3870df94332c30bbc01736f51a066b58bec5dcad42d79e911e33f720", "reserved_input_tokens": 11809, "reserved_output_tokens": 2000, "reserved_usd": "0.0021809", "seq": 271}
+{"basis": "reported", "charged_usd": "0.0002366", "event": "charged", "input_tokens": 2246, "output_tokens": 24, "seq": 271, "spent_usd": "0.0866279"}
+{"event": "sent", "request_sha256": "95ba2852bf7bf75c47b457d4649b5b7176f5e232fc5584b1078f7d237c1249c8", "reserved_input_tokens": 12702, "reserved_output_tokens": 2000, "reserved_usd": "0.0022702", "seq": 272}
+{"basis": "reported", "charged_usd": "0.0004288", "event": "charged", "input_tokens": 2473, "output_tokens": 363, "seq": 272, "spent_usd": "0.0870567"}
+{"event": "sent", "request_sha256": "557172b92b18516e2de6931862c199c2b44c4a3a81ab76613301bb1f71bde206", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 273}
+{"basis": "reported", "charged_usd": "0.0001876", "event": "charged", "input_tokens": 1756, "output_tokens": 24, "seq": 273, "spent_usd": "0.0872443"}
+{"event": "sent", "request_sha256": "cf8da8b35b77f66de1810d7c5507cce147bda548bb4d859214f0b8d75516c24d", "reserved_input_tokens": 10901, "reserved_output_tokens": 2000, "reserved_usd": "0.0020901", "seq": 274}
+{"basis": "reported", "charged_usd": "0.0002119", "event": "charged", "input_tokens": 2014, "output_tokens": 21, "seq": 274, "spent_usd": "0.0874562"}
+{"event": "sent", "request_sha256": "4725d39bd3fb17bb26c01fe96c567221f43e391542d03ce0021b4baa0a96f695", "reserved_input_tokens": 11827, "reserved_output_tokens": 2000, "reserved_usd": "0.0021827", "seq": 275}
+{"basis": "reported", "charged_usd": "0.0002381", "event": "charged", "input_tokens": 2261, "output_tokens": 24, "seq": 275, "spent_usd": "0.0876943"}
+{"event": "sent", "request_sha256": "4f147d516412366f54c15a59f4c23fc67de7c305a0a9b521982488e0c9400fbd", "reserved_input_tokens": 12730, "reserved_output_tokens": 2000, "reserved_usd": "0.002273", "seq": 276}
+{"basis": "reported", "charged_usd": "0.0004483", "event": "charged", "input_tokens": 2498, "output_tokens": 397, "seq": 276, "spent_usd": "0.0881426"}
+{"event": "sent", "request_sha256": "b5feec7ec97c8aa1e995856df30f64f903f1818252d30a78dc5f512d31ec77b1", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 277}
+{"basis": "reported", "charged_usd": "0.0001876", "event": "charged", "input_tokens": 1756, "output_tokens": 24, "seq": 277, "spent_usd": "0.0883302"}
+{"event": "sent", "request_sha256": "b6d3cf918701a7cad41bb71d3786c9a85f546f779db674611afc670f099cd600", "reserved_input_tokens": 10901, "reserved_output_tokens": 2000, "reserved_usd": "0.0020901", "seq": 278}
+{"basis": "reported", "charged_usd": "0.0002135", "event": "charged", "input_tokens": 2015, "output_tokens": 24, "seq": 278, "spent_usd": "0.0885437"}
+{"event": "sent", "request_sha256": "c76873fb10d0e0a01cc075750710936fa6bee2a9c384ed5890d013f68987bb9a", "reserved_input_tokens": 11802, "reserved_output_tokens": 2000, "reserved_usd": "0.0021802", "seq": 279}
+{"basis": "reported", "charged_usd": "0.0002354", "event": "charged", "input_tokens": 2249, "output_tokens": 21, "seq": 279, "spent_usd": "0.0887791"}
+{"event": "sent", "request_sha256": "8651c3dbdfa81e47c95db8e4d2173800d5d4c720c1e5838160ae76e2e3032f2f", "reserved_input_tokens": 12744, "reserved_output_tokens": 2000, "reserved_usd": "0.0022744", "seq": 280}
+{"basis": "reported", "charged_usd": "0.0004633", "event": "charged", "input_tokens": 2503, "output_tokens": 426, "seq": 280, "spent_usd": "0.0892424"}
+{"event": "sent", "request_sha256": "a68e6b7eedc95cc8adcebe63d3e7f3fb881d1c437a9431f3f3a578c5b12d0bdd", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 281}
+{"basis": "reported", "charged_usd": "0.0001876", "event": "charged", "input_tokens": 1756, "output_tokens": 24, "seq": 281, "spent_usd": "0.0894300"}
+{"event": "sent", "request_sha256": "509523e798731406b8946e0a4c09a7d3acc1eb1d9e8c4419a3fbc41247252cfc", "reserved_input_tokens": 10903, "reserved_output_tokens": 2000, "reserved_usd": "0.0020903", "seq": 282}
+{"basis": "reported", "charged_usd": "0.0002132", "event": "charged", "input_tokens": 2012, "output_tokens": 24, "seq": 282, "spent_usd": "0.0896432"}
+{"event": "sent", "request_sha256": "57f445af34f2fd217a829581607ed533f3956583ce696f786d443b59cd604e66", "reserved_input_tokens": 11808, "reserved_output_tokens": 2000, "reserved_usd": "0.0021808", "seq": 283}
+{"basis": "reported", "charged_usd": "0.0002354", "event": "charged", "input_tokens": 2249, "output_tokens": 21, "seq": 283, "spent_usd": "0.0898786"}
+{"event": "sent", "request_sha256": "22a7d77fb646bbc5c3b768bac0a353092c226974425770056d590afd19bc661b", "reserved_input_tokens": 12734, "reserved_output_tokens": 2000, "reserved_usd": "0.0022734", "seq": 284}
+{"basis": "reported", "charged_usd": "0.0002609", "event": "charged", "input_tokens": 2499, "output_tokens": 22, "seq": 284, "spent_usd": "0.0901395"}
+{"event": "sent", "request_sha256": "528bf6d1f04ecd977ef4ee466c8c27f7385b4424c6e1d680a0b2619ba443f408", "reserved_input_tokens": 13695, "reserved_output_tokens": 2000, "reserved_usd": "0.0023695", "seq": 285}
+{"basis": "reported", "charged_usd": "0.0004954", "event": "charged", "input_tokens": 2759, "output_tokens": 439, "seq": 285, "spent_usd": "0.0906349"}
+{"event": "sent", "request_sha256": "84af7fcc58a7590a24b9ddb148806eed8f0eec913f604d2a1c02779a0a28fba5", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 286}
+{"basis": "reported", "charged_usd": "0.0001876", "event": "charged", "input_tokens": 1756, "output_tokens": 24, "seq": 286, "spent_usd": "0.0908225"}
+{"event": "sent", "request_sha256": "04b31eba53c326ee140f9ef4088b62c9fb377d12bdf3aebe1d823783d2261f59", "reserved_input_tokens": 10893, "reserved_output_tokens": 2000, "reserved_usd": "0.0020893", "seq": 287}
+{"basis": "reported", "charged_usd": "0.0002126", "event": "charged", "input_tokens": 2006, "output_tokens": 24, "seq": 287, "spent_usd": "0.0910351"}
+{"event": "sent", "request_sha256": "3590340b34f9bc7868669d634c48914a1e9c56307d2663f4310f076e53f180fe", "reserved_input_tokens": 11792, "reserved_output_tokens": 2000, "reserved_usd": "0.0021792", "seq": 288}
+{"basis": "reported", "charged_usd": "0.0002345", "event": "charged", "input_tokens": 2240, "output_tokens": 21, "seq": 288, "spent_usd": "0.0912696"}
+{"event": "sent", "request_sha256": "1cbeebe395427952cbfa69bcf180b92731554e880f03556c04e75cb0b464334a", "reserved_input_tokens": 12721, "reserved_output_tokens": 2000, "reserved_usd": "0.0022721", "seq": 289}
+{"basis": "reported", "charged_usd": "0.0003944", "event": "charged", "input_tokens": 2484, "output_tokens": 292, "seq": 289, "spent_usd": "0.0916640"}
+{"event": "sent", "request_sha256": "fd55377517a3bc03ea5b07ec1ae6d11a44ea22a27cf1ba2484296e3dc75e5336", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 290}
+{"basis": "reported", "charged_usd": "0.0001876", "event": "charged", "input_tokens": 1756, "output_tokens": 24, "seq": 290, "spent_usd": "0.0918516"}
+{"event": "sent", "request_sha256": "a3f4ffed4be40af83dd0d152c9880ef785d291ebae2ecd8efbfe85e996ebe8a8", "reserved_input_tokens": 10903, "reserved_output_tokens": 2000, "reserved_usd": "0.0020903", "seq": 291}
+{"basis": "reported", "charged_usd": "0.0002134", "event": "charged", "input_tokens": 2014, "output_tokens": 24, "seq": 291, "spent_usd": "0.0920650"}
+{"event": "sent", "request_sha256": "19abf064b5d88d8fb6bb14c8f3ca878d136a3e3883c909c62398024c15edd21e", "reserved_input_tokens": 11806, "reserved_output_tokens": 2000, "reserved_usd": "0.0021806", "seq": 292}
+{"basis": "reported", "charged_usd": "0.0002604", "event": "charged", "input_tokens": 2249, "output_tokens": 71, "seq": 292, "spent_usd": "0.0923254"}
+{"event": "sent", "request_sha256": "a94744c89f5f1ea25d79085be1f77da33d52f266e2707c42524edaf3ef236ff4", "reserved_input_tokens": 12735, "reserved_output_tokens": 2000, "reserved_usd": "0.0022735", "seq": 293}
+{"basis": "reported", "charged_usd": "0.0002604", "event": "charged", "input_tokens": 2494, "output_tokens": 22, "seq": 293, "spent_usd": "0.0925858"}
+{"event": "sent", "request_sha256": "00e037bf2f9ad2146cb5ede14b7e74ccde10f474e9ba4956af22c31a9b8a68d0", "reserved_input_tokens": 13699, "reserved_output_tokens": 2000, "reserved_usd": "0.0023699", "seq": 294}
+{"basis": "reported", "charged_usd": "0.000467", "event": "charged", "input_tokens": 2755, "output_tokens": 383, "seq": 294, "spent_usd": "0.0930528"}
+{"event": "sent", "request_sha256": "a539e6081aa8a1319787cd9417903aa05ce4117264033add23f277ea98383265", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 295}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 295, "spent_usd": "0.0932407"}
+{"event": "sent", "request_sha256": "adb8fd3d7d07d82a672309573f11b86c0b9e8688edb0b0d8bfe09d32327829da", "reserved_input_tokens": 10976, "reserved_output_tokens": 2000, "reserved_usd": "0.0020976", "seq": 296}
+{"basis": "reported", "charged_usd": "0.000216", "event": "charged", "input_tokens": 2055, "output_tokens": 21, "seq": 296, "spent_usd": "0.0934567"}
+{"event": "sent", "request_sha256": "3755909b9abdbcaf4977ec4d0fa5a21eda0bcc423409dd0ee44f3fa7180fdd19", "reserved_input_tokens": 11905, "reserved_output_tokens": 2000, "reserved_usd": "0.0021905", "seq": 297}
+{"basis": "reported", "charged_usd": "0.000242", "event": "charged", "input_tokens": 2305, "output_tokens": 23, "seq": 297, "spent_usd": "0.0936987"}
+{"event": "sent", "request_sha256": "2b1ac0397d9ca7270edd01d65386e73907bd2a456aa5622e83fe8b2f000cabb5", "reserved_input_tokens": 12668, "reserved_output_tokens": 2000, "reserved_usd": "0.0022668", "seq": 298}
+{"basis": "reported", "charged_usd": "0.000263", "event": "charged", "input_tokens": 2510, "output_tokens": 24, "seq": 298, "spent_usd": "0.0939617"}
+{"event": "sent", "request_sha256": "3c75eebe5e4062f8ab49fa806798fcbffde3c670660d8910796c5fd382b4f0d3", "reserved_input_tokens": 13697, "reserved_output_tokens": 2000, "reserved_usd": "0.0023697", "seq": 299}
+{"basis": "reported", "charged_usd": "0.0003288", "event": "charged", "input_tokens": 2808, "output_tokens": 96, "seq": 299, "spent_usd": "0.0942905"}
+{"event": "sent", "request_sha256": "3dbcdb0131122d97925a014f1a014afa6979ef5685340cc5e78dfa2b2fa945ac", "reserved_input_tokens": 14661, "reserved_output_tokens": 2000, "reserved_usd": "0.0024661", "seq": 300}
+{"basis": "reported", "charged_usd": "0.0004974", "event": "charged", "input_tokens": 3069, "output_tokens": 381, "seq": 300, "spent_usd": "0.0947879"}
+{"event": "sent", "request_sha256": "aae953ef3e1833cc8e9a0663271d2d23df2d160161c8002fd2089528ff778b04", "reserved_input_tokens": 9880, "reserved_output_tokens": 2000, "reserved_usd": "0.001988", "seq": 301}
+{"basis": "reported", "charged_usd": "0.0001877", "event": "charged", "input_tokens": 1757, "output_tokens": 24, "seq": 301, "spent_usd": "0.0949756"}
+{"event": "sent", "request_sha256": "59f1ef6c675a05fca6b63147f09ed5bec43751467eefba970f1986168c7162f6", "reserved_input_tokens": 10666, "reserved_output_tokens": 2000, "reserved_usd": "0.0020666", "seq": 302}
+{"basis": "reported", "charged_usd": "0.000206", "event": "charged", "input_tokens": 1940, "output_tokens": 24, "seq": 302, "spent_usd": "0.0951816"}
+{"event": "sent", "request_sha256": "8a5555ccd25f2a3ac0ba6612a2efb0cbcad265f96c37b595af761d2efa38e544", "reserved_input_tokens": 11180, "reserved_output_tokens": 2000, "reserved_usd": "0.002118", "seq": 303}
+{"basis": "reported", "charged_usd": "0.0003036", "event": "charged", "input_tokens": 2051, "output_tokens": 197, "seq": 303, "spent_usd": "0.0954852"}
+{"event": "sent", "request_sha256": "d3eef87b64fe5f4d5882a2369c8f5ad0f71d7b1f381be43d029a4de82a3b8ef6", "reserved_input_tokens": 9880, "reserved_output_tokens": 2000, "reserved_usd": "0.001988", "seq": 304}
+{"basis": "reported", "charged_usd": "0.0001877", "event": "charged", "input_tokens": 1757, "output_tokens": 24, "seq": 304, "spent_usd": "0.0956729"}
+{"event": "sent", "request_sha256": "877e1f9604c0630e6b8d8447eb1a3c9b13a16a6d41138451586a763b020b31de", "reserved_input_tokens": 10665, "reserved_output_tokens": 2000, "reserved_usd": "0.0020665", "seq": 305}
+{"basis": "reported", "charged_usd": "0.0002055", "event": "charged", "input_tokens": 1940, "output_tokens": 23, "seq": 305, "spent_usd": "0.0958784"}
+{"event": "sent", "request_sha256": "89ad5d15cc549d1c827af069e7cfda76aa498811fa281cd5b5ec37eaad776276", "reserved_input_tokens": 11438, "reserved_output_tokens": 2000, "reserved_usd": "0.0021438", "seq": 306}
+{"basis": "reported", "charged_usd": "0.000227", "event": "charged", "input_tokens": 2150, "output_tokens": 24, "seq": 306, "spent_usd": "0.0961054"}
+{"event": "sent", "request_sha256": "c9522c8a536f18019be887adb71146d67b9b542002f3a6a0ce2c6f8fd922787e", "reserved_input_tokens": 11952, "reserved_output_tokens": 2000, "reserved_usd": "0.0021952", "seq": 307}
+{"basis": "reported", "charged_usd": "0.0003307", "event": "charged", "input_tokens": 2262, "output_tokens": 209, "seq": 307, "spent_usd": "0.0964361"}
+{"event": "sent", "request_sha256": "6027cecf0e926c09804c5eb56c7b9a20d180ae24aa603c10bc143f3f627939c3", "reserved_input_tokens": 9880, "reserved_output_tokens": 2000, "reserved_usd": "0.001988", "seq": 308}
+{"basis": "reported", "charged_usd": "0.0001877", "event": "charged", "input_tokens": 1757, "output_tokens": 24, "seq": 308, "spent_usd": "0.0966238"}
+{"event": "sent", "request_sha256": "eb27ef43c2963210f57596137615942b10e42be167903f5a9c355fe252556bbc", "reserved_input_tokens": 11065, "reserved_output_tokens": 2000, "reserved_usd": "0.0021065", "seq": 309}
+{"basis": "reported", "charged_usd": "0.0002178", "event": "charged", "input_tokens": 2058, "output_tokens": 24, "seq": 309, "spent_usd": "0.0968416"}
+{"event": "sent", "request_sha256": "f6d955f53a5c6f8336954ef4ebc30c0a8437ec0b77be3b7ca5fcb5645b22d0c8", "reserved_input_tokens": 11944, "reserved_output_tokens": 2000, "reserved_usd": "0.0021944", "seq": 310}
+{"basis": "reported", "charged_usd": "0.0002405", "event": "charged", "input_tokens": 2290, "output_tokens": 23, "seq": 310, "spent_usd": "0.0970821"}
+{"event": "sent", "request_sha256": "ff7fe2803bfee529f4504901a9bba2dd0f0cbc163f23893cb05fb8be66b96266", "reserved_input_tokens": 12715, "reserved_output_tokens": 2000, "reserved_usd": "0.0022715", "seq": 311}
+{"basis": "reported", "charged_usd": "0.0003796", "event": "charged", "input_tokens": 2491, "output_tokens": 261, "seq": 311, "spent_usd": "0.0974617"}
+{"event": "sent", "request_sha256": "a4209f4c6422ef3e09efc080bc9471108fbc5ea002b0ec887198cb0aa20a4f1c", "reserved_input_tokens": 9880, "reserved_output_tokens": 2000, "reserved_usd": "0.001988", "seq": 312}
+{"basis": "reported", "charged_usd": "0.0001877", "event": "charged", "input_tokens": 1757, "output_tokens": 24, "seq": 312, "spent_usd": "0.0976494"}
+{"event": "sent", "request_sha256": "e79bbd43d5844058444559135683d0de64c27968ad3b2d04710e5c57f304a5fb", "reserved_input_tokens": 10665, "reserved_output_tokens": 2000, "reserved_usd": "0.0020665", "seq": 313}
+{"basis": "reported", "charged_usd": "0.0002057", "event": "charged", "input_tokens": 1937, "output_tokens": 24, "seq": 313, "spent_usd": "0.0978551"}
+{"event": "sent", "request_sha256": "71fb16309dc4965f2565e02bfcf6b46dfebaffa3f901a75b575799965b6a1622", "reserved_input_tokens": 11179, "reserved_output_tokens": 2000, "reserved_usd": "0.0021179", "seq": 314}
+{"basis": "reported", "charged_usd": "0.0002432", "event": "charged", "input_tokens": 2047, "output_tokens": 77, "seq": 314, "spent_usd": "0.0980983"}
+{"event": "sent", "request_sha256": "deb2fbb0f668344ce5eb4b67906138a929b2e6c5d2683a9f4fe7bc95ba1d5ede", "reserved_input_tokens": 11941, "reserved_output_tokens": 2000, "reserved_usd": "0.0021941", "seq": 315}
+{"basis": "reported", "charged_usd": "0.0002496", "event": "charged", "input_tokens": 2246, "output_tokens": 50, "seq": 315, "spent_usd": "0.0983479"}
+{"event": "sent", "request_sha256": "c21424615cc16da4b474fcea689cd42d942fbd7748555fdb503b5d725227b18a", "reserved_input_tokens": 12863, "reserved_output_tokens": 2000, "reserved_usd": "0.0022863", "seq": 316}
+{"basis": "reported", "charged_usd": "0.0003207", "event": "charged", "input_tokens": 2487, "output_tokens": 144, "seq": 316, "spent_usd": "0.0986686"}
+{"event": "sent", "request_sha256": "1daa3a94fedd183ef72821b6da9eccb18676e66fcb17949faf410fccb4b216a9", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 317}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 317, "spent_usd": "0.0988559"}
+{"event": "sent", "request_sha256": "1db918bd45b0f3fceb1733e0fed993e41a0a2ec2643177306a94a3f6b7977ecf", "reserved_input_tokens": 11058, "reserved_output_tokens": 2000, "reserved_usd": "0.0021058", "seq": 318}
+{"basis": "reported", "charged_usd": "0.0002183", "event": "charged", "input_tokens": 2078, "output_tokens": 21, "seq": 318, "spent_usd": "0.0990742"}
+{"event": "sent", "request_sha256": "ed0388b65d84733ee6095e7465b78f6f11d98e289b5b05d7e6df5a2819fc9c71", "reserved_input_tokens": 12008, "reserved_output_tokens": 2000, "reserved_usd": "0.0022008", "seq": 319}
+{"basis": "reported", "charged_usd": "0.0002445", "event": "charged", "input_tokens": 2330, "output_tokens": 23, "seq": 319, "spent_usd": "0.0993187"}
+{"event": "sent", "request_sha256": "018c377fdc7b747bf4a380da35a95257ff15101dc67a38994ef2b550895aff8d", "reserved_input_tokens": 12782, "reserved_output_tokens": 2000, "reserved_usd": "0.0022782", "seq": 320}
+{"basis": "reported", "charged_usd": "0.0002744", "event": "charged", "input_tokens": 2534, "output_tokens": 42, "seq": 320, "spent_usd": "0.0995931"}
+{"event": "sent", "request_sha256": "155f4a697edb5b8a5140492777802225c504c98c8c67458f2beb7d30e3b4a390", "reserved_input_tokens": 16277, "reserved_output_tokens": 2000, "reserved_usd": "0.0026277", "seq": 321}
+{"basis": "reported", "charged_usd": "0.000504", "event": "charged", "input_tokens": 3565, "output_tokens": 295, "seq": 321, "spent_usd": "0.1000971"}
+{"event": "sent", "request_sha256": "64d1ff3ca82c7cd2d5b43cf84a492e4e7103e492f9750f52e3f83a5441d9f318", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 322}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 322, "spent_usd": "0.1002844"}
+{"event": "sent", "request_sha256": "55148e3afc184049c5c6d2c42ca7afc82865b3e7bfd6925684b2278c0f46161b", "reserved_input_tokens": 11058, "reserved_output_tokens": 2000, "reserved_usd": "0.0021058", "seq": 323}
+{"basis": "reported", "charged_usd": "0.0002185", "event": "charged", "input_tokens": 2080, "output_tokens": 21, "seq": 323, "spent_usd": "0.1005029"}
+{"event": "sent", "request_sha256": "b84f3c79e4d30984e31af737b07171a0fc17b55b4059d3816bd699685232848b", "reserved_input_tokens": 12117, "reserved_output_tokens": 2000, "reserved_usd": "0.0022117", "seq": 324}
+{"basis": "reported", "charged_usd": "0.0002473", "event": "charged", "input_tokens": 2358, "output_tokens": 23, "seq": 324, "spent_usd": "0.1007502"}
+{"event": "sent", "request_sha256": "0abd897440452e0b0c365b455db164140006ae4421398c0c805455ff64a82519", "reserved_input_tokens": 12891, "reserved_output_tokens": 2000, "reserved_usd": "0.0022891", "seq": 325}
+{"basis": "reported", "charged_usd": "0.0002781", "event": "charged", "input_tokens": 2566, "output_tokens": 43, "seq": 325, "spent_usd": "0.1010283"}
+{"event": "sent", "request_sha256": "f792d660e0437f627b6714e456bab391a450f255e16e9695737fc8a068e7de7b", "reserved_input_tokens": 16366, "reserved_output_tokens": 2000, "reserved_usd": "0.0026366", "seq": 326}
+{"basis": "reported", "charged_usd": "0.0005593", "event": "charged", "input_tokens": 3598, "output_tokens": 399, "seq": 326, "spent_usd": "0.1015876"}
+{"event": "sent", "request_sha256": "990b02984ba2448a3d2b9938c4256f4cc510d75f8947fd35eee9c00240b6cf2d", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 327}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 327, "spent_usd": "0.1017749"}
+{"event": "sent", "request_sha256": "4e8e15971992eae8c10edf5542a8cb2b6846676fc788fc6e341cc219530ab3c7", "reserved_input_tokens": 11150, "reserved_output_tokens": 2000, "reserved_usd": "0.002115", "seq": 328}
+{"basis": "reported", "charged_usd": "0.0002227", "event": "charged", "input_tokens": 2112, "output_tokens": 23, "seq": 328, "spent_usd": "0.1019976"}
+{"event": "sent", "request_sha256": "865700c22e69112bb85cada002674707e922af40ac3731c21405f7b271994b89", "reserved_input_tokens": 11922, "reserved_output_tokens": 2000, "reserved_usd": "0.0021922", "seq": 329}
+{"basis": "reported", "charged_usd": "0.0002421", "event": "charged", "input_tokens": 2316, "output_tokens": 21, "seq": 329, "spent_usd": "0.1022397"}
+{"event": "sent", "request_sha256": "90b962ffcd2dce37b9d1d9fc58656267f8f4ac945af10a5b1cdb198b258d5187", "reserved_input_tokens": 12880, "reserved_output_tokens": 2000, "reserved_usd": "0.002288", "seq": 330}
+{"basis": "reported", "charged_usd": "0.0002761", "event": "charged", "input_tokens": 2566, "output_tokens": 39, "seq": 330, "spent_usd": "0.1025158"}
+{"event": "sent", "request_sha256": "de6a4a9bc68781fd6fbefadd41f6f107cf5aa1c99f02f077855373601aa8242f", "reserved_input_tokens": 16303, "reserved_output_tokens": 2000, "reserved_usd": "0.0026303", "seq": 331}
+{"basis": "reported", "charged_usd": "0.0005133", "event": "charged", "input_tokens": 3543, "output_tokens": 318, "seq": 331, "spent_usd": "0.1030291"}
+{"event": "sent", "request_sha256": "7158864ffdc13fe1592807e1d6f6277a21ccaf638ece537b53bec21faca957de", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 332}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 332, "spent_usd": "0.1032164"}
+{"event": "sent", "request_sha256": "f6ee7bfbc969b36b3711e8a4aa7e9779ae6fef5b918a896c1235137a3ba17cb7", "reserved_input_tokens": 11150, "reserved_output_tokens": 2000, "reserved_usd": "0.002115", "seq": 333}
+{"basis": "reported", "charged_usd": "0.0002215", "event": "charged", "input_tokens": 2110, "output_tokens": 21, "seq": 333, "spent_usd": "0.1034379"}
+{"event": "sent", "request_sha256": "ee2b7efde6aee9a0d3ce85159b56c981309c27279fbcc9246d04c45078dbc5e6", "reserved_input_tokens": 12239, "reserved_output_tokens": 2000, "reserved_usd": "0.0022239", "seq": 334}
+{"basis": "reported", "charged_usd": "0.0002508", "event": "charged", "input_tokens": 2393, "output_tokens": 23, "seq": 334, "spent_usd": "0.1036887"}
+{"event": "sent", "request_sha256": "06561991aa09644eb3d608549d980bcd2ac8da3bfef2e3e7fc10327c66675633", "reserved_input_tokens": 13011, "reserved_output_tokens": 2000, "reserved_usd": "0.0023011", "seq": 335}
+{"basis": "reported", "charged_usd": "0.0002749", "event": "charged", "input_tokens": 2594, "output_tokens": 31, "seq": 335, "spent_usd": "0.1039636"}
+{"event": "sent", "request_sha256": "84c6ebd5311d004a949e0722257fbbe95220247268dce1249a35f9468af4eb07", "reserved_input_tokens": 16350, "reserved_output_tokens": 2000, "reserved_usd": "0.002635", "seq": 336}
+{"basis": "reported", "charged_usd": "0.0005043", "event": "charged", "input_tokens": 3553, "output_tokens": 298, "seq": 336, "spent_usd": "0.1044679"}
+{"event": "sent", "request_sha256": "71b36d249acf6e52af32aca5a0d8c1b09222900e7bf1a2f650166e99f59edcd0", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 337}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 337, "spent_usd": "0.1046558"}
+{"event": "sent", "request_sha256": "16f91a806c33ee3e41c3cd22b74a39593b86a74de3d973bf75e20fe416caab4e", "reserved_input_tokens": 10943, "reserved_output_tokens": 2000, "reserved_usd": "0.0020943", "seq": 338}
+{"basis": "reported", "charged_usd": "0.0002147", "event": "charged", "input_tokens": 2042, "output_tokens": 21, "seq": 338, "spent_usd": "0.1048705"}
+{"event": "sent", "request_sha256": "f3494eb0de047df688c8d162c3a723272a577fe0ad39e2ccd0397fdb07c1f855", "reserved_input_tokens": 11881, "reserved_output_tokens": 2000, "reserved_usd": "0.0021881", "seq": 339}
+{"basis": "reported", "charged_usd": "0.0002404", "event": "charged", "input_tokens": 2289, "output_tokens": 23, "seq": 339, "spent_usd": "0.1051109"}
+{"event": "sent", "request_sha256": "14a8a024580eda8ae2c46b2731e63d57cd87578a972d51407502ebbb8fd89d7e", "reserved_input_tokens": 12655, "reserved_output_tokens": 2000, "reserved_usd": "0.0022655", "seq": 340}
+{"basis": "reported", "charged_usd": "0.0002615", "event": "charged", "input_tokens": 2495, "output_tokens": 24, "seq": 340, "spent_usd": "0.1053724"}
+{"event": "sent", "request_sha256": "81afb214ae9816bcb5198a1de2bd964548939c51b240158f3c4c16fb0d1d502f", "reserved_input_tokens": 13425, "reserved_output_tokens": 2000, "reserved_usd": "0.0023425", "seq": 341}
+{"basis": "reported", "charged_usd": "0.0004169", "event": "charged", "input_tokens": 2699, "output_tokens": 294, "seq": 341, "spent_usd": "0.1057893"}
+{"event": "sent", "request_sha256": "648e80b307c3a9f6bb4bafe8049a3baf11810d0dba38e6be8a318c3769fc4f06", "reserved_input_tokens": 9874, "reserved_output_tokens": 2000, "reserved_usd": "0.0019874", "seq": 342}
+{"basis": "reported", "charged_usd": "0.0001879", "event": "charged", "input_tokens": 1759, "output_tokens": 24, "seq": 342, "spent_usd": "0.1059772"}
+{"event": "sent", "request_sha256": "b1783ecd24b147aac3ae6d4138ca7025a6ceaa0481218178799e22711698e8ab", "reserved_input_tokens": 10943, "reserved_output_tokens": 2000, "reserved_usd": "0.0020943", "seq": 343}
+{"basis": "reported", "charged_usd": "0.0002151", "event": "charged", "input_tokens": 2046, "output_tokens": 21, "seq": 343, "spent_usd": "0.1061923"}
+{"event": "sent", "request_sha256": "b215c322cc825f4fba6b8a108b70f4d146bca84fc4c5a31d81fe66a39cbadd11", "reserved_input_tokens": 11881, "reserved_output_tokens": 2000, "reserved_usd": "0.0021881", "seq": 344}
+{"basis": "reported", "charged_usd": "0.000241", "event": "charged", "input_tokens": 2295, "output_tokens": 23, "seq": 344, "spent_usd": "0.1064333"}
+{"event": "sent", "request_sha256": "506b51116e2166e0ed982462498648120604875fe4d5eb2d64d6e455646832c9", "reserved_input_tokens": 12655, "reserved_output_tokens": 2000, "reserved_usd": "0.0022655", "seq": 345}
+{"basis": "reported", "charged_usd": "0.0002621", "event": "charged", "input_tokens": 2501, "output_tokens": 24, "seq": 345, "spent_usd": "0.1066954"}
+{"event": "sent", "request_sha256": "a651c296a015518822d4409abddbd77a3ffec4e43c4590681f949dc7ac7a23f0", "reserved_input_tokens": 13546, "reserved_output_tokens": 2000, "reserved_usd": "0.0023546", "seq": 346}
+{"basis": "reported", "charged_usd": "0.0004412", "event": "charged", "input_tokens": 2727, "output_tokens": 337, "seq": 346, "spent_usd": "0.1071366"}
+{"event": "sent", "request_sha256": "73b04596b9f60bc458e4a3a9e04e681ff78964e54cb04b69005714bea76f7080", "reserved_input_tokens": 9880, "reserved_output_tokens": 2000, "reserved_usd": "0.001988", "seq": 347}
+{"basis": "reported", "charged_usd": "0.0001877", "event": "charged", "input_tokens": 1757, "output_tokens": 24, "seq": 347, "spent_usd": "0.1073243"}
+{"event": "sent", "request_sha256": "cb8b61127eeeef1c4b0d9e740619833cdc1310820db9936b23c11f9fdaa06d2c", "reserved_input_tokens": 10666, "reserved_output_tokens": 2000, "reserved_usd": "0.0020666", "seq": 348}
+{"basis": "reported", "charged_usd": "0.0002054", "event": "charged", "input_tokens": 1939, "output_tokens": 23, "seq": 348, "spent_usd": "0.1075297"}
+{"event": "sent", "request_sha256": "6b7ec1143c5bb63ee71b7ca28c7d88ed6e7dc3130b37e556006b6eb59faedc28", "reserved_input_tokens": 11435, "reserved_output_tokens": 2000, "reserved_usd": "0.0021435", "seq": 349}
+{"basis": "reported", "charged_usd": "0.0002262", "event": "charged", "input_tokens": 2142, "output_tokens": 24, "seq": 349, "spent_usd": "0.1077559"}
+{"event": "sent", "request_sha256": "c4b7c1f87c9528661ea2c85609e508ef89e394552c81d6101e11aa5c689120ae", "reserved_input_tokens": 11949, "reserved_output_tokens": 2000, "reserved_usd": "0.0021949", "seq": 350}
+{"basis": "reported", "charged_usd": "0.0003108", "event": "charged", "input_tokens": 2253, "output_tokens": 171, "seq": 350, "spent_usd": "0.1080667"}
+{"event": "sent", "request_sha256": "96dd8b965a65e42130f55f369ceb8ecf648739fcea3e98f82f6bef49ea5bd22f", "reserved_input_tokens": 9880, "reserved_output_tokens": 2000, "reserved_usd": "0.001988", "seq": 351}
+{"basis": "reported", "charged_usd": "0.0001877", "event": "charged", "input_tokens": 1757, "output_tokens": 24, "seq": 351, "spent_usd": "0.1082544"}
+{"event": "sent", "request_sha256": "a9b2cd1387df7875deb8390a4a258b0e40613a543c583ec6ce4b083739055fdb", "reserved_input_tokens": 10666, "reserved_output_tokens": 2000, "reserved_usd": "0.0020666", "seq": 352}
+{"basis": "reported", "charged_usd": "0.000206", "event": "charged", "input_tokens": 1940, "output_tokens": 24, "seq": 352, "spent_usd": "0.1084604"}
+{"event": "sent", "request_sha256": "a66bcbeefc3a745e280180fd4f0ea449a495004a12684b6a4390a0f29335e238", "reserved_input_tokens": 11180, "reserved_output_tokens": 2000, "reserved_usd": "0.002118", "seq": 353}
+{"basis": "reported", "charged_usd": "0.0003048", "event": "charged", "input_tokens": 2053, "output_tokens": 199, "seq": 353, "spent_usd": "0.1087652"}
+{"event": "sent", "request_sha256": "d2be359305786d083d7ffbcd733ea7080d9eb771429e41dd6649032db1f7d194", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 354}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 354, "spent_usd": "0.1089525"}
+{"event": "sent", "request_sha256": "1624d3dab34162989ef79bbc8be7f4d1b40240f6d24169be1851f5344a21c427", "reserved_input_tokens": 11150, "reserved_output_tokens": 2000, "reserved_usd": "0.002115", "seq": 355}
+{"basis": "reported", "charged_usd": "0.0002215", "event": "charged", "input_tokens": 2110, "output_tokens": 21, "seq": 355, "spent_usd": "0.1091740"}
+{"event": "sent", "request_sha256": "52844420765adc1a2922a0a5a0efaf125b715009b3be89238055ac1b2f8f4f71", "reserved_input_tokens": 12105, "reserved_output_tokens": 2000, "reserved_usd": "0.0022105", "seq": 356}
+{"basis": "reported", "charged_usd": "0.0002476", "event": "charged", "input_tokens": 2361, "output_tokens": 23, "seq": 356, "spent_usd": "0.1094216"}
+{"event": "sent", "request_sha256": "de78bafa953953ea797d8ab1b36291371303605fb93204c13f2aac634d180d9a", "reserved_input_tokens": 12873, "reserved_output_tokens": 2000, "reserved_usd": "0.0022873", "seq": 357}
+{"basis": "reported", "charged_usd": "0.0002769", "event": "charged", "input_tokens": 2564, "output_tokens": 41, "seq": 357, "spent_usd": "0.1096985"}
+{"event": "sent", "request_sha256": "c5109dca0276f5b72b9072baa1c672bc6b2092700080a5a2a4f4167b35f37beb", "reserved_input_tokens": 16280, "reserved_output_tokens": 2000, "reserved_usd": "0.002628", "seq": 358}
+{"basis": "reported", "charged_usd": "0.0005315", "event": "charged", "input_tokens": 3550, "output_tokens": 353, "seq": 358, "spent_usd": "0.1102300"}
+{"event": "sent", "request_sha256": "9af52ace6ec069d57b9e71dc3cb7962b671abcfcc55e1dd9fecadda224b4869e", "reserved_input_tokens": 9868, "reserved_output_tokens": 2000, "reserved_usd": "0.0019868", "seq": 359}
+{"basis": "reported", "charged_usd": "0.0001873", "event": "charged", "input_tokens": 1758, "output_tokens": 23, "seq": 359, "spent_usd": "0.1104173"}
+{"event": "sent", "request_sha256": "5b394ddf8c7362b3316186af929d29b0a4e512e9594bc812399f6ac487f0a4d1", "reserved_input_tokens": 11150, "reserved_output_tokens": 2000, "reserved_usd": "0.002115", "seq": 360}
+{"basis": "reported", "charged_usd": "0.000233", "event": "charged", "input_tokens": 2110, "output_tokens": 44, "seq": 360, "spent_usd": "0.1106503"}
+{"event": "sent", "request_sha256": "0a2c174f2c78f512dfc03f11a657158bd02dbf859cd3a5eb658fb0c9c721bb2a", "reserved_input_tokens": 14494, "reserved_output_tokens": 2000, "reserved_usd": "0.0024494", "seq": 361}
+{"basis": "reported", "charged_usd": "0.0004041", "event": "charged", "input_tokens": 3066, "output_tokens": 195, "seq": 361, "spent_usd": "0.1110544"}
+{"event": "sent", "request_sha256": "b77069d3d3945172bdf0bc05ae5bd50202cd765cc72836a79246d68efc1a1fb7", "reserved_input_tokens": 15262, "reserved_output_tokens": 2000, "reserved_usd": "0.0025262", "seq": 362}
+{"basis": "reported", "charged_usd": "0.0003373", "event": "charged", "input_tokens": 3268, "output_tokens": 21, "seq": 362, "spent_usd": "0.1113917"}
+{"event": "sent", "request_sha256": "f8d1a4668ee1682a85e7486737c082af2cb3b64943c4ed37f93a8cea5e009772", "reserved_input_tokens": 16349, "reserved_output_tokens": 2000, "reserved_usd": "0.0026349", "seq": 363}
+{"basis": "reported", "charged_usd": "0.0005194", "event": "charged", "input_tokens": 3549, "output_tokens": 329, "seq": 363, "spent_usd": "0.1119111"}

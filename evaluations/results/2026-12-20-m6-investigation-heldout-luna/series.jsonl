@@ -1,0 +1,7 @@
+{"budget_usd": "1.50", "config": "../evaluations/configs/m6-investigation-heldout.toml", "config_sha256": "0e94dd1133109242f15a3ecff88f06d94346f8a49108ab75494fe6df445ddd84", "event": "plan", "git_commit": "a9cf515dacb3304c0effb30384b4581adc428b56", "git_dirty": true, "min_remaining_to_start_usd": "0.30", "repetitions": 3}
+{"dir": "rep-1", "event": "start", "remaining_usd": "1.50", "repetition": 1}
+{"dir": "rep-1", "event": "end", "exit": 0, "status": "completed"}
+{"dir": "rep-2", "event": "start", "remaining_usd": "1.3864559", "repetition": 2}
+{"dir": "rep-2", "event": "end", "exit": 0, "status": "completed"}
+{"dir": "rep-3", "event": "start", "remaining_usd": "1.2729452", "repetition": 3}
+{"dir": "rep-3", "event": "end", "exit": 0, "status": "completed"}

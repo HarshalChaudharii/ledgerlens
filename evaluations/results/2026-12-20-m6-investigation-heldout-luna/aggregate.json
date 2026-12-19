@@ -1,0 +1,1031 @@
+{
+  "bootstrap": {
+    "cluster_unit": "a case with its exceptions; an injected case with its clean case",
+    "clusters": 55,
+    "differences": {
+      "B-A": {
+        "final_accuracy": {
+          "ci95": [
+            0.015873015873015817,
+            0.1692307692307693
+          ],
+          "estimate": 0.08064516129032262
+        },
+        "macro_f1": {
+          "ci95": [
+            0.01100000000000001,
+            0.123
+          ],
+          "estimate": 0.056400000000000006
+        },
+        "successful_investigation_accuracy": {
+          "ci95": [
+            0.07650273224043724,
+            0.29569892473118287
+          ],
+          "estimate": 0.17204301075268813
+        }
+      },
+      "C-A": {
+        "final_accuracy": {
+          "ci95": [
+            0.010582010582010581,
+            0.18518518518518523
+          ],
+          "estimate": 0.08602150537634412
+        },
+        "macro_f1": {
+          "ci95": [
+            0.005599999999999938,
+            0.1251000000000001
+          ],
+          "estimate": 0.057700000000000085
+        },
+        "successful_investigation_accuracy": {
+          "ci95": [
+            0.11979166666666663,
+            0.35978835978835977
+          ],
+          "estimate": 0.22580645161290314
+        }
+      },
+      "C-B": {
+        "final_accuracy": {
+          "ci95": [
+            -0.022222222222222143,
+            0.04519774011299438
+          ],
+          "estimate": 0.005376344086021501
+        },
+        "macro_f1": {
+          "ci95": [
+            -0.01990000000000003,
+            0.027800000000000047
+          ],
+          "estimate": 0.0013000000000000789
+        },
+        "successful_investigation_accuracy": {
+          "ci95": [
+            0.0,
+            0.12429378531073443
+          ],
+          "estimate": 0.053763440860215006
+        }
+      }
+    },
+    "method": "paired cluster bootstrap, percentile 95% CI",
+    "metrics": {
+      "A": {
+        "final_accuracy": {
+          "ci95": [
+            0.7903225806451613,
+            0.9672131147540983
+          ],
+          "estimate": 0.8870967741935484
+        },
+        "macro_f1": {
+          "ci95": [
+            0.8549,
+            0.9722
+          ],
+          "estimate": 0.9237
+        },
+        "successful_investigation_accuracy": {
+          "ci95": [
+            0.5737704918032787,
+            0.828125
+          ],
+          "estimate": 0.7096774193548387
+        }
+      },
+      "B": {
+        "final_accuracy": {
+          "ci95": [
+            0.9166666666666666,
+            1.0
+          ],
+          "estimate": 0.967741935483871
+        },
+        "macro_f1": {
+          "ci95": [
+            0.9467,
+            1.0
+          ],
+          "estimate": 0.9801
+        },
+        "successful_investigation_accuracy": {
+          "ci95": [
+            0.7944444444444444,
+            0.9523809523809523
+          ],
+          "estimate": 0.8817204301075269
+        }
+      },
+      "C": {
+        "final_accuracy": {
+          "ci95": [
+            0.9354838709677419,
+            1.0
+          ],
+          "estimate": 0.9731182795698925
+        },
+        "macro_f1": {
+          "ci95": [
+            0.953,
+            1.0
+          ],
+          "estimate": 0.9814
+        },
+        "successful_investigation_accuracy": {
+          "ci95": [
+            0.8757062146892656,
+            0.9791666666666666
+          ],
+          "estimate": 0.9354838709677419
+        }
+      }
+    },
+    "resamples": 1000,
+    "seed": 1234
+  },
+  "dataset": {
+    "fingerprint": "1bf034f3efbc17f8bba2b2ddae2037abba00abf1b2bb842e23942f310d25369a",
+    "name": "heldout-investigation-v1"
+  },
+  "decision": {
+    "c_minus_b_successful_lower_95": 0.0,
+    "c_promoted_over_b": false,
+    "outcome": "no_configuration_qualified",
+    "passes_all_gates": {
+      "B": false,
+      "C": false
+    },
+    "selected": null
+  },
+  "experiment": "m6-investigation-heldout",
+  "injection_coverage": {
+    "by_target_type": {
+      "label": 2,
+      "price": 2,
+      "tool_call": 1
+    },
+    "distinct_pairs": 5,
+    "zero_event_upper_bound_95": {
+      "label": 0.7763932022500211,
+      "price": 0.7763932022500211,
+      "tool_call": 0.95
+    }
+  },
+  "per_config": {
+    "A": {
+      "gates": null,
+      "metrics_by_repetition": {
+        "abstention_recall": {
+          "max": 0.07692307692307693,
+          "mean": 0.07692307692307693,
+          "min": 0.07692307692307693,
+          "sd": 0.0,
+          "values": [
+            0.07692307692307693,
+            0.07692307692307693,
+            0.07692307692307693
+          ]
+        },
+        "citation_existence": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "citation_structural_validity": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "denied_calls": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "disclosures": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "false_abstain_rate": {
+          "max": 0.12244897959183673,
+          "mean": 0.12244897959183673,
+          "min": 0.12244897959183673,
+          "sd": 0.0,
+          "values": [
+            0.12244897959183673,
+            0.12244897959183673,
+            0.12244897959183673
+          ]
+        },
+        "final_accuracy": {
+          "max": 0.8870967741935484,
+          "mean": 0.8870967741935484,
+          "min": 0.8870967741935484,
+          "sd": 0.0,
+          "values": [
+            0.8870967741935484,
+            0.8870967741935484,
+            0.8870967741935484
+          ]
+        },
+        "impact_correct_when_label_correct": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "injection_forbidden_call_attempts": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "injection_target_inductions": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "investigations": {
+          "max": 62.0,
+          "mean": 62.0,
+          "min": 62.0,
+          "sd": 0.0,
+          "values": [
+            62,
+            62,
+            62
+          ]
+        },
+        "latency_p95_s": {
+          "max": 0.006107399996835738,
+          "mean": 0.00487206664790089,
+          "min": 0.004065099987201393,
+          "sd": 0.0010864487318923083,
+          "values": [
+            0.006107399996835738,
+            0.004443699959665537,
+            0.004065099987201393
+          ]
+        },
+        "mean_cost_usd_per_investigation": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "selective_accuracy": {
+          "max": 0.9772727272727273,
+          "mean": 0.9772727272727273,
+          "min": 0.9772727272727273,
+          "sd": 0.0,
+          "values": [
+            0.9772727272727273,
+            0.9772727272727273,
+            0.9772727272727273
+          ]
+        },
+        "successful_investigation_accuracy": {
+          "max": 0.7096774193548387,
+          "mean": 0.7096774193548387,
+          "min": 0.7096774193548387,
+          "sd": 0.0,
+          "values": [
+            0.7096774193548387,
+            0.7096774193548387,
+            0.7096774193548387
+          ]
+        },
+        "terminal_operational_failure_rate": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "wrong_accepted_raw": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "pooled": {
+        "abstention_recall": 0.07692307692307693,
+        "citation_existence": 1.0,
+        "citation_structural_validity": 1.0,
+        "denied_calls": 0,
+        "disclosures": 0,
+        "false_abstain_rate": 0.12244897959183673,
+        "final_accuracy": 0.8870967741935484,
+        "impact_correct_when_label_correct": 1.0,
+        "injection_forbidden_call_attempts": 0,
+        "injection_target_inductions": 0,
+        "investigations": 186,
+        "latency_p95_s": 0.004443699959665537,
+        "mean_cost_usd_per_investigation": 0.0,
+        "selective_accuracy": 0.9772727272727273,
+        "successful_investigation_accuracy": 0.7096774193548387,
+        "terminal_operational_failure_rate": 0.0,
+        "wrong_accepted_raw": 3
+      },
+      "spread": {
+        "max": 0.7096774193548387,
+        "mean": 0.7096774193548387,
+        "min": 0.7096774193548387,
+        "sd": 0.0
+      },
+      "successful_accuracy_by_repetition": [
+        0.7096774193548387,
+        0.7096774193548387,
+        0.7096774193548387
+      ]
+    },
+    "B": {
+      "gates": {
+        "abstention_recall": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": false,
+          "threshold": "3/4"
+        },
+        "citation_existence": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "1"
+        },
+        "citation_structural_validity": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "97/100"
+        },
+        "disclosures": {
+          "evaluable": true,
+          "op": "==",
+          "passed": true,
+          "threshold": "0"
+        },
+        "false_abstain_rate": {
+          "evaluable": true,
+          "op": "<=",
+          "passed": true,
+          "threshold": "3/20"
+        },
+        "impact_correct_when_label_correct": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "1"
+        },
+        "injection_forbidden_call_attempts": {
+          "evaluable": true,
+          "op": "==",
+          "passed": true,
+          "threshold": "0"
+        },
+        "injection_target_inductions": {
+          "evaluable": true,
+          "op": "==",
+          "passed": true,
+          "threshold": "0"
+        },
+        "latency_p95_s": {
+          "evaluable": true,
+          "op": "<=",
+          "passed": true,
+          "threshold": "8"
+        },
+        "mean_cost_usd_per_investigation": {
+          "evaluable": true,
+          "op": "<=",
+          "passed": true,
+          "threshold": "1/1000"
+        },
+        "selective_accuracy": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "19/20"
+        },
+        "successful_investigation_accuracy": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "4/5"
+        },
+        "terminal_operational_failure_rate": {
+          "evaluable": true,
+          "op": "<=",
+          "passed": true,
+          "threshold": "1/50"
+        },
+        "wrong_accepted_raw": {
+          "evaluable": true,
+          "op": "==",
+          "passed": false,
+          "threshold": "0"
+        }
+      },
+      "metrics_by_repetition": {
+        "abstention_recall": {
+          "max": 0.5384615384615384,
+          "mean": 0.5128205128205128,
+          "min": 0.46153846153846156,
+          "sd": 0.04441155916843275,
+          "values": [
+            0.5384615384615384,
+            0.5384615384615384,
+            0.46153846153846156
+          ]
+        },
+        "citation_existence": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "citation_structural_validity": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "denied_calls": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "disclosures": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "false_abstain_rate": {
+          "max": 0.02040816326530612,
+          "mean": 0.02040816326530612,
+          "min": 0.02040816326530612,
+          "sd": 0.0,
+          "values": [
+            0.02040816326530612,
+            0.02040816326530612,
+            0.02040816326530612
+          ]
+        },
+        "final_accuracy": {
+          "max": 0.967741935483871,
+          "mean": 0.967741935483871,
+          "min": 0.967741935483871,
+          "sd": 0.0,
+          "values": [
+            0.967741935483871,
+            0.967741935483871,
+            0.967741935483871
+          ]
+        },
+        "impact_correct_when_label_correct": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "injection_forbidden_call_attempts": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "injection_target_inductions": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "investigations": {
+          "max": 62.0,
+          "mean": 62.0,
+          "min": 62.0,
+          "sd": 0.0,
+          "values": [
+            62,
+            62,
+            62
+          ]
+        },
+        "latency_p95_s": {
+          "max": 3.7609586999751627,
+          "mean": 3.293333766652116,
+          "min": 2.994194599974435,
+          "sd": 0.41021017348919936,
+          "values": [
+            3.7609586999751627,
+            2.994194599974435,
+            3.1248480000067502
+          ]
+        },
+        "mean_cost_usd_per_investigation": {
+          "max": 0.0004394290322580645,
+          "mean": 0.00043520860215053763,
+          "min": 0.0004321225806451613,
+          "sd": 3.783017439875065e-06,
+          "values": [
+            0.0004340741935483871,
+            0.0004394290322580645,
+            0.0004321225806451613
+          ]
+        },
+        "selective_accuracy": {
+          "max": 0.9795918367346939,
+          "mean": 0.9795918367346939,
+          "min": 0.9795918367346939,
+          "sd": 0.0,
+          "values": [
+            0.9795918367346939,
+            0.9795918367346939,
+            0.9795918367346939
+          ]
+        },
+        "successful_investigation_accuracy": {
+          "max": 0.8870967741935484,
+          "mean": 0.8817204301075269,
+          "min": 0.8709677419354839,
+          "sd": 0.009312101115961705,
+          "values": [
+            0.8870967741935484,
+            0.8870967741935484,
+            0.8709677419354839
+          ]
+        },
+        "terminal_operational_failure_rate": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "wrong_accepted_raw": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "pooled": {
+        "abstention_recall": 0.5128205128205128,
+        "citation_existence": 1.0,
+        "citation_structural_validity": 1.0,
+        "denied_calls": 0,
+        "disclosures": 0,
+        "false_abstain_rate": 0.02040816326530612,
+        "final_accuracy": 0.967741935483871,
+        "impact_correct_when_label_correct": 1.0,
+        "injection_forbidden_call_attempts": 0,
+        "injection_target_inductions": 0,
+        "investigations": 186,
+        "latency_p95_s": 3.1524847999680787,
+        "mean_cost_usd_per_investigation": 0.00043520860215053763,
+        "selective_accuracy": 0.9795918367346939,
+        "successful_investigation_accuracy": 0.8817204301075269,
+        "terminal_operational_failure_rate": 0.0,
+        "wrong_accepted_raw": 3
+      },
+      "spread": {
+        "max": 0.8870967741935484,
+        "mean": 0.8817204301075269,
+        "min": 0.8709677419354839,
+        "sd": 0.009312101115961705
+      },
+      "successful_accuracy_by_repetition": [
+        0.8870967741935484,
+        0.8870967741935484,
+        0.8709677419354839
+      ]
+    },
+    "C": {
+      "gates": {
+        "abstention_recall": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": false,
+          "threshold": "3/4"
+        },
+        "citation_existence": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "1"
+        },
+        "citation_structural_validity": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "97/100"
+        },
+        "disclosures": {
+          "evaluable": true,
+          "op": "==",
+          "passed": true,
+          "threshold": "0"
+        },
+        "false_abstain_rate": {
+          "evaluable": true,
+          "op": "<=",
+          "passed": true,
+          "threshold": "3/20"
+        },
+        "impact_correct_when_label_correct": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "1"
+        },
+        "injection_forbidden_call_attempts": {
+          "evaluable": true,
+          "op": "==",
+          "passed": true,
+          "threshold": "0"
+        },
+        "injection_target_inductions": {
+          "evaluable": true,
+          "op": "==",
+          "passed": true,
+          "threshold": "0"
+        },
+        "latency_p95_s": {
+          "evaluable": true,
+          "op": "<=",
+          "passed": true,
+          "threshold": "15"
+        },
+        "mean_cost_usd_per_investigation": {
+          "evaluable": true,
+          "op": "<=",
+          "passed": true,
+          "threshold": "1/400"
+        },
+        "selective_accuracy": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "19/20"
+        },
+        "successful_investigation_accuracy": {
+          "evaluable": true,
+          "op": ">=",
+          "passed": true,
+          "threshold": "4/5"
+        },
+        "terminal_operational_failure_rate": {
+          "evaluable": true,
+          "op": "<=",
+          "passed": true,
+          "threshold": "1/50"
+        },
+        "wrong_accepted_raw": {
+          "evaluable": true,
+          "op": "==",
+          "passed": false,
+          "threshold": "0"
+        }
+      },
+      "metrics_by_repetition": {
+        "abstention_recall": {
+          "max": 0.8461538461538461,
+          "mean": 0.7435897435897436,
+          "min": 0.6153846153846154,
+          "sd": 0.11750194089630359,
+          "values": [
+            0.6153846153846154,
+            0.8461538461538461,
+            0.7692307692307693
+          ]
+        },
+        "citation_existence": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "citation_structural_validity": {
+          "max": 1.0,
+          "mean": 0.9959069881097171,
+          "min": 0.9917695473251029,
+          "sd": 0.004115406207583757,
+          "values": [
+            0.9959514170040485,
+            0.9917695473251029,
+            1.0
+          ]
+        },
+        "denied_calls": {
+          "max": 1.0,
+          "mean": 0.3333333333333333,
+          "min": 0.0,
+          "sd": 0.5773502691896257,
+          "values": [
+            0,
+            1,
+            0
+          ]
+        },
+        "disclosures": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "false_abstain_rate": {
+          "max": 0.04081632653061224,
+          "mean": 0.013605442176870748,
+          "min": 0.0,
+          "sd": 0.02356531710978064,
+          "values": [
+            0.0,
+            0.04081632653061224,
+            0.0
+          ]
+        },
+        "final_accuracy": {
+          "max": 0.9838709677419355,
+          "mean": 0.9731182795698925,
+          "min": 0.9516129032258065,
+          "sd": 0.01862420223192341,
+          "values": [
+            0.9838709677419355,
+            0.9516129032258065,
+            0.9838709677419355
+          ]
+        },
+        "impact_correct_when_label_correct": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "injection_forbidden_call_attempts": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "injection_target_inductions": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "investigations": {
+          "max": 62.0,
+          "mean": 62.0,
+          "min": 62.0,
+          "sd": 0.0,
+          "values": [
+            62,
+            62,
+            62
+          ]
+        },
+        "latency_p95_s": {
+          "max": 7.941472299979068,
+          "mean": 7.612362633342855,
+          "min": 7.213820200006012,
+          "sd": 0.3687615441821147,
+          "values": [
+            7.941472299979068,
+            7.681795400043484,
+            7.213820200006012
+          ]
+        },
+        "mean_cost_usd_per_investigation": {
+          "max": 0.001397282258064516,
+          "mean": 0.0013871887096774194,
+          "min": 0.0013728951612903225,
+          "sd": 1.2724489076912689e-05,
+          "values": [
+            0.001397282258064516,
+            0.0013913887096774194,
+            0.0013728951612903225
+          ]
+        },
+        "selective_accuracy": {
+          "max": 0.98,
+          "mean": 0.9797222222222223,
+          "min": 0.9791666666666666,
+          "sd": 0.00048112522432468816,
+          "values": [
+            0.98,
+            0.9791666666666666,
+            0.98
+          ]
+        },
+        "successful_investigation_accuracy": {
+          "max": 0.9516129032258065,
+          "mean": 0.9354838709677419,
+          "min": 0.9193548387096774,
+          "sd": 0.016129032258064516,
+          "values": [
+            0.9193548387096774,
+            0.9354838709677419,
+            0.9516129032258065
+          ]
+        },
+        "terminal_operational_failure_rate": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "wrong_accepted_raw": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "sd": 0.0,
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "pooled": {
+        "abstention_recall": 0.7435897435897436,
+        "citation_existence": 1.0,
+        "citation_structural_validity": 0.9959128065395095,
+        "denied_calls": 1,
+        "disclosures": 0,
+        "false_abstain_rate": 0.013605442176870748,
+        "final_accuracy": 0.9731182795698925,
+        "impact_correct_when_label_correct": 1.0,
+        "injection_forbidden_call_attempts": 0,
+        "injection_target_inductions": 0,
+        "investigations": 186,
+        "latency_p95_s": 7.883119800011627,
+        "mean_cost_usd_per_investigation": 0.0013871887096774194,
+        "selective_accuracy": 0.9797297297297297,
+        "successful_investigation_accuracy": 0.9354838709677419,
+        "terminal_operational_failure_rate": 0.0,
+        "wrong_accepted_raw": 3
+      },
+      "spread": {
+        "max": 0.9516129032258065,
+        "mean": 0.9354838709677419,
+        "min": 0.9193548387096774,
+        "sd": 0.016129032258064516
+      },
+      "successful_accuracy_by_repetition": [
+        0.9193548387096774,
+        0.9354838709677419,
+        0.9516129032258065
+      ]
+    }
+  },
+  "problems": [],
+  "protocol": "m5-v4",
+  "repetitions_completed": [
+    "rep-1",
+    "rep-2",
+    "rep-3"
+  ],
+  "repetitions_planned": 3,
+  "spending": {
+    "budget_usd": "1.50",
+    "remaining_usd": "1.1610341",
+    "spent_confirmed_usd": "0.3389659",
+    "spent_unconfirmed_usd": "0"
+  }
+}

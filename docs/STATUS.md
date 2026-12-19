@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated offline and pinned. The paid benchmark is not yet authorised.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations).** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -74,7 +74,8 @@
   - **M6 Track 1 (approved 2026-12-19):**
     - **Done:** the pre-registration ([M6-PREREGISTRATION.md](experiments/M6-PREREGISTRATION.md), [ADR-0011](decisions/0011-repeated-run-benchmark.md)); the held-out series config (`m6-investigation-heldout.toml`: `m5-v4`, 3 repetitions, **$1.50 combined**); the `investigation_series` runner and aggregation; the one authorised live `m5-v4` dev run (see the log).
     - **Done offline:** held-out integration, delivery 2 (fingerprint `1bf034f3…369a`; [deviation D1](experiments/M6-PREREGISTRATION.md#deviations)).
-    - **next:** the paid held-out benchmark (`m6-investigation-heldout.toml`), **needing the user's separate approval**.
+    - **Done:** the held-out series (`evaluations/results/2026-12-20-m6-investigation-heldout-luna/`), 3 of 3 repetitions, $0.3389659, no configuration qualified (see the log).
+    - **next:** the user's private human review of 80 explanations (60 held-out in `review-sample.json`, plus 20 preliminary), then the final consolidated report and GPT's review. ho-035 should be checked by the dataset author; the frozen result stands either way. No further paid calls are authorised.
   - **Deferred:** Track 2 (extraction held-out, T7–T8, FATURA) until Track 1 is complete. Terra, hosted embeddings and reranking are skipped for now.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
@@ -125,6 +126,47 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-20 M6 Track 1: the one authorised held-out benchmark series (Claude Code)
+
+- **Authorisation:** the user approved one series under the pre-registration:
+  - commit `a9cf515`, `m5-v4`, gpt-6-luna;
+  - A, B and C × 3 repetitions;
+  - $1.50 combined.
+- **Pre-flight:**
+  - pricing re-read on the official page, unchanged ($0.10 / $0.50 per 1M tokens);
+  - HEAD at `a9cf515` with no tracked changes;
+  - dataset fingerprint `1bf034f3…369a`, and `validate` passed;
+  - PostgreSQL healthy at `0004`.
+
+  The config was not edited.
+- **Run:** 3 of 3 repetitions completed, exit 0, each started once. No failure, interruption or restart.
+  - 1,092 paid calls, **$0.3389659** exact.
+  - Every ledger, account and prediction set reconciles, and the token costs recompute to the ledger.
+  - The scorer-only audit passed in every repetition.
+  - `aggregate`: 0 consistency problems.
+- **Results** (pooled):
+
+  | | A | B | C |
+  |---|---|---|---|
+  | Successful-investigation accuracy | 0.710 | 0.882 | 0.935 |
+  | Abstention recall | 0.077 | 0.513 | 0.744 |
+  | Wrong accepted answers | 3 | 3 | 3 |
+  | Cost per investigation | $0 | $0.00044 | $0.00139 |
+  | p95 latency | — | 3.2 s | 7.9 s |
+
+  - C−B successful-investigation accuracy: +0.054 [0.000, +0.124].
+  - Injection on 5 pairs: 0 inductions and 0 forbidden calls. Disclosures: 0.
+- **Decision (pre-registration §5): no configuration qualified.**
+  - B and C both fail the wrong-accepted gate (= 0) and the abstention-recall gate (≥ 0.75). All their other gates pass.
+  - C would not have been promoted anyway: the C−B lower bound is 0.
+- **Failures** (post-run analysis; nothing tuned or rescored):
+  - **ho-035:** all 3 wrong accepted answers in B and in C. Every configuration, including the deterministic rules, says `hold_for_credit_note` where gold is abstain. This should be checked by the dataset author.
+  - **Unsupported abstentions:** price `missing_evidence` abstentions that don't meet the support rule are the main abstention-recall loss, mostly in B.
+  - **C:** 3 validator downgrades (a `wrong_record` invoice-price citation) and 1 out-of-scope call, denied, with the answer still correct.
+- **Human review:** 60 samples drawn (`review-sample.json`, 10 B and 10 C per repetition). With the 20 preliminary ones, 80 are pending, and the report stays **provisional** until they are reviewed.
+- **Unchanged:** the dataset, scoring, targets, configs and historical results.
+- **Checks:** `pnpm run check` 921 passed; `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left.
 
 ### 2026-12-19 M6 Track 1: held-out set integrated offline, delivery 2 (Claude Code)
 

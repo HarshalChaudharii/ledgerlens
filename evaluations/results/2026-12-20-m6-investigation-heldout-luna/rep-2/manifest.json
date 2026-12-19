@@ -1,0 +1,71 @@
+{
+  "accounting": {
+    "attempts": 365,
+    "budget_spent_usd": "0.1135107",
+    "ledger_charged_usd": "0.1135107",
+    "predictions_usd": "0.1135107",
+    "reconciled": true,
+    "recorded_requests": 365
+  },
+  "budget_usd": "1.3864559",
+  "claim_scoring": "source-qualified-v1",
+  "config_file": "../evaluations/configs/m6-investigation-heldout.toml",
+  "cost_rounding": "per request, 6 decimal places, ROUND_HALF_UP",
+  "cost_usd": "0.113525",
+  "dataset": {
+    "fingerprint": "1bf034f3efbc17f8bba2b2ddae2037abba00abf1b2bb842e23942f310d25369a",
+    "name": "heldout-investigation-v1",
+    "split": "held_out"
+  },
+  "experiment": "m6-investigation-heldout",
+  "git_commit": "a9cf515dacb3304c0effb30384b4581adc428b56",
+  "git_dirty": true,
+  "latency_sha256": "3e347782734b761b498f76491933f8505df95b20a5b96563196b64ff6068b353",
+  "leakage_checks": {
+    "label_perturbation_invariant": {
+      "reason": "nondeterministic live provider",
+      "status": "skipped"
+    },
+    "scorer_only_paths_untouched": {
+      "files_opened": 122,
+      "reason": null,
+      "status": "passed"
+    }
+  },
+  "machine": "Windows-11-10.0.26300-SP0",
+  "model": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "temperature": null
+  },
+  "paid_calls": 365,
+  "postgres": "18.7 (Debian 18.7-1.pgdg13+2)",
+  "predictions_sha256": "e36de04dabba34fc113eb9a2cbcfe0a1725344d3f2a38d49a2d31fc089368ea3",
+  "pricing_sha256": "1c0b9f240d191865fc8a4da82960e5fae5b1afda0f04cd1fecadf3f33d245917",
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "investigate-v4",
+  "protocol": "m5-v4",
+  "python": "3.13.18",
+  "rates_usd_per_mtok": {
+    "input": "0.10",
+    "output": "0.50"
+  },
+  "results_sha256": "76de43b28ec3b044679d941534f49e9cf4a8bbc40467e44d5921673907b2370b",
+  "rules_version": "rules-v2",
+  "scoring_version": "scoring-v2",
+  "series": {
+    "attempt": "rep-2",
+    "combined_budget_usd": "1.50",
+    "repetition": 2,
+    "run_cap_usd": "1.3864559",
+    "series_dir": "2026-12-20-m6-investigation-heldout-luna",
+    "spent_before_usd": "0.1135441"
+  },
+  "spent_usd": "0.1135107",
+  "status": "completed",
+  "tokens": {
+    "input": 880897,
+    "output": 50842
+  },
+  "validator_version": "validator-v4"
+}
