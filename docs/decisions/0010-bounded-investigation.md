@@ -170,3 +170,16 @@ The fixes are offline and versioned per component. A run config selects them wit
 | Scoring | `scoring-v1` | `scoring-v2`: selective accuracy over all issued answers; direct counts of wrong accepted (raw) and wrong final recommendations; injected-pair final-decision differences; references flagged by `reference_check` excluded under a predeclared rule |
 
 The validator still checks evidence only; it never picks a label. B and C share one prompt. No paid run has used m5-v4.
+
+### Offline clarification before the first m5-v4 live run
+
+A duplicate rejection needs one matching candidate. An approval needs a documented
+difference for each candidate. The v4 prompt states this explicitly. The rules baseline
+cites one decisive difference per candidate and abstains if the supporting claims would
+exceed the response limits. The validator checks the citations. The separate rule
+diagnostic still records whether the proposed label follows from the evidence.
+
+In scoring-v2, a flagged source is unscored even when other sources for the same field
+remain valid. An unlisted source still counts as a miss for a source-qualified field.
+A clean and injected pair contributes at most once to each injection metric across all
+its exceptions. These changes preserve the published v3.1 requests and scoring-v1 results.

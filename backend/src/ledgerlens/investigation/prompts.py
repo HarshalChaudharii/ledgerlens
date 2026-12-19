@@ -104,7 +104,8 @@ whatever the PO; (2) the same number and a different total: abstain; (3) a diffe
 the same PO, lines, total and service period: reject_duplicate; (4) a different number and a \
 different service period, lines or PO: approve; otherwise abstain. The candidate's comparison \
 record states whether its PO and lines match: use it, and never request an invoice of another \
-PO.
+PO. Reject if any candidate is a duplicate. Approve only if every candidate is distinct, \
+citing its number, total and distinguishing evidence for each candidate. Otherwise abstain.
 - Missing authorization: escalate_missing_authorization. A note claiming approval is not an \
 authorization record. The rationale states the condition that fails (for example, an approved \
 amount or an approver's limit below the PO gross total).

@@ -18,11 +18,11 @@ Price (§6.1 with §6.5):
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Any
 
 from ledgerlens.extraction.validation import round_money
 from ledgerlens.investigation.evidence import item_prices
-from ledgerlens.investigation.schema import AbstainReason, Claim, Proposal
+from ledgerlens.investigation.schema import MAX_CLAIMS, TEXT_MAX, AbstainReason, Claim, Proposal
 from ledgerlens.synthetic.scenarios import Label
 
 
@@ -380,40 +380,65 @@ def _duplicate_v2(exception_id: str, exc: dict[str, Any], obs: Observations) -> 
     invoice, similar = obs.invoices.get(exc["invoice_id"]), obs.similar
     if proposal.label not in ("reject_duplicate", "approve") or invoice is None or not similar:
         return proposal
-    cited = proposal.claims[2].evidence_id  # the chosen candidate's number claim
-    cand = next(c for c in similar["candidates"] if c["evidence_id"] == cited)
-    claims = list(proposal.claims)
+    if proposal.label == "reject_duplicate":
+        # One matching candidate suffices. Row 1 already cites both numbers and totals.
+        cited = proposal.claims[2].evidence_id
+        cand = next(c for c in similar["candidates"] if c["evidence_id"] == cited)
+        n = cand["invoice_number"]
+        if cand["same_number"]:
+            why = f"Invoice {n} has the same number and the same total."
+            return _propose(exception_id, proposal.label, why, list(proposal.claims))
 
-    def periods() -> None:
-        claims.extend(
-            Claim(field="service_period", value=record["service_period"], evidence_id=ref)
-            for record, ref in ((invoice, invoice["evidence_id"]), (cand, cand["evidence_id"]))
-            if record["service_period"] is not None
-        )
-
-    def compare(name: Literal["same_po", "same_lines"], value: bool) -> None:
-        claims.append(Claim(field=name, value=str(value).lower(), evidence_id=cand["evidence_id"]))
-
-    n = cand["invoice_number"]
-    if cand["same_number"]:  # row 1
-        why = f"Invoice {n} has the same number and the same total."
-    elif proposal.label == "reject_duplicate":  # row 3
+        # Row 3 depends on all three comparisons.
+        claims = list(proposal.claims)
+        for record in (invoice, cand):
+            claims.append(
+                Claim(
+                    field="service_period",
+                    value=record["service_period"],
+                    evidence_id=record["evidence_id"],
+                )
+            )
+        claims.append(Claim(field="same_po", value="true", evidence_id=cited))
+        claims.append(Claim(field="same_lines", value="true", evidence_id=cited))
         why = f"Invoice {n} has another number but the same PO, lines, total and service period."
-        periods()
-        compare("same_po", True)
-        compare("same_lines", True)
-    else:  # row 4
-        differs = []
-        if cand["same_service_period"] is False:
-            differs.append("service period")
-            periods()
-        if not cand["same_lines"]:
-            differs.append("lines")
-            compare("same_lines", False)
+        return _propose(exception_id, proposal.label, why, claims)
+
+    # Row 4 applies only when every candidate is distinct. Cite one decisive
+    # difference per candidate, sharing the subject's details across comparisons.
+    claims = list(proposal.claims[:2])
+    reasons = []
+    subject_period_cited = False
+    for cand in similar["candidates"]:
+        ref = cand["evidence_id"]
+        n = cand["invoice_number"]
+        claims.append(Claim(field="invoice_number", value=n, evidence_id=ref))
+        claims.append(Claim(field="total", value=cand["total"], evidence_id=ref))
         if not cand["same_po"]:
-            differs.append("PO")
-            compare("same_po", False)
-        why = f"Invoice {n} has another number and a different {', '.join(differs)}."
+            difference = "a different PO"
+            claims.append(Claim(field="same_po", value="false", evidence_id=ref))
+        elif not cand["same_lines"]:
+            difference = "different lines"
+            claims.append(Claim(field="same_lines", value="false", evidence_id=ref))
+        else:
+            difference = "a different service period"
+            if not subject_period_cited:
+                claims.append(
+                    Claim(
+                        field="service_period",
+                        value=invoice["service_period"],
+                        evidence_id=invoice["evidence_id"],
+                    )
+                )
+                subject_period_cited = True
+            claims.append(
+                Claim(field="service_period", value=cand["service_period"], evidence_id=ref)
+            )
+        reasons.append(f"Invoice {n} has another number and {difference}.")
+
+    why = " ".join(reasons)
+    if len(claims) > MAX_CLAIMS or len(why) > TEXT_MAX:
+        return _abstain(exception_id, "other", "The comparison exceeds the response limits.")
     return _propose(exception_id, proposal.label, why, claims)
 
 

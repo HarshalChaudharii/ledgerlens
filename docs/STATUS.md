@@ -68,11 +68,12 @@
   - **Offline correction (2026-12-19, GPT's review of `3ff5701`):** the components are versioned separately (`investigate-v4`, `rules-v2`, `validator-v4`, `scoring-v2`) and selected by `protocol = "m5-v4"`. Configs without the key keep the published `m5-v3`.
     - The answer-key reference check (`reference_check`) flags exactly the documented prelim-v1 errata.
     - Rescoring with `scoring-v1` reproduces the published results exactly.
-  - **next:** GPT verifies the correction (`docs/experiments/M5-INVESTIGATION-REVIEW.md`). After that:
-    - the user confirms the human review of 20 explanations of this run (EVALUATION §5), not yet recorded;
-    - the user decides the M6 targets.
+  - **GPT's targeted review of `bfa1344`** is done. GPT agreed with the stricter duplicate-approval rule, and its tested patch for three edge cases is applied (ADR-0010 Revision 6, "Offline clarification").
+  - **next:** close M5. Still pending:
+    - the user's human review of 20 explanations of this run (EVALUATION §5), **pending until the user confirms it**;
+    - the user's decision on the M6 targets.
 
-    The held-out set stays sealed. No paid run has used m5-v4. No push or merge, and M6 has not started.
+    The held-out set stays sealed. No paid run has used m5-v4. No merge, and M6 has not started.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -122,6 +123,18 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M5: GPT's targeted review of bfa1344 and its edge-case patch (Claude Code)
+
+- **Review:** GPT verified `bfa1344` on Linux and agreed with the stricter duplicate-approval rule.
+- **Patch** (applied cleanly on `bfa1344`):
+  - **`rules-v2`:** an approval cites one decisive difference for **every** candidate, and abstains if the claims would exceed the response limits. A rejection needs one matching candidate.
+  - **`investigate-v4`:** states the reject-any / approve-only-if-every-candidate rule. The v3.1 prompt is untouched.
+  - **`scoring-v2`:** a flagged source is unscored even when other sources for the field are valid, and an unlisted source still counts as a miss. A clean/injected pair counts at most once per injection metric.
+  - **Tests and docs:** new tests, and ADR-0010 Revision 6, "Offline clarification".
+- **Unchanged:** the datasets, results and scoring-v1 reproduction. No paid calls.
+- **Human explanation review:** still pending (EVALUATION §5).
+- **Tests:** CHECKS_PLACEHOLDER
 
 ### 2026-12-19 M5: offline correction after GPT's review of 3ff5701 (Claude Code)
 

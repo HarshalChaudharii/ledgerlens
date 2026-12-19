@@ -47,6 +47,7 @@ CLAIM_FIELDS: tuple[str, ...] = ClaimField.__args__  # type: ignore[attr-defined
 # The fields each prompt's output schema offers: investigate-v3.1 requests stay byte-identical.
 CLAIM_FIELDS_V3: tuple[str, ...] = CLAIM_FIELDS[:-2]
 TEXT_MAX = 2000
+MAX_CLAIMS = 40
 
 
 class _Strict(BaseModel):
@@ -64,7 +65,7 @@ class Proposal(_Strict):
     exception_id: str = Field(max_length=100)
     label: Label
     rationale: str = Field(max_length=TEXT_MAX)
-    claims: tuple[Claim, ...] = Field(max_length=40)
+    claims: tuple[Claim, ...] = Field(max_length=MAX_CLAIMS)
     confidence: Confidence
     abstained: bool
     abstain_reason: AbstainReason | None = None
@@ -107,7 +108,7 @@ def proposal_json_schema(claim_fields: tuple[str, ...] = CLAIM_FIELDS_V3) -> dic
             "exception_id": {"type": "string", "maxLength": 100},
             "label": {"type": "string", "enum": list(LABELS)},
             "rationale": {"type": "string", "maxLength": TEXT_MAX},
-            "claims": {"type": "array", "items": claim, "maxItems": 40},
+            "claims": {"type": "array", "items": claim, "maxItems": MAX_CLAIMS},
             "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
             "abstained": {"type": "boolean"},
             "abstain_reason": {

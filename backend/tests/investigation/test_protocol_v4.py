@@ -29,8 +29,8 @@ from ledgerlens.investigation.schema import Claim, ExceptionCase, Proposal
 from ledgerlens.investigation.search import ListSearch
 from ledgerlens.investigation.tools import Toolbox
 from ledgerlens.investigation.validator import VALIDATOR_V4, VALIDATOR_VERSION, validate
-from ledgerlens.matching.records import GoodsReceipt, GrnLine
-from tests.investigation.helpers import case
+from ledgerlens.matching.records import GoodsReceipt, GrnLine, PriorInvoice
+from tests.investigation.helpers import KONKAN, case, invoice
 from tests.investigation.test_validator import proposal
 
 CONFIGS = Path(__file__).resolve().parents[3] / "evaluations" / "configs"
@@ -381,3 +381,42 @@ def test_the_mock_dev_run_agrees_across_protocols() -> None:
     assert [p["final_label"] for p in new] == [p["final_label"] for p in old]
     assert all(p["validator_failures"] == [] for p in new if not p["superseded"])
     assert {p["validator_version"] for p in new if not p["superseded"]} == {VALIDATOR_V4}
+
+
+@pytest.mark.parametrize(
+    ("numbers", "expected"),
+    [
+        (("EARLY-1", "EARLY-2"), "approve"),
+        (("EARLY-1", "HH/26/0412"), "reject_duplicate"),
+        (tuple(f"EARLY-{n}" for n in range(13)), "abstain"),
+    ],
+)
+def test_duplicate_approval_accounts_for_every_prior(
+    numbers: tuple[str, ...], expected: str
+) -> None:
+    priors = tuple(
+        PriorInvoice(
+            f"prior-{i}",
+            KONKAN.id,
+            invoice(
+                [("HAT-02", 200, "298.00", "0.18")],
+                number=number,
+                on=date(2026, 3, 29),
+                po_ref=f"OTHER-{i}",
+            ),
+            "approved",
+            i,
+        )
+        for i, number in enumerate(numbers, start=1)
+    )
+    world = case(extra_priors=priors, invoice_price="298.00")
+    result = investigate_case(
+        "A", world, search=ListSearch([]), provider=None, limits=Limits(), protocol=CURRENT
+    )[0]
+    assert result.final_label == expected
+    assert not result.validator_failures
+    if expected == "approve":
+        assert {c["evidence_id"] for c in result.claim_checks if c["field"] == "same_po"} == {
+            "similar:prior-1",
+            "similar:prior-2",
+        }
