@@ -113,6 +113,16 @@ The sample is drawn from predictions only; expected labels are not read. The use
 
 Every held-out attempt is logged in `series.jsonl` and committed with its directory, whatever its status (EVALUATION §1, principle 5).
 
+## Clarifications before opening
+
+- **2026-12-19, GPT's review of `32382a1`:** tooling hardening only (ADR-0011, "Hardening"):
+  - one series writer at a time;
+  - a missing or malformed attempt ledger stops the series;
+  - "completed" also requires reconciled accounting and a passed audit, and a series is refused if its config or code commit changed after it was planned;
+  - stricter aggregation consistency checks.
+
+  The protocol, targets, statistics and decision rule are unchanged.
+
 ## Deviations
 
 None yet.

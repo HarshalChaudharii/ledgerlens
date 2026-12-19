@@ -1348,6 +1348,7 @@ def main(
             },
             "label_perturbation_invariant": perturbation,
         },
+        **({"latency_sha256": sha256_hex((out / "latency.json").read_bytes())} if series else {}),
         "results_sha256": sha256_hex((out / "results.json").read_bytes()) if published else None,
         "predictions_sha256": sha256_hex((out / "predictions.jsonl").read_bytes()),
         "postgres": server,

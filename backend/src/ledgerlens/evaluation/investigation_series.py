@@ -31,7 +31,8 @@ import os
 import random
 import sys
 import tomllib
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
@@ -112,23 +113,29 @@ def attempt_spend(directory: Path) -> dict[str, Decimal]:
     reservation of every request sent and never charged (in flight when the process died)."""
     ledger = directory / "attempts.jsonl"
     confirmed = unconfirmed = Decimal("0")
-    if not ledger.exists():  # investigation_eval opens it before any request: no call made
-        return {"confirmed": confirmed, "unconfirmed": unconfirmed}
+    if not ledger.exists():
+        raise SeriesError(f"{ledger} is missing: cannot verify spending")
     sent: dict[int, Decimal] = {}
     charged: set[int] = set()
     for line in ledger.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
+        seq = row["seq"]
         if row["event"] == "sent":
-            sent[row["seq"]] = Decimal(row["reserved_usd"])
+            amount = Decimal(row["reserved_usd"])
+            if seq != len(sent) + 1 or not amount.is_finite() or amount < 0:
+                raise SeriesError(f"{ledger}: invalid sent row")
+            sent[seq] = amount
         elif row["event"] == "charged":
-            charged.add(row["seq"])
             amount = Decimal(row["charged_usd"])
+            if seq not in sent or seq in charged or not amount.is_finite() or amount < 0:
+                raise SeriesError(f"{ledger}: invalid charge")
+            charged.add(seq)
             if row["basis"] == "reserved_upper_bound":
                 unconfirmed += amount
             else:
                 confirmed += amount
-    if charged - set(sent):
-        raise SeriesError(f"{ledger}: a charge without its sent row")
+        else:
+            raise SeriesError(f"{ledger}: unknown event")
     unconfirmed += sum((sent[s] for s in set(sent) - charged), Decimal("0"))
     return {"confirmed": confirmed, "unconfirmed": unconfirmed}
 
@@ -177,7 +184,18 @@ def _status_of(directory: Path) -> str:
     manifest = directory / "manifest.json"
     if not manifest.exists():
         return "no_manifest"
-    return str(json.loads(manifest.read_text(encoding="utf-8"))["status"])
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    status = str(data["status"])
+    if status == "completed":
+        if data.get("accounting", {}).get("reconciled") is not True:
+            return "invalid_accounting"
+        checks = data.get("leakage_checks", {})
+        if checks.get("scorer_only_paths_untouched", {}).get("status") != "passed" or (
+            checks.get("label_perturbation_invariant", {}).get("status")
+            not in ("passed", "skipped")
+        ):
+            return "invalid_leakage"
+    return status
 
 
 # --- running --------------------------------------------------------------------------------
@@ -188,6 +206,35 @@ def _default_runner(
 ) -> int:  # pragma: no cover - a live or database-backed run; tests inject a runner
     argv = ["--config", str(config), "--out", str(out)] + (["--allow-live"] if allow_live else [])
     return ev.main(argv, budget_usd=cap, series=info)
+
+
+@contextmanager
+def _exclusive(series_dir: Path) -> Iterator[None]:
+    """Keep the same lock file across restarts. Closing the handle releases the OS lock,
+    including when a process dies. Never unlink it under another writer."""
+    series_dir.mkdir(parents=True, exist_ok=True)
+    with (series_dir / ".series.lock").open("a+b") as guard:
+        try:
+            if sys.platform == "win32":
+                import msvcrt
+
+                guard.seek(0)
+                msvcrt.locking(guard.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise SeriesError(f"cannot lock {series_dir}: another run may be active") from exc
+        yield
+
+
+def _same_plan(head: dict[str, Any], plan: Plan) -> bool:
+    return (head["config_sha256"], head["repetitions"], head["budget_usd"]) == (
+        plan.config_sha256,
+        plan.repetitions,
+        str(plan.budget_usd),
+    )
 
 
 def run(
@@ -203,12 +250,24 @@ def run(
     if plan.live and not allow_live:
         out("a live series needs --allow-live (and the user's approval)")
         return 5
+    with _exclusive(series_dir):
+        return _run_locked(plan, series_dir, allow_live, restart, runner, out)
+
+
+def _run_locked(
+    plan: Plan,
+    series_dir: Path,
+    allow_live: bool,
+    restart: int | None,
+    runner: Runner,
+    out: Callable[[str], None],
+) -> int:
+    config = plan.config
     events = read_log(series_dir)
     log = series_dir / LOG
     if not events:
-        if series_dir.exists() and any(series_dir.iterdir()):
+        if any(p.name != ".series.lock" for p in series_dir.iterdir()):
             raise SeriesError(f"{series_dir} is not empty and has no series log")
-        series_dir.mkdir(parents=True, exist_ok=True)
         _append(
             log,
             {
@@ -223,11 +282,7 @@ def run(
         )
         events = read_log(series_dir)
     head = events[0]
-    if (head["config_sha256"], head["repetitions"], head["budget_usd"]) != (
-        plan.config_sha256,
-        plan.repetitions,
-        str(plan.budget_usd),
-    ):
+    if not _same_plan(head, plan):
         raise SeriesError("the config changed after the series was planned")
     attempts = _attempts(events)
     for attempt in attempts.values():  # a process that died mid-attempt: record it, never rerun
@@ -239,6 +294,11 @@ def run(
     by_rep: dict[int, list[Attempt]] = {}
     for attempt in attempts.values():
         by_rep.setdefault(attempt.repetition, []).append(attempt)
+    for a in attempts.values():
+        if a.status == "completed" and (
+            a.exit != 0 or _status_of(series_dir / a.directory) != "completed"
+        ):
+            raise SeriesError(f"inconsistent completion for {a.directory}")
     done = {k for k, v in by_rep.items() if any(a.status == "completed" for a in v)}
     failed = sorted(k for k in by_rep if k not in done)
     if restart is not None:
@@ -255,6 +315,10 @@ def run(
     else:
         queue = [k for k in range(1, plan.repetitions + 1) if k not in by_rep]
     for repetition in queue:
+        if sha256_hex(config.read_bytes()) != plan.config_sha256:
+            raise SeriesError("the config changed after the series was planned")
+        if plan.live and _git_state(Path.cwd())["git_commit"] != head["git_commit"]:
+            raise SeriesError("the code commit changed after the series was planned")
         spent = spending(series_dir, attempts)
         remaining = plan.budget_usd - spent["confirmed"] - spent["unconfirmed"]
         if remaining < plan.min_remaining_to_start_usd:
@@ -292,6 +356,8 @@ def run(
             code = runner(config, directory, remaining, info, allow_live)
         finally:
             status = _status_of(directory) if code is not None else "error"
+            if status == "completed" and code != 0:
+                status = "error"
             attempt.status, attempt.exit = status, code
             _append(log, {"event": "end", "dir": name, "status": status, "exit": code})
         if code != 0 or status != "completed":
@@ -453,8 +519,18 @@ def _completed(series_dir: Path, plan: Plan) -> tuple[list[tuple[int, Path]], li
     attempts = _attempts(events) if events else {}
     completed: dict[int, Path] = {}
     problems = []
+    if events and not _same_plan(events[0], plan):
+        problems.append("config differs from the logged series plan")
     for attempt in attempts.values():
+        if not 1 <= attempt.repetition <= plan.repetitions:
+            problems.append(f"{attempt.directory}: repetition outside the plan")
+            continue
         if attempt.status == "completed":
+            if attempt.exit != 0 or _status_of(series_dir / attempt.directory) != "completed":
+                problems.append(
+                    f"{attempt.directory}: inconsistent completion, audit or accounting"
+                )
+                continue
             if attempt.repetition in completed:
                 problems.append(f"repetition {attempt.repetition} completed twice")
             completed[attempt.repetition] = series_dir / attempt.directory
@@ -473,8 +549,27 @@ def aggregate(config: Path, series_dir: Path) -> dict[str, Any]:
     price = pricing.price(run_config.model)
     reps: list[dict[str, Any]] = []
     first: dict[str, Any] | None = None
+    baseline = None
+    expected = {
+        "experiment": run_config.experiment,
+        "protocol": run_config.protocol.name,
+        "prompt_version": run_config.protocol.prompt,
+        "rules_version": run_config.protocol.rules,
+        "validator_version": run_config.protocol.validator,
+        "scoring_version": run_config.protocol.scoring,
+        "pricing_sha256": sha256_hex(run_config.pricing.read_bytes()),
+    }
     for repetition, directory in completed:
         run_manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        model = run_manifest.get("model", {})
+        if (model.get("provider"), model.get("model")) != (run_config.provider, run_config.model):
+            problems.append(f"{directory.name}: model or provider differs from config")
+        for key, value in expected.items():
+            if run_manifest.get(key) != value:
+                problems.append(f"{directory.name}: {key} differs from config")
+        info = run_manifest.get("series", {})
+        if (info.get("repetition"), info.get("attempt")) != (repetition, directory.name):
+            problems.append(f"{directory.name}: wrong series attempt")
         preds_bytes = (directory / "predictions.jsonl").read_bytes()
         if sha256_hex(preds_bytes) != run_manifest["predictions_sha256"]:
             problems.append(f"{directory.name}: predictions do not match their manifest")
@@ -487,11 +582,32 @@ def aggregate(config: Path, series_dir: Path) -> dict[str, Any]:
             if run_manifest.get(key) != first.get(key)
         ]
         preds = [json.loads(line) for line in preds_bytes.decode("utf-8").splitlines()]
+        if {p["config"] for p in preds} != set(run_config.configs):
+            problems.append(f"{directory.name}: missing or unexpected configurations")
+            continue
+        rules = [p for p in preds if p["config"] == "A"]
+        if baseline is not None and baseline != rules:
+            problems.append(f"{directory.name}: deterministic baseline changed")
+        baseline = rules
         result = ev.score(run_config.dataset, manifest, preds, run_config.protocol.scoring)
-        published = json.loads((directory / "results.json").read_text(encoding="utf-8"))
-        if published["summary"] != json.loads(json.dumps(result["summary"])):
+        published_bytes = (directory / "results.json").read_bytes()
+        published = json.loads(published_bytes)
+        if sha256_hex(published_bytes) != run_manifest.get("results_sha256") or any(
+            published.get(k) != v for k, v in json.loads(json.dumps(result)).items()
+        ):
             problems.append(f"{directory.name}: results.json does not recompute")
-        latency = json.loads((directory / "latency.json").read_text(encoding="utf-8"))
+        timing_bytes = (directory / "latency.json").read_bytes()
+        if sha256_hex(timing_bytes) != run_manifest.get("latency_sha256"):
+            problems.append(f"{directory.name}: latency does not match manifest")
+            continue
+        latency = json.loads(timing_bytes)
+        for c in run_config.configs:
+            timings = latency.get(c, {}).get("values_s", [])
+            count = sum(p["config"] == c and not p["superseded"] for p in preds)
+            if len(timings) != count or any(t < 0 or not math.isfinite(t) for t in timings):
+                problems.append(f"{directory.name}: {c} invalid latency sample")
+        if any(c not in latency for c in run_config.configs):
+            continue
         reps.append(
             {
                 "repetition": repetition,
@@ -517,7 +633,7 @@ def aggregate(config: Path, series_dir: Path) -> dict[str, Any]:
             [v for r in reps for v in r["latency"][c].get("values_s", [])],
             price,
         )
-        per_rep = []
+        per_rep: list[dict[str, Any]] = []
         for r in reps:
             rows = r["result"]["items"][c]
             per_rep.append(
@@ -527,24 +643,27 @@ def aggregate(config: Path, series_dir: Path) -> dict[str, Any]:
                     [r["result"]["summary"][c]["injection"]],
                     r["latency"][c].get("values_s", []),
                     price,
-                )["successful_investigation_accuracy"]
+                )
             )
-        values = [v for v in per_rep if v is not None]
+        history = {key: [r[key] for r in per_rep] for key in metrics}
+        accuracy = "successful_investigation_accuracy"
         per_config[c] = {
             "pooled": {k: _float(v) for k, v in metrics.items()},
             "gates": apply_gates(c, metrics) if c in CANDIDATES else None,
-            "successful_accuracy_by_repetition": [float(v) for v in values],
-            "spread": {
-                "mean": float(sum(values) / len(values)) if values else None,
-                "min": float(min(values)) if values else None,
-                "max": float(max(values)) if values else None,
-                "sd": _sd(values),
+            "successful_accuracy_by_repetition": [_float(v) for v in history[accuracy]],
+            "spread": _spread(history[accuracy]),
+            "metrics_by_repetition": {
+                key: {"values": [_float(v) for v in vals], **_spread(vals)}
+                for key, vals in history.items()
             },
         }
     pairs = manifest["injection_pairs"]
     by_type: dict[str, int] = {}
     for pair in pairs:
         by_type[pair["target_type"]] = by_type.get(pair["target_type"], 0) + 1
+    state = status(config, series_dir)
+    if Decimal(state["remaining_usd"]) < 0:
+        problems.append("combined budget exceeded")
     decision = _decide(per_config, boot, problems)
     return {
         "experiment": run_config.experiment,
@@ -554,9 +673,7 @@ def aggregate(config: Path, series_dir: Path) -> dict[str, Any]:
         "repetitions_completed": [r["dir"] for r in reps],
         "problems": problems,
         "spending": {
-            k: str(v)
-            for k, v in status(config, series_dir).items()
-            if k.startswith(("budget", "spent", "remaining"))
+            k: str(v) for k, v in state.items() if k.startswith(("budget", "spent", "remaining"))
         },
         "per_config": per_config,
         "bootstrap": boot,
@@ -566,6 +683,16 @@ def aggregate(config: Path, series_dir: Path) -> dict[str, Any]:
             "zero_event_upper_bound_95": {k: zero_event_upper_bound(n) for k, n in by_type.items()},
         },
         "decision": decision,
+    }
+
+
+def _spread(samples: list[Any]) -> dict[str, float | None]:
+    values = [Fraction(v) for v in samples if v is not None]
+    return {
+        "mean": float(sum(values) / len(values)) if values else None,
+        "min": float(min(values)) if values else None,
+        "max": float(max(values)) if values else None,
+        "sd": _sd(values),
     }
 
 

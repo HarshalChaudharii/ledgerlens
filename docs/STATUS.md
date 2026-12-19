@@ -125,6 +125,25 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-19 M6 Track 1: GPT's review of 32382a1 and its corrective patch (Claude Code)
+
+- **Review:** GPT completed the independent M6 Linux review at `32382a1`. Its tested patch applied cleanly and is unchanged (ADR-0011, "Hardening").
+- **What the patch adds:**
+  - an exclusive series lock;
+  - stricter attempt-ledger validation; a missing ledger is now refused;
+  - "completed" requires exit 0, reconciled accounting and a passed audit;
+  - the config and the code commit are re-checked before each live attempt;
+  - aggregation checks the model, versions, pricing, series attempt, configurations, hashed results and latency, a deterministic A, the plan and the budget;
+  - `latency_sha256` in series manifests;
+  - spread for every metric.
+- **Verified on Windows** with the real CLI, the mock provider and PostgreSQL:
+  - two concurrent invocations (a run and a `--restart`) were refused while a series ran, and its log was untouched;
+  - a real 2-repetition series aggregated with no problems;
+  - a process force-killed mid-attempt released its lock, was recorded as `interrupted`, and was not rerun (exit 7).
+- **Review note:** failing closed on a missing ledger means that a live attempt dying before its ledger opens blocks the series until someone inspects it by hand. This is kept and documented.
+- **Unchanged:** the protocol (`m5-v4`), the frozen targets, all datasets and historical results. No paid calls.
+- **Tests:** 30 series tests (11 new). Ruff, format and mypy clean; `pnpm run check` 920 passed; `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left.
+
 ### 2026-12-19 M6 Track 1: the one authorised live m5-v4 dev run (Claude Code)
 
 - **Run:** `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v4/` on `dev-investigation-v1`, gpt-6-luna, protocol `m5-v4`, at commit `346270b`.

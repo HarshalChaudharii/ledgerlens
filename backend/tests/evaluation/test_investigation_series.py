@@ -11,6 +11,7 @@ import pytest
 
 from ledgerlens.evaluation import investigation_eval as ev
 from ledgerlens.evaluation import investigation_series as series
+from ledgerlens.synthetic.dataset import sha256_hex
 
 CONFIGS = ev.EVALUATIONS_DIR / "configs"
 PRELIM = ev.EVALUATIONS_DIR / "results" / "2026-12-19-m5-investigation-live-luna-prelim"
@@ -62,7 +63,18 @@ class FakeRunner:
         _ledger(out, charges)
         spent = sum((Decimal(c) for c in charges), Decimal("0"))
         (out / "manifest.json").write_text(
-            json.dumps({"status": status, "spent_usd": str(spent)}), encoding="utf-8"
+            json.dumps(
+                {
+                    "status": status,
+                    "spent_usd": str(spent),
+                    "accounting": {"reconciled": True},
+                    "leakage_checks": {
+                        "scorer_only_paths_untouched": {"status": "passed"},
+                        "label_perturbation_invariant": {"status": "passed"},
+                    },
+                }
+            ),
+            encoding="utf-8",
         )
         return code
 
@@ -203,9 +215,23 @@ def _copy_prelim(
         for name in ("manifest.json", "predictions.jsonl", "results.json", "attempts.jsonl"):
             shutil.copy(PRELIM / name, target / name)
         latency = json.loads((PRELIM / "latency.json").read_text(encoding="utf-8"))
+        # Wrap archived data in a temporary series manifest. No historical file is edited.
+        summary = json.loads((target / "results.json").read_bytes())["summary"]
         for c in latency:
-            latency[c]["values_s"] = latencies or [1.0, 2.0]
-        (target / "latency.json").write_text(json.dumps(latency), encoding="utf-8")
+            latency[c]["values_s"] = latencies or [1.0] * summary[c]["investigations"]
+        timings = json.dumps(latency).encode()
+        (target / "latency.json").write_bytes(timings)
+        manifest = json.loads((target / "manifest.json").read_bytes())
+        protocol = ev.load_config(cfg).protocol
+        manifest.update(
+            series=info,
+            latency_sha256=sha256_hex(timings),
+            protocol=protocol.name,
+            rules_version=protocol.rules,
+            scoring_version=protocol.scoring,
+        )
+        manifest["model"]["provider"] = "mock"
+        (target / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         return 0
 
     assert series.run(config, out, runner=runner) == 0
@@ -225,6 +251,10 @@ def test_three_identical_repetitions_reproduce_the_single_run(tmp_path: Path) ->
         )
         assert pooled["investigations"] == 3 * single["investigations"]
         assert agg["per_config"][c]["spread"]["sd"] == 0.0
+        history = agg["per_config"][c]["metrics_by_repetition"]
+        assert set(history) == set(pooled)
+        assert history["latency_p95_s"]["values"] == [1.0] * 3
+        assert history["final_accuracy"]["sd"] == 0.0
     single_boot = published["bootstrap"]["differences"]["C-B"]["successful_investigation_accuracy"]
     pooled_boot = agg["bootstrap"]["differences"]["C-B"]["successful_investigation_accuracy"]
     assert pooled_boot["estimate"] == pytest.approx(single_boot["estimate"], abs=5e-5)
@@ -335,3 +365,81 @@ def test_the_review_sample_is_stratified_seeded_and_answer_free(tmp_path: Path) 
     picked = {s["final_label"] for s in sample if s["config"] == "C"}
     assert picked == labels or len(picked) == 10
     assert all("gold" not in s and "expected" not in s for s in sample)
+
+
+def test_overlapping_starts_and_restarts_cannot_claim_the_same_cap(tmp_path: Path) -> None:
+    config, out = _config(tmp_path, reps=1), tmp_path / "s"
+    first = FakeRunner([("completed", 0, ["0.05"] * 18)])
+    second = FakeRunner([("completed", 0, ["0.05"] * 18)])
+
+    def overlap(cfg: Path, target: Path, cap: Decimal, info: dict[str, Any], live: bool) -> int:
+        log = (out / series.LOG).read_bytes()
+        for restart in (None, 1):
+            with pytest.raises(series.SeriesError, match="cannot lock"):
+                series.run(cfg, out, restart=restart, runner=second)
+        assert (out / series.LOG).read_bytes() == log
+        return first(cfg, target, cap, info, live)
+
+    assert series.run(config, out, runner=overlap) == 0
+    assert second.caps == []
+    assert series.status(config, out)["remaining_usd"] == "0.60"
+    assert series.run(config, out, runner=FakeRunner([])) == 0
+
+
+def test_misleading_completed_status_with_nonzero_exit_does_not_count(tmp_path: Path) -> None:
+    config, out = _config(tmp_path, reps=1), tmp_path / "s"
+    assert series.run(config, out, runner=FakeRunner([("completed", 6, ["0.10"])])) == 6
+    assert series.run(config, out, runner=FakeRunner([])) == series.EXIT_NEEDS_RESTART
+    assert series.aggregate(config, out)["decision"]["outcome"] == "not_decided"
+
+
+def test_missing_ledger_after_a_crash_does_not_restore_the_budget(tmp_path: Path) -> None:
+    config, out = _config(tmp_path), tmp_path / "s"
+    with pytest.raises(IndexError):
+        series.run(config, out, runner=FakeRunner([]))
+    with pytest.raises(series.SeriesError, match="missing"):
+        series.run(config, out, restart=1, runner=FakeRunner([]))
+
+
+def test_aggregation_refuses_a_changed_plan(tmp_path: Path) -> None:
+    config, out = _config(tmp_path, reps=2), tmp_path / "s"
+    _copy_prelim(config, out)
+    _config(tmp_path, reps=1)
+    agg = series.aggregate(config, out)
+    assert agg["decision"]["outcome"] == "not_decided"
+    assert any("series plan" in msg for msg in agg["problems"])
+
+
+@pytest.mark.parametrize(
+    "fault", ["accounting", "audit", "status", "exit", "timings", "results", "model"]
+)
+def test_inconsistent_evidence_cannot_select_a_winner(tmp_path: Path, fault: str) -> None:
+    config, out = _config(tmp_path, reps=1), tmp_path / "s"
+    _copy_prelim(config, out)
+    rep = out / "rep-1"
+    manifest = json.loads((rep / "manifest.json").read_bytes())
+    if fault == "accounting":
+        manifest["accounting"]["reconciled"] = False
+    elif fault == "audit":
+        manifest["leakage_checks"]["scorer_only_paths_untouched"]["status"] = "failed"
+    elif fault == "status":
+        manifest["status"] = "invalid_leakage"
+    elif fault == "exit":
+        events = series.read_log(out)
+        events[-1]["exit"] = 6
+        (out / series.LOG).write_bytes(b"".join(json.dumps(e).encode() + b"\n" for e in events))
+    elif fault == "timings":
+        (rep / "latency.json").write_bytes(b"{}")
+    elif fault == "results":
+        data = json.loads((rep / "results.json").read_bytes())
+        data["items"]["A"] = []
+        changed = json.dumps(data).encode()
+        (rep / "results.json").write_bytes(changed)
+        manifest["results_sha256"] = sha256_hex(changed)
+    else:
+        manifest["model"]["model"] = "different"
+    (rep / "manifest.json").write_bytes(json.dumps(manifest).encode())
+    agg = series.aggregate(config, out)
+    assert agg["decision"]["outcome"] == "not_decided"
+    if fault in {"accounting", "audit", "status", "exit"}:
+        assert agg["repetitions_completed"] == []

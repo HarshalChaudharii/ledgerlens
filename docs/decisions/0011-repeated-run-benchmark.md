@@ -24,6 +24,27 @@ EVALUATION §5 requires at least 3 runs per LLM configuration at the final bench
   - the result is `not_decided` unless every planned repetition completed consistently.
 - **Pre-registration:** the rules are in `docs/experiments/M6-PREREGISTRATION.md`, committed before the held-out set is opened.
 
+### Hardening after GPT's review of `32382a1` (before the held-out set is opened)
+
+GPT's tested patch, verified on Windows:
+- **One writer per series:** a process holds an exclusive OS lock (`.series.lock`) on the series directory. A concurrent start or restart is refused, and the lock is released when the process exits or dies.
+- **Ledger integrity:**
+  - a started attempt without its `attempts.jsonl` is refused;
+  - ledger rows must be in sequence, unique, finite and non-negative.
+- **What counts as completed:**
+  - exit 0, plus a manifest whose accounting reconciles and whose audit passed;
+  - the config and the code commit must still match the plan before each live attempt.
+- **Aggregation refuses a decision unless every check holds:**
+  - the model, provider, versions, pricing, series attempt and configurations match the config;
+  - the full results and the latency file match their manifest hashes;
+  - the latency samples are complete;
+  - A is identical across repetitions;
+  - the plan is unchanged;
+  - the combined budget was not exceeded.
+- **Spread:** reported for every metric.
+
+A consequence of failing closed: if a live attempt dies before its ledger is opened (for example, the provider client cannot be created), the series refuses to continue, even with `--restart`, until someone inspects it by hand. The pre-flight checks before the benchmark are meant to make that unlikely.
+
 ## Consequences
 
 - **Kept as published:** historical runs and their records. New runs add `values_s` (unrounded latencies) to `latency.json` and a `series` block to the manifest. Rounded bootstrap output is the default.
