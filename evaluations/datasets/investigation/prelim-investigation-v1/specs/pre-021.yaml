@@ -1,0 +1,37 @@
+spec_version: 1
+case: pre-021
+tag: price-glove-repricing
+description: The order retains the base glove rate on the first day of the autumn adjustment.
+as_of: 2025-10-23
+supplier: girel
+subject:
+  invoice_number: GPS/25-671
+  invoice_date: 2025-10-18
+  po_ref: PO-2021
+  lines:
+    - item_code: GLV-01
+      qty: 315
+      unit_price: "54.00"
+purchase_orders:
+  - number: PO-2021
+    revisions:
+      - revision: 1
+        order_date: 2025-10-01
+        lines:
+          - item_code: GLV-01
+            qty: 315
+            unit_price: "51.00"
+            contract_id: C-201
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: C is known, I = C, and P ≠ C (the PO is out of date)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:GLV-01: "54.00"
+        po_unit_price:GLV-01: "51.00"
+        contract_unit_price:GLV-01: "54.00"
+        po_order_date: "2025-10-01"

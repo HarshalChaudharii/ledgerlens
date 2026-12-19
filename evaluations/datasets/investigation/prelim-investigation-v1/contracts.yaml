@@ -1,0 +1,350 @@
+contracts:
+  - contract_id: C-201
+    supplier: girel
+    items:
+      - HAT-02
+      - GLV-01
+    terms:
+      delivery_days: 12
+      payment_days: 45
+      warranty_months: 6
+      notice_days: 45
+      city: Nashik
+      site: Satpur machine shop
+    versions:
+      - version: base
+        effective_from: 2025-04-01
+        signed_date: 2025-03-19
+        prices:
+          HAT-02: "342.00"
+          GLV-01: "51.00"
+      - version: A1
+        effective_from: 2025-10-01
+        signed_date: 2025-09-24
+        prices:
+          HAT-02: "321.75"
+          GLV-01: "54.00"
+      - version: A2
+        effective_from: 2026-04-01
+        signed_date: 2026-03-08
+        prices:
+          HAT-02: "336.00"
+          GLV-01: "56.00"
+  - contract_id: C-202
+    supplier: girel
+    items:
+      - GLV-01
+      - VEST-05
+    terms:
+      delivery_days: 7
+      payment_days: 30
+      warranty_months: 3
+      notice_days: 15
+      city: Nashik
+      site: Ambad receiving dock
+    versions:
+      - version: base
+        effective_from: 2025-08-01
+        signed_date: 2025-07-22
+        prices:
+          GLV-01: "48.00"
+          VEST-05: "128.00"
+      - version: A1
+        effective_from: 2026-02-12
+        signed_date: 2026-02-07
+        prices:
+          GLV-01: "49.55"
+          VEST-05: "130.50"
+      - version: A2
+        effective_from: 2026-02-12
+        signed_date: 2026-02-03
+        prices:
+          GLV-01: "53.20"
+          VEST-05: "130.50"
+  - contract_id: C-203
+    supplier: girel
+    items:
+      - BOOT-04
+      - VEST-05
+    terms:
+      delivery_days: 21
+      payment_days: 60
+      warranty_months: 12
+      notice_days: 30
+      city: Surat
+      site: Sachin distribution centre
+    versions:
+      - version: base
+        effective_from: 2025-05-01
+        signed_date: 2025-04-15
+        prices:
+          BOOT-04: "1010.00"
+          VEST-05: "135.00"
+      - version: A1
+        effective_from: 2026-01-01
+        signed_date: 2025-12-11
+        prices:
+          BOOT-04: "977.50"
+          VEST-05: "138.00"
+      - version: A2
+        effective_from: 2026-01-01
+        signed_date: 2025-12-30
+        prices:
+          BOOT-04: "977.50"
+          VEST-05: "138.00"
+  - contract_id: C-204
+    supplier: rispal
+    items:
+      - MCB-10
+      - WIRE-11
+      - LED-12
+    terms:
+      delivery_days: 28
+      payment_days: 30
+      warranty_months: 18
+      notice_days: 45
+      city: Vadodara
+      site: Makarpura assembly bay
+    versions:
+      - version: base
+        effective_from: 2025-09-01
+        signed_date: 2025-08-20
+        prices:
+          MCB-10: "201.55"
+          WIRE-11: "1785.00"
+          LED-12: "860.00"
+      - version: A1
+        effective_from: 2026-04-15
+        signed_date: 2026-04-12
+        prices:
+          MCB-10: "192.00"
+          WIRE-11: "1720.00"
+          LED-12: "853.00"
+      - version: A2
+        effective_from: 2026-07-01
+        signed_date: 2026-06-12
+        prices:
+          MCB-10: "199.00"
+          WIRE-11: "1860.00"
+          LED-12: "870.00"
+  - contract_id: C-205
+    supplier: rispal
+    items:
+      - WIRE-11
+      - MCB-10
+    terms:
+      delivery_days: 15
+      payment_days: 30
+      warranty_months: 24
+      notice_days: 60
+      city: Surat
+      site: Pandesara workshop
+    versions:
+      - version: base
+        effective_from: 2025-11-01
+        signed_date: 2025-10-24
+        prices:
+          WIRE-11: "1745.00"
+          MCB-10: "196.50"
+      - version: A1
+        effective_from: 2026-01-26
+        signed_date: 2026-01-14
+        prices:
+          MCB-10: "191.00"
+        items:
+          - MCB-10
+      - version: A2
+        effective_from: 2026-03-01
+        signed_date: 2026-02-20
+        prices:
+          WIRE-11: "1800.00"
+          MCB-10: "196.00"
+  - contract_id: C-206
+    supplier: rispal
+    items:
+      - LED-12
+      - MCB-10
+    terms:
+      delivery_days: 14
+      payment_days: 45
+      warranty_months: 18
+      notice_days: 30
+      city: Bharuch
+      site: Ankleshwar packing hall
+    versions:
+      - version: base
+        effective_from: 2025-07-01
+        signed_date: 2025-06-24
+        prices:
+          LED-12: "850.00"
+          MCB-10: "181.50"
+      - version: A1
+        effective_from: 2025-12-20
+        signed_date: 2025-12-15
+        prices:
+          LED-12: "840.00"
+          MCB-10: "181.50"
+      - version: A2
+        effective_from: 2025-12-20
+        signed_date: 2025-12-15
+        prices:
+          LED-12: "860.00"
+          MCB-10: "181.50"
+  - contract_id: C-207
+    supplier: fennva
+    items:
+      - TAPE-09
+      - BOX-08
+    terms:
+      delivery_days: 8
+      payment_days: 45
+      warranty_months: 3
+      notice_days: 30
+      city: Pune
+      site: Bhosari dispatch desk
+    versions:
+      - version: base
+        effective_from: 2025-06-01
+        signed_date: 2025-05-19
+        prices:
+          TAPE-09: "47.00"
+          BOX-08: "46.00"
+      - version: A1
+        effective_from: 2026-02-01
+        signed_date: 2026-01-30
+        prices:
+          TAPE-09: "44.50"
+          BOX-08: "43.10"
+  - contract_id: C-208
+    supplier: fennva
+    items:
+      - BOX-08
+      - TAPE-09
+    terms:
+      delivery_days: 7
+      payment_days: 30
+      warranty_months: 3
+      notice_days: 30
+      city: Mumbai
+      site: Sewri warehouse
+    versions:
+      - version: base
+        effective_from: 2025-04-01
+        signed_date: 2025-03-30
+        prices:
+          BOX-08: "42.00"
+          TAPE-09: "44.00"
+      - version: A1
+        effective_from: 2025-11-15
+        signed_date: 2025-11-14
+        prices:
+          BOX-08: "39.85"
+          TAPE-09: "42.50"
+      - version: A2
+        effective_from: 2025-11-15
+        signed_date: 2025-11-11
+        prices:
+          BOX-08: "39.85"
+          TAPE-09: "43.95"
+  - contract_id: C-209
+    supplier: savola
+    items:
+      - PPR-06
+      - TNR-07
+    terms:
+      delivery_days: 5
+      payment_days: 30
+      warranty_months: 6
+      notice_days: 15
+      city: Indore
+      site: Pithampur accounts office
+    versions:
+      - version: base
+        effective_from: 2025-10-01
+        signed_date: 2025-09-11
+        prices:
+          PPR-06: "218.50"
+          TNR-07: "1250.00"
+      - version: A1
+        effective_from: 2026-03-01
+        signed_date: 2026-02-11
+        prices:
+          PPR-06: "225.25"
+          TNR-07: "1290.00"
+  - contract_id: C-210
+    supplier: savola
+    items:
+      - PPR-06
+      - TNR-07
+    terms:
+      delivery_days: 5
+      payment_days: 60
+      warranty_months: 6
+      notice_days: 30
+      city: Indore
+      site: Palasia training room
+    versions:
+      - version: base
+        effective_from: 2025-05-01
+        signed_date: 2025-04-21
+        prices:
+          PPR-06: "244.00"
+          TNR-07: "1395.00"
+      - version: A1
+        effective_from: 2026-04-01
+        signed_date: 2026-03-23
+        prices:
+          TNR-07: "1375.00"
+        items:
+          - TNR-07
+  - contract_id: C-211
+    supplier: dautli
+    items:
+      - WATER-13
+      - FAK-14
+    terms:
+      delivery_days: 2
+      payment_days: 15
+      warranty_months: 6
+      notice_days: 15
+      city: Kolhapur
+      site: Shiroli tool room
+    versions:
+      - version: base
+        effective_from: 2025-07-01
+        signed_date: 2025-06-18
+        prices:
+          WATER-13: "72.00"
+          FAK-14: "640.00"
+      - version: A1
+        effective_from: 2026-02-15
+        signed_date: 2026-02-07
+        prices:
+          WATER-13: "71.00"
+        items:
+          - WATER-13
+  - contract_id: C-212
+    supplier: korlun
+    items:
+      - CTY-03
+      - WIRE-11
+    terms:
+      delivery_days: 14
+      payment_days: 45
+      warranty_months: 18
+      notice_days: 45
+      city: Pune
+      site: Talegaon loom shop
+    versions:
+      - version: base
+        effective_from: 2025-05-01
+        signed_date: 2025-04-20
+        prices:
+          CTY-03: "27.20"
+          WIRE-11: "1490.00"
+      - version: A1
+        effective_from: 2026-01-10
+        signed_date: 2025-12-21
+        prices:
+          CTY-03: "27.20"
+          WIRE-11: "1615.00"

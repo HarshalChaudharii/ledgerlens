@@ -1,0 +1,51 @@
+spec_version: 1
+case: pre-019
+tag: duplicate-rescan-balance
+description: Billing the vest order again triggers a quantity flag that closes when the rescan is rejected.
+as_of: 2026-01-30
+supplier: girel
+subject:
+  invoice_number: GPS/26-029
+  invoice_date: 2026-01-26
+  po_ref: PO-2019
+  lines:
+    - item_code: VEST-05
+      qty: 17
+      unit_price: "130.50"
+purchase_orders:
+  - number: PO-2019
+    revisions:
+      - revision: 1
+        order_date: 2026-01-06
+        lines:
+          - item_code: VEST-05
+            qty: 17
+            unit_price: "130.50"
+prior_invoices:
+  - id: PGV-0119
+    disposition: approved
+    ingest_seq: 1
+    invoice_number: GPS/26-029
+    invoice_date: 2026-01-26
+    po_ref: PO-2019
+    lines:
+      - item_code: VEST-05
+        qty: 17
+        unit_price: "130.50"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: reject_duplicate
+      row: The same normalised number and the same total (a re-submission or rescan, whatever the PO)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number: GPS/26-029
+        total: "2484.72"
+    quantity_discrepancy:
+      label: null
+      row: If its final label is reject_duplicate, the quantity exception is closed as superseded
+      abstain_kind: null
+      superseded: true
+      claims: {}

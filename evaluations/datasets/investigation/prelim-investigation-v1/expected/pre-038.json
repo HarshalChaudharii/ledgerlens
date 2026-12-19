@@ -1,0 +1,21 @@
+{
+  "case": "pre-038",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:PFB-0531": "FCS/26-403",
+        "invoice_number@invoice:pre-038": "FCS/26-408",
+        "service_period": "2026-05",
+        "total": "10185.00"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "A different number, but the same PO, lines, total and service period",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "6bc10a8b67e48642476e8a09a6350e05deb060a76ce4674eb286900dd0a0da49"
+}

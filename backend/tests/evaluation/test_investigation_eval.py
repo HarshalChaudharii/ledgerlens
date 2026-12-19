@@ -544,3 +544,53 @@ def test_the_preliminary_config_keeps_the_dev_limits_under_a_one_dollar_cap() ->
         ("A", "B", "C"),
     )
     assert prelim.dataset.name == "prelim-investigation-v1"
+
+
+def test_distinct_reference_values_are_bound_to_the_document_and_version() -> None:
+    expected = {
+        "invoice_number@invoice:new": "R-122",
+        "invoice_number@invoice:old": "R-121",
+        "contract_unit_price:BOX-08@contract:C-20/A1": "50.00",
+        "contract_unit_price:BOX-08@contract:C-20/A2": "55.00",
+    }
+
+    def invoice_number(source: str, number: str) -> dict[str, Any]:
+        return {"field": "invoice_number", "evidence_id": source, "value": number}
+
+    def price(version: str, amount: str) -> dict[str, Any]:
+        return {
+            "field": "contract_unit_price",
+            "item_code": "BOX-08",
+            "evidence_id": f"contract:C-20/{version}#chunk:2",
+            "value": amount,
+        }
+
+    claims = [
+        invoice_number("invoice:new", "R-122"),
+        invoice_number("similar:old", "R-121"),
+        invoice_number("invoice:old", "R-121"),
+        invoice_number("invoice:new", "R-121"),
+        invoice_number("similar:unrelated", "R-121"),
+        price("A1", "50"),
+        price("A2", "55.00"),
+        price("A1", "55.00"),
+        price("base", "50.00"),
+        {"field": "po_order_date", "value": "2026-02-01"},
+    ]
+    assert [ev._claim_correct(c, expected) for c in claims] == [
+        True,
+        True,
+        True,
+        False,
+        False,
+        True,
+        True,
+        False,
+        False,
+        None,
+    ]
+    item = ev.score_item(
+        _pred(claim_checks=[dict(c, exists=True, structural=True) for c in claims]),
+        {**GOLD, "claims": expected},
+    )
+    assert (item["claims_scored"], item["claims_correct"]) == (9, 5)

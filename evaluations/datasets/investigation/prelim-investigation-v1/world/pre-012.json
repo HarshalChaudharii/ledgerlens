@@ -1,0 +1,118 @@
+{
+  "document": "pre-012",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2025-12-01",
+    "invoice_number": "FCS/25-557",
+    "lines": [
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "9564.00",
+        "line_tax": "478.20",
+        "qty": 240,
+        "tax_rate": "0.05",
+        "unit_price": "39.85"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2012",
+    "service_period": null,
+    "subtotal": "9564.00",
+    "supplier_name": "Fennva Carton Supply LLP",
+    "supplier_tax_id": "SYN-TX-28632",
+    "tax_total": "478.20",
+    "total": "10042.20"
+  },
+  "world": {
+    "as_of": "2025-12-12",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2025-11-15",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-pre-012",
+        "po_number": "PO-2012",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-012",
+        "lines": [
+          {
+            "item_code": "BOX-08",
+            "qty_received": 240,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2012",
+        "received_date": "2025-11-20",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2012r1",
+        "lines": [
+          {
+            "contract_id": "C-208",
+            "description": "Corrugated carton, 5-ply",
+            "item_code": "BOX-08",
+            "qty": 240,
+            "tax_rate": "0.05",
+            "unit_price": "42.00"
+          }
+        ],
+        "order_date": "2025-11-15",
+        "po_number": "PO-2012",
+        "revision": 1,
+        "supplier_id": "fennva"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

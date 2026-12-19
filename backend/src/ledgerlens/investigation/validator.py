@@ -9,6 +9,9 @@ correctness separately against independent expected values (EVALUATION §5).
 Any failure downgrades the proposal to ``abstain`` (cause ``validator``). Per-claim results are
 returned too, so the citation levels can be scored on the raw proposal.
 
+validator-v3: duplicate citations identify the subject and a distinct M3 candidate. Either
+a returned candidate invoice or its comparison record can establish the prior identity.
+
 validator-v2 (GPT review of d22df32):
 - a contract price must be stated within the claimed item's own entry (``item_prices``), not
   merely somewhere in a chunk that mentions the item;
@@ -32,7 +35,7 @@ from ledgerlens.investigation.evidence import (
 from ledgerlens.investigation.schema import Claim, ExceptionCase, Proposal
 from ledgerlens.synthetic.scenarios import Label
 
-VALIDATOR_VERSION = "validator-v2"
+VALIDATOR_VERSION = "validator-v3"
 
 # claim field -> {record kind: record field holding the value}; None: a number in the text
 FIELD_SOURCES: dict[str, dict[str, str | None]] = {
@@ -128,6 +131,28 @@ def _claim_failures(
     return True, failures
 
 
+def _duplicate_requirements(exception: ExceptionCase, passing: list[Claim]) -> list[str]:
+    """§7 requires evidence for both invoices. Two views of one prior are still one ID."""
+    subject = exception.document_id
+    candidates = {c["invoice_id"] for c in exception.evidence["candidates"]} - {subject}
+    # Only claims already checked against records returned to this investigation reach here.
+    # A similar:<id> and an invoice:<id> refer to the same invoice.
+    numbered = {c.evidence_id.partition(":")[2] for c in passing if c.field == "invoice_number"}
+    cited = candidates & numbered
+    missing = []
+    if not any(
+        c.field == "invoice_number" and c.evidence_id == f"invoice:{subject}" for c in passing
+    ):
+        missing.append("missing_claim:invoice_number:subject")
+    if not cited:
+        missing.append("missing_claim:invoice_number:candidate")
+    if not any(
+        c.field == "total" and c.evidence_id.partition(":")[2] in cited | {subject} for c in passing
+    ):
+        missing.append("missing_claim:total")
+    return missing
+
+
 def _required(proposal: Proposal, exception: ExceptionCase, passing: list[Claim]) -> list[str]:
     """Check 4 (and the label-level part of check 3): the required claims, among passing ones."""
     label = proposal.label
@@ -180,13 +205,7 @@ def _required(proposal: Proposal, exception: ExceptionCase, passing: list[Claim]
                 if f"invoice:{prior}" not in prior_cited
             ]
     elif scenario == "potential_duplicate":
-        numbers = {c.evidence_id.split(":", 1)[0] for c in passing if c.field == "invoice_number"}
-        if "invoice" not in numbers:
-            missing.append("missing_claim:invoice_number:subject")
-        if "similar" not in numbers:
-            missing.append("missing_claim:invoice_number:candidate")
-        if "total" not in fields:
-            missing.append("missing_claim:total")
+        missing += _duplicate_requirements(exception, passing)
     else:
         missing += [
             f"missing_claim:{f}" for f in ("po_gross_total", "authorization") if f not in fields

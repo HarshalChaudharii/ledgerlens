@@ -1,0 +1,38 @@
+spec_version: 1
+case: pre-012
+tag: price-item-consensus
+description: The two active schedules agree for cartons despite differing tape rates, and only the invoice reflects the
+  carton discount.
+as_of: 2025-12-12
+supplier: fennva
+subject:
+  invoice_number: FCS/25-557
+  invoice_date: 2025-12-01
+  po_ref: PO-2012
+  lines:
+    - item_code: BOX-08
+      qty: 240
+      unit_price: "39.85"
+purchase_orders:
+  - number: PO-2012
+    revisions:
+      - revision: 1
+        order_date: 2025-11-15
+        lines:
+          - item_code: BOX-08
+            qty: 240
+            unit_price: "42.00"
+            contract_id: C-208
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: C is known, I = C, and P ≠ C (the PO is out of date)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:BOX-08: "39.85"
+        po_unit_price:BOX-08: "42.00"
+        contract_unit_price:BOX-08: "39.85"
+        po_order_date: "2025-11-15"

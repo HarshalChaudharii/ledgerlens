@@ -1,0 +1,25 @@
+suppliers:
+  - key: girel
+    name: Girel Process Safety LLP
+    tax_id: SYN-TX-24376
+  - key: rispal
+    name: Rispal Circuit Works Pvt Ltd
+    tax_id: SYN-TX-21894
+  - key: fennva
+    name: Fennva Carton Supply LLP
+    tax_id: SYN-TX-28632
+  - key: savola
+    name: Savola Office Stock Co
+    tax_id: SYN-TX-25741
+  - key: dautli
+    name: Dautli Sanitary Stores LLP
+    tax_id: SYN-TX-20987
+  - key: korlun
+    name: Korlun Harness Supply Pvt Ltd
+    tax_id: SYN-TX-27548
+  - key: wattori
+    name: Wattori Lighting Works LLP
+    tax_id: SYN-TX-23365
+  - key: ovlak
+    name: Ovlak Plant Kits Pvt Ltd
+    tax_id: SYN-TX-24891

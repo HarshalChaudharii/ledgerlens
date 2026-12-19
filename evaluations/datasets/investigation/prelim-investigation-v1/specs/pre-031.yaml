@@ -1,0 +1,34 @@
+spec_version: 1
+case: pre-031
+tag: price-panel-rebate
+description: An uncontracted panel light invoice reflects a per-unit rebate from the order rate.
+as_of: 2026-05-26
+supplier: wattori
+subject:
+  invoice_number: WL/2641/25
+  invoice_date: 2026-05-20
+  po_ref: PO-2031
+  lines:
+    - item_code: LED-12
+      qty: 48
+      unit_price: "800.00"
+purchase_orders:
+  - number: PO-2031
+    revisions:
+      - revision: 1
+        order_date: 2026-05-06
+        lines:
+          - item_code: LED-12
+            qty: 48
+            unit_price: "825.00"
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: The line has no contract, and I < P (underbilled)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:LED-12: "800.00"
+        po_unit_price:LED-12: "825.00"

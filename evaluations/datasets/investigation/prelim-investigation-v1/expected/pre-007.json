@@ -1,0 +1,21 @@
+{
+  "case": "pre-007",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:WIRE-11": "1720.00",
+        "invoice_unit_price:WIRE-11": "1720.00",
+        "po_order_date": "2026-04-15",
+        "po_unit_price:WIRE-11": "1785.00"
+      },
+      "impact": null,
+      "label": "request_po_amendment",
+      "row": "C is known, I = C, and P ≠ C (the PO is out of date)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "136f83fa8fe53b2e2e797bdbe23aa6dc1fa6ea31170812952bfc6ad777e381c1"
+}

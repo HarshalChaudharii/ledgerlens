@@ -122,3 +122,20 @@ The prompt now states the canonical claim-value contract:
 **v3.1 (2026-12-19, before the v3 live dev run):** `investigate-v3.1` makes two clarifications, and no rule changes:
 - `item_code` is null for claims that are not item-bound (PO dates, totals, invoice numbers, authorization records);
 - the formatting example is neutral (`"INR 1,234.50 per unit (rev. 2)"` → `"1234.50"`), so it no longer repeats a development-set answer.
+
+## Revision 4 — Duplicate citations and multiple reference values
+
+The v3.1 development run exposed two problems with checking only the evidence prefix.
+An earlier invoice retrieved by ID could not count as a candidate. The same earlier
+invoice returned by two tools could pass as both parties.
+
+For a duplicate decision, `validator-v3` requires the current invoice by its exact ID and a
+distinct candidate identified by M3. Both invoice numbers must be supported by evidence
+returned to this investigation. A candidate can be cited through its invoice record or
+its comparison record. A total must come from the identified invoices. The validator
+does not select a label. The prompt remains `investigate-v3.1`.
+
+For new specs, `source-qualified-v1` lets a field carry separate reference values per
+invoice or contract version. When a field has qualified references, a claim from an
+unlisted source scores as incorrect. This extension runs only during scoring.
+The original development runs retain their published results and versions.

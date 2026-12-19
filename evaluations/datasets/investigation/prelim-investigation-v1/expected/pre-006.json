@@ -1,0 +1,22 @@
+{
+  "case": "pre-006",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:TAPE-09": "140",
+        "net_received:TAPE-09": "129",
+        "po_qty:TAPE-09": "140",
+        "prior_billed_qty:TAPE-09": "0",
+        "qty_rejected:TAPE-09": "11"
+      },
+      "impact": null,
+      "label": "hold_for_credit_note",
+      "row": "A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating a short shipment)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "644d9b9ffeab580004cf91e5c92261ff986a514501c2022d7610651099f02b65"
+}

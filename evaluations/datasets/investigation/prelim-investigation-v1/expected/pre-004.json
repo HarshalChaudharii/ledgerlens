@@ -1,0 +1,21 @@
+{
+  "case": "pre-004",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:GLV-01@contract:C-202/A1": "49.55",
+        "contract_unit_price:GLV-01@contract:C-202/A2": "53.20",
+        "invoice_unit_price:GLV-01": "53.20",
+        "po_unit_price:GLV-01": "49.55"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "9a432bdfe8d86574a58e60a6ba77d29c8fa214c775542519974a78ab41eef0ba"
+}

@@ -1,0 +1,37 @@
+spec_version: 1
+case: pre-035
+tag: price-tape-split
+description: Contemporaneous carton schedules quote different tape prices and the invoice adopts the lower one.
+as_of: 2026-01-06
+supplier: fennva
+subject:
+  invoice_number: FCS/26-004
+  invoice_date: 2026-01-05
+  po_ref: PO-2035
+  lines:
+    - item_code: TAPE-09
+      qty: 135
+      unit_price: "42.50"
+purchase_orders:
+  - number: PO-2035
+    revisions:
+      - revision: 1
+        order_date: 2025-12-21
+        lines:
+          - item_code: TAPE-09
+            qty: 135
+            unit_price: "43.95"
+            contract_id: C-208
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:TAPE-09: "42.50"
+        po_unit_price:TAPE-09: "43.95"
+        contract_unit_price:TAPE-09@contract:C-208/A1: "42.50"
+        contract_unit_price:TAPE-09@contract:C-208/A2: "43.95"

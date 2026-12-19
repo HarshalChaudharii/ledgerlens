@@ -1,0 +1,49 @@
+spec_version: 1
+case: pre-009
+tag: duplicate-fresh-number
+description: A second toner invoice with a different number repeats the same monthly draw on a blanket order.
+as_of: 2026-03-14
+supplier: savola
+subject:
+  invoice_number: SOS/26/254
+  invoice_date: 2026-03-11
+  po_ref: PO-2009
+  service_period: 2026-02
+  lines:
+    - item_code: TNR-07
+      qty: 22
+      unit_price: "1250.00"
+purchase_orders:
+  - number: PO-2009
+    revisions:
+      - revision: 1
+        order_date: 2026-01-20
+        lines:
+          - item_code: TNR-07
+            qty: 44
+            unit_price: "1250.00"
+prior_invoices:
+  - id: PST-0203
+    disposition: approved
+    ingest_seq: 1
+    invoice_number: SOS/26/229
+    invoice_date: 2026-03-03
+    po_ref: PO-2009
+    service_period: 2026-02
+    lines:
+      - item_code: TNR-07
+        qty: 22
+        unit_price: "1250.00"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: reject_duplicate
+      row: A different number, but the same PO, lines, total and service period
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number@invoice:pre-009: SOS/26/254
+        invoice_number@invoice:PST-0203: SOS/26/229
+        total: "32450.00"
+        service_period: 2026-02

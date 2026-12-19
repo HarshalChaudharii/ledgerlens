@@ -6,8 +6,9 @@ from datetime import date
 import pytest
 
 from ledgerlens.investigation.decision import Observations, decide
+from ledgerlens.investigation.evidence import Citable, EvidenceLedger
 from ledgerlens.investigation.runner import exceptions_for
-from ledgerlens.investigation.schema import Proposal
+from ledgerlens.investigation.schema import ExceptionCase, Proposal
 from ledgerlens.investigation.search import ListSearch
 from ledgerlens.investigation.tools import Toolbox
 from ledgerlens.investigation.validator import validate
@@ -234,3 +235,52 @@ def test_structural_validity_is_not_correctness() -> None:
     claims = list(GOOD)
     claims[3] = ("contract_unit_price", "HAT-02", "315.00", "contract:C-77/A2#chunk:9")
     assert check(box, proposal(claims)) == []
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "total", "failure"),
+    [
+        ("invoice:now", "invoice:old", "invoice:old", None),
+        ("invoice:now", "similar:old", "invoice:now", None),
+        ("invoice:old", "similar:old", "invoice:old", "missing_claim:invoice_number:subject"),
+        ("invoice:now", "invoice:now", "invoice:now", "missing_claim:invoice_number:candidate"),
+        ("invoice:now", "invoice:other", "invoice:now", "missing_claim:invoice_number:candidate"),
+        ("invoice:now", "similar:old", "invoice:other", "missing_claim:total"),
+        (
+            "invoice:now",
+            "invoice:unseen",
+            "invoice:now",
+            "unknown_evidence:invoice_number@invoice:unseen",
+        ),
+    ],
+)
+def test_duplicate_evidence_identifies_the_pair(
+    first: str, second: str, total: str, failure: str | None
+) -> None:
+    exc = ExceptionCase(
+        "EX-now",
+        "potential_duplicate",
+        "now",
+        "acme",
+        "P-1",
+        {"candidates": [{"invoice_id": "old"}, {"invoice_id": "unseen"}]},
+    )
+    ledger = EvidenceLedger()
+    fields = {"invoice_number": "ref42", "total": "80"}
+    for uid in ("now", "old", "other"):
+        ledger.add(Citable(f"invoice:{uid}", "invoice", "acme", fields))
+    ledger.add(Citable("similar:old", "similar_invoice", "acme", fields))
+    p = proposal(
+        [
+            ("invoice_number", None, "REF42", first),
+            ("invoice_number", None, "REF42", second),
+            ("total", None, "80.00", total),
+        ],
+        label="reject_duplicate",
+        exception_id=exc.exception_id,
+    )
+    result = validate(p, exc, ledger)
+    if failure is None:
+        assert result.passed, result.failures
+    else:
+        assert not result.passed and failure in result.failures

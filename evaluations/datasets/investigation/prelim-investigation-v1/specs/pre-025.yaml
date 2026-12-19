@@ -1,0 +1,46 @@
+spec_version: 1
+case: pre-025
+tag: quantity-structured-rejection
+description: The helmet receipt records a single rejection in the quantity fields without any narrative.
+as_of: 2026-05-19
+supplier: girel
+subject:
+  invoice_number: GPS/26-231
+  invoice_date: 2026-05-16
+  po_ref: PO-2025
+  lines:
+    - item_code: HAT-02
+      qty: 65
+      unit_price: "318.50"
+purchase_orders:
+  - number: PO-2025
+    revisions:
+      - revision: 1
+        order_date: 2026-04-28
+        lines:
+          - item_code: HAT-02
+            qty: 65
+            unit_price: "318.50"
+goods_receipts:
+  - id: GRN-26722
+    po_number: PO-2025
+    received_date: 2026-05-15
+    lines:
+      HAT-02:
+        - 65
+        - 1
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_for_credit_note
+      row: A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating a short
+        shipment)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:HAT-02: "65"
+        prior_billed_qty:HAT-02: "0"
+        po_qty:HAT-02: "65"
+        net_received:HAT-02: "64"
+        qty_rejected:HAT-02: "1"

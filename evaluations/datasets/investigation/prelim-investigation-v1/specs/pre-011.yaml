@@ -1,0 +1,37 @@
+spec_version: 1
+case: pre-011
+tag: quantity-empty-register
+description: The water supplier bills the complete order before any receipt is on file.
+as_of: 2026-04-11
+supplier: dautli
+subject:
+  invoice_number: DSS-26-0129
+  invoice_date: 2026-04-10
+  po_ref: PO-2011
+  lines:
+    - item_code: WATER-13
+      qty: 84
+      unit_price: "72.00"
+purchase_orders:
+  - number: PO-2011
+    revisions:
+      - revision: 1
+        order_date: 2026-04-07
+        lines:
+          - item_code: WATER-13
+            qty: 84
+            unit_price: "72.00"
+goods_receipts: []
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:WATER-13: "84"
+        prior_billed_qty:WATER-13: "0"
+        po_qty:WATER-13: "84"
+        net_received:WATER-13: "0"

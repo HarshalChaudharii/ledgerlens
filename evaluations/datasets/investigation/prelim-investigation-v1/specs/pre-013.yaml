@@ -1,0 +1,41 @@
+spec_version: 1
+case: pre-013
+tag: price-zero-tax
+description: A water invoice uses the old per-can charge for a purchase under the reduced rate.
+as_of: 2026-03-05
+supplier: dautli
+subject:
+  invoice_number: DSS-26-0088
+  invoice_date: 2026-03-02
+  po_ref: PO-2013
+  lines:
+    - item_code: WATER-13
+      qty: 93
+      unit_price: "72.00"
+purchase_orders:
+  - number: PO-2013
+    revisions:
+      - revision: 1
+        order_date: 2026-02-26
+        lines:
+          - item_code: WATER-13
+            qty: 93
+            unit_price: "71.00"
+            contract_id: C-211
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:WATER-13: "72.00"
+        po_unit_price:WATER-13: "71.00"
+        contract_unit_price:WATER-13: "71.00"
+        po_order_date: "2026-02-26"
+      impact:
+        net_difference: "93.00"
+        tax_difference: "0.00"
+        gross_difference: "93.00"

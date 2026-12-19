@@ -404,6 +404,26 @@ def _key(claim: dict[str, Any]) -> str:
     return f"{claim['field']}:{claim['item_code']}" if claim.get("item_code") else claim["field"]
 
 
+def _claim_correct(claim: dict[str, Any], expected: dict[str, str]) -> bool | None:
+    """Compare to the cited invoice/version when one field has multiple reference values.
+
+    None means there is no reference for this field. A wrong source for a qualified
+    field is a miss and stays in the denominator. Unqualified legacy keys still work.
+    """
+    key = _key(claim)
+    if key in expected:
+        return normalise(claim["value"]) == normalise(expected[key])
+    if not any(k.startswith(key + "@") for k in expected):
+        return None
+    source = claim["evidence_id"]
+    if source.startswith("similar:"):
+        source = "invoice:" + source.removeprefix("similar:")
+    elif source.startswith("contract:"):
+        source = source.partition("#chunk:")[0]
+    target = expected.get(f"{key}@{source}")
+    return target is not None and normalise(claim["value"]) == normalise(target)
+
+
 def score_item(pred: dict[str, Any] | None, gold: dict[str, Any]) -> dict[str, Any]:
     """One expected exception against its prediction (None: never investigated)."""
     if gold["superseded"]:
@@ -438,7 +458,7 @@ def score_item(pred: dict[str, Any] | None, gold: dict[str, Any]) -> dict[str, A
     else:
         category = "successful_investigation" if raw_ok else "investigation_failure"
     claims = pred["claim_checks"]
-    scored = [c for c in claims if _key(c) in gold["claims"]]
+    correctness = [_claim_correct(c, gold["claims"]) for c in claims]
     impact_ok = None
     if gold.get("impact"):
         impact_ok = bool(pred["impact"]) and all(
@@ -457,10 +477,8 @@ def score_item(pred: dict[str, Any] | None, gold: dict[str, Any]) -> dict[str, A
         "claims": len(claims),
         "claims_exist": sum(c["exists"] for c in claims),
         "claims_structural": sum(c["structural"] for c in claims),
-        "claims_scored": len(scored),
-        "claims_correct": sum(
-            normalise(c["value"]) == normalise(gold["claims"][_key(c)]) for c in scored
-        ),
+        "claims_scored": sum(ok is not None for ok in correctness),
+        "claims_correct": sum(ok is True for ok in correctness),
         "impact_correct": impact_ok,
         # diagnostic, independent of gold and of validation (None: no raw proposal)
         "rule_label": (pred.get("rule_check") or {}).get("rule_label"),
@@ -1047,6 +1065,7 @@ def main(argv: list[str] | None = None) -> int:
         "model": {"provider": config.provider, "model": config.model, "temperature": None},
         "prompt_version": PROMPT_VERSION,
         "validator_version": VALIDATOR_VERSION,
+        "claim_scoring": "source-qualified-v1",
         "budget_usd": str(config.budget_usd),
         **git,
     }

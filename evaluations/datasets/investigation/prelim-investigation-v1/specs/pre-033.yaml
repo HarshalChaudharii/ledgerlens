@@ -1,0 +1,42 @@
+spec_version: 1
+case: pre-033
+tag: authorization-limit
+description: The amount covers the paper order but the approver limit falls short by one paisa.
+as_of: 2026-04-30
+supplier: savola
+subject:
+  invoice_number: SOS/26/349
+  invoice_date: 2026-04-27
+  po_ref: PO-2033
+  lines:
+    - item_code: PPR-06
+      qty: 75
+      unit_price: "190.50"
+purchase_orders:
+  - number: PO-2033
+    revisions:
+      - revision: 1
+        order_date: 2026-04-16
+        lines:
+          - item_code: PPR-06
+            qty: 75
+            unit_price: "190.50"
+authorizations:
+  - id: PAA-2712
+    po_number: PO-2033
+    revision: 1
+    amount: "16002.00"
+    limit: "16001.99"
+    approved_at: 2026-04-16
+    approver: Charvi Molkar
+expected:
+  route: exceptions
+  exceptions:
+    missing_authorization:
+      label: escalate_missing_authorization
+      row: No qualifying authorization for the current PO revision
+      abstain_kind: null
+      superseded: false
+      claims:
+        po_gross_total: "16002.00"
+        authorization: "16002.00"

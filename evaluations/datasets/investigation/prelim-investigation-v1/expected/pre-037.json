@@ -1,0 +1,19 @@
+{
+  "case": "pre-037",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "missing_evidence",
+      "claims": {
+        "invoice_unit_price:FAK-14": "625.00",
+        "po_unit_price:FAK-14": "640.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "ff301a3db28d4384fe96f0db6d2cb0ec800b999dcadce4d692dd2f3e479f6785"
+}

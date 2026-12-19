@@ -1,0 +1,35 @@
+spec_version: 1
+case: pre-037
+tag: price-kits-omitted
+description: The first aid kit line is missing from the schedule that becomes effective on the order date.
+as_of: 2026-02-27
+supplier: dautli
+subject:
+  invoice_number: DSS-26-0062
+  invoice_date: 2026-02-23
+  po_ref: PO-2037
+  lines:
+    - item_code: FAK-14
+      qty: 21
+      unit_price: "625.00"
+purchase_orders:
+  - number: PO-2037
+    revisions:
+      - revision: 1
+        order_date: 2026-02-15
+        lines:
+          - item_code: FAK-14
+            qty: 21
+            unit_price: "640.00"
+            contract_id: C-211
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: missing_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:FAK-14: "625.00"
+        po_unit_price:FAK-14: "640.00"

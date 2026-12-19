@@ -59,9 +59,9 @@
     - keep every version tied for the latest effective date;
     - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - GPT reviews round 5 ([review brief](experiments/M5-INVESTIGATION-REVIEW.md)): the v3.1 run, the preliminary infrastructure and the authoring spec. Nothing is merged, and M6 has not started;
-  - Codex writes the 40 preliminary and about 60 held-out scenarios from [the authoring spec](experiments/M5-SCENARIO-AUTHORING-SPEC.md). The held-out set stays sealed until M6;
-  - **user decisions:** whether to make the duplicate-candidate citation contract explicit (inv-011) before the preliminary run; authorising that run.
+  - **Preliminary set integrated (2026-12-19):** `prelim-investigation-v1` (fingerprint `9d93e294…8a93`) was authored independently and is committed. It passes `check` and `validate`. Its answers were not opened;
+  - **validator-v3** (option b, GPT's patch) and `source-qualified-v1` claim scoring are applied. The prompt stays `investigate-v3.1`, and the dev results stay attributed to validator-v2;
+  - **next:** the user's private sample review of 8 cases, then a separately authorised paid preliminary run (cap $1.00; ceiling $2.46). The held-out set stays sealed until M6. Nothing is pushed or merged, and M6 has not started.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -111,6 +111,23 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M5: independent preliminary set and validator-v3 integrated (Claude Code)
+
+- **Bundle:** GPT's preliminary bundle was extracted outside the repo. The held-out archive was not opened.
+- **Patch:** `LedgerLens-M5-evidence.patch` applied cleanly on `94bf2a3`.
+  - **validator-v3:** a duplicate needs the subject invoice by its exact ID plus a distinct M3 candidate, cited through either its invoice record or its `similar:` record.
+  - **`source-qualified-v1` scoring:** a field can have a separate expected value per invoice or contract version.
+  - **Docs:** ADR-0010 Revision 4 and the authoring spec are updated.
+- **Dataset:**
+  - `prelim-investigation-v1` is copied byte-identical, LF only;
+  - the fingerprint matches the handoff;
+  - 40 cases, 3 injection pairs;
+  - `check` and `validate` exit 0;
+  - an integrity test pins it.
+  - Its answers were not opened or tuned against.
+- **Frozen results:** the dev results and their attribution are unchanged. No paid calls; nothing pushed.
+- **Tests:** `check` passed (851 tests); `check:reference` 2 passed; `check:db` 45 passed (after starting Docker Desktop, which was not running). The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean.
 
 ### 2026-12-19 M5: v3.1 live dev run, preliminary infrastructure (Claude Code)
 

@@ -1,0 +1,19 @@
+{
+  "case": "pre-031",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_unit_price:LED-12": "800.00",
+        "po_unit_price:LED-12": "825.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "The line has no contract, and I < P (underbilled)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "8825f7d983b9e847153aa462ccb2d324e695934d8a848ee06bb16dae480e565d"
+}

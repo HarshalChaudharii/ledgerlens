@@ -137,3 +137,18 @@ def test_validate_reports_an_expectation_the_core_does_not_raise(tmp_path: Path)
     problems = investigations.detection_problems(copy)
     assert problems == ["inv-012: route exceptions, expected clear"]
     assert investigations.main(["validate", str(copy)]) == 1
+
+
+PRELIMINARY = DATASET.parent / "prelim-investigation-v1"
+PRELIMINARY_FINGERPRINT = "9d93e294bcd01ac00ce620de3993bdebd33d9046f9ac74d88ee740d02c3c8a93"
+
+
+def test_the_independent_preliminary_set_is_intact_and_consistent() -> None:
+    """Authored independently (GPT handoff, 2026-12-19). Only its integrity is checked here:
+    the answers are opaque to the implementation."""
+    manifest = json.loads((PRELIMINARY / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["fingerprint"] == PRELIMINARY_FINGERPRINT
+    assert (manifest["name"], manifest["split"]) == ("prelim-investigation-v1", "preliminary")
+    assert len(manifest["cases"]) == 40 and len(manifest["injection_pairs"]) == 3
+    assert investigations.check(PRELIMINARY) == []
+    assert investigations.detection_problems(PRELIMINARY) == []

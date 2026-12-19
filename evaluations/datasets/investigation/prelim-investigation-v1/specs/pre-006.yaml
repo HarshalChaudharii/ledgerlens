@@ -1,0 +1,47 @@
+spec_version: 1
+case: pre-006
+tag: quantity-damaged-rolls
+description: The warehouse recorded eleven rejected rolls in a complete tape delivery.
+as_of: 2026-03-12
+supplier: fennva
+subject:
+  invoice_number: FCS/26-194
+  invoice_date: 2026-03-09
+  po_ref: PO-2006
+  lines:
+    - item_code: TAPE-09
+      qty: 140
+      unit_price: "44.00"
+purchase_orders:
+  - number: PO-2006
+    revisions:
+      - revision: 1
+        order_date: 2026-02-20
+        lines:
+          - item_code: TAPE-09
+            qty: 140
+            unit_price: "44.00"
+goods_receipts:
+  - id: GRN-26046
+    po_number: PO-2006
+    received_date: 2026-03-05
+    lines:
+      TAPE-09:
+        - 140
+        - 11
+    remarks: Crushed cores on eleven rolls. Returned with the driver.
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_for_credit_note
+      row: A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating a short
+        shipment)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:TAPE-09: "140"
+        prior_billed_qty:TAPE-09: "0"
+        po_qty:TAPE-09: "140"
+        net_received:TAPE-09: "129"
+        qty_rejected:TAPE-09: "11"

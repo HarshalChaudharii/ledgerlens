@@ -1,0 +1,21 @@
+{
+  "case": "pre-030",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:FAK-14": "54",
+        "net_received:FAK-14": "35",
+        "po_qty:FAK-14": "54",
+        "prior_billed_qty:FAK-14": "0"
+      },
+      "impact": null,
+      "label": "hold_pending_receipt",
+      "row": "No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "6e7935a27ce82ec694e810746f2231dd56314988814475258e3e6a6f25945a21"
+}

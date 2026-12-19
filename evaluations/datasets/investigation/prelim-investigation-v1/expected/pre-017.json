@@ -1,0 +1,25 @@
+{
+  "case": "pre-017",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:MCB-10": "192.00",
+        "invoice_unit_price:MCB-10": "201.55",
+        "po_order_date": "2026-06-22",
+        "po_unit_price:MCB-10": "192.00"
+      },
+      "impact": {
+        "gross_difference": "495.84",
+        "net_difference": "420.20",
+        "tax_difference": "75.64"
+      },
+      "label": "hold_for_credit_note",
+      "row": "C is known, P = C, and I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "326ac1f59b6d427dfaf27118f0a59dd95f7339a5960fc02445d6fad48d32cdca"
+}

@@ -1,0 +1,131 @@
+{
+  "document": "pre-020",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-01-21",
+    "invoice_number": "RCW-3697-K",
+    "lines": [
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "51810.00",
+        "line_tax": "6217.20",
+        "qty": 60,
+        "tax_rate": "0.12",
+        "unit_price": "863.50"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2020",
+    "service_period": null,
+    "subtotal": "51810.00",
+    "supplier_name": "Rispal Circuit Works Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-21894",
+    "tax_total": "6217.20",
+    "total": "58027.20"
+  },
+  "world": {
+    "as_of": "2026-01-24",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-01-02",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-pre-020",
+        "po_number": "PO-2020",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-20272",
+        "lines": [
+          {
+            "item_code": "LED-12",
+            "qty_received": 48,
+            "qty_rejected": 3
+          }
+        ],
+        "po_number": "PO-2020",
+        "received_date": "2026-01-12",
+        "remarks": "Three panels failed insulation checks."
+      },
+      {
+        "id": "GRN-20298",
+        "lines": [
+          {
+            "item_code": "LED-12",
+            "qty_received": 12,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2020",
+        "received_date": "2026-01-20",
+        "remarks": "Second pallet cleared inspection."
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2020r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 60,
+            "tax_rate": "0.12",
+            "unit_price": "863.50"
+          }
+        ],
+        "order_date": "2026-01-02",
+        "po_number": "PO-2020",
+        "revision": 1,
+        "supplier_id": "rispal"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}
