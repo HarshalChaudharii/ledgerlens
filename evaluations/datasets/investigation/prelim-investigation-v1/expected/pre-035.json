@@ -1,0 +1,21 @@
+{
+  "case": "pre-035",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:TAPE-09@contract:C-208/A1": "42.50",
+        "contract_unit_price:TAPE-09@contract:C-208/A2": "43.95",
+        "invoice_unit_price:TAPE-09": "42.50",
+        "po_unit_price:TAPE-09": "43.95"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "b7d570c699d5d148abc7b748e32bcc5ab16c944f7c7a8731efbe5b5930229f03"
+}

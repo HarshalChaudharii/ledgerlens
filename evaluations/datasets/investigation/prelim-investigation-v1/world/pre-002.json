@@ -1,0 +1,165 @@
+{
+  "document": "pre-002",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-27",
+    "invoice_number": "gps 26 0162",
+    "lines": [
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "2050.00",
+        "line_tax": "246.00",
+        "qty": 40,
+        "tax_rate": "0.12",
+        "unit_price": "51.25"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2002",
+    "service_period": null,
+    "subtotal": "2050.00",
+    "supplier_name": "Girel Process Safety LLP",
+    "supplier_tax_id": "SYN-TX-24376",
+    "tax_total": "246.00",
+    "total": "2296.00"
+  },
+  "world": {
+    "as_of": "2026-04-30",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-04-03",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-pre-002",
+        "po_number": "PO-2002",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-002",
+        "lines": [
+          {
+            "item_code": "GLV-01",
+            "qty_received": 40,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2002",
+        "received_date": "2026-04-08",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "PGL-0228",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-03-12",
+          "invoice_number": "GPS-26/0162",
+          "lines": [
+            {
+              "description": "Safety gloves, nitrile (pair)",
+              "item_code": "GLV-01",
+              "line_net": "2050.00",
+              "line_tax": "246.00",
+              "qty": 40,
+              "tax_rate": "0.12",
+              "unit_price": "51.25"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-2041",
+          "service_period": null,
+          "subtotal": "2050.00",
+          "supplier_name": "Girel Process Safety LLP",
+          "supplier_tax_id": "SYN-TX-24376",
+          "tax_total": "246.00",
+          "total": "2296.00"
+        },
+        "supplier_id": "girel"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-2002r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Safety gloves, nitrile (pair)",
+            "item_code": "GLV-01",
+            "qty": 40,
+            "tax_rate": "0.12",
+            "unit_price": "51.25"
+          }
+        ],
+        "order_date": "2026-04-03",
+        "po_number": "PO-2002",
+        "revision": 1,
+        "supplier_id": "girel"
+      },
+      {
+        "id": "PO-2041r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Safety gloves, nitrile (pair)",
+            "item_code": "GLV-01",
+            "qty": 40,
+            "tax_rate": "0.12",
+            "unit_price": "51.25"
+          }
+        ],
+        "order_date": "2026-02-17",
+        "po_number": "PO-2041",
+        "revision": 1,
+        "supplier_id": "girel"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

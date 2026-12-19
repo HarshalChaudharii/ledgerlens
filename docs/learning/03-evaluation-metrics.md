@@ -310,3 +310,30 @@ On this sample the cheaper model was also the more accurate one, so there was no
 1. List four things that must be identical between two runs before a metric difference can be attributed to the model.
 2. Model A costs $0.002 per invoice with 6/8 exact; model B costs $0.0005 with 2/8 exact. Which has the lower cost per exact document? (A: $0.016 / 6 ≈ $0.0027; B: $0.004 / 2 = $0.002. B is lower, but it needs 6 of 8 documents corrected by hand. Cost per exact document ignores the cost of fixing the rest.)
 3. Why is "mini fails on Indian number formatting" not a supported conclusion from this run?
+
+## 8. Paired cluster bootstrap confidence intervals
+
+**Status:** Implemented (M5); first used on the v3.1 dev run (15 cases, descriptive only).
+
+**What:** you resample the test cases with replacement many times (1,000, with a fixed seed), recompute the metric on each resample, and read the 2.5th and 97.5th percentiles as a 95% interval.
+- **Paired:** every configuration is scored on the *same* resample, so the interval for B − A reflects only the difference between configurations, not luck in which cases were drawn.
+- **Cluster:** dependent items are drawn together. Here a case carries all its exceptions, and an injected case is always drawn with its clean twin.
+
+**Why LedgerLens uses it:**
+- **Small samples:** with 15–40 cases a single accuracy figure misleads. The interval shows how much of a difference could be noise.
+- **Dependent items:** the paired injection cases share their records, so resampling them independently would understate the uncertainty.
+
+**Where:** `backend/src/ledgerlens/evaluation/investigation_eval.py` (`paired_bootstrap`); its output goes to `results.json` under `bootstrap` and to `report.md`. Tests: `tests/evaluation/test_investigation_eval.py`.
+
+**Why this approach over alternatives:**
+- **Normal-approximation intervals:** they break down near 0 or 1 and at small n.
+- **McNemar's test** (used in M2) gives a p-value for one paired label metric but no interval.
+- **Bootstrap:** works for any metric, macro-F1 included, and keeps pairing and clustering in one procedure.
+
+**Example (v3.1 dev run):**
+- **B − A successful-investigation accuracy:** +0.27, 95% CI [+0.06, +0.58]. The interval excludes 0.
+- **C − B:** −0.07, [−0.25, 0.0], so no advantage for the agent is visible.
+- **Width:** the intervals are wide because there are only 12 clusters.
+
+**Self-check:** why would resampling injected and clean cases independently make the C − B interval too narrow?
+

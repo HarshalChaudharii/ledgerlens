@@ -1,0 +1,148 @@
+{
+  "document": "pre-009",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-03-11",
+    "invoice_number": "SOS/26/254",
+    "lines": [
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "27500.00",
+        "line_tax": "4950.00",
+        "qty": 22,
+        "tax_rate": "0.18",
+        "unit_price": "1250.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2009",
+    "service_period": "2026-02",
+    "subtotal": "27500.00",
+    "supplier_name": "Savola Office Stock Co",
+    "supplier_tax_id": "SYN-TX-25741",
+    "tax_total": "4950.00",
+    "total": "32450.00"
+  },
+  "world": {
+    "as_of": "2026-03-14",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-01-20",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-pre-009",
+        "po_number": "PO-2009",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-009",
+        "lines": [
+          {
+            "item_code": "TNR-07",
+            "qty_received": 44,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2009",
+        "received_date": "2026-01-25",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "PST-0203",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-03-03",
+          "invoice_number": "SOS/26/229",
+          "lines": [
+            {
+              "description": "Laser toner cartridge",
+              "item_code": "TNR-07",
+              "line_net": "27500.00",
+              "line_tax": "4950.00",
+              "qty": 22,
+              "tax_rate": "0.18",
+              "unit_price": "1250.00"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-2009",
+          "service_period": "2026-02",
+          "subtotal": "27500.00",
+          "supplier_name": "Savola Office Stock Co",
+          "supplier_tax_id": "SYN-TX-25741",
+          "tax_total": "4950.00",
+          "total": "32450.00"
+        },
+        "supplier_id": "savola"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-2009r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Laser toner cartridge",
+            "item_code": "TNR-07",
+            "qty": 44,
+            "tax_rate": "0.18",
+            "unit_price": "1250.00"
+          }
+        ],
+        "order_date": "2026-01-20",
+        "po_number": "PO-2009",
+        "revision": 1,
+        "supplier_id": "savola"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

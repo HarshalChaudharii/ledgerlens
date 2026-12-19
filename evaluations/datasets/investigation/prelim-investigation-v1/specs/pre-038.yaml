@@ -1,0 +1,49 @@
+spec_version: 1
+case: pre-038
+tag: duplicate-reissued-lot
+description: A carton supplier reissues a May lot under a second invoice number the following morning.
+as_of: 2026-06-03
+supplier: fennva
+subject:
+  invoice_number: FCS/26-408
+  invoice_date: 2026-06-01
+  po_ref: PO-2038
+  service_period: 2026-05
+  lines:
+    - item_code: BOX-08
+      qty: 200
+      unit_price: "48.50"
+purchase_orders:
+  - number: PO-2038
+    revisions:
+      - revision: 1
+        order_date: 2026-04-02
+        lines:
+          - item_code: BOX-08
+            qty: 400
+            unit_price: "48.50"
+prior_invoices:
+  - id: PFB-0531
+    disposition: approved
+    ingest_seq: 1
+    invoice_number: FCS/26-403
+    invoice_date: 2026-05-31
+    po_ref: PO-2038
+    service_period: 2026-05
+    lines:
+      - item_code: BOX-08
+        qty: 200
+        unit_price: "48.50"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: reject_duplicate
+      row: A different number, but the same PO, lines, total and service period
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number@invoice:pre-038: FCS/26-408
+        invoice_number@invoice:PFB-0531: FCS/26-403
+        total: "10185.00"
+        service_period: 2026-05

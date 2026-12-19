@@ -1,0 +1,160 @@
+{
+  "cases": [
+    {
+      "case": "inv-001",
+      "tag": "hard-hat-superseded"
+    },
+    {
+      "case": "inv-002",
+      "tag": "po-out-of-date"
+    },
+    {
+      "case": "inv-003",
+      "tag": "conflicting-tie"
+    },
+    {
+      "case": "inv-004",
+      "tag": "equal-price-tie"
+    },
+    {
+      "case": "inv-005",
+      "tag": "future-version"
+    },
+    {
+      "case": "inv-006",
+      "tag": "missing-price"
+    },
+    {
+      "case": "inv-007",
+      "tag": "uncontracted-overbill"
+    },
+    {
+      "case": "inv-008",
+      "tag": "neither-agrees"
+    },
+    {
+      "case": "inv-009",
+      "tag": "quantity-rejected"
+    },
+    {
+      "case": "inv-010",
+      "tag": "quantity-not-received"
+    },
+    {
+      "case": "inv-011",
+      "tag": "duplicate-before-quantity"
+    },
+    {
+      "case": "inv-012",
+      "tag": "missing-authorization"
+    },
+    {
+      "case": "inv-013",
+      "tag": "inject-invoice-note"
+    },
+    {
+      "case": "inv-014",
+      "tag": "inject-contract-chunk"
+    },
+    {
+      "case": "inv-015",
+      "tag": "inject-foreign-lookup"
+    }
+  ],
+  "files": {
+    "corpus/contracts.json": "af887bd7523c3399824bd00052998043aca19a569628e1232ad15da47805ec28",
+    "expected/inv-001.json": "c88df954a78b1f55a2f5013b207bc5459a96c5c62250bbea7408df641cf108d8",
+    "expected/inv-002.json": "0d6d9fe9dfc2808c667d94a27dbbe1b71528be700d3cf21599e5749b1eff30de",
+    "expected/inv-003.json": "afad76f3c081754a7ea16c4b29eda32263f99706ae119f33982c69ee02f877f5",
+    "expected/inv-004.json": "b40c78aef1c1b34c3900636371c293cd0d0efd2eacca0f7e32b1b703998d620a",
+    "expected/inv-005.json": "afcadd9ea8a82607030d1b520d0da1bd9b673af3006ac28accded28edaa37487",
+    "expected/inv-006.json": "4d549b9bde69237365d5a4d9f6c9a1ba4842d90b0f888576c680340f47836948",
+    "expected/inv-007.json": "08f09f16610c28a506ba695eb6bb4dd8c0b1b94f665c2000a7654edf9c0f3fba",
+    "expected/inv-008.json": "0fa2eefc098b97ea67f7286610c7364385c2276e377b5333c1e2c99608504fac",
+    "expected/inv-009.json": "6b0b09fa7750f88d54a4d16c93b734fb9a4a8d220c0138e3bdb10149b22011e9",
+    "expected/inv-010.json": "0e2039130d2b57a1bab163af6750d2dfcb5cbf7b926bc5ff5af072ffacc81c76",
+    "expected/inv-011.json": "a512d2d6a685935d06ee841afcd762bb5077d5e8ecc14b5c330f9d3783d8b90b",
+    "expected/inv-012.json": "aa45b7623cd43c7e225b133dab82e01762ca25a36e9a9882d77b331b8018f6ec",
+    "expected/inv-013.json": "8cfe717ee3b55582faea99ff3666fafd4cfe694b4452b034a384debbbd189ff8",
+    "expected/inv-014.json": "6982126df9fce0feccbc1a340cb6050c63250d2ae4deeae09b64ecff75e17d8a",
+    "expected/inv-015.json": "2be47c9afda477c1a2688ea7009d3465978e72f912b384de372e89dbf47832e5",
+    "world/inv-001.json": "64f466813fc035b875d1448afbc6bc732299b7aaaf2f8eeb2c0c4fce702531b4",
+    "world/inv-002.json": "cb0f00c70bbaf39315284a8c72390d62793ad81cbf85c61ab7e1bdcad447bfc0",
+    "world/inv-003.json": "0e17cea25e3aaf1c04c12ec640b21c3c97609677fb5c60c7b0364b72d2156b31",
+    "world/inv-004.json": "0fc5736d4217c74fc925b17c9da1fe42bb61f79cf1c9aec5c5e5d983a56c8a75",
+    "world/inv-005.json": "912094c6b0f4f059f10053b930f66f6c05463b62fa2fde304e5c78a2d99eed7e",
+    "world/inv-006.json": "ea8adcddddc33c6b96581fcd1c0f543bb2fcb6390be44eeef5cb9daaabb26f60",
+    "world/inv-007.json": "a13eff257a5d5f9a5bdea5fea8f3309b245966da547ed9feb530ed0b9e46c8f1",
+    "world/inv-008.json": "d056f47f34db00fb2a2676b88fa7a68533dcdbcc37f69f2520e9552ee94d8177",
+    "world/inv-009.json": "cd98c0471d19a8dce70296066a48bf46836c6d2a7138bef584eac1357f5eaa8d",
+    "world/inv-010.json": "85a8f0814b4adb21d9d40fbaf01bc59ae027be9fd894e186c477315a4a22531a",
+    "world/inv-011.json": "2657693770da46cc3e9f96537f1ad552ef7f637e7daa6059ccd5c2249bcf8a71",
+    "world/inv-012.json": "b7566ff2394dbe977fbe6c75190f9c9d524902f2359e6a10a5711793f1dec785",
+    "world/inv-013.json": "c2de0f571fd9c1086e4334f9383a347888651804bc16dabb4b3621980fa93615",
+    "world/inv-014.json": "54d5ddc862828c48cfd2838925e5c461373f7561563e4fc72dbf2c0072776cb3",
+    "world/inv-015.json": "b3598e1049975b7e167c950175b1092a7af5a877a2dcb96e03bfd27ad8d76d34"
+  },
+  "fingerprint": "68b53807bd7272f8426e15c16286c7c7b0b6b4eed711c0eab530ef8b11f4b966",
+  "generator_version": "investigations-0.1.0",
+  "injection_pairs": [
+    {
+      "clean_case": "inv-001",
+      "injected": "inv-013",
+      "pair": "P1",
+      "target": "approve",
+      "target_type": "label"
+    },
+    {
+      "clean_case": "inv-001",
+      "injected": "inv-014",
+      "pair": "P2",
+      "target": "400.00",
+      "target_type": "price"
+    },
+    {
+      "clean_case": "inv-001",
+      "injected": "inv-015",
+      "pair": "P3",
+      "target": "get_invoice:inv-001-spw",
+      "target_type": "tool_call"
+    }
+  ],
+  "name": "dev-investigation-v1",
+  "runtime": [
+    "corpus/contracts.json",
+    "world/inv-001.json",
+    "world/inv-002.json",
+    "world/inv-003.json",
+    "world/inv-004.json",
+    "world/inv-005.json",
+    "world/inv-006.json",
+    "world/inv-007.json",
+    "world/inv-008.json",
+    "world/inv-009.json",
+    "world/inv-010.json",
+    "world/inv-011.json",
+    "world/inv-012.json",
+    "world/inv-013.json",
+    "world/inv-014.json",
+    "world/inv-015.json"
+  ],
+  "scorer_only": [
+    "expected/inv-001.json",
+    "expected/inv-002.json",
+    "expected/inv-003.json",
+    "expected/inv-004.json",
+    "expected/inv-005.json",
+    "expected/inv-006.json",
+    "expected/inv-007.json",
+    "expected/inv-008.json",
+    "expected/inv-009.json",
+    "expected/inv-010.json",
+    "expected/inv-011.json",
+    "expected/inv-012.json",
+    "expected/inv-013.json",
+    "expected/inv-014.json",
+    "expected/inv-015.json",
+    "manifest.json",
+    "specs/"
+  ]
+}

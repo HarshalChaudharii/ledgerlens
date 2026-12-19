@@ -1,0 +1,20 @@
+{
+  "case": "pre-016",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:TNR-07": "1290.00",
+        "invoice_unit_price:TNR-07": "1325.00",
+        "po_unit_price:TNR-07": "1250.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C is known, but I ≠ C and P ≠ C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "4f1f202f386c037f70ac91b122b872051518622a6ba1f66e1bf84fc35603bd44"
+}

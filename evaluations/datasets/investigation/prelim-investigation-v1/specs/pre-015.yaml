@@ -1,0 +1,34 @@
+spec_version: 1
+case: pre-015
+tag: price-fractional-threshold
+description: A cable tie discount of 24 paise just exceeds the unrounded one percent threshold.
+as_of: 2026-05-14
+supplier: korlun
+subject:
+  invoice_number: KHS-542/26
+  invoice_date: 2026-05-11
+  po_ref: PO-2015
+  lines:
+    - item_code: CTY-03
+      qty: 210
+      unit_price: "23.46"
+purchase_orders:
+  - number: PO-2015
+    revisions:
+      - revision: 1
+        order_date: 2026-04-27
+        lines:
+          - item_code: CTY-03
+            qty: 210
+            unit_price: "23.70"
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: The line has no contract, and I < P (underbilled)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:CTY-03: "23.46"
+        po_unit_price:CTY-03: "23.70"

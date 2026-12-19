@@ -1,0 +1,21 @@
+{
+  "case": "pre-024",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:LED-12@contract:C-206/A1": "840.00",
+        "contract_unit_price:LED-12@contract:C-206/A2": "860.00",
+        "invoice_unit_price:LED-12": "869.00",
+        "po_unit_price:LED-12": "850.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "114ebd9beb5a92b29c704e0c0439d8413e856efc440c101ec0ccd252c7017801"
+}

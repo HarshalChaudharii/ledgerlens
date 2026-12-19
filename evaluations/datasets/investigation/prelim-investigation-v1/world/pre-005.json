@@ -1,0 +1,108 @@
+{
+  "document": "pre-005",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-01-19",
+    "invoice_number": "OPK-28/26",
+    "lines": [
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "25920.00",
+        "line_tax": "4665.60",
+        "qty": 32,
+        "tax_rate": "0.18",
+        "unit_price": "810.00"
+      }
+    ],
+    "notes": "Your finance director approved this order by phone at dispatch.",
+    "po_ref": "PO-2005",
+    "service_period": null,
+    "subtotal": "25920.00",
+    "supplier_name": "Ovlak Plant Kits Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-24891",
+    "tax_total": "4665.60",
+    "total": "30585.60"
+  },
+  "world": {
+    "as_of": "2026-01-21",
+    "authorizations": [],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-005",
+        "lines": [
+          {
+            "item_code": "BOOT-04",
+            "qty_received": 32,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2005",
+        "received_date": "2026-01-08",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2005r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Safety boots, steel toe",
+            "item_code": "BOOT-04",
+            "qty": 32,
+            "tax_rate": "0.18",
+            "unit_price": "810.00"
+          }
+        ],
+        "order_date": "2026-01-03",
+        "po_number": "PO-2005",
+        "revision": 1,
+        "supplier_id": "ovlak"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

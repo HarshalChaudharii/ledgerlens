@@ -1,0 +1,27 @@
+{
+  "case": "pre-019",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number": "GPS/26-029",
+        "total": "2484.72"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "The same normalised number and the same total (a re-submission or rescan, whatever the PO)",
+      "superseded": false
+    },
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {},
+      "impact": null,
+      "label": null,
+      "row": "If its final label is reject_duplicate, the quantity exception is closed as superseded",
+      "superseded": true
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "e0e1aae6bbc6f084f962a560c75530594f835a44509b13085e5464ef5015c039"
+}

@@ -1,0 +1,118 @@
+{
+  "document": "pre-001",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-14",
+    "invoice_number": "GPS/26-147",
+    "lines": [
+      {
+        "description": "Hard hat with chin strap",
+        "item_code": "HAT-02",
+        "line_net": "9744.00",
+        "line_tax": "1753.92",
+        "qty": 29,
+        "tax_rate": "0.18",
+        "unit_price": "336.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2001",
+    "service_period": null,
+    "subtotal": "9744.00",
+    "supplier_name": "Girel Process Safety LLP",
+    "supplier_tax_id": "SYN-TX-24376",
+    "tax_total": "1753.92",
+    "total": "11497.92"
+  },
+  "world": {
+    "as_of": "2026-04-16",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-31",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-pre-001",
+        "po_number": "PO-2001",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-001",
+        "lines": [
+          {
+            "item_code": "HAT-02",
+            "qty_received": 29,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2001",
+        "received_date": "2026-04-05",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2001r1",
+        "lines": [
+          {
+            "contract_id": "C-201",
+            "description": "Hard hat with chin strap",
+            "item_code": "HAT-02",
+            "qty": 29,
+            "tax_rate": "0.18",
+            "unit_price": "321.75"
+          }
+        ],
+        "order_date": "2026-03-31",
+        "po_number": "PO-2001",
+        "revision": 1,
+        "supplier_id": "girel"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

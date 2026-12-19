@@ -1,0 +1,41 @@
+spec_version: 1
+case: pre-029
+tag: price-carton-effective-date
+description: The amended carton rate applies on the order date and the supplier bills the previous rate.
+as_of: 2026-02-15
+supplier: fennva
+subject:
+  invoice_number: FCS/26-114
+  invoice_date: 2026-02-12
+  po_ref: PO-2029
+  lines:
+    - item_code: BOX-08
+      qty: 18
+      unit_price: "46.00"
+purchase_orders:
+  - number: PO-2029
+    revisions:
+      - revision: 1
+        order_date: 2026-02-01
+        lines:
+          - item_code: BOX-08
+            qty: 18
+            unit_price: "43.10"
+            contract_id: C-207
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:BOX-08: "46.00"
+        po_unit_price:BOX-08: "43.10"
+        contract_unit_price:BOX-08: "43.10"
+        po_order_date: "2026-02-01"
+      impact:
+        net_difference: "52.20"
+        tax_difference: "2.61"
+        gross_difference: "54.81"

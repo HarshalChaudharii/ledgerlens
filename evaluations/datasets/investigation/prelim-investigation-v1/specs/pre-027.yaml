@@ -1,0 +1,36 @@
+spec_version: 1
+case: pre-027
+tag: price-old-discount
+description: The supplier still charges the lower winter paper rate after a March increase.
+as_of: 2026-03-18
+supplier: savola
+subject:
+  invoice_number: SOS/26/277
+  invoice_date: 2026-03-16
+  po_ref: PO-2027
+  lines:
+    - item_code: PPR-06
+      qty: 122
+      unit_price: "218.50"
+purchase_orders:
+  - number: PO-2027
+    revisions:
+      - revision: 1
+        order_date: 2026-03-10
+        lines:
+          - item_code: PPR-06
+            qty: 122
+            unit_price: "225.25"
+            contract_id: C-209
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: C is known, P = C, and I < C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:PPR-06: "218.50"
+        po_unit_price:PPR-06: "225.25"
+        contract_unit_price:PPR-06: "225.25"

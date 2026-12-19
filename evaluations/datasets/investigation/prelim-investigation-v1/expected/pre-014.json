@@ -1,0 +1,21 @@
+{
+  "case": "pre-014",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:LED-12": "100",
+        "net_received:LED-12": "60",
+        "po_qty:LED-12": "100",
+        "prior_billed_qty:LED-12": "0"
+      },
+      "impact": null,
+      "label": "hold_pending_receipt",
+      "row": "No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "472636a00890f5587a9e1ff56e2ade5719f97dd8f3ebd9117a7ca261752991ce"
+}

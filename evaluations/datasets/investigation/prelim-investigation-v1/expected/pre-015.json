@@ -1,0 +1,19 @@
+{
+  "case": "pre-015",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_unit_price:CTY-03": "23.46",
+        "po_unit_price:CTY-03": "23.70"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "The line has no contract, and I < P (underbilled)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "4ce5ca5fdc2cc9859fe9ce2bdfb384397da0ed1c9db01143e71fda7b50005f59"
+}

@@ -1,0 +1,23 @@
+spec_version: 1
+case: inv-005
+tag: future-version
+description: "A2 (298.00) takes effect 2026-03-11, the day after the PO date, so A1 (315.00) applies; the invoice bills 330.00."
+as_of: 2026-04-15
+supplier: narmada
+subject:
+  invoice_number: INV/26/005
+  invoice_date: 2026-04-02
+  po_ref: PO-1070
+  lines: [{item_code: HAT-02, qty: 200, unit_price: "330.00"}]
+purchase_orders:
+  - number: PO-1070
+    revisions:
+      - {revision: 1, order_date: 2026-03-10, lines: [{item_code: HAT-02, qty: 200, unit_price: "315.00", contract_id: C-80}]}
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: "6.1 C known, P = C, I > C"
+      claims: {"invoice_unit_price:HAT-02": "330.00", "po_unit_price:HAT-02": "315.00", "contract_unit_price:HAT-02": "315.00", "po_order_date": "2026-03-10"}
+      impact: {net_difference: "3000.00", tax_difference: "540.00", gross_difference: "3540.00"}

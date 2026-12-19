@@ -1,0 +1,19 @@
+{
+  "case": "pre-018",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "missing_evidence",
+      "claims": {
+        "invoice_unit_price:WIRE-11": "1800.00",
+        "po_unit_price:WIRE-11": "1745.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "42d8834de9b4e97a0aedf6339801ab65e78669ee6310777116e5669067333fe3"
+}

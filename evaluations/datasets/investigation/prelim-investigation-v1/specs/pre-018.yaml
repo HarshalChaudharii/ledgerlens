@@ -1,0 +1,35 @@
+spec_version: 1
+case: pre-018
+tag: price-wire-hiatus
+description: The supplier reinstates wire pricing the day after the order following a temporary gap.
+as_of: 2026-03-18
+supplier: rispal
+subject:
+  invoice_number: RCW-3825-M
+  invoice_date: 2026-03-16
+  po_ref: PO-2018
+  lines:
+    - item_code: WIRE-11
+      qty: 8
+      unit_price: "1800.00"
+purchase_orders:
+  - number: PO-2018
+    revisions:
+      - revision: 1
+        order_date: 2026-02-28
+        lines:
+          - item_code: WIRE-11
+            qty: 8
+            unit_price: "1745.00"
+            contract_id: C-205
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: missing_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:WIRE-11: "1800.00"
+        po_unit_price:WIRE-11: "1745.00"

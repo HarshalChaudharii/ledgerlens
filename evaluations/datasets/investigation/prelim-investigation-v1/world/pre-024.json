@@ -1,0 +1,118 @@
+{
+  "document": "pre-024",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-01-05",
+    "invoice_number": "RCW-3641-A",
+    "lines": [
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "53878.00",
+        "line_tax": "6465.36",
+        "qty": 62,
+        "tax_rate": "0.12",
+        "unit_price": "869.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2024",
+    "service_period": null,
+    "subtotal": "53878.00",
+    "supplier_name": "Rispal Circuit Works Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-21894",
+    "tax_total": "6465.36",
+    "total": "60343.36"
+  },
+  "world": {
+    "as_of": "2026-01-08",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2025-12-20",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-pre-024",
+        "po_number": "PO-2024",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-024",
+        "lines": [
+          {
+            "item_code": "LED-12",
+            "qty_received": 62,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2024",
+        "received_date": "2025-12-25",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2024r1",
+        "lines": [
+          {
+            "contract_id": "C-206",
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 62,
+            "tax_rate": "0.12",
+            "unit_price": "850.00"
+          }
+        ],
+        "order_date": "2025-12-20",
+        "po_number": "PO-2024",
+        "revision": 1,
+        "supplier_id": "rispal"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

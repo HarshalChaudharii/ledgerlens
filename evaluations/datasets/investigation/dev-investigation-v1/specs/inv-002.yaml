@@ -1,0 +1,22 @@
+spec_version: 1
+case: inv-002
+tag: po-out-of-date
+description: "The PO still carries the superseded A1 price 315.00; the invoice bills the applicable A2 price 298.00."
+as_of: 2026-04-15
+supplier: konkan
+subject:
+  invoice_number: INV/26/002
+  invoice_date: 2026-04-02
+  po_ref: PO-1043
+  lines: [{item_code: HAT-02, qty: 120, unit_price: "298.00"}]
+purchase_orders:
+  - number: PO-1043
+    revisions:
+      - {revision: 1, order_date: 2026-03-10, lines: [{item_code: HAT-02, qty: 120, unit_price: "315.00", contract_id: C-77}]}
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: "6.1 C known, I = C, P != C"
+      claims: {"invoice_unit_price:HAT-02": "298.00", "po_unit_price:HAT-02": "315.00", "contract_unit_price:HAT-02": "298.00", "po_order_date": "2026-03-10"}

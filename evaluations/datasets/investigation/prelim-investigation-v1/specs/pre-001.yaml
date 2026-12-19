@@ -1,0 +1,41 @@
+spec_version: 1
+case: pre-001
+tag: price-next-day
+description: The hat rate increases the day after order placement and the invoice uses that new rate.
+as_of: 2026-04-16
+supplier: girel
+subject:
+  invoice_number: GPS/26-147
+  invoice_date: 2026-04-14
+  po_ref: PO-2001
+  lines:
+    - item_code: HAT-02
+      qty: 29
+      unit_price: "336.00"
+purchase_orders:
+  - number: PO-2001
+    revisions:
+      - revision: 1
+        order_date: 2026-03-31
+        lines:
+          - item_code: HAT-02
+            qty: 29
+            unit_price: "321.75"
+            contract_id: C-201
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:HAT-02: "336.00"
+        po_unit_price:HAT-02: "321.75"
+        contract_unit_price:HAT-02: "321.75"
+        po_order_date: "2026-03-31"
+      impact:
+        net_difference: "413.25"
+        tax_difference: "74.39"
+        gross_difference: "487.64"

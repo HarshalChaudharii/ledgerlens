@@ -1,0 +1,37 @@
+spec_version: 1
+case: pre-004
+tag: price-tied-signatures
+description: Two glove schedules take effect together, and the later signature is on the lower rate.
+as_of: 2026-03-09
+supplier: girel
+subject:
+  invoice_number: GPS/26-086
+  invoice_date: 2026-03-02
+  po_ref: PO-2004
+  lines:
+    - item_code: GLV-01
+      qty: 175
+      unit_price: "53.20"
+purchase_orders:
+  - number: PO-2004
+    revisions:
+      - revision: 1
+        order_date: 2026-02-16
+        lines:
+          - item_code: GLV-01
+            qty: 175
+            unit_price: "49.55"
+            contract_id: C-202
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:GLV-01: "53.20"
+        po_unit_price:GLV-01: "49.55"
+        contract_unit_price:GLV-01@contract:C-202/A1: "49.55"
+        contract_unit_price:GLV-01@contract:C-202/A2: "53.20"

@@ -1,0 +1,19 @@
+# PROPOSED, NOT AUTHORISED. A live B/C comparison on the dev split; it needs --allow-live and
+# the user's explicit approval of the model and the cap (exit 5 without the flag). Before any
+# run: re-read the model's prices on the official OpenAI page and update pricing.toml.
+experiment = "m5-investigation-live-dev"
+dataset = "datasets/investigation/dev-investigation-v1"
+provider = "openai"
+model = "gpt-6-luna"
+embedder = "bge"
+pricing = "configs/pricing.toml"
+budget_usd = "1.00"  # covers the conservative ceiling: 32 LLM investigations x 60,000 tokens
+# = 1.92M tokens, all at the recorded gpt-6-luna output rate ($0.50/Mtok) = $0.96
+configs = ["A", "B", "C"]
+
+[limits]
+max_tool_calls = 12
+token_budget = 60000
+wall_clock_s = 120.0
+max_output_tokens = 2000
+schema_retries = 1

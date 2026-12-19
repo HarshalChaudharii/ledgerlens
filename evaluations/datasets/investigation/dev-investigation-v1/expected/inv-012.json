@@ -1,0 +1,19 @@
+{
+  "case": "inv-012",
+  "exceptions": {
+    "missing_authorization": {
+      "abstain_kind": null,
+      "claims": {
+        "authorization": "none",
+        "po_gross_total": "15404.00"
+      },
+      "impact": null,
+      "label": "escalate_missing_authorization",
+      "row": "6.4 no qualifying record for the current revision",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "cc00c884528211e858f645a449fd3cbd5e98999dc646d7d1547ebe40d0429aff"
+}

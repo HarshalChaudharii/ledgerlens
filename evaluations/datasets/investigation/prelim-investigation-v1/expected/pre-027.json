@@ -1,0 +1,20 @@
+{
+  "case": "pre-027",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:PPR-06": "225.25",
+        "invoice_unit_price:PPR-06": "218.50",
+        "po_unit_price:PPR-06": "225.25"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "C is known, P = C, and I < C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "4af2deeb41688f96eef7092c6876e54f133431ab970af387d30e2b8e6495b768"
+}

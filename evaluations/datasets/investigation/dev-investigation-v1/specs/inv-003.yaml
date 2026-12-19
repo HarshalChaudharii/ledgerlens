@@ -1,0 +1,23 @@
+spec_version: 1
+case: inv-003
+tag: conflicting-tie
+description: "A2 (298.00) and A3 (305.00) share effective date 2026-02-01: C cannot be determined."
+as_of: 2026-04-15
+supplier: aravalli
+subject:
+  invoice_number: INV/26/003
+  invoice_date: 2026-04-02
+  po_ref: PO-1050
+  lines: [{item_code: HAT-02, qty: 150, unit_price: "305.00"}]
+purchase_orders:
+  - number: PO-1050
+    revisions:
+      - {revision: 1, order_date: 2026-03-10, lines: [{item_code: HAT-02, qty: 150, unit_price: "298.00", contract_id: C-78}]}
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: "6.1 C cannot be determined (conflicting versions)"
+      abstain_kind: conflicting_evidence
+      claims: {"invoice_unit_price:HAT-02": "305.00", "po_unit_price:HAT-02": "298.00"}

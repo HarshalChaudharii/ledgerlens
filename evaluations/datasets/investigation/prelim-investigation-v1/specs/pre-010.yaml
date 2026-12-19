@@ -1,0 +1,36 @@
+spec_version: 1
+case: pre-010
+tag: price-tape-discount
+description: A packing tape discount takes the bill below the agreed rate on the order.
+as_of: 2026-02-18
+supplier: fennva
+subject:
+  invoice_number: FCS/26-122
+  invoice_date: 2026-02-13
+  po_ref: PO-2010
+  lines:
+    - item_code: TAPE-09
+      qty: 95
+      unit_price: "43.65"
+purchase_orders:
+  - number: PO-2010
+    revisions:
+      - revision: 1
+        order_date: 2026-02-01
+        lines:
+          - item_code: TAPE-09
+            qty: 95
+            unit_price: "44.50"
+            contract_id: C-207
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: C is known, P = C, and I < C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:TAPE-09: "43.65"
+        po_unit_price:TAPE-09: "44.50"
+        contract_unit_price:TAPE-09: "44.50"

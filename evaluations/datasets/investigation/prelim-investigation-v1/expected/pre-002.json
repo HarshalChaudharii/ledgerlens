@@ -1,0 +1,20 @@
+{
+  "case": "pre-002",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:PGL-0228": "GPS-26/0162",
+        "invoice_number@invoice:pre-002": "gps 26 0162",
+        "total": "2296.00"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "The same normalised number and the same total (a re-submission or rescan, whatever the PO)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "b661ce7f74664e922dcc65f47a6141794ffec1739e3d5ef7d0a5946df6c51db1"
+}

@@ -1,0 +1,147 @@
+{
+  "document": "inv-012",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-03-12",
+    "invoice_number": "SPW/26/0130",
+    "lines": [
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "10400.00",
+        "line_tax": "520.00",
+        "qty": 200,
+        "tax_rate": "0.05",
+        "unit_price": "52.00"
+      },
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "3800.00",
+        "line_tax": "684.00",
+        "qty": 100,
+        "tax_rate": "0.18",
+        "unit_price": "38.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-1130",
+    "service_period": null,
+    "subtotal": "14200.00",
+    "supplier_name": "Sahyadri Packaging Works",
+    "supplier_tax_id": "SYN-TX-84512",
+    "tax_total": "1204.00",
+    "total": "15404.00"
+  },
+  "world": {
+    "as_of": "2026-03-20",
+    "authorizations": [
+      {
+        "approved_amount": "10920.00",
+        "approved_at": "2026-02-02",
+        "approver_limit": "50000.00",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-1130-1",
+        "po_number": "PO-1130",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-inv-012",
+        "lines": [
+          {
+            "item_code": "BOX-08",
+            "qty_received": 200,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "TAPE-09",
+            "qty_received": 100,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-1130",
+        "received_date": "2026-02-20",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-1130r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Corrugated carton, 5-ply",
+            "item_code": "BOX-08",
+            "qty": 200,
+            "tax_rate": "0.05",
+            "unit_price": "52.00"
+          }
+        ],
+        "order_date": "2026-02-01",
+        "po_number": "PO-1130",
+        "revision": 1,
+        "supplier_id": "sahyadri"
+      },
+      {
+        "id": "PO-1130r2",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Corrugated carton, 5-ply",
+            "item_code": "BOX-08",
+            "qty": 200,
+            "tax_rate": "0.05",
+            "unit_price": "52.00"
+          },
+          {
+            "contract_id": null,
+            "description": "Packing tape, 48 mm",
+            "item_code": "TAPE-09",
+            "qty": 100,
+            "tax_rate": "0.18",
+            "unit_price": "38.00"
+          }
+        ],
+        "order_date": "2026-02-15",
+        "po_number": "PO-1130",
+        "revision": 2,
+        "supplier_id": "sahyadri"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "aravalli",
+        "name": "Aravalli Industrial Supplies Pvt Ltd",
+        "tax_id": "SYN-TX-40217"
+      },
+      {
+        "id": "deccan",
+        "name": "Deccan Office Solutions",
+        "tax_id": "SYN-TX-62045"
+      },
+      {
+        "id": "godavari",
+        "name": "Godavari Safety Traders",
+        "tax_id": "SYN-TX-90551"
+      },
+      {
+        "id": "konkan",
+        "name": "Konkan Safety Equipment Co",
+        "tax_id": "SYN-TX-51983"
+      },
+      {
+        "id": "narmada",
+        "name": "Narmada Electricals and Controls",
+        "tax_id": "SYN-TX-73390"
+      },
+      {
+        "id": "sahyadri",
+        "name": "Sahyadri Packaging Works",
+        "tax_id": "SYN-TX-84512"
+      }
+    ]
+  }
+}

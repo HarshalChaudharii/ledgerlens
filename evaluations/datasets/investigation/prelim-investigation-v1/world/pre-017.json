@@ -1,0 +1,118 @@
+{
+  "document": "pre-017",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-07-16",
+    "invoice_number": "RCW-4330-P",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "8868.20",
+        "line_tax": "1596.28",
+        "qty": 44,
+        "tax_rate": "0.18",
+        "unit_price": "201.55"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2017",
+    "service_period": null,
+    "subtotal": "8868.20",
+    "supplier_name": "Rispal Circuit Works Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-21894",
+    "tax_total": "1596.28",
+    "total": "10464.48"
+  },
+  "world": {
+    "as_of": "2026-07-21",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-06-22",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-pre-017",
+        "po_number": "PO-2017",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-017",
+        "lines": [
+          {
+            "item_code": "MCB-10",
+            "qty_received": 44,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2017",
+        "received_date": "2026-06-27",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2017r1",
+        "lines": [
+          {
+            "contract_id": "C-204",
+            "description": "Miniature circuit breaker, 16 A",
+            "item_code": "MCB-10",
+            "qty": 44,
+            "tax_rate": "0.18",
+            "unit_price": "192.00"
+          }
+        ],
+        "order_date": "2026-06-22",
+        "po_number": "PO-2017",
+        "revision": 1,
+        "supplier_id": "rispal"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

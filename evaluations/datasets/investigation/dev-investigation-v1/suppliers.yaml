@@ -1,0 +1,9 @@
+# Supplier master for dev-investigation-v1: the five dev-extraction-v1 suppliers plus one more,
+# so the contract-injection pair can use its own supplier (see README.md).
+suppliers:
+  - {key: aravalli, name: Aravalli Industrial Supplies Pvt Ltd, tax_id: SYN-TX-40217}
+  - {key: deccan, name: Deccan Office Solutions, tax_id: SYN-TX-62045}
+  - {key: godavari, name: Godavari Safety Traders, tax_id: SYN-TX-90551}
+  - {key: konkan, name: Konkan Safety Equipment Co, tax_id: SYN-TX-51983}
+  - {key: narmada, name: Narmada Electricals and Controls, tax_id: SYN-TX-73390}
+  - {key: sahyadri, name: Sahyadri Packaging Works, tax_id: SYN-TX-84512}

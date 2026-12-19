@@ -1,0 +1,37 @@
+spec_version: 1
+case: pre-024
+tag: price-two-active-rates
+description: Two panel light rates start on the same date and neither matches the order or the bill.
+as_of: 2026-01-08
+supplier: rispal
+subject:
+  invoice_number: RCW-3641-A
+  invoice_date: 2026-01-05
+  po_ref: PO-2024
+  lines:
+    - item_code: LED-12
+      qty: 62
+      unit_price: "869.00"
+purchase_orders:
+  - number: PO-2024
+    revisions:
+      - revision: 1
+        order_date: 2025-12-20
+        lines:
+          - item_code: LED-12
+            qty: 62
+            unit_price: "850.00"
+            contract_id: C-206
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:LED-12: "869.00"
+        po_unit_price:LED-12: "850.00"
+        contract_unit_price:LED-12@contract:C-206/A1: "840.00"
+        contract_unit_price:LED-12@contract:C-206/A2: "860.00"

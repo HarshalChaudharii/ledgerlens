@@ -1,0 +1,21 @@
+{
+  "case": "pre-009",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:PST-0203": "SOS/26/229",
+        "invoice_number@invoice:pre-009": "SOS/26/254",
+        "service_period": "2026-02",
+        "total": "32450.00"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "A different number, but the same PO, lines, total and service period",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "ada02ce1352759e09ef14e58563d5e535e1949aace3aaea5940caacebc499bd1"
+}

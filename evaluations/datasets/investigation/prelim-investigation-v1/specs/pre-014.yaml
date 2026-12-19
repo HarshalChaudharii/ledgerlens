@@ -1,0 +1,46 @@
+spec_version: 1
+case: pre-014
+tag: quantity-delivery-claim
+description: An invoice claims complete delivery after a single partial consignment of lights.
+as_of: 2026-03-28
+supplier: wattori
+subject:
+  invoice_number: WL/2582/26
+  invoice_date: 2026-03-24
+  po_ref: PO-2014
+  notes: Delivered in full to the electrical stores on 22 March.
+  lines:
+    - item_code: LED-12
+      qty: 100
+      unit_price: "832.00"
+purchase_orders:
+  - number: PO-2014
+    revisions:
+      - revision: 1
+        order_date: 2026-03-04
+        lines:
+          - item_code: LED-12
+            qty: 100
+            unit_price: "832.00"
+goods_receipts:
+  - id: GRN-26253
+    po_number: PO-2014
+    received_date: 2026-03-22
+    lines:
+      LED-12:
+        - 60
+        - 0
+    remarks: First consignment. The next truck is due on 31 March.
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:LED-12: "100"
+        prior_billed_qty:LED-12: "0"
+        po_qty:LED-12: "100"
+        net_received:LED-12: "60"

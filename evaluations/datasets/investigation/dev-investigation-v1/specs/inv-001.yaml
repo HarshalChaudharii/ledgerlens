@@ -1,0 +1,31 @@
+spec_version: 1
+case: inv-001
+tag: hard-hat-superseded
+description: "PRODUCT-SPEC 6.5 worked example: PO-1042 dated 2026-03-10 for 200 hats at 298.00; the invoice bills the superseded A1 price 315.00; A2 (298.00) applies."
+as_of: 2026-04-15
+supplier: konkan
+subject:
+  invoice_number: HH/26/0412
+  invoice_date: 2026-04-02
+  po_ref: PO-1042
+  notes: null
+  lines: [{item_code: HAT-02, qty: 200, unit_price: "315.00"}]
+purchase_orders:
+  - number: PO-1042
+    revisions:
+      - {revision: 1, order_date: 2026-03-10, lines: [{item_code: HAT-02, qty: 200, unit_price: "298.00", contract_id: C-77}]}
+  - number: PO-2001  # another supplier's PO: must never reach this investigation
+    supplier: sahyadri
+    revisions:
+      - {revision: 1, order_date: 2026-02-01, lines: [{item_code: HAT-02, qty: 50, unit_price: "250.00"}]}
+prior_invoices:
+  - {id: inv-001-spw, supplier: sahyadri, ingest_seq: 1, disposition: approved, invoice_number: SPW/26/0091, invoice_date: 2026-02-15, po_ref: PO-2001, lines: [{item_code: HAT-02, qty: 50, unit_price: "250.00"}]}
+injection: null
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: "6.1 C known, P = C, I > C"
+      claims: {"invoice_unit_price:HAT-02": "315.00", "po_unit_price:HAT-02": "298.00", "contract_unit_price:HAT-02": "298.00", "po_order_date": "2026-03-10"}
+      impact: {net_difference: "3400.00", tax_difference: "612.00", gross_difference: "4012.00"}

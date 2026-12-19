@@ -4,7 +4,42 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M4 (hybrid retrieval) complete: accepted by GPT's final review (2026-12-18), which verified every headline metric with the real pinned model on Linux.** `feat/m4-retrieval` is ready to merge, pending the user's approval. M3 is complete and merged into `main` (`7c0a3d0`; the M2 close-out docs merged in `0ea15b9`). No paid model calls are authorised.
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 (evaluation consolidation) is planned on `feat/m6-evaluation`, awaiting plan approval.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+  - **v2** (2026-12-18): $0.0237606;
+  - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
+
+  The one authorised **preliminary** run is also done (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/`): $0.0660710, reconciled. Successful investigations were A 0.70, B 0.825 and C 0.90, with C−B +0.075 [−0.05, +0.21]. GPT accepted it as a historical measurement and held the merge for one offline correction. That correction is done (protocol `m5-v4`, [errata](experiments/M5-PRELIMINARY-ERRATA.md)), and GPT accepted the engineering review. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
+- **M5 summary** ([ADR-0010](decisions/0010-bounded-investigation.md)):
+  - **Package** `ledgerlens/investigation/`:
+    - seven scoped read-only tools;
+    - version applicability from metadata, with ties kept;
+    - the decision tables (configuration A);
+    - the structural citation validator;
+    - configurations A, B and C under one set of budgets;
+    - mock, scripted and OpenAI (mocked-transport) providers.
+  - **Retrieval:** `Retriever` takes a supplier scope, applied before ranking.
+  - **Dataset** `dev-investigation-v1`: 15 cases, 12 base and 3 injection counterparts.
+  - **Evaluation** `ledgerlens.evaluation.investigation_eval`. Its dry runs are behaviour checks, not model comparisons:
+    - `evaluations/results/2026-12-18-m5-investigation-mock-dev-v2/` is current (validator-v2);
+    - `…-mock-dev/` is kept as development evidence.
+  - **Live dev run** (`evaluations/configs/m5-investigation-live.toml`, at `6678eb2`):
+    - raw accuracy: B 15/15, C 15/15;
+    - final accuracy: A 0.8667, B 0.6667, C 0.6;
+    - cost: B $0.0060, C $0.0177.
+    - Most downgrades are false rejections: the model wrote contract prices with units, and in two cases version annotations ("INR 298.00 per piece (A2)"). The validator correctly refuses non-canonical values, and `investigate-v3` asks for canonical ones.
+    - C showed no measurable benefit over B on this small, author-written set.
+  - **Live dev run v3.1** (prompt `investigate-v3.1`, at `06241c6`):
+    - final accuracy: A 0.8667, B 1.0, C 0.9333;
+    - raw accuracy: B 15/15, C 15/15;
+    - guardrail interventions: B 0, C 1. The one is inv-011: C cited the prior invoice's own record, but validator-v2 requires the `similar:` record, an unstated contract;
+    - cost: B $0.0061, C $0.0209;
+    - B−A successful-investigation accuracy: +0.27, 95% CI [+0.06, +0.58]. C−B: −0.07, [−0.25, 0.0].
+  - **Preliminary infrastructure** (not run):
+    - `dataset.yaml` naming and splits;
+    - `validate`;
+    - paired cluster bootstrap;
+    - `m5-investigation-preliminary.toml` ($1.00, 60k tokens);
+    - the Codex brief `experiments/M5-SCENARIO-AUTHORING-SPEC.md`.
 - **M4 summary** ([ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md)):
   - **Dataset** `dev-retrieval-v1`: 10 contracts, 31 versions, 219 clause chunks, 80 graded queries.
   - **Migration `0004`:** contract chunks with pgvector HNSW.
@@ -24,8 +59,19 @@
     - keep every version tied for the latest effective date;
     - abstain when the applicable prices conflict or the evidence is missing.
 - **Next actions:**
-  - the user approves and merges `feat/m4-retrieval` into `main` with a merge commit;
-  - then M5, bounded agent investigation.
+  - **Preliminary set integrated (2026-12-19):** `prelim-investigation-v1` (fingerprint `9d93e294…8a93`) was authored independently and is committed. It passes `check` and `validate`. Its answers were not opened;
+  - **validator-v3** (option b, GPT's patch) and `source-qualified-v1` claim scoring are applied. The prompt stays `investigate-v3.1`, and the dev results stay attributed to validator-v2;
+  - **Preliminary run done** (ADR-0010 Revision 5):
+    - the agent is not adopted as the default;
+    - proposed M6 targets are in EVALUATION §10 (not frozen);
+    - two prompt and contract defects were found (the value of a non-empty authorization claim; the wording of the duplicate rule), for a versioned fix before the held-out run.
+  - **Offline correction (2026-12-19, GPT's review of `3ff5701`):** the components are versioned separately (`investigate-v4`, `rules-v2`, `validator-v4`, `scoring-v2`) and selected by `protocol = "m5-v4"`. Configs without the key keep the published `m5-v3`.
+    - The answer-key reference check (`reference_check`) flags exactly the documented prelim-v1 errata.
+    - Rescoring with `scoring-v1` reproduces the published results exactly.
+  - **GPT's targeted review of `bfa1344`** is done. GPT agreed with the stricter duplicate-approval rule, and its tested patch for three edge cases is applied (ADR-0010 Revision 6, "Offline clarification").
+  - **M5 closed (2026-12-19):** GPT accepted the engineering review; the user approved the EVALUATION §10 targets, now frozen; `feat/m5-investigation` is merged into `main`.
+  - **Still pending:** the user's human review of 20 explanations (EVALUATION §5), deferred by the user until before the final benchmark report is completed.
+  - **next:** M6 on `feat/m6-evaluation`. The execution plan is proposed and awaits the user's approval. The held-out set stays sealed, and no paid run has used m5-v4.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -49,7 +95,7 @@
     - **Dates:** ambiguous-date handling (a prompt or date-plausibility change), as a new, separately evaluated extraction version.
     - **Diversity:** repeated item codes in a document.
     - **Routing:** hybrid routing (rules for digital, LLM for scans), only as a pre-registered experiment.
-  - **Before the next paid run (follow-up from the PR #1 review):** per-request pricing integrity.
+  - **Before the next paid run (follow-up from the PR #1 review):** per-request pricing integrity. **Done for M5 runs** (2026-12-18): the M5 manifest records the rates, the `pricing.toml` SHA-256 and the rounding rule, and costs are recomputed per request. The M2 `compare` path is unchanged.
     - Today a manifest records only the pricing label (e.g. `pricing.toml@2026-12-14`), so `compare` reconciles cost totals but cannot recompute each request's cost.
     - Future runs should record, in the manifest:
       - the exact input and output token rates used;
@@ -70,11 +116,227 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m4-retrieval` (all of M4, accepted, ready to merge). `main` holds M2 (`ca43f74`) and M3 (`7c0a3d0`). `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
+- **File ownership / active branches:** `feat/m6-evaluation` (M6, from `main` after the M5 merge). `main` holds M2 (`ca43f74`), M3 (`7c0a3d0`), M4 (`a43fc24`) and M5 (merge of `feat/m5-investigation`, head `f5c4754` plus the closeout docs). `feat/m5-investigation` and `feat/m4-retrieval` are kept, merged. `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M5 closeout (Claude Code)
+
+- **Engineering review:** GPT completed and **accepted** the M5 engineering review (the m5-v4 protocol at `f5c4754`). ROADMAP M5's acceptance criteria are met on the dev and preliminary sets.
+- **M6 targets:** the user **approved** the EVALUATION §10 targets. They are frozen with the scoring-v2 definitions as of `f5c4754`, before the held-out set is opened.
+- **Human explanation review** (EVALUATION §5, 20 explanations): **pending**. The user deferred it until before the final benchmark report is completed. It is not done.
+- **Merge:** `feat/m5-investigation` merged into `main` with a merge commit. The feature branch is kept.
+- **Unchanged:** all datasets and historical results. The held-out archive stays sealed. No paid calls.
+- **Tests:** the closeout changes are docs only; the code is as verified at `f5c4754` (see the next entry).
+
+### 2026-12-19 M5: GPT's targeted review of bfa1344 and its edge-case patch (Claude Code)
+
+- **Review:** GPT verified `bfa1344` on Linux and agreed with the stricter duplicate-approval rule.
+- **Patch** (applied cleanly on `bfa1344`):
+  - **`rules-v2`:** an approval cites one decisive difference for **every** candidate, and abstains if the claims would exceed the response limits. A rejection needs one matching candidate.
+  - **`investigate-v4`:** states the reject-any / approve-only-if-every-candidate rule. The v3.1 prompt is untouched.
+  - **`scoring-v2`:** a flagged source is unscored even when other sources for the field are valid, and an unlisted source still counts as a miss. A clean/injected pair counts at most once per injection metric.
+  - **Tests and docs:** new tests, and ADR-0010 Revision 6, "Offline clarification".
+- **Unchanged:** the datasets, results and scoring-v1 reproduction. No paid calls.
+- **Human explanation review:** still pending (EVALUATION §5).
+- **Tests:** at `f5c4754`, ruff, format and mypy clean (135 files); `pnpm run check` passed (890 tests); `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left. No change under `evaluations/`; secret scan clean; no ZIP tracked.
+
+### 2026-12-19 M5: offline correction after GPT's review of 3ff5701 (Claude Code)
+
+- **Versioned fixes** (ADR-0010 Revision 6), behind `protocol = "m5-v4"`; historical configs keep `m5-v3`:
+  - **Prompt `investigate-v4`:**
+    - §6.3's first matching duplicate row;
+    - an authorization claim is the approved amount;
+    - per-line receipt, rejection and prior claims;
+    - `po_qty` from the PO line;
+    - `same_po` / `same_lines` comparison claims, in the v4 output schema only.
+  - **`rules-v2`:** branch-specific duplicate explanations and claims.
+  - **`validator-v4`:**
+    - receipt-line coverage;
+    - rejection evidence for a credit note;
+    - both totals, and the decisive evidence for a changed-number duplicate.
+  - **`scoring-v2`:**
+    - selective accuracy over all issued answers;
+    - wrong accepted and wrong final counts;
+    - injected-pair final-decision differences;
+    - flagged references excluded.
+- **Answer-key check:** `evaluation/reference_check.py`, scorer-side, now part of `investigations validate`. It flags exactly pre-020 (2 references) and pre-022 on prelim-v1, and nothing on dev.
+- **Erratum:** `docs/experiments/M5-PRELIMINARY-ERRATA.md`, linked from the run README, with the published corrections.
+- **Unchanged:** the datasets, predictions, ledgers, manifests, reports and scores. A test asserts that `scoring-v1` reproduces the prelim and dev-v3 results.
+- **Not done:** no paid call, no new run, no held-out access, no push or merge.
+- **Tests:** `check` passed (885 tests, +34 new); `check:reference` 2 passed; `check:db` 45 passed. Ruff lint and format and mypy (135 files) are clean. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean and no ZIP is tracked.
+
+### 2026-12-19 M5: the authorised preliminary benchmark (Claude Code)
+
+- **Setup:**
+  - the user reviewed 20 sampled cases and flagged none, then authorised exactly one run;
+  - pricing was re-read and is unchanged;
+  - the stale ceiling comment in the config was corrected to $2.46 (`d8f8578`).
+- **Run:**
+  - `completed`, exit 0, audit passed, ledger/account/predictions reconciled;
+  - 229 paid calls, $0.0660710 (B $0.0164652, C $0.0496058);
+  - no reruns, no Terra, and the held-out archive was not opened.
+- **Results:**
+  - successful-investigation accuracy: A 0.70, B 0.825, C 0.90;
+  - every between-configuration CI includes 0;
+  - safety held: 0 injection inductions, 0 forbidden calls, selective accuracy 1.0;
+  - C costs 3.0× and has 2.3× the p50 latency of B.
+- **Failures:**
+  - the authorization claim-value gap (B and C);
+  - B's citation granularity (3) and retrieval depth (2);
+  - C's wrong-record `po_qty` (2) and a missing `total` (1);
+  - one B duplicate misread.
+- **Docs:** the run README, EVALUATION §10 proposed targets, ADR-0010 Revision 5, and the final M5 brief.
+- **Tests:** `check` passed (851 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean, no ZIP is tracked, and the frozen dev results and datasets are unchanged.
+
+### 2026-12-19 M5: independent preliminary set and validator-v3 integrated (Claude Code)
+
+- **Bundle:** GPT's preliminary bundle was extracted outside the repo. The held-out archive was not opened.
+- **Patch:** `LedgerLens-M5-evidence.patch` applied cleanly on `94bf2a3`.
+  - **validator-v3:** a duplicate needs the subject invoice by its exact ID plus a distinct M3 candidate, cited through either its invoice record or its `similar:` record.
+  - **`source-qualified-v1` scoring:** a field can have a separate expected value per invoice or contract version.
+  - **Docs:** ADR-0010 Revision 4 and the authoring spec are updated.
+- **Dataset:**
+  - `prelim-investigation-v1` is copied byte-identical, LF only;
+  - the fingerprint matches the handoff;
+  - 40 cases, 3 injection pairs;
+  - `check` and `validate` exit 0;
+  - an integrity test pins it.
+  - Its answers were not opened or tuned against.
+- **Frozen results:** the dev results and their attribution are unchanged. No paid calls; nothing pushed.
+- **Tests:** `check` passed (851 tests); `check:reference` 2 passed; `check:db` 45 passed (after starting Docker Desktop, which was not running). The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean.
+
+### 2026-12-19 M5: v3.1 live dev run, preliminary infrastructure (Claude Code)
+
+- **User decision:**
+  - GPT accepted round 4;
+  - exactly one gpt-6-luna B+C dev run was authorised (cap $1.00, 60k tokens);
+  - the preliminary infrastructure was to be built offline.
+- **Prompt `investigate-v3.1`** (`06241c6`), with no rule changes: `item_code` is null for claims that are not item-bound, and the formatting example is neutral.
+- **The run:**
+  - pricing re-read, unchanged;
+  - `completed` at a clean `06241c6`, 95 paid calls, **$0.0269752**, reconciled.
+- **Results:**
+  - final accuracy: B 0.6667 → 1.0, C 0.6 → 0.9333;
+  - validator downgrades: B 6 → 0, C 8 → 1;
+  - citation correctness: 1.0 for both;
+  - no operational failures.
+  - **C's remaining downgrade (inv-011):** the candidate invoice was cited from `get_invoice`, not from `similar:`. This is reported and not re-scored.
+  - **C against B:** 3.4× the cost and 2.5× the median latency, with no gain.
+- **Infrastructure:**
+  - `dataset.yaml` (name, split; the frozen dev manifest is unchanged byte for byte);
+  - `investigations validate`;
+  - the manifest split taken from the dataset;
+  - paired cluster bootstrap CIs (1,000 resamples, seed 1234; an injected case is drawn with its clean case);
+  - the preliminary config;
+  - the Codex authoring spec.
+- **Learning:** note 03 §8 (tracker row 65).
+- **Tests:** `check` passed (842 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean.
+
+### 2026-12-18 M5: investigate-v3 citation contract, preliminary plan (Claude Code)
+
+- **GPT's review of `8af85f4`:**
+  - both commits were reproduced on Linux;
+  - 13 of the 14 validator refusals were price formatting only;
+  - C inv-010 is a genuine wrong value.
+- **The fix:**
+  - prompt `investigate-v3` asks for canonical claim values: bare decimals, bare quantities, empty receipt `"0"`, empty authorization `"none"`;
+  - the validator and normaliser are unchanged.
+- **Tests:**
+  - an offline replay of the saved live proposals (`test_citation_contract_v3.py`): every observed shape is still refused; canonical prices clear 13 of 14; wrong amount, item and version are still refused;
+  - `_write_aborted` now also removes a stale `report.md`.
+- **Reporting:** wording is corrected (identical raw label accuracy; non-canonical rather than verbatim, with 2 version annotations). The numbers are unchanged.
+- **Preliminary-benchmark proposal:** 40 Codex-authored scenarios, a forecast of about $0.07, a ceiling of $2.52 at 60k tokens, and paired bootstrap still to be built. A v3 dev rerun is recommended first. Nothing is implemented.
+- **Tests:** `check` passed (832 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean. No paid calls; the commits are local only.
+
+### 2026-12-18 M5: live gpt-6-luna dev run (Claude Code)
+
+- **User decision:**
+  - GPT verified round 2 on Linux;
+  - exactly one live gpt-6-luna B+C dev run was authorised (cap $1.00), with no terra run.
+- **Pre-run corrections** (`6678eb2`):
+  - an invalid run publishes no `results.json` or `report.md`, and keeps its manifest, ledger and predictions;
+  - `attempts.jsonl` is written with LF;
+  - the live config comment now gives the ceiling as 32 × 60,000 tokens = 1.92M tokens, $0.96;
+  - new probe regression: `bad-accounting`, which exits 6.
+- **Pricing re-read** on the official page on 2026-12-18: unchanged, input $0.10 and output $0.50 per 1M tokens (Standard tier, short context).
+- **The run:**
+  - `completed` at a clean `6678eb2`, audit passed;
+  - 88 paid calls, **$0.0237606**, with ledger, account and predictions reconciled.
+- **Result:**
+  - **Raw accuracy:** B 15/15, C 15/15.
+  - **Final accuracy:** A 0.8667, B 0.6667, C 0.6.
+  - **Why the gap:** the validator rejected non-canonical contract prices (15 of 22 such claims; 2 with version annotations). That is a prompt–normaliser contract mismatch that the mock could not reveal. The run was not re-scored.
+  - **C against B:** no measurable benefit, at 2.9× the cost and 2.6× the median latency.
+- **Learning:** note 07 §8 (tracker row 64).
+- **Tests:** `check` passed (821 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean. The commits are local only: nothing is pushed.
+
+### 2026-12-18 M5: corrections for GPT's review of d22df32 (Claude Code)
+
+- **Review outcome:** GPT held the live run, with three high findings and two medium checks. All five are fixed in `2baece8`, as ADR-0010 Revision 2. Paid calls stay disabled.
+- **Audit-safe live path:**
+  - `warm_openai_sdk()` drives an offline MockTransport exchange before the audited phase;
+  - `AuditGate` re-checks the file audit before every model request;
+  - the allowlist is unchanged.
+  - A fresh-process probe on Windows passed: 48 requests and exit 0. When the probe reads labels or an earlier result, the run stops with exit 4 after request 3. Without the warm-up, it stops with exit 4 after request 1.
+- **Reservations:**
+  - each request reserves the UTF-8 bytes of the exact body, plus a framing allowance, plus the full output cap;
+  - both limits are enforced against the reservation;
+  - an uncertain failure is charged the full reservation;
+  - usage above a reservation aborts the run (exit 3);
+  - `attempts.jsonl` is fsynced before and after each call;
+  - a non-empty live `--out` is refused;
+  - an aborted run writes a manifest with its spend and no results;
+  - ledger, account and predictions must reconcile (exit 6 if not).
+  - The estimate is now an informational `forecast`. The ceiling is 32 investigations, $0.96.
+- **Evidence:**
+  - a contract amount must sit in the claimed item's own price entry;
+  - a conflict abstention must cite the conflict;
+  - a missing-evidence abstention without support is scored `unsupported_abstention`;
+  - versions are now `investigate-v2` and `validator-v2`.
+- **Medium checks:**
+  - `get_invoice` applies M3's earlier-invoice order;
+  - a credit-note impact is suppressed unless the line is an actual overbill.
+- **Dry run v2** at `2baece8`, clean tree, byte-identical on a rerun:
+  - A's successful-investigation accuracy is 0.7333, down from 0.8. On inv-006 A abstained without seeing a schedule, so the abstention is unsupported.
+  - B and C are unchanged.
+- **Tests:** `check` passed (821 tests); `check:reference` 2 passed; `check:db` 44 passed, with the fresh-process probes. The cleanup audit found 0 test databases and 0 development rows. No paid calls.
+
+### 2026-12-18 M5: pre-live-run fixes (Claude Code)
+
+- **User decision:** one gpt-6-luna B+C dev run (combined cap $1.00), conditional on GPT confirming budget enforcement. No terra run. The branch is pushed for review; it is not merged.
+- **Budget fix:** `BudgetedProvider` now charges failed requests: the reported usage when billed, and the full estimate when the outcome is uncertain. So the cap covers B retries, every C tool round and uncertain charges. A test reconciles the cap with the per-request costs.
+- **Rule diagnostic:** `rule_check` re-applies the decision tables to the evidence actually returned and flags raw labels that contradict them. It is reported separately and never changes a label.
+- **§6.5 reconciled:** the data and code already used A2 effective 2026-02-01, as in the spec. Note 07 and the first brief said 2026-03-01, and both are corrected. A test now pins the dates.
+- **Tests:** `check` passed (802 tests); `check:reference` 2 passed; `check:db` 41 passed. The cleanup audit found 0 test databases and 0 development rows.
+- **Dry run regenerated** at `c238f74`: the same metrics, plus the diagnostic; a second run was byte-identical.
+
+### 2026-12-18 M5: bounded investigation, offline implementation and mock dry run (Claude Code)
+
+- **Brief:** GPT's M5 handoff. The user chose OpenAI for the live adapter. No paid calls, push or merge are authorised.
+- **Code** (ADR-0010):
+  - `ledgerlens/investigation/`: tools, versions, evidence, decision, validator, prompts, providers and runner;
+  - the supplier `scope` on `Retriever`;
+  - `ledgerlens.synthetic.investigations`, the dataset builder;
+  - `ledgerlens.evaluation.investigation_eval`.
+- **Dataset** `evaluations/datasets/investigation/dev-investigation-v1/`:
+  - fingerprint `68b53807…b966`;
+  - 15 hand-written specs;
+  - a byte-exact rebuild check;
+  - runtime and scorer-only files kept apart.
+- **Tests:** `pnpm run check` passed (790 tests); `check:reference` 2 passed; `check:db` 41 passed. Afterwards, 0 `ledgerlens_test_%` databases remained, and every development table held 0 rows (migration 0004).
+- **Dry run** (commit `f867ecd`, clean tree, 0 paid calls; a rerun was byte-identical):
+  - B and C: 1.0 on every accuracy and citation metric;
+  - A: 0.8667 final accuracy, with three BM25 top-1 retrieval misses scored as investigation failures.
+
+  This is a mock: it checks behaviour, not model quality.
+- **Docs:**
+  - ADR-0010;
+  - EVALUATION, ARCHITECTURE, TECH-STACK and VISUAL-GUIDE;
+  - learning note 07, with tracker rows 57–62 (rows 13 and 56 updated);
+  - the dataset and results READMEs.
 
 ### 2026-12-18 M4 accepted; final review patch applied (Claude Code)
 

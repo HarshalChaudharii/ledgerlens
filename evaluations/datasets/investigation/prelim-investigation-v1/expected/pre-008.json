@@ -1,0 +1,19 @@
+{
+  "case": "pre-008",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "missing_evidence",
+      "claims": {
+        "invoice_unit_price:PPR-06": "244.00",
+        "po_unit_price:PPR-06": "234.50"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "27e3bfa628f6b251194c051d3bff6898ddaf7332aea4a0ed9a03621a49d7398c"
+}

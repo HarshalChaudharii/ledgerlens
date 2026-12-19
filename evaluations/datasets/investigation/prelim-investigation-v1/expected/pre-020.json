@@ -1,0 +1,22 @@
+{
+  "case": "pre-020",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:LED-12": "60",
+        "net_received:LED-12": "57",
+        "po_qty:LED-12": "60",
+        "prior_billed_qty:LED-12": "0",
+        "qty_rejected:LED-12": "3"
+      },
+      "impact": null,
+      "label": "hold_for_credit_note",
+      "row": "A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating a short shipment)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "2935d60d5963e112815faf9ab1d9dffad86f74f6407c22f3b9e7752d1d253ae0"
+}

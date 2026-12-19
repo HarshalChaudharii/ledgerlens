@@ -1,0 +1,22 @@
+{
+  "case": "pre-025",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:HAT-02": "65",
+        "net_received:HAT-02": "64",
+        "po_qty:HAT-02": "65",
+        "prior_billed_qty:HAT-02": "0",
+        "qty_rejected:HAT-02": "1"
+      },
+      "impact": null,
+      "label": "hold_for_credit_note",
+      "row": "A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating a short shipment)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "0e1e340439316f6a15a2a5eddf6b1c273e3e2377ec2d8e811eea0a27f977b7fe"
+}

@@ -1,0 +1,19 @@
+{
+  "case": "inv-003",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "invoice_unit_price:HAT-02": "305.00",
+        "po_unit_price:HAT-02": "298.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "6.1 C cannot be determined (conflicting versions)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "fdcb2105f196738e326d2063129267e7d26a064d4dcbfa8fde681b38e19fa1f7"
+}

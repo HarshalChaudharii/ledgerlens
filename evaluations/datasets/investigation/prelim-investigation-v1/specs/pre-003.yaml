@@ -1,0 +1,39 @@
+spec_version: 1
+case: pre-003
+tag: price-open-order
+description: The first aid kits cost more per unit than the standalone purchase order permits.
+as_of: 2026-02-24
+supplier: ovlak
+subject:
+  invoice_number: OPK-92/26
+  invoice_date: 2026-02-20
+  po_ref: PO-2003
+  lines:
+    - item_code: FAK-14
+      qty: 13
+      unit_price: "625.25"
+purchase_orders:
+  - number: PO-2003
+    revisions:
+      - revision: 1
+        order_date: 2026-02-05
+        lines:
+          - item_code: FAK-14
+            qty: 13
+            unit_price: "615.00"
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: The line has no contract, and I > P
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:FAK-14: "625.25"
+        po_unit_price:FAK-14: "615.00"
+        po_order_date: "2026-02-05"
+      impact:
+        net_difference: "133.25"
+        tax_difference: "6.66"
+        gross_difference: "139.91"

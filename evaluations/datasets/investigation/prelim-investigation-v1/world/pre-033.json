@@ -1,0 +1,118 @@
+{
+  "document": "pre-033",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-27",
+    "invoice_number": "SOS/26/349",
+    "lines": [
+      {
+        "description": "A4 copier paper, 75 gsm (ream)",
+        "item_code": "PPR-06",
+        "line_net": "14287.50",
+        "line_tax": "1714.50",
+        "qty": 75,
+        "tax_rate": "0.12",
+        "unit_price": "190.50"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2033",
+    "service_period": null,
+    "subtotal": "14287.50",
+    "supplier_name": "Savola Office Stock Co",
+    "supplier_tax_id": "SYN-TX-25741",
+    "tax_total": "1714.50",
+    "total": "16002.00"
+  },
+  "world": {
+    "as_of": "2026-04-30",
+    "authorizations": [
+      {
+        "approved_amount": "16002.00",
+        "approved_at": "2026-04-16",
+        "approver_limit": "16001.99",
+        "approver_name": "Charvi Molkar",
+        "id": "PAA-2712",
+        "po_number": "PO-2033",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-033",
+        "lines": [
+          {
+            "item_code": "PPR-06",
+            "qty_received": 75,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2033",
+        "received_date": "2026-04-21",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2033r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "A4 copier paper, 75 gsm (ream)",
+            "item_code": "PPR-06",
+            "qty": 75,
+            "tax_rate": "0.12",
+            "unit_price": "190.50"
+          }
+        ],
+        "order_date": "2026-04-16",
+        "po_number": "PO-2033",
+        "revision": 1,
+        "supplier_id": "savola"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

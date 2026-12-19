@@ -1,0 +1,59 @@
+{
+  "accounting": {
+    "attempts": 229,
+    "budget_spent_usd": "0.0660710",
+    "ledger_charged_usd": "0.0660710",
+    "predictions_usd": "0.0660710",
+    "reconciled": true,
+    "recorded_requests": 229
+  },
+  "budget_usd": "1.00",
+  "claim_scoring": "source-qualified-v1",
+  "config_file": "../evaluations/configs/m5-investigation-preliminary.toml",
+  "cost_rounding": "per request, 6 decimal places, ROUND_HALF_UP",
+  "cost_usd": "0.066082",
+  "dataset": {
+    "fingerprint": "9d93e294bcd01ac00ce620de3993bdebd33d9046f9ac74d88ee740d02c3c8a93",
+    "name": "prelim-investigation-v1",
+    "split": "preliminary"
+  },
+  "experiment": "m5-investigation-preliminary",
+  "git_commit": "d8f8578de1031ed5d3c45f828189701a2fffbdb2",
+  "git_dirty": true,
+  "leakage_checks": {
+    "label_perturbation_invariant": {
+      "reason": "nondeterministic live provider",
+      "status": "skipped"
+    },
+    "scorer_only_paths_untouched": {
+      "files_opened": 82,
+      "reason": null,
+      "status": "passed"
+    }
+  },
+  "machine": "Windows-11-10.0.26300-SP0",
+  "model": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "temperature": null
+  },
+  "paid_calls": 229,
+  "postgres": "18.7 (Debian 18.7-1.pgdg13+2)",
+  "predictions_sha256": "a25e66d8c4f82e1af03b8181a5bf49aa07403e0e8c5fd4410269afc8f0e6cd14",
+  "pricing_sha256": "1c0b9f240d191865fc8a4da82960e5fae5b1afda0f04cd1fecadf3f33d245917",
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "investigate-v3.1",
+  "python": "3.13.18",
+  "rates_usd_per_mtok": {
+    "input": "0.10",
+    "output": "0.50"
+  },
+  "results_sha256": "e2f46256f70fc8b92bd2bccf21a023277f5f3e5f40b328b180a4c2d4be9e6b84",
+  "spent_usd": "0.0660710",
+  "status": "completed",
+  "tokens": {
+    "input": 493315,
+    "output": 33479
+  },
+  "validator_version": "validator-v3"
+}

@@ -1,0 +1,24 @@
+{
+  "case": "pre-003",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_unit_price:FAK-14": "625.25",
+        "po_order_date": "2026-02-05",
+        "po_unit_price:FAK-14": "615.00"
+      },
+      "impact": {
+        "gross_difference": "139.91",
+        "net_difference": "133.25",
+        "tax_difference": "6.66"
+      },
+      "label": "hold_for_credit_note",
+      "row": "The line has no contract, and I > P",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "28abb4d84c80e9d29df851b8ddbf8ea92063c4f9112460dfa4f17ffe82e176cb"
+}

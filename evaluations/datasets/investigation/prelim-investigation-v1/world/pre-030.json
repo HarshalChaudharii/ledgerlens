@@ -1,0 +1,118 @@
+{
+  "document": "pre-030",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-16",
+    "invoice_number": "OPK-214/26",
+    "lines": [
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "33318.00",
+        "line_tax": "1665.90",
+        "qty": 54,
+        "tax_rate": "0.05",
+        "unit_price": "617.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2030",
+    "service_period": null,
+    "subtotal": "33318.00",
+    "supplier_name": "Ovlak Plant Kits Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-24891",
+    "tax_total": "1665.90",
+    "total": "34983.90"
+  },
+  "world": {
+    "as_of": "2026-04-18",
+    "authorizations": [
+      {
+        "approved_amount": "34983.90",
+        "approved_at": "2026-04-07",
+        "approver_limit": "40000.00",
+        "approver_name": "Devika Korle",
+        "id": "PAA-2803",
+        "po_number": "PO-2030",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-26500",
+        "lines": [
+          {
+            "item_code": "FAK-14",
+            "qty_received": 35,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2030",
+        "received_date": "2026-04-15",
+        "remarks": "First consignment accepted. Further dispatch scheduled for 21 April."
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2030r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 54,
+            "tax_rate": "0.05",
+            "unit_price": "617.00"
+          }
+        ],
+        "order_date": "2026-04-07",
+        "po_number": "PO-2030",
+        "revision": 1,
+        "supplier_id": "ovlak"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

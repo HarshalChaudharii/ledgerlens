@@ -1,0 +1,25 @@
+{
+  "case": "pre-029",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:BOX-08": "43.10",
+        "invoice_unit_price:BOX-08": "46.00",
+        "po_order_date": "2026-02-01",
+        "po_unit_price:BOX-08": "43.10"
+      },
+      "impact": {
+        "gross_difference": "54.81",
+        "net_difference": "52.20",
+        "tax_difference": "2.61"
+      },
+      "label": "hold_for_credit_note",
+      "row": "C is known, P = C, and I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "1883d6d6ae22bf1d2290b225133ed873b53318f3b1f159687e698818ea2c5996"
+}

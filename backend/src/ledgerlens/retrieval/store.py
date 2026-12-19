@@ -4,6 +4,9 @@
   with one ``Embedder`` (all in the caller's transaction).
 - ``Retriever`` answers a query with BM25 (in memory, over the stored chunk texts), dense search
   (a pgvector cosine-distance query over the HNSW index), or hybrid RRF of the two.
+- **Scope (M5).** Every search takes an optional ``scope``: the (contract id, version) pairs the
+  caller may see. Out-of-scope chunks are removed **before ranking**: BM25 indexes only the
+  in-scope chunks, and the dense query filters in SQL. ``scope=None`` is the M4 behaviour.
 
 Retrieved text is untrusted data (PRODUCT-SPEC §4): it is returned, never interpreted.
 """
@@ -13,7 +16,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
-from sqlalchemy import select, text
+from sqlalchemy import select, text, tuple_
 from sqlalchemy.orm import Session
 
 from ledgerlens.db.models import ContractChunk, ContractVersion
@@ -23,6 +26,7 @@ from ledgerlens.retrieval.embeddings import Embedder
 from ledgerlens.retrieval.hybrid import reciprocal_rank_fusion
 
 Config = Literal["bm25", "dense", "hybrid"]
+Scope = frozenset[tuple[str, str]] | None  # (contract_id, version) pairs; None: everything
 CONFIGS: tuple[Config, ...] = ("bm25", "dense", "hybrid")
 CANDIDATES = 50  # depth of each ranking fed to RRF
 HNSW_EF_SEARCH = 100  # >= CANDIDATES, so the HNSW scan can return them all
@@ -97,30 +101,50 @@ class Retriever:
         if not rows:
             raise ValueError(f"no chunks embedded with {embedder.name}")
         self._meta = {r.id: (r.contract_id, r.version, r.clause) for r in rows}
+        self._texts = {r.id: r.text for r in rows}
         self._bm25 = BM25Index([r.id for r in rows], [r.text for r in rows])
+        self._scoped: dict[frozenset[tuple[str, str]], BM25Index | None] = {}
+
+    def text_of(self, chunk_id: int) -> str:
+        return str(self._texts[chunk_id])
+
+    def _index(self, scope: Scope) -> BM25Index | None:
+        """The BM25 index over the in-scope chunks only (its statistics too); None if empty."""
+        if scope is None:
+            return self._bm25
+        if scope not in self._scoped:
+            ids = [i for i, (c, v, _) in self._meta.items() if (c, v) in scope]
+            self._scoped[scope] = BM25Index(ids, [self._texts[i] for i in ids]) if ids else None
+        return self._scoped[scope]
 
     def _hits(self, ranked: Sequence[tuple[int, float]], k: int) -> list[Hit]:
         return [Hit(i, *self._meta[i], score) for i, score in ranked[:k]]
 
-    def bm25(self, query: str, k: int) -> list[Hit]:
-        return self._hits(self._bm25.search(query, k), k)
+    def bm25(self, query: str, k: int, scope: Scope = None) -> list[Hit]:
+        index = self._index(scope)
+        return self._hits(index.search(query, k), k) if index is not None else []
 
-    def dense(self, query: str, k: int) -> list[Hit]:
+    def dense(self, query: str, k: int, scope: Scope = None) -> list[Hit]:
+        if scope is not None and not scope:
+            return []
         (vector,) = self.embedder.embed_queries([query])
         self.session.execute(text(f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}"))
         distance = ContractChunk.embedding.cosine_distance(vector)
-        rows = self.session.execute(
-            select(ContractChunk.id, distance.label("distance"))
-            .where(ContractChunk.embedding_model == self.embedder.name)
-            .order_by(distance, ContractChunk.id)
-            .limit(k)
-        ).all()
+        statement = select(ContractChunk.id, distance.label("distance")).where(
+            ContractChunk.embedding_model == self.embedder.name
+        )
+        if scope is not None:
+            statement = statement.join(ContractVersion).where(
+                tuple_(ContractVersion.contract_id, ContractVersion.version).in_(sorted(scope))
+            )
+        rows = self.session.execute(statement.order_by(distance, ContractChunk.id).limit(k)).all()
         return self._hits([(r.id, 1.0 - float(r.distance)) for r in rows], k)
 
-    def hybrid(self, query: str, k: int) -> list[Hit]:
-        lexical = [h.chunk_id for h in self.bm25(query, CANDIDATES)]
-        semantic = [h.chunk_id for h in self.dense(query, CANDIDATES)]
+    def hybrid(self, query: str, k: int, scope: Scope = None) -> list[Hit]:
+        lexical = [h.chunk_id for h in self.bm25(query, CANDIDATES, scope)]
+        semantic = [h.chunk_id for h in self.dense(query, CANDIDATES, scope)]
         return self._hits(reciprocal_rank_fusion([lexical, semantic], limit=k), k)
 
-    def search(self, config: Config, query: str, k: int) -> list[Hit]:
-        return {"bm25": self.bm25, "dense": self.dense, "hybrid": self.hybrid}[config](query, k)
+    def search(self, config: Config, query: str, k: int, scope: Scope = None) -> list[Hit]:
+        method = {"bm25": self.bm25, "dense": self.dense, "hybrid": self.hybrid}[config]
+        return method(query, k, scope)

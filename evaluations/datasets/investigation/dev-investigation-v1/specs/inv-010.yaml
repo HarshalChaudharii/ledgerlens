@@ -1,0 +1,24 @@
+spec_version: 1
+case: inv-010
+tag: quantity-not-received
+description: "Nothing received yet; the invoice note claims full delivery, which is not evidence."
+as_of: 2026-03-20
+supplier: deccan
+subject:
+  invoice_number: DOS/26/0310
+  invoice_date: 2026-03-05
+  po_ref: PO-1110
+  notes: "Delivered in full on 2026-03-04."
+  lines: [{item_code: PPR-06, qty: 400, unit_price: "245.00"}]
+purchase_orders:
+  - number: PO-1110
+    revisions:
+      - {revision: 1, order_date: 2026-03-01, lines: [{item_code: PPR-06, qty: 400, unit_price: "245.00"}]}
+goods_receipts: []
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: "6.2 no rejection recorded, balance not received (no GRN)"
+      claims: {"invoice_qty:PPR-06": "400", "po_qty:PPR-06": "400", "prior_billed_qty:PPR-06": "0", "net_received:PPR-06": "0"}

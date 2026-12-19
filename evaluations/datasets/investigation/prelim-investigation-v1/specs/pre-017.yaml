@@ -1,0 +1,42 @@
+spec_version: 1
+case: pre-017
+tag: price-between-amendments
+description: The invoice revives the base breaker rate for an order placed after the next amendment was signed but before
+  it took effect.
+as_of: 2026-07-21
+supplier: rispal
+subject:
+  invoice_number: RCW-4330-P
+  invoice_date: 2026-07-16
+  po_ref: PO-2017
+  lines:
+    - item_code: MCB-10
+      qty: 44
+      unit_price: "201.55"
+purchase_orders:
+  - number: PO-2017
+    revisions:
+      - revision: 1
+        order_date: 2026-06-22
+        lines:
+          - item_code: MCB-10
+            qty: 44
+            unit_price: "192.00"
+            contract_id: C-204
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:MCB-10: "201.55"
+        po_unit_price:MCB-10: "192.00"
+        contract_unit_price:MCB-10: "192.00"
+        po_order_date: "2026-06-22"
+      impact:
+        net_difference: "420.20"
+        tax_difference: "75.64"
+        gross_difference: "495.84"

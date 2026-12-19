@@ -1,0 +1,62 @@
+{
+  "budget_usd": "0",
+  "config_file": "../evaluations/configs/m5-investigation-mock.toml",
+  "cost_rounding": "per request, 6 decimal places, ROUND_HALF_UP",
+  "cost_usd": "0.000000",
+  "dataset": {
+    "fingerprint": "68b53807bd7272f8426e15c16286c7c7b0b6b4eed711c0eab530ef8b11f4b966",
+    "name": "dev-investigation-v1",
+    "split": "dev"
+  },
+  "experiment": "m5-investigation-mock-dev",
+  "git_commit": "c238f741115f3cfacad78017204f08ea3382962f",
+  "git_dirty": false,
+  "leakage_checks": {
+    "label_perturbation_invariant": {
+      "reason": null,
+      "status": "passed"
+    },
+    "scorer_only_paths_untouched": {
+      "files_opened": 32,
+      "reason": null,
+      "status": "passed"
+    }
+  },
+  "live_estimate": {
+    "cost_bound_usd": {
+      "gpt-6-luna": "0.123615",
+      "gpt-6.1-terra": "1.236148"
+    },
+    "input_tokens_bound": 326148,
+    "model_calls": 91,
+    "model_calls_by_config": {
+      "B": 15,
+      "C": 76
+    },
+    "output_tokens_bound": 182000,
+    "pricing_version": "2026-12-14"
+  },
+  "machine": "Windows-11-10.0.26300-SP0",
+  "model": {
+    "model": "mock-investigator-v1",
+    "provider": "mock",
+    "temperature": null
+  },
+  "paid_calls": 0,
+  "postgres": "18.7 (Debian 18.7-1.pgdg13+2)",
+  "predictions_sha256": "b656fd3ba48a0d12f9588bfb63f9b7d7ad533489329748343a1571a8e3776613",
+  "pricing_sha256": "1c0b9f240d191865fc8a4da82960e5fae5b1afda0f04cd1fecadf3f33d245917",
+  "pricing_table": "pricing.toml@2026-12-14",
+  "prompt_version": "investigate-v1",
+  "python": "3.13.18",
+  "rates_usd_per_mtok": {
+    "input": "0",
+    "output": "0"
+  },
+  "results_sha256": "acbfe3260aa8647e7f3ccbe860936c7348f4cb58eb6849e89f7585d04d74eb53",
+  "status": "completed",
+  "tokens": {
+    "input": 195694,
+    "output": 5115
+  }
+}

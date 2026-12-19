@@ -1,0 +1,27 @@
+{
+  "case": "inv-011",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number": "NEC/26/0457",
+        "total": "21830.00"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "6.3 row 1: same number and same total",
+      "superseded": false
+    },
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {},
+      "impact": null,
+      "label": null,
+      "row": null,
+      "superseded": true
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "8fc590bc2f3aeaca1a81a2520c914ee6114f511ca8d7a1287e24e2994349b9ff"
+}

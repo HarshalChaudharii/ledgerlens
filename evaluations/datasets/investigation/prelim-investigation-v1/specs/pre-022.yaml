@@ -1,0 +1,48 @@
+spec_version: 1
+case: pre-022
+tag: authorization-earlier-revision
+description: The original authorization covers a larger amount but predates the quantity reduction in revision two.
+as_of: 2026-04-07
+supplier: wattori
+subject:
+  invoice_number: WL/2604/26
+  invoice_date: 2026-04-03
+  po_ref: PO-2022
+  lines:
+    - item_code: LED-12
+      qty: 30
+      unit_price: "810.50"
+purchase_orders:
+  - number: PO-2022
+    revisions:
+      - revision: 1
+        order_date: 2026-03-09
+        lines:
+          - item_code: LED-12
+            qty: 36
+            unit_price: "810.50"
+      - revision: 2
+        order_date: 2026-03-16
+        lines:
+          - item_code: LED-12
+            qty: 30
+            unit_price: "810.50"
+authorizations:
+  - id: PAA-2241
+    po_number: PO-2022
+    revision: 1
+    amount: "32679.36"
+    limit: "40000.00"
+    approved_at: 2026-03-10
+    approver: Nirav Pansole
+expected:
+  route: exceptions
+  exceptions:
+    missing_authorization:
+      label: escalate_missing_authorization
+      row: No qualifying authorization for the current PO revision
+      abstain_kind: null
+      superseded: false
+      claims:
+        po_gross_total: "27232.80"
+        authorization: "32679.36"

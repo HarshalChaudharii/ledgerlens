@@ -1,0 +1,37 @@
+spec_version: 1
+case: pre-007
+tag: price-wire-cutover
+description: The order still quotes the former coil price on the first day of a decrease.
+as_of: 2026-05-05
+supplier: rispal
+subject:
+  invoice_number: RCW-4062-B
+  invoice_date: 2026-05-02
+  po_ref: PO-2007
+  lines:
+    - item_code: WIRE-11
+      qty: 16
+      unit_price: "1720.00"
+purchase_orders:
+  - number: PO-2007
+    revisions:
+      - revision: 1
+        order_date: 2026-04-15
+        lines:
+          - item_code: WIRE-11
+            qty: 16
+            unit_price: "1785.00"
+            contract_id: C-204
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: C is known, I = C, and P ≠ C (the PO is out of date)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:WIRE-11: "1720.00"
+        po_unit_price:WIRE-11: "1785.00"
+        contract_unit_price:WIRE-11: "1720.00"
+        po_order_date: "2026-04-15"

@@ -1,0 +1,22 @@
+{
+  "case": "pre-028",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:PDW-0418": "DSS-26-0178",
+        "invoice_number@invoice:pre-028": "DSS-26-0215",
+        "service_period@invoice:PDW-0418": "2026-04",
+        "service_period@invoice:pre-028": "2026-05",
+        "total": "3360.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "A different number and a different service_period, or different lines/PO",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "a1e06e844892c8487918106a2274a3ae140b8a8df6db0dc5e986563170ac0d07"
+}

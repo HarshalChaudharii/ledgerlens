@@ -51,6 +51,18 @@ API conventions: everything lives under `/api`. `GET /api/health` is a dependenc
   - Database tests (`pnpm run check:db`, mandatory at M3 handoffs) each create a throwaway `ledgerlens_test_<hex>` database and drop it afterwards. They never touch the development database.
   - They fail explicitly when PostgreSQL is down.
 
+### Investigation (M5, [ADR-0010](decisions/0010-bounded-investigation.md))
+
+`backend/src/ledgerlens/investigation/` investigates one detected exception and returns a `Recommendation`.
+- **Tools:** seven typed, read-only tools, scoped in code to the exception's PO, supplier and `as_of`. Denials disclose nothing.
+- **Contract search:** M4 retrieval, filtered by the supplier's contract versions before ranking.
+- **Version rule:** `versions.py` resolves applicability from metadata, with ties kept.
+- **Decision tables:** `decision.py` holds them (configuration A's logic), and the impact amounts are computed in `Decimal`.
+- **Validator:** `validator.py` checks the citations structurally. Any failure downgrades to `abstain`.
+- **Runner:** `runner.py` runs configurations A, B and C with the same limits and the spec's deterministic rules (duplicate first, missing-authorization escalation).
+
+Records are read from in-memory M3 records. Recommendations go to a journal file, written before validation. No table is added until M7.
+
 ## Frontend (`frontend/`)
 
 Next.js 16 (App Router, Turbopack, `cacheComponents` enabled by the generator), React 19, TypeScript strict, Tailwind CSS 4, ESLint 10, pnpm. The browser calls the API at `NEXT_PUBLIC_API_BASE_URL`, and CORS on the backend allows the configured origins only. *Planned when needed:* TanStack Query, shadcn/ui, OpenAPI-generated types.

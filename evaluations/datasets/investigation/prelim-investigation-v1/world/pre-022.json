@@ -1,0 +1,135 @@
+{
+  "document": "pre-022",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-03",
+    "invoice_number": "WL/2604/26",
+    "lines": [
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "24315.00",
+        "line_tax": "2917.80",
+        "qty": 30,
+        "tax_rate": "0.12",
+        "unit_price": "810.50"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-2022",
+    "service_period": null,
+    "subtotal": "24315.00",
+    "supplier_name": "Wattori Lighting Works LLP",
+    "supplier_tax_id": "SYN-TX-23365",
+    "tax_total": "2917.80",
+    "total": "27232.80"
+  },
+  "world": {
+    "as_of": "2026-04-07",
+    "authorizations": [
+      {
+        "approved_amount": "32679.36",
+        "approved_at": "2026-03-10",
+        "approver_limit": "40000.00",
+        "approver_name": "Nirav Pansole",
+        "id": "PAA-2241",
+        "po_number": "PO-2022",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-pre-022",
+        "lines": [
+          {
+            "item_code": "LED-12",
+            "qty_received": 30,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-2022",
+        "received_date": "2026-03-21",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-2022r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 36,
+            "tax_rate": "0.12",
+            "unit_price": "810.50"
+          }
+        ],
+        "order_date": "2026-03-09",
+        "po_number": "PO-2022",
+        "revision": 1,
+        "supplier_id": "wattori"
+      },
+      {
+        "id": "PO-2022r2",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 30,
+            "tax_rate": "0.12",
+            "unit_price": "810.50"
+          }
+        ],
+        "order_date": "2026-03-16",
+        "po_number": "PO-2022",
+        "revision": 2,
+        "supplier_id": "wattori"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "girel",
+        "name": "Girel Process Safety LLP",
+        "tax_id": "SYN-TX-24376"
+      },
+      {
+        "id": "rispal",
+        "name": "Rispal Circuit Works Pvt Ltd",
+        "tax_id": "SYN-TX-21894"
+      },
+      {
+        "id": "fennva",
+        "name": "Fennva Carton Supply LLP",
+        "tax_id": "SYN-TX-28632"
+      },
+      {
+        "id": "savola",
+        "name": "Savola Office Stock Co",
+        "tax_id": "SYN-TX-25741"
+      },
+      {
+        "id": "dautli",
+        "name": "Dautli Sanitary Stores LLP",
+        "tax_id": "SYN-TX-20987"
+      },
+      {
+        "id": "korlun",
+        "name": "Korlun Harness Supply Pvt Ltd",
+        "tax_id": "SYN-TX-27548"
+      },
+      {
+        "id": "wattori",
+        "name": "Wattori Lighting Works LLP",
+        "tax_id": "SYN-TX-23365"
+      },
+      {
+        "id": "ovlak",
+        "name": "Ovlak Plant Kits Pvt Ltd",
+        "tax_id": "SYN-TX-24891"
+      }
+    ]
+  }
+}

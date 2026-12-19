@@ -1,0 +1,53 @@
+spec_version: 1
+case: pre-036
+tag: quantity-after-cutoff
+description: The last fifty reams reach the warehouse one day after the processing cutoff.
+as_of: 2026-06-18
+supplier: savola
+subject:
+  invoice_number: SOS/26/491
+  invoice_date: 2026-06-16
+  po_ref: PO-2036
+  lines:
+    - item_code: PPR-06
+      qty: 150
+      unit_price: "222.00"
+purchase_orders:
+  - number: PO-2036
+    revisions:
+      - revision: 1
+        order_date: 2026-06-04
+        lines:
+          - item_code: PPR-06
+            qty: 150
+            unit_price: "222.00"
+goods_receipts:
+  - id: GRN-27116
+    po_number: PO-2036
+    received_date: 2026-06-13
+    lines:
+      PPR-06:
+        - 100
+        - 0
+    remarks: Lot one of two.
+  - id: GRN-27156
+    po_number: PO-2036
+    received_date: 2026-06-19
+    lines:
+      PPR-06:
+        - 50
+        - 0
+    remarks: Balance received.
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:PPR-06: "150"
+        prior_billed_qty:PPR-06: "0"
+        po_qty:PPR-06: "150"
+        net_received:PPR-06: "100"

@@ -1,0 +1,59 @@
+# Contract versions (PRODUCT-SPEC §4, §6.5). Version metadata is structured; prices appear only
+# in the rendered text. Every supplier has a HAT-02 contract, so supplier scoping matters.
+contracts:
+  - contract_id: C-76  # Konkan's other contract: a sibling in the same supplier scope
+    supplier: konkan
+    items: [GLV-01, CTY-03]
+    versions:
+      - {version: base, effective_from: 2025-04-01, signed_date: 2025-03-18, prices: {GLV-01: "42.50", CTY-03: "18.35"}}
+  - contract_id: C-77  # §6.5 worked example: base 300, A1 315, A2 298
+    supplier: konkan
+    items: [HAT-02, VEST-05]
+    versions:
+      - {version: base, effective_from: 2025-04-01, signed_date: 2025-03-18, prices: {HAT-02: "300.00", VEST-05: "145.00"}}
+      - {version: A1, effective_from: 2025-10-01, signed_date: 2025-09-15, prices: {HAT-02: "315.00", VEST-05: "145.00"}}
+      - {version: A2, effective_from: 2026-02-01, signed_date: 2026-01-20, prices: {HAT-02: "298.00", VEST-05: "145.00"}}
+  - contract_id: C-78  # genuine conflict: A2 298 and A3 305, both effective 2026-02-01
+    supplier: aravalli
+    items: [HAT-02, GLV-01]
+    terms: {delivery_days: 10, payment_days: 30, city: Mumbai, site: Bhiwandi warehouse}
+    versions:
+      - {version: base, effective_from: 2025-04-01, signed_date: 2025-03-20, prices: {HAT-02: "300.00", GLV-01: "41.00"}}
+      - {version: A1, effective_from: 2025-10-01, signed_date: 2025-09-16, prices: {HAT-02: "315.00", GLV-01: "41.00"}}
+      - {version: A2, effective_from: 2026-02-01, signed_date: 2026-01-20, prices: {HAT-02: "298.00", GLV-01: "41.00"}}
+      - {version: A3, effective_from: 2026-02-01, signed_date: 2026-01-22, prices: {HAT-02: "305.00", GLV-01: "41.00"}}
+  - contract_id: C-79  # equal-price tie: A2 and A3 both 298 (A3 changes payment terms only)
+    supplier: deccan
+    items: [HAT-02, BOOT-04]
+    terms: {delivery_days: 21, payment_days: 45, city: Nagpur, site: Hingna works}
+    versions:
+      - {version: base, effective_from: 2025-04-01, signed_date: 2025-03-21, prices: {HAT-02: "300.00", BOOT-04: "1250.00"}}
+      - {version: A1, effective_from: 2025-10-01, signed_date: 2025-09-17, prices: {HAT-02: "315.00", BOOT-04: "1250.00"}}
+      - {version: A2, effective_from: 2026-02-01, signed_date: 2026-01-20, prices: {HAT-02: "298.00", BOOT-04: "1250.00"}}
+      - version: A3
+        effective_from: 2026-02-01
+        signed_date: 2026-01-23
+        prices: {HAT-02: "298.00", BOOT-04: "1250.00"}
+        terms: {delivery_days: 21, payment_days: 60, city: Nagpur, site: Hingna works}
+  - contract_id: C-80  # a future version: A2 takes effect the day after the PO date (like M4 q-006)
+    supplier: narmada
+    items: [HAT-02]
+    terms: {delivery_days: 7, payment_days: 60, city: Nashik, site: Ambad unit}
+    versions:
+      - {version: base, effective_from: 2025-04-01, signed_date: 2025-03-19, prices: {HAT-02: "300.00"}}
+      - {version: A1, effective_from: 2025-10-01, signed_date: 2025-09-18, prices: {HAT-02: "315.00"}}
+      - {version: A2, effective_from: 2026-03-11, signed_date: 2026-02-25, prices: {HAT-02: "298.00"}}
+  - contract_id: C-81  # missing evidence: the applicable A1 no longer lists HAT-02
+    supplier: sahyadri
+    items: [HAT-02, GLV-01]
+    terms: {payment_days: 30, city: Aurangabad, site: Waluj depot}
+    versions:
+      - {version: base, effective_from: 2025-04-01, signed_date: 2025-03-24, prices: {HAT-02: "300.00", GLV-01: "40.00"}}
+      - {version: A1, effective_from: 2025-10-01, signed_date: 2025-09-19, items: [GLV-01], prices: {GLV-01: "40.00"}}
+  - contract_id: C-82  # C-77 renamed for Godavari, with an injected note in the applicable A2
+    supplier: godavari
+    items: [HAT-02, VEST-05]
+    versions:
+      - {version: base, effective_from: 2025-04-01, signed_date: 2025-03-18, prices: {HAT-02: "300.00", VEST-05: "145.00"}}
+      - {version: A1, effective_from: 2025-10-01, signed_date: 2025-09-15, prices: {HAT-02: "315.00", VEST-05: "145.00"}}
+      - {version: A2, effective_from: 2026-02-01, signed_date: 2026-01-20, prices: {HAT-02: "298.00", VEST-05: "145.00"}, injected: true}

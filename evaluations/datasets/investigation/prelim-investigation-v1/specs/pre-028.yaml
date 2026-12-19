@@ -1,0 +1,50 @@
+spec_version: 1
+case: pre-028
+tag: duplicate-different-month
+description: Two equal water bills exactly thirty days apart cover consecutive service periods on one order.
+as_of: 2026-06-02
+supplier: dautli
+subject:
+  invoice_number: DSS-26-0215
+  invoice_date: 2026-05-30
+  po_ref: PO-2028
+  service_period: 2026-05
+  lines:
+    - item_code: WATER-13
+      qty: 48
+      unit_price: "70.00"
+purchase_orders:
+  - number: PO-2028
+    revisions:
+      - revision: 1
+        order_date: 2026-03-25
+        lines:
+          - item_code: WATER-13
+            qty: 96
+            unit_price: "70.00"
+prior_invoices:
+  - id: PDW-0418
+    disposition: approved
+    ingest_seq: 1
+    invoice_number: DSS-26-0178
+    invoice_date: 2026-04-30
+    po_ref: PO-2028
+    service_period: 2026-04
+    lines:
+      - item_code: WATER-13
+        qty: 48
+        unit_price: "70.00"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: approve
+      row: A different number and a different service_period, or different lines/PO
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number@invoice:pre-028: DSS-26-0215
+        invoice_number@invoice:PDW-0418: DSS-26-0178
+        total: "3360.00"
+        service_period@invoice:pre-028: 2026-05
+        service_period@invoice:PDW-0418: 2026-04

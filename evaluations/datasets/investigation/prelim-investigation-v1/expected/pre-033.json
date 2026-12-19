@@ -1,0 +1,19 @@
+{
+  "case": "pre-033",
+  "exceptions": {
+    "missing_authorization": {
+      "abstain_kind": null,
+      "claims": {
+        "authorization": "16002.00",
+        "po_gross_total": "16002.00"
+      },
+      "impact": null,
+      "label": "escalate_missing_authorization",
+      "row": "No qualifying authorization for the current PO revision",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "25b0f64cb9c190b4e538be5201f8e2305ca8e2a69b10b0fbd33c7824403481a6"
+}

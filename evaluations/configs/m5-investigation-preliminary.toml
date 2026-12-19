@@ -1,0 +1,25 @@
+# The M5 preliminary benchmark (EVALUATION section 11) on the independently authored preliminary
+# split (docs/experiments/M5-SCENARIO-AUTHORING-SPEC.md). Authorised by the user on 2026-12-19 for
+# exactly one live run (after their 8-case sample review); it needs --allow-live (exit 5 without).
+# Before any run: re-read the model's prices on the official OpenAI page.
+# Limits are unchanged from the dev runs (a 20,000-token budget would have stopped 13 of the 15
+# dev agent investigations on their pre-request reservations).
+# Cap: $1.00 combined for B and C. The conservative ceiling is above it (82 investigations, i.e.
+# 41 possible exceptions per configuration, x 60,000 tokens at $0.50/Mtok = $2.46), so the cap,
+# not the ceiling, binds: the reservations refuse any request that would cross it, and the run
+# then aborts with its spend recorded and no scored results (aborted_budget, exit 3).
+experiment = "m5-investigation-preliminary"
+dataset = "datasets/investigation/prelim-investigation-v1"
+provider = "openai"
+model = "gpt-6-luna"
+embedder = "bge"
+pricing = "configs/pricing.toml"
+budget_usd = "1.00"
+configs = ["A", "B", "C"]
+
+[limits]
+max_tool_calls = 12
+token_budget = 60000
+wall_clock_s = 120.0
+max_output_tokens = 2000
+schema_retries = 1

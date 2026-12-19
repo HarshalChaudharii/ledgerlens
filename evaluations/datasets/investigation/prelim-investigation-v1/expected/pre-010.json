@@ -1,0 +1,20 @@
+{
+  "case": "pre-010",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:TAPE-09": "44.50",
+        "invoice_unit_price:TAPE-09": "43.65",
+        "po_unit_price:TAPE-09": "44.50"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "C is known, P = C, and I < C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "50116f097005837b33218f2922be01f6a768e939b70ace664d07905994e88cf7"
+}

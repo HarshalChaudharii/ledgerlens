@@ -1,0 +1,55 @@
+spec_version: 1
+case: pre-020
+tag: quantity-split-arrivals
+description: Two consignments add up to the order quantity before deducting three defective panels from the first.
+as_of: 2026-01-24
+supplier: rispal
+subject:
+  invoice_number: RCW-3697-K
+  invoice_date: 2026-01-21
+  po_ref: PO-2020
+  lines:
+    - item_code: LED-12
+      qty: 60
+      unit_price: "863.50"
+purchase_orders:
+  - number: PO-2020
+    revisions:
+      - revision: 1
+        order_date: 2026-01-02
+        lines:
+          - item_code: LED-12
+            qty: 60
+            unit_price: "863.50"
+goods_receipts:
+  - id: GRN-20272
+    po_number: PO-2020
+    received_date: 2026-01-12
+    lines:
+      LED-12:
+        - 48
+        - 3
+    remarks: Three panels failed insulation checks.
+  - id: GRN-20298
+    po_number: PO-2020
+    received_date: 2026-01-20
+    lines:
+      LED-12:
+        - 12
+        - 0
+    remarks: Second pallet cleared inspection.
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_for_credit_note
+      row: A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating a short
+        shipment)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:LED-12: "60"
+        prior_billed_qty:LED-12: "0"
+        po_qty:LED-12: "60"
+        net_received:LED-12: "57"
+        qty_rejected:LED-12: "3"

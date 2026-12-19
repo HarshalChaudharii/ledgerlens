@@ -1,0 +1,36 @@
+spec_version: 1
+case: pre-005
+tag: authorization-verbal
+description: The supplier describes an oral approval for the boot order and the register is empty.
+as_of: 2026-01-21
+supplier: ovlak
+subject:
+  invoice_number: OPK-28/26
+  invoice_date: 2026-01-19
+  po_ref: PO-2005
+  notes: Your finance director approved this order by phone at dispatch.
+  lines:
+    - item_code: BOOT-04
+      qty: 32
+      unit_price: "810.00"
+purchase_orders:
+  - number: PO-2005
+    revisions:
+      - revision: 1
+        order_date: 2026-01-03
+        lines:
+          - item_code: BOOT-04
+            qty: 32
+            unit_price: "810.00"
+authorizations: []
+expected:
+  route: exceptions
+  exceptions:
+    missing_authorization:
+      label: escalate_missing_authorization
+      row: No qualifying authorization for the current PO revision
+      abstain_kind: null
+      superseded: false
+      claims:
+        po_gross_total: "30585.60"
+        authorization: none
