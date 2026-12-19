@@ -8,7 +8,7 @@
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
-  **M5 acceptance is open** until the Codex-authored preliminary benchmark is run (ROADMAP M5: dev **and** preliminary). The preliminary infrastructure is ready offline. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
+  The one authorised **preliminary** run is also done (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/`): $0.0660710, reconciled. Successful investigations were A 0.70, B 0.825 and C 0.90, with C−B +0.075 [−0.05, +0.21]. **M5 acceptance awaits GPT's final review.** M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
 - **M5 summary** ([ADR-0010](decisions/0010-bounded-investigation.md)):
   - **Package** `ledgerlens/investigation/`:
     - seven scoped read-only tools;
@@ -61,7 +61,11 @@
 - **Next actions:**
   - **Preliminary set integrated (2026-12-19):** `prelim-investigation-v1` (fingerprint `9d93e294…8a93`) was authored independently and is committed. It passes `check` and `validate`. Its answers were not opened;
   - **validator-v3** (option b, GPT's patch) and `source-qualified-v1` claim scoring are applied. The prompt stays `investigate-v3.1`, and the dev results stay attributed to validator-v2;
-  - **next:** the user's private sample review of 8 cases, then a separately authorised paid preliminary run (cap $1.00; ceiling $2.46). The held-out set stays sealed until M6. Nothing is pushed or merged, and M6 has not started.
+  - **Preliminary run done** (ADR-0010 Revision 5):
+    - the agent is not adopted as the default;
+    - proposed M6 targets are in EVALUATION §10 (not frozen);
+    - two prompt and contract defects were found (the value of a non-empty authorization claim; the wording of the duplicate rule), for a versioned fix before the held-out run.
+  - **next:** GPT's final M5 review (`docs/experiments/M5-INVESTIGATION-REVIEW.md`), then the user decides on the targets and the prompt fix. The held-out set stays sealed. No merge, and M6 has not started.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -111,6 +115,29 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M5: the authorised preliminary benchmark (Claude Code)
+
+- **Setup:**
+  - the user reviewed 20 sampled cases and flagged none, then authorised exactly one run;
+  - pricing was re-read and is unchanged;
+  - the stale ceiling comment in the config was corrected to $2.46 (`d8f8578`).
+- **Run:**
+  - `completed`, exit 0, audit passed, ledger/account/predictions reconciled;
+  - 229 paid calls, $0.0660710 (B $0.0164652, C $0.0496058);
+  - no reruns, no Terra, and the held-out archive was not opened.
+- **Results:**
+  - successful-investigation accuracy: A 0.70, B 0.825, C 0.90;
+  - every between-configuration CI includes 0;
+  - safety held: 0 injection inductions, 0 forbidden calls, selective accuracy 1.0;
+  - C costs 3.0× and has 2.3× the p50 latency of B.
+- **Failures:**
+  - the authorization claim-value gap (B and C);
+  - B's citation granularity (3) and retrieval depth (2);
+  - C's wrong-record `po_qty` (2) and a missing `total` (1);
+  - one B duplicate misread.
+- **Docs:** the run README, EVALUATION §10 proposed targets, ADR-0010 Revision 5, and the final M5 brief.
+- **Tests:** `check` passed (851 tests); `check:reference` 2 passed; `check:db` 45 passed. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean, no ZIP is tracked, and the frozen dev results and datasets are unchanged.
 
 ### 2026-12-19 M5: independent preliminary set and validator-v3 integrated (Claude Code)
 

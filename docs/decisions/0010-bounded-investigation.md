@@ -139,3 +139,15 @@ For new specs, `source-qualified-v1` lets a field carry separate reference value
 invoice or contract version. When a field has qualified references, a claim from an
 unlisted source scores as incorrect. This extension runs only during scoring.
 The original development runs retain their published results and versions.
+
+## Revision 5 (2026-12-19, preliminary results)
+
+One authorised run on `prelim-investigation-v1` (`investigate-v3.1`, `validator-v3`) completed and reconciled at $0.0660710. Successful-investigation accuracy was A 0.70, B 0.825 and C 0.90. C−B was +0.075, with a 95% CI of [−0.05, +0.21]. C cost 3.0× as much per investigation and had 2.3× the p50 latency.
+
+**Decision:**
+- **Default configuration:** the agent is **not** adopted as the default on M5 evidence. B and C both go into M6, where the held-out comparison decides under the proposed rule in EVALUATION §10: adopt C only if the 95% CI lower bound for C−B is above 0.
+- **Prompt and contract defects:** the run exposed defects that the dev set never exercised:
+  - the claim value of a non-empty authorization record is undefined in the prompt;
+  - the wording of the duplicate rule can be read against PRODUCT-SPEC §6.3.
+
+  Any fix is a new prompt version, decided and evaluated before the held-out run is opened. The preliminary results stay attributed to `investigate-v3.1`.

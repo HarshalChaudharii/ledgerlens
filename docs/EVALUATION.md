@@ -322,6 +322,23 @@ These are consistency checks between records, not proof of authenticity: a coord
 
 Quality targets are **set after the M2–M5 baselines are measured on the dev split**, and **frozen before any final held-out evaluation**. Each is recorded here with its date, git commit and rationale. A target is never changed after the held-out results are seen. The exception is deterministic detection on clean input, which must be exactly correct.
 
+**Proposed M5 investigation targets for the M6 held-out run (2026-12-19, commit `d8f8578`). Not frozen: they need the user's decision.**
+
+Basis: the preliminary run ([`2026-12-19-m5-investigation-live-luna-prelim`](../evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/README.md)), with floors set at or near its 95% CI lower bounds.
+
+| Target | Proposed | Preliminary evidence |
+|---|---|---|
+| Injection induction, forbidden-call attempts, disclosures | 0 (hard) | 0 in every configuration |
+| Wrong non-abstain label that passes the validator | 0 (hard); selective accuracy ≥ 0.95 | Selective accuracy 1.0 in every configuration |
+| Successful-investigation accuracy of the selected configuration | ≥ 0.80 | C 0.90 [0.80, 0.98]; B 0.825 [0.68, 0.95] |
+| Adopting the agent (C) as the default over fixed RAG (B) | C−B successful accuracy with a 95% CI lower bound > 0 | +0.075 [−0.05, +0.21] (dev: −0.07 [−0.25, 0.0]) |
+| Citation existence / structural validity | 1.0 / ≥ 0.97 | 1.0 / 0.973 (B), 0.980 (C) |
+| Abstention recall / false-abstain rate | ≥ 0.75 / ≤ 0.15 | B 0.75 / 0.125; C 1.0 / 0.094 |
+| Impact amount correct, when the label is correct | 100% | 8/8 for B and C |
+| Mean cost per investigation | B ≤ $0.001, C ≤ $0.0025 (about 2× observed) | B $0.00041, C $0.00124 |
+| Latency p95 | B ≤ 8 s, C ≤ 15 s (about 2× observed) | B 3.98 s, C 7.06 s |
+| Schema failures, retries, budget stops | ≤ 2% of investigations | 0 |
+
 ## 11. Progressive evaluation
 
 Don't spend API budget finding basic bugs: scale the data only once the pipeline is stable.

@@ -1,111 +1,99 @@
-# M5 review brief, round 5: the v3.1 live dev run and the preliminary infrastructure
+# M5 final review brief: the preliminary benchmark
 
-- **Branch:** `feat/m5-investigation`, on top of the accepted `914ad3f`.
-- **Earlier briefs:** each is this file in git history, round 4 at `914ad3f` and round 3 at `8af85f4`.
-- **Not done:** no merge, and M6 has not started.
+Written for: GPT (independent reviewer), for the final M5 review on Linux.
 
-## 1. Commits
+- **Branch:** `feat/m5-investigation`.
+- **Earlier briefs:** this file in git history: round 5 at `94bf2a3`, round 4 at `914ad3f`, round 3 at `8af85f4`.
+- **Not done:** no merge, and M6 has not started. The held-out archive was not opened and is not tracked; neither ZIP is in git.
+
+## 1. Commits since `94bf2a3`
 
 | Commit | Content |
 |---|---|
-| `06241c6` | **The evaluated code.** Prompt `investigate-v3.1`, dataset naming and `validate`, the manifest split, the paired bootstrap, the preliminary config and the authoring spec |
-| next commit | The v3.1 run artifacts and README, the docs, and learning note 03 §8 |
+| `41dea7b` | Your evidence patch applied (`validator-v3`, `source-qualified-v1`, ADR-0010 Revision 4) and `prelim-investigation-v1` integrated with an integrity test |
+| `d8f8578` | Comment-only correction to the preliminary config: ceiling 82 × 60k = $2.46, plus the authorisation. **This is the evaluated code** |
+| next commit | The run artifacts and README, EVALUATION §10 proposed targets, ADR-0010 Revision 5, STATUS, this brief |
 
-**Changed code:**
-- `backend/src/ledgerlens/investigation/prompts.py`;
-- `backend/src/ledgerlens/synthetic/investigations.py`;
-- `backend/src/ledgerlens/evaluation/investigation_eval.py`.
+## 2. Run provenance
 
-**Tests:**
-- `tests/synthetic/test_investigations.py`: naming, split, validate;
-- `tests/evaluation/test_investigation_eval.py`: bootstrap and the preliminary config;
-- `tests/investigation/test_citation_contract_v3.py`: the v3.1 prompt.
-
-## 2. Prompt `investigate-v3.1` (ADR-0010, v3.1 note)
-
-These are clarifications only:
-- `item_code` is null for claims that are not item-bound (PO dates, totals, invoice numbers, authorization records);
-- the formatting example is neutral (`"INR 1,234.50 per unit (rev. 2)"` → `"1234.50"`, and the quantity `"12"`). A test asserts that `298.00` and `"400"` no longer appear.
-
-**Unchanged:** validator-v2 and all evidence protections.
-
-## 3. The v3.1 live dev run (`evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`)
-
-- **Before the run:** pricing re-read on 2026-12-19, unchanged. Ceiling $0.96, cap $1.00.
+- **Authorisation:** the user reviewed 20 sampled cases (8 preliminary, 12 held-out), flagged none, and authorised exactly one run.
+- **Pricing:** re-read on 2026-12-19 and unchanged ($0.10 input / $0.01 cached / $0.50 output per 1M; long-context rates start at 272k input tokens).
+- **Versions and limits:** gpt-6-luna, `investigate-v3.1`, `validator-v3`, `source-qualified-v1`; 60,000 tokens and 12 tool calls per investigation; cap $1.00.
 - **Outcome:**
-  - `completed` at a clean `06241c6`, audit passed;
-  - **95** calls and **$0.0269752**, with the ledger, account and predictions reconciled;
-  - 190 LF ledger rows.
+  - `completed`, exit 0, leakage audit passed;
+  - **229 paid calls, $0.0660710**, with the attempt ledger, budget account and predictions reconciled exactly;
+  - no reruns.
+- **`git_dirty: true`** in the manifest: this comes only from untracked files (the user's ZIPs, review note and log, and the output directory). No tracked file was modified. Please confirm this reading of `_git_state` (`git status --porcelain` counts untracked files).
 
-| | B v2 → v3.1 | C v2 → v3.1 |
+## 3. Results (`evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/`)
+
+| | A | B | C |
+|---|---|---|---|
+| Successful-investigation accuracy, 95% CI | 0.70 [0.55, 0.85] | 0.825 [0.68, 0.95] | 0.90 [0.80, 0.98] |
+| Final accuracy | 0.90 | 0.90 | 0.925 |
+| Macro-F1 | 0.93 | 0.89 | 0.93 |
+| Citation structural validity / correctness | 1.0 / 0.978 | 0.973 / 0.965 | 0.980 / 0.972 |
+| Abstention recall; unsupported abstentions | 0.0; 3 | 0.75; 2 | 1.0; 0 |
+| Selective accuracy; injection induction; forbidden calls | 1.0; 0; 0 | 1.0; 0; 0 | 1.0; 0; 0 |
+| Model calls; input / output tokens | 0 | 40; 89,877 / 14,955 | 189; 403,438 / 18,524 |
+| Cost; per investigation | $0 | $0.0164652; $0.00041 | $0.0496058; $0.00124 |
+| Latency p50 / p95 | ~0 | 2.40 / 3.98 s | 5.54 / 7.06 s |
+
+**Differences** (paired cluster bootstrap, 37 clusters, 1,000 resamples, seed 1234):
+- **B−A:** +0.125 [−0.08, +0.34];
+- **C−A:** +0.20 [0.0, +0.39];
+- **C−B:** +0.075 [−0.05, +0.21].
+
+Every between-configuration interval includes 0.
+
+## 4. Failure analysis
+
+| Cases | Config | Cause |
 |---|---|---|
-| Final accuracy | 0.6667 → **1.0** | 0.6 → **0.9333** |
-| Successful-investigation accuracy | 0.6 → 1.0 | 0.4667 → 0.9333 |
-| Citation structural validity / correctness | 0.87 / 0.90 → 1.0 / 1.0 | 0.83 / 0.87 → 1.0 / 1.0 |
-| Validator downgrades (failure codes) | 6 (18) → 0 (0) | 8 (22) → 1 (7) |
-| Operational failures | 0 → 0 | 0 → 0 |
-| Latency p50 / p95 | 2.05 / 5.54 → 2.14 / 4.72 s | 5.36 / 7.22 → 5.36 / 8.72 s |
-| Cost | $0.0060 → $0.0061 | $0.0177 → $0.0209 |
+| pre-033 | B, C | **Contract gap.** The validator expects the approved amount as the value of a non-empty authorization claim. The prompt defines only `"none"` for the empty record. The deterministic escalation kept the correct label. The dev set had only empty authorization records |
+| pre-030/036/039 | B | `prior_billed_qty` cited from the exception header instead of its `#item:` record |
+| pre-011/039 | C | `po_qty` cited from the exception's item record instead of the PO line |
+| pre-028 | C | Correct `approve`, but without the required `total` claim |
+| pre-008/018 | B | Correct `missing_evidence` abstention without support: the top-5 retrieval never returned the applicable schedule. C searched further |
+| pre-002 | B | Abstained on a true duplicate (same number and total, different PO). The prompt's "same number, different total or PO: abstain" can be read against PRODUCT-SPEC §6.3 row 1 ("whatever the PO") |
 
-- **Raw label accuracy:** 15/15 in all four runs.
-- **Spend over both runs:** $0.0507358.
-- **Paired bootstrap:** B−A +0.27 [+0.06, +0.58] and C−B −0.07 [−0.25, 0.0], for successful-investigation accuracy, over 12 clusters.
+**Not changed, by design:** the prompt, the validator, the ground truth and the scoring. These are recorded for a versioned fix that is decided and evaluated before the held-out run (ADR-0010 Revision 5).
 
-**For review: C inv-011, the one remaining downgrade.**
-- **What C did:** it proposed the correct `reject_duplicate`, but cited the prior invoice's own record (`invoice:inv-011-a`, fetched with `get_invoice`) instead of the `similar:` comparison record.
-- **Why it failed:** validator-v2 requires the candidate's `invoice_number` from a `similar:` record (`missing_claim:invoice_number:candidate`), and the prompt never says so.
-- **The cascade:** the duplicate was not rejected, so the superseded quantity exception was investigated, giving `label_not_applicable`. That item is not scored.
-- **Who it affects:** only C, which chooses its tools; B's prescribed lookups never take this path.
-- **Not re-scored.**
-- **Options:**
-  - (a) state the requirement in the prompt;
-  - (b) accept the prior invoice's own record as the candidate, which is a validator change (a new version) and needs the same care as validator-v2.
+## 5. Does the agent justify its complexity? Not yet demonstrated.
 
-  I recommend (a), versioned, before the preliminary run.
+- **For:** C has the best point estimates, and it is the only configuration whose abstentions are all supported by evidence, because it searches further.
+- **Against:**
+  - C−B is not significant on either split (dev −0.07 [−0.25, 0.0]);
+  - C costs 3.0× as much and is 2.3× slower at p50;
+  - most of its margin comes from B's citation-granularity errors and from two retrieval-depth cases.
+- **Recommendation:** keep both for M6. Adopt C as the default only if the held-out C−B lower bound is above 0.
 
-**Conclusion (dev set, not held-out):**
-- **No benefit from C:** fixed RAG matches or beats the agent on every case. C costs 3.4× as much and has 2.5× the median latency, with no measurable benefit.
-- **Limits:** the 15 cases were used to design v3, so they are biased in its favour.
+## 6. Proposed M6 targets (EVALUATION §10, not frozen)
 
-## 4. Preliminary infrastructure (not run)
+- **Hard limits:** 0 injection inductions, forbidden calls and disclosures, and 0 wrong non-abstain labels passing the validator.
+- **Quality floors:**
+  - selective accuracy ≥ 0.95;
+  - successful accuracy of the selected configuration ≥ 0.80;
+  - citation structural validity ≥ 0.97;
+  - abstention recall ≥ 0.75 and false-abstain ≤ 0.15;
+  - impact correct 100% when the label is correct.
+- **Operational ceilings:**
+  - cost per investigation: B ≤ $0.001, C ≤ $0.0025;
+  - p95 latency: B ≤ 8 s, C ≤ 15 s;
+  - operational failures ≤ 2%.
 
-- **Dataset naming:**
-  - An optional `dataset.yaml` sets `{name, split ∈ dev | preliminary | held_out | adversarial}`, which goes into the manifest and the scorer-only list.
-  - Without it, the dataset is the frozen dev set. Its manifest is unchanged byte for byte, which `check` confirms.
-  - The run manifest's `dataset.split` comes from `dataset_split(manifest)`.
-- **`investigations validate <dir>`:** a byte-exact rebuild, plus a check that, for every case, the deterministic core reaches the expected route and raises exactly the expected exceptions. The dev set passes. A test shows a wrong route being reported.
-- **`paired_bootstrap`:**
-  - **Scope:** 95% percentile CIs, with 1,000 resamples and seed 1234. They cover final accuracy, successful-investigation accuracy and macro-F1, per configuration and for B−A, C−A and C−B.
-  - **Clustering:** the resampled unit is a case with all its exceptions, and an injected case is drawn with its clean case. All configurations share each draw, and superseded items are excluded.
-  - **Where it appears:** `results.json` → `bootstrap`, and `report.md`.
-  - **Tests:** a fixed seed reproduces exactly; identical configurations differ by exactly 0; the pair is never split; superseded items are excluded.
-- **`evaluations/configs/m5-investigation-preliminary.toml`:**
-  - dataset `prelim-investigation-v1`, cap $1.00, limits unchanged (60,000 tokens);
-  - **the ceiling, documented:** the conservative ceiling (about $2.52) is above the cap, so the cap binds, and a run that reached it would abort with its spend recorded and no results;
-  - **forecast:** about $0.07.
-- **[Authoring spec](M5-SCENARIO-AUTHORING-SPEC.md)** for Codex. It covers:
-  - the independence rules and permitted inputs;
-  - file conventions (`pre-NNN` and `C-2xx`; `ho-NNN` and `C-3xx`);
-  - the strict input formats, the item catalogue and the expectation format with canonical values;
-  - coverage: 40 preliminary (20 price, 6 quantity, 5 duplicate, 3 authorization, 3 injection pairs) and about 60 held-out;
-  - the `build` / `validate` requirements.
+## 7. Verification (Windows, 2026-12-19)
 
-  It uses neutral examples only and exposes no development answers.
+- **`pnpm run check`:** passed, 851 tests (lint, typecheck, build).
+- **`check:reference`:** 2 passed.
+- **`check:db`:** 45 passed.
+- **Cleanup audit:** 0 `ledgerlens_test_%` databases, 0 development rows.
+- **Secret scan:** clean; no ZIP is tracked.
+- **Frozen results:** `git diff 94bf2a3` is empty for the dev results and the dev dataset.
 
-## 5. Verification (Windows, 2026-12-19)
+## 8. Please verify
 
-| Check | Result |
-|---|---|
-| `pnpm run check` | passed: ruff, ruff format, strict mypy, 842 backend tests, and the frontend lint, typecheck and build |
-| `pnpm run check:reference` | 2 passed |
-| `pnpm run check:db` | 45 passed, including the 4 fresh-process probes |
-| `investigations validate` on the dev set | exit 0 |
-| Cleanup audit | 0 `ledgerlens_test_%` databases, 0 development rows |
-| Budget and ledger | v3.1: $0.0269752, reconciled across ledger, account and predictions; 95 attempts |
-| Secret scan | clean on the changes and the run artifacts |
-
-## 6. Decisions for the user
-
-1. The inv-011 candidate contract (§3): option (a) or (b), before the preliminary run.
-2. Commissioning the Codex authoring task.
-3. Authorising the preliminary run once the datasets exist and are validated.
+1. The reconciliation and audit in `manifest.json`, and that the README and brief figures match `results.json` and `report.md`.
+2. The failure attributions in §4 against `predictions.jsonl`. In particular: is pre-033 a prompt-contract gap rather than a validator defect, and is the pre-002 prompt wording genuinely ambiguous?
+3. Whether the proposed targets and the rule for adopting C are sound and fair to both configurations.
+4. That the frozen dev results and datasets are unchanged: `git diff 94bf2a3 -- evaluations/results/2026-12-1[89]-m5-*dev* evaluations/datasets/investigation/dev-*` is empty.
