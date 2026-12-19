@@ -546,7 +546,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     problems = check(args.directory)
     if args.command == "validate" and not problems:
+        from ledgerlens.evaluation.reference_check import reference_problems  # no import cycle
+
         problems = detection_problems(args.directory)
+        problems += [str(p) for p in reference_problems(args.directory)]
     for problem in problems:
         print(f"differs: {problem}", file=sys.stderr)
     return 1 if problems else 0

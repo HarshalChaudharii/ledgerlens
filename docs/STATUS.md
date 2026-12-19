@@ -8,7 +8,7 @@
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
-  The one authorised **preliminary** run is also done (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/`): $0.0660710, reconciled. Successful investigations were A 0.70, B 0.825 and C 0.90, with C−B +0.075 [−0.05, +0.21]. **M5 acceptance awaits GPT's final review.** M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
+  The one authorised **preliminary** run is also done (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/`): $0.0660710, reconciled. Successful investigations were A 0.70, B 0.825 and C 0.90, with C−B +0.075 [−0.05, +0.21]. GPT accepted it as a historical measurement and held the merge for one offline correction. That correction is done (protocol `m5-v4`, [errata](experiments/M5-PRELIMINARY-ERRATA.md)). **M5 acceptance awaits GPT's verification of it.** M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
 - **M5 summary** ([ADR-0010](decisions/0010-bounded-investigation.md)):
   - **Package** `ledgerlens/investigation/`:
     - seven scoped read-only tools;
@@ -65,7 +65,14 @@
     - the agent is not adopted as the default;
     - proposed M6 targets are in EVALUATION §10 (not frozen);
     - two prompt and contract defects were found (the value of a non-empty authorization claim; the wording of the duplicate rule), for a versioned fix before the held-out run.
-  - **next:** GPT's final M5 review (`docs/experiments/M5-INVESTIGATION-REVIEW.md`), then the user decides on the targets and the prompt fix. The held-out set stays sealed. No merge, and M6 has not started.
+  - **Offline correction (2026-12-19, GPT's review of `3ff5701`):** the components are versioned separately (`investigate-v4`, `rules-v2`, `validator-v4`, `scoring-v2`) and selected by `protocol = "m5-v4"`. Configs without the key keep the published `m5-v3`.
+    - The answer-key reference check (`reference_check`) flags exactly the documented prelim-v1 errata.
+    - Rescoring with `scoring-v1` reproduces the published results exactly.
+  - **next:** GPT verifies the correction (`docs/experiments/M5-INVESTIGATION-REVIEW.md`). After that:
+    - the user confirms the human review of 20 explanations of this run (EVALUATION §5), not yet recorded;
+    - the user decides the M6 targets.
+
+    The held-out set stays sealed. No paid run has used m5-v4. No push or merge, and M6 has not started.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -115,6 +122,31 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M5: offline correction after GPT's review of 3ff5701 (Claude Code)
+
+- **Versioned fixes** (ADR-0010 Revision 6), behind `protocol = "m5-v4"`; historical configs keep `m5-v3`:
+  - **Prompt `investigate-v4`:**
+    - §6.3's first matching duplicate row;
+    - an authorization claim is the approved amount;
+    - per-line receipt, rejection and prior claims;
+    - `po_qty` from the PO line;
+    - `same_po` / `same_lines` comparison claims, in the v4 output schema only.
+  - **`rules-v2`:** branch-specific duplicate explanations and claims.
+  - **`validator-v4`:**
+    - receipt-line coverage;
+    - rejection evidence for a credit note;
+    - both totals, and the decisive evidence for a changed-number duplicate.
+  - **`scoring-v2`:**
+    - selective accuracy over all issued answers;
+    - wrong accepted and wrong final counts;
+    - injected-pair final-decision differences;
+    - flagged references excluded.
+- **Answer-key check:** `evaluation/reference_check.py`, scorer-side, now part of `investigations validate`. It flags exactly pre-020 (2 references) and pre-022 on prelim-v1, and nothing on dev.
+- **Erratum:** `docs/experiments/M5-PRELIMINARY-ERRATA.md`, linked from the run README, with the published corrections.
+- **Unchanged:** the datasets, predictions, ledgers, manifests, reports and scores. A test asserts that `scoring-v1` reproduces the prelim and dev-v3 results.
+- **Not done:** no paid call, no new run, no held-out access, no push or merge.
+- **Tests:** `check` passed (885 tests, +34 new); `check:reference` 2 passed; `check:db` 45 passed. Ruff lint and format and mypy (135 files) are clean. The cleanup audit found 0 test databases and 0 development rows. The secret scan was clean and no ZIP is tracked.
 
 ### 2026-12-19 M5: the authorised preliminary benchmark (Claude Code)
 

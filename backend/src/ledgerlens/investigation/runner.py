@@ -32,11 +32,12 @@ from pydantic import ValidationError
 from ledgerlens.evaluation.providers import ProviderError, Usage
 from ledgerlens.investigation.decision import Observations, decide, price_impact
 from ledgerlens.investigation.prompts import (
+    PROMPTS,
     RETRY_PROMPT,
-    SYSTEM_PROMPT,
     AgentRequest,
     task_block,
 )
+from ledgerlens.investigation.protocol import HISTORICAL, Protocol
 from ledgerlens.investigation.providers import AgentProvider
 from ledgerlens.investigation.schema import Cause, ExceptionCase, Proposal, Recommendation
 from ledgerlens.investigation.search import ContractSearch
@@ -48,7 +49,7 @@ from ledgerlens.investigation.tools import (
     render_result,
     tool_specs,
 )
-from ledgerlens.investigation.validator import VALIDATOR_VERSION, validate
+from ledgerlens.investigation.validator import validate
 from ledgerlens.matching.match import route
 
 ConfigName = Literal["A", "B", "C"]
@@ -161,6 +162,7 @@ class Investigation:
         limits: Limits,
         clock: Callable[[], float] = time.monotonic,
         journal: Journal | None = None,
+        protocol: Protocol = HISTORICAL,
     ) -> None:
         if config != "A" and provider is None:
             raise ValueError(f"configuration {config} needs a provider")
@@ -171,6 +173,8 @@ class Investigation:
         self.limits = limits
         self.clock = clock
         self.journal = journal
+        self.protocol = protocol
+        self.system_prompt = PROMPTS[protocol.prompt]
         self.toolbox = Toolbox(
             case, exception, search, "bm25" if config == "A" else "hybrid", clock
         )
@@ -236,7 +240,11 @@ class Investigation:
         try:
             if self.config == "A":
                 results = _prescribed(self.toolbox, self.exception, 1)
-                proposal = decide(self.exception.exception_id, Observations.from_results(results))
+                proposal = decide(
+                    self.exception.exception_id,
+                    Observations.from_results(results),
+                    self.protocol.rules,
+                )
                 self._finish(proposal.model_dump_json(), proposal)
             elif self.config == "B":
                 self._run_fixed()
@@ -271,12 +279,16 @@ class Investigation:
         blocks = [render_result(name, f"w{n}", r) for n, (name, r) in enumerate(results, 1)]
         task = task_block(self.exception, self.case.world.as_of.isoformat(), "fixed")
         messages: list[dict[str, Any]] = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": "\n\n".join([task, *blocks])},
         ]
         retries = [0]
         while True:
-            turn = self._ask(AgentRequest(tuple(messages), (), self.limits.max_output_tokens))
+            turn = self._ask(
+                AgentRequest(
+                    tuple(messages), (), self.limits.max_output_tokens, self.protocol.prompt
+                )
+            )
             text = turn.text if turn.kind == "final" else json.dumps({"tool_call": turn.tool})
             proposal = self._parse(text, messages, retries)
             if proposal is not None:
@@ -286,14 +298,18 @@ class Investigation:
     def _run_agent(self) -> None:
         task = task_block(self.exception, self.case.world.as_of.isoformat(), "agent")
         messages: list[dict[str, Any]] = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": task},
         ]
         tools = tuple(tool_specs())
         retries = [0]
         calls = 0
         while True:
-            turn = self._ask(AgentRequest(tuple(messages), tools, self.limits.max_output_tokens))
+            turn = self._ask(
+                AgentRequest(
+                    tuple(messages), tools, self.limits.max_output_tokens, self.protocol.prompt
+                )
+            )
             if turn.kind == "tool_call":
                 if calls >= self.limits.max_tool_calls:
                     raise _Stop("budget")
@@ -350,7 +366,7 @@ class Investigation:
         if proposal is None:
             rec.final_label, rec.abstained, rec.cause = "abstain", True, cause
         else:
-            check = validate(proposal, self.exception, self.toolbox.ledger)
+            check = validate(proposal, self.exception, self.toolbox.ledger, self.protocol.validator)
             rec.validator_failures, rec.claim_checks = check.failures, check.claim_checks
             rec.abstain_support = check.abstain_support
             if check.passed:
@@ -363,7 +379,7 @@ class Investigation:
         if self.exception.scenario == "missing_authorization":  # §6.4, enforced here
             rec.override = rec.final_label != "escalate_missing_authorization"
             rec.final_label, rec.abstained = "escalate_missing_authorization", False
-        rec.validator_version = VALIDATOR_VERSION
+        rec.validator_version = self.protocol.validator
         rec.impact = self._impact() if rec.final_label == "hold_for_credit_note" else None
         rec.rule_check = self._rule_check(proposal)
         rec.latency_s = self.clock() - self.started
@@ -376,7 +392,11 @@ class Investigation:
         """
         if proposal is None:
             return None
-        rule = decide(self.exception.exception_id, Observations.from_results(self.toolbox.results))
+        rule = decide(
+            self.exception.exception_id,
+            Observations.from_results(self.toolbox.results),
+            self.protocol.rules,
+        )
         agrees = proposal.label == rule.label and (
             rule.label != "abstain" or proposal.abstain_reason == rule.abstain_reason
         )
@@ -425,6 +445,7 @@ def investigate_case(
     limits: Limits,
     clock: Callable[[], float] = time.monotonic,
     journal: Journal | None = None,
+    protocol: Protocol = HISTORICAL,
 ) -> list[Recommendation]:
     """Every exception of one invoice, in order: a rejected duplicate supersedes quantity."""
     out: list[Recommendation] = []
@@ -446,6 +467,7 @@ def investigate_case(
             limits=limits,
             clock=clock,
             journal=journal,
+            protocol=protocol,
         ).run()
         if exception.scenario == "potential_duplicate" and rec.final_label == "reject_duplicate":
             rejected = True

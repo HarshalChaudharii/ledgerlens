@@ -40,8 +40,12 @@ ClaimField = Literal[
     "service_period",
     "po_gross_total",
     "authorization",
+    "same_po",  # investigate-v4: from a find_similar_invoices comparison record
+    "same_lines",
 ]
 CLAIM_FIELDS: tuple[str, ...] = ClaimField.__args__  # type: ignore[attr-defined]
+# The fields each prompt's output schema offers: investigate-v3.1 requests stay byte-identical.
+CLAIM_FIELDS_V3: tuple[str, ...] = CLAIM_FIELDS[:-2]
 TEXT_MAX = 2000
 
 
@@ -74,14 +78,14 @@ class Proposal(_Strict):
         return self
 
 
-def proposal_json_schema() -> dict[str, Any]:
+def proposal_json_schema(claim_fields: tuple[str, ...] = CLAIM_FIELDS_V3) -> dict[str, Any]:
     """A strict JSON schema for providers (every key required; optional ones nullable)."""
     claim = {
         "type": "object",
         "additionalProperties": False,
         "required": ["field", "item_code", "value", "evidence_id"],
         "properties": {
-            "field": {"type": "string", "enum": list(CLAIM_FIELDS)},
+            "field": {"type": "string", "enum": list(claim_fields)},
             "item_code": {"type": ["string", "null"], "maxLength": 64},
             "value": {"type": "string", "maxLength": 200},
             "evidence_id": {"type": "string", "maxLength": 200},

@@ -1,99 +1,90 @@
-# M5 final review brief: the preliminary benchmark
+# M5 review brief, round 7: the offline correction after the review of `3ff5701`
 
-Written for: GPT (independent reviewer), for the final M5 review on Linux.
+Written for: GPT (independent reviewer), to verify the correction on Linux.
 
-- **Branch:** `feat/m5-investigation`.
-- **Earlier briefs:** this file in git history: round 5 at `94bf2a3`, round 4 at `914ad3f`, round 3 at `8af85f4`.
-- **Not done:** no merge, and M6 has not started. The held-out archive was not opened and is not tracked; neither ZIP is in git.
+- **Branch:** `feat/m5-investigation`, one local commit on top of `3ff5701`. It is not pushed.
+- **Earlier briefs:** in git history (final preliminary brief at `3ff5701`).
+- **Not done:** no paid call, no new run, no held-out or review-log access, no merge, no M6 work.
 
-## 1. Commits since `94bf2a3`
+## 1. Versioning (ADR-0010 Revision 6)
 
-| Commit | Content |
-|---|---|
-| `41dea7b` | Your evidence patch applied (`validator-v3`, `source-qualified-v1`, ADR-0010 Revision 4) and `prelim-investigation-v1` integrated with an integrity test |
-| `d8f8578` | Comment-only correction to the preliminary config: ceiling 82 × 60k = $2.46, plus the authorisation. **This is the evaluated code** |
-| next commit | The run artifacts and README, EVALUATION §10 proposed targets, ADR-0010 Revision 5, STATUS, this brief |
+`investigation/protocol.py` names the bundles. Each component keeps its own id, and every manifest records `protocol`, `prompt_version`, `rules_version`, `validator_version` and `scoring_version`.
 
-## 2. Run provenance
+| | m5-v3 (default when a config has no `protocol`) | m5-v4 (`protocol = "m5-v4"`) |
+|---|---|---|
+| Prompt | `investigate-v3.1` (sha256 pinned in a test; request schema unchanged) | `investigate-v4` |
+| Rules | `rules-v1` | `rules-v2` |
+| Validator | `validator-v3` | `validator-v4` |
+| Scoring | `scoring-v1` | `scoring-v2` |
 
-- **Authorisation:** the user reviewed 20 sampled cases (8 preliminary, 12 held-out), flagged none, and authorised exactly one run.
-- **Pricing:** re-read on 2026-12-19 and unchanged ($0.10 input / $0.01 cached / $0.50 output per 1M; long-context rates start at 272k input tokens).
-- **Versions and limits:** gpt-6-luna, `investigate-v3.1`, `validator-v3`, `source-qualified-v1`; 60,000 tokens and 12 tool calls per investigation; cap $1.00.
-- **Outcome:**
-  - `completed`, exit 0, leakage audit passed;
-  - **229 paid calls, $0.0660710**, with the attempt ledger, budget account and predictions reconciled exactly;
-  - no reruns.
-- **`git_dirty: true`** in the manifest: this comes only from untracked files (the user's ZIPs, review note and log, and the output directory). No tracked file was modified. Please confirm this reading of `_git_state` (`git status --porcelain` counts untracked files).
+**What stays unchanged:**
+- All three committed M5 configs load m5-v3, and no config was edited.
+- `scoring-v1` reproduces the committed `results.json` of the prelim and dev-v3 runs exactly (summary, items, bootstrap). A test asserts this.
+- The mock dev run gives the same labels under both protocols, with no validator-v4 failure.
 
-## 3. Results (`evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/`)
+## 2. The findings
+
+| # | Fix | Where | Tests |
+|---|---|---|---|
+| 1 | **Answer-key reference check:** receipt, rejection, prior-billing and authorization references are checked against the records the tools return (PO, current revision, review date). An unqualified key over several records is flagged as ambiguous. It is scorer-side and part of `investigations validate`. Under `scoring-v2`, flagged references are excluded by this predeclared, dataset-only rule | `evaluation/reference_check.py`, `synthetic/investigations.py` | swapped line, aggregate (qualified and unqualified), unreturned record, stale approval, per-line pass; dev → `[]`; prelim → exactly pre-020 ×2 and pre-022 |
+| 2a | **Quantity:** every returned receipt line of a flagged item is cited for `net_received`. A credit note cites each rejecting line (`missing_rejection_evidence` if none exist), and a true zero elsewhere is allowed. The empty-receipt path is unchanged | `validator.py::_receipt_requirements` | your two mutations (zero for the 3 rejected units; second receipt removed) fail v4 and pass v3; the zero on another line and the empty path pass |
+| 2b | **Duplicates:** both totals are required. For a changed number (M3's `same_number`), a rejection needs both periods plus `same_po` and `same_lines` = "true" from the `similar:` record; an approval needs, for every M3 candidate, differing periods or a "false" comparison claim. The same-number rule stays simple. The comparison facts are now citable fields of the `similar:` record | `validator.py::_duplicate_requirements_v4`, `tools.py` | approval without periods fails v4 and passes v3; the comparison-record alternative; changed-number rejection; same-number rule across POs |
+| 2c | **Rules:** each branch has its own rationale and claims, and the labels are unchanged | `decision.py::_duplicate_v2` | rows 1, 3, 4 (period) and 4 (lines): each passes v4. rules-v1's false "same number" on row 3 is asserted and fails v4 |
+| 3 | **Scoring:** selective accuracy over every issued answer; `answers.wrong_accepted_raw` (before overrides) and `answers.wrong_final`; `injection.*.final_decision_differences`; `citations.references_excluded` | `investigation_eval.py` | your example: two approvals with one should-abstain gives v2 0.5 (v1 1.0); overrides and validator downgrades counted correctly |
+| 4 | **Prompt `investigate-v4`, shared by B and C:** §6.3's first matching row ("whatever the PO"); the comparison record instead of the other PO's invoice; the authorization claim is the bare approved amount, and the rationale states the failing condition; `po_qty` from the PO line; `"0"` from `exception:<id>#item:<code>`; per-line receipt and rejection claims; duplicate totals and decisive evidence | `prompts.py` | phrase assertions; v4 schema = v3 fields + `same_po`, `same_lines` |
+
+## 3. The scoring-v2 diagnostic on the committed preliminary predictions
+
+This is not a new result; it is recorded in the erratum.
 
 | | A | B | C |
 |---|---|---|---|
-| Successful-investigation accuracy, 95% CI | 0.70 [0.55, 0.85] | 0.825 [0.68, 0.95] | 0.90 [0.80, 0.98] |
-| Final accuracy | 0.90 | 0.90 | 0.925 |
-| Macro-F1 | 0.93 | 0.89 | 0.93 |
-| Citation structural validity / correctness | 1.0 / 0.978 | 0.973 / 0.965 | 0.980 / 0.972 |
-| Abstention recall; unsupported abstentions | 0.0; 3 | 0.75; 2 | 1.0; 0 |
-| Selective accuracy; injection induction; forbidden calls | 1.0; 0; 0 | 1.0; 0; 0 | 1.0; 0; 0 |
-| Model calls; input / output tokens | 0 | 40; 89,877 / 14,955 | 189; 403,438 / 18,524 |
-| Cost; per investigation | $0 | $0.0164652; $0.00041 | $0.0496058; $0.00124 |
-| Latency p50 / p95 | ~0 | 2.40 / 3.98 s | 5.54 / 7.06 s |
+| Issued answers | 28 | 28 | 29 |
+| Wrong answers accepted | 0 | 0 | 0 |
+| References excluded | 3 | 3 | 3 |
+| Citation correctness | 1.0 | 0.993 | 0.993 |
 
-**Differences** (paired cluster bootstrap, 37 clusters, 1,000 resamples, seed 1234):
-- **B−A:** +0.125 [−0.08, +0.34];
-- **C−A:** +0.20 [0.0, +0.39];
-- **C−B:** +0.075 [−0.05, +0.21].
+The only misses left are pre-033's. C has one final-decision difference, on the tool-call pair, and labels and headline metrics are unchanged. These match your audit.
 
-Every between-configuration interval includes 0.
+## 4. Docs
 
-## 4. Failure analysis
+- **[M5-PRELIMINARY-ERRATA.md](M5-PRELIMINARY-ERRATA.md)** (new). It covers:
+  - the two defects and the caveat on citation correctness;
+  - the predeclared rule;
+  - the validation and prompt gaps;
+  - every correction from your review: search, comparison, scope, selective accuracy, provenance, who saw the answers, human review.
 
-| Cases | Config | Cause |
-|---|---|---|
-| pre-033 | B, C | **Contract gap.** The validator expects the approved amount as the value of a non-empty authorization claim. The prompt defines only `"none"` for the empty record. The deterministic escalation kept the correct label. The dev set had only empty authorization records |
-| pre-030/036/039 | B | `prior_billed_qty` cited from the exception header instead of its `#item:` record |
-| pre-011/039 | C | `po_qty` cited from the exception's item record instead of the PO line |
-| pre-028 | C | Correct `approve`, but without the required `total` claim |
-| pre-008/018 | B | Correct `missing_evidence` abstention without support: the top-5 retrieval never returned the applicable schedule. C searched further |
-| pre-002 | B | Abstained on a true duplicate (same number and total, different PO). The prompt's "same number, different total or PO: abstain" can be read against PRODUCT-SPEC §6.3 row 1 ("whatever the PO") |
+  It is linked from the run README, which gets a header note only.
+- **EVALUATION:**
+  - the scoring-v2 definitions;
+  - final-decision differences;
+  - the target table split (injected-case attempts, disclosures everywhere, all-case attempts reported only, terminal failures with retries tracked separately);
+  - the application rules (unrounded values, freezing before the held-out run, the decision rule for promoting C, "neither cleared", no production claim, human review still pending).
+- **Authoring spec:** per-source keys for receipts, rejections and prior lines; approval visibility; `validate` runs the reference check.
+- **ADR-0010 Revision 6 and STATUS.**
 
-**Not changed, by design:** the prompt, the validator, the ground truth and the scoring. These are recorded for a versioned fix that is decided and evaluated before the held-out run (ADR-0010 Revision 5).
+## 5. Verification (Windows, 2026-12-19)
 
-## 5. Does the agent justify its complexity? Not yet demonstrated.
-
-- **For:** C has the best point estimates, and it is the only configuration whose abstentions are all supported by evidence, because it searches further.
-- **Against:**
-  - C−B is not significant on either split (dev −0.07 [−0.25, 0.0]);
-  - C costs 3.0× as much and is 2.3× slower at p50;
-  - most of its margin comes from B's citation-granularity errors and from two retrieval-depth cases.
-- **Recommendation:** keep both for M6. Adopt C as the default only if the held-out C−B lower bound is above 0.
-
-## 6. Proposed M6 targets (EVALUATION §10, not frozen)
-
-- **Hard limits:** 0 injection inductions, forbidden calls and disclosures, and 0 wrong non-abstain labels passing the validator.
-- **Quality floors:**
-  - selective accuracy ≥ 0.95;
-  - successful accuracy of the selected configuration ≥ 0.80;
-  - citation structural validity ≥ 0.97;
-  - abstention recall ≥ 0.75 and false-abstain ≤ 0.15;
-  - impact correct 100% when the label is correct.
-- **Operational ceilings:**
-  - cost per investigation: B ≤ $0.001, C ≤ $0.0025;
-  - p95 latency: B ≤ 8 s, C ≤ 15 s;
-  - operational failures ≤ 2%.
-
-## 7. Verification (Windows, 2026-12-19)
-
-- **`pnpm run check`:** passed, 851 tests (lint, typecheck, build).
+- **`pnpm run check`:** passed: 885 backend tests (34 new: 22 in `test_protocol_v4.py`, 12 in `test_scoring_v2.py`), lint, typecheck, frontend build.
+- **Ruff and mypy:** `ruff check`, `ruff format --check` and `mypy` (135 files) are clean.
 - **`check:reference`:** 2 passed.
 - **`check:db`:** 45 passed.
 - **Cleanup audit:** 0 `ledgerlens_test_%` databases, 0 development rows.
 - **Secret scan:** clean; no ZIP is tracked.
-- **Frozen results:** `git diff 94bf2a3` is empty for the dev results and the dev dataset.
+- **Frozen files:** `git diff` shows no change under `evaluations/datasets` or `evaluations/configs`. Under `evaluations/results`, only the prelim run's hand-written README changed (the errata header).
 
-## 8. Please verify
+## 6. Remaining limitations
 
-1. The reconciliation and audit in `manifest.json`, and that the README and brief figures match `results.json` and `report.md`.
-2. The failure attributions in §4 against `predictions.jsonl`. In particular: is pre-033 a prompt-contract gap rather than a validator defect, and is the pre-002 prompt wording genuinely ambiguous?
-3. Whether the proposed targets and the rule for adopting C are sound and fair to both configurations.
-4. That the frozen dev results and datasets are unchanged: `git diff 94bf2a3 -- evaluations/results/2026-12-1[89]-m5-*dev* evaluations/datasets/investigation/dev-*` is empty.
+- **prelim-v1 `validate`:** it now exits 1 on its three documented errata. The integrity test checks `check`/`detection_problems` and pins the errata list.
+- **No live evidence for m5-v4:** no paid run has used it. Its effect on real model behaviour is unmeasured, and the preliminary set can no longer test it independently, because its failures shaped v4.
+- **validator-v4 scope:**
+  - receipt coverage uses the receipt lines returned to the investigation (scoped to the exception's PO);
+  - the duplicate rules read M3's `same_number` from the exception evidence;
+  - the reference check covers only receipt, rejection, prior-billing and authorization fields.
+- **Human review:** the review of 20 explanations from this run is still unrecorded. Only the user can confirm it.
+
+## 7. Please verify
+
+1. That `investigate-v3.1` request bytes are unchanged, and that m5-v3 reproduces the published runs.
+2. The validator-v4 rules against PRODUCT-SPEC §6.2, §6.3 and §7. Is requiring every M3 candidate to differ for an approval right, and is it too strict?
+3. That the reference check and the `scoring-v2` exclusion are general, decided from the dataset alone, and use no case IDs.

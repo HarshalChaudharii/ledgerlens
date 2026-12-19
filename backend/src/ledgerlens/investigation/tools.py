@@ -572,6 +572,9 @@ class Toolbox:
             }
             if other.service_period is not None:
                 fields["service_period"] = normalise(other.service_period)
+            # the comparison facts, citable as same_po / same_lines (investigate-v4)
+            fields["same_po"] = str(cand["same_po"]).lower()
+            fields["same_lines"] = str(cand["same_lines"]).lower()
             records.append(Citable(similar_id, "similar_invoice", self.supplier_id, fields))
             out.append(
                 {

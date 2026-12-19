@@ -29,8 +29,8 @@ import openai
 from ledgerlens.evaluation.openai_provider import _billing_for_status
 from ledgerlens.evaluation.providers import ProviderError, Usage
 from ledgerlens.investigation.decision import Observations, decide
-from ledgerlens.investigation.prompts import AgentRequest
-from ledgerlens.investigation.schema import proposal_json_schema
+from ledgerlens.investigation.prompts import AgentRequest, output_schema
+from ledgerlens.investigation.protocol import rules_for_prompt
 from ledgerlens.investigation.tools import MAX_K
 
 _BLOCK = re.compile(r'<tool_result name="(\w+)" call="[^"]*">\n(.*?)\n</tool_result>', re.DOTALL)
@@ -184,7 +184,8 @@ class MockAgentProvider:
                 )
                 call_id = f"call-{len(_issued(request)) + 1}"
                 return ModelTurn("tool_call", usage, tool=name, arguments=args, call_id=call_id)
-        text = decide(task["exception_id"], obs).model_dump_json()
+        rules = rules_for_prompt(request.prompt_version)
+        text = decide(task["exception_id"], obs, rules).model_dump_json()
         usage = Usage(approx_tokens(request.canonical()), approx_tokens(text.encode()))
         return ModelTurn("final", usage, text=text, served_model=self.model)
 
@@ -259,7 +260,7 @@ def openai_body(request: AgentRequest, model: str, reasoning_effort: str | None)
                 "type": "json_schema",
                 "name": "recommendation",
                 "strict": True,
-                "schema": proposal_json_schema(),
+                "schema": output_schema(request.prompt_version),
             }
         },
         "max_output_tokens": request.max_output_tokens,

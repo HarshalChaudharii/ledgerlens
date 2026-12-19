@@ -1,5 +1,14 @@
 # M5 investigation: live gpt-6-luna preliminary benchmark (one authorised run)
 
+> **Errata and corrections (2026-12-19, GPT's review of `3ff5701`):** see [`docs/experiments/M5-PRELIMINARY-ERRATA.md`](../../../docs/experiments/M5-PRELIMINARY-ERRATA.md).
+> - **Answer key:** two reference defects (pre-020, pre-022) depress the citation-correctness figures below. The denominators are kept.
+> - **Corrected statements:** the erratum also corrects several statements here:
+>   - the search explanation for pre-008 and pre-018 (one search each; query wording, not extra searches);
+>   - the selective-accuracy definition;
+>   - the provenance of `git_dirty` (the output folder cannot explain it);
+>   - the claim that no answers had been seen (the user reviewed a sample of the answer key).
+> - **Unchanged:** the data, predictions, scores and generated reports.
+
 **Scope.**
 - **Configurations:** A (rules + BM25 top-1, no LLM, offline), B (fixed RAG, one call) and C (bounded agent).
 - **Dataset:** `prelim-investigation-v1`, with 40 cases: 40 scored investigations per configuration, plus one quantity exception superseded by its duplicate.

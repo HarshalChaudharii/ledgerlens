@@ -151,3 +151,22 @@ One authorised run on `prelim-investigation-v1` (`investigate-v3.1`, `validator-
   - the wording of the duplicate rule can be read against PRODUCT-SPEC §6.3.
 
   Any fix is a new prompt version, decided and evaluated before the held-out run is opened. The preliminary results stay attributed to `investigate-v3.1`.
+
+## Revision 6 (2026-12-19, GPT's review of `3ff5701`): the m5-v4 protocol
+
+The preliminary run is accepted as a historical measurement. GPT's review found four problems:
+- two answer-key reference defects;
+- validation that accepted missing evidence;
+- a selective-accuracy definition that skipped answers on should-abstain cases;
+- ambiguous prompt wording.
+
+The fixes are offline and versioned per component. A run config selects them with `protocol = "m5-v4"`. A config without the key runs `m5-v3`, the published combination, so historical configs and results stay reproducible. Every manifest records all four versions:
+
+| Component | m5-v3 (published) | m5-v4 |
+|---|---|---|
+| Prompt | `investigate-v3.1` | `investigate-v4`: §6.3's first matching duplicate row; an authorization claim is the bare approved amount; per-line receipt, rejection and prior claims; `po_qty` from the PO line; `same_po` / `same_lines` comparison claims, offered only in the v4 output schema |
+| Rules (A, mock) | `rules-v1` | `rules-v2`: branch-specific duplicate explanations and claims; same labels |
+| Validator | `validator-v3` | `validator-v4`: every returned receipt line cited; a credit note cites its rejecting lines (a true zero elsewhere is allowed); both totals; for a changed-number decision, the decisive periods and comparison facts. M3's `same_number` selects the simple same-number rule |
+| Scoring | `scoring-v1` | `scoring-v2`: selective accuracy over all issued answers; direct counts of wrong accepted (raw) and wrong final recommendations; injected-pair final-decision differences; references flagged by `reference_check` excluded under a predeclared rule |
+
+The validator still checks evidence only; it never picks a label. B and C share one prompt. No paid run has used m5-v4.

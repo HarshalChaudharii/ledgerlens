@@ -18,7 +18,7 @@ Price (§6.1 with §6.5):
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from ledgerlens.extraction.validation import round_money
 from ledgerlens.investigation.evidence import item_prices
@@ -99,7 +99,11 @@ def _line(record: dict[str, Any] | None, item_code: str) -> dict[str, Any] | Non
     return next((ln for ln in record["lines"] if ln["item_code"] == item_code), None)
 
 
-def decide(exception_id: str, obs: Observations) -> Proposal:
+RULES_VERSION = "rules-v1"
+RULES_V2 = "rules-v2"  # duplicate decisions state and cite the row that decided them
+
+
+def decide(exception_id: str, obs: Observations, rules: str = RULES_VERSION) -> Proposal:
     exc = obs.exception
     if exc is None or exc["exception_id"] != exception_id:
         return _abstain(exception_id, "missing_evidence", "The exception record was not returned.")
@@ -109,6 +113,8 @@ def decide(exception_id: str, obs: Observations) -> Proposal:
     if scenario == "quantity_discrepancy":
         return _quantity(exception_id, exc, obs)
     if scenario == "potential_duplicate":
+        if rules == RULES_V2:
+            return _duplicate_v2(exception_id, exc, obs)
         return _duplicate(exception_id, exc, obs)
     return _authorization(exception_id, exc, obs)
 
@@ -366,6 +372,49 @@ def _duplicate(exception_id: str, exc: dict[str, Any], obs: Observations) -> Pro
         else f"Invoice {cand['invoice_number']} differs in service period, lines or PO."
     )
     return _propose(exception_id, label, why, claims)
+
+
+def _duplicate_v2(exception_id: str, exc: dict[str, Any], obs: Observations) -> Proposal:
+    """rules-v1's labels, with a rationale and claims for the row that decided each one."""
+    proposal = _duplicate(exception_id, exc, obs)
+    invoice, similar = obs.invoices.get(exc["invoice_id"]), obs.similar
+    if proposal.label not in ("reject_duplicate", "approve") or invoice is None or not similar:
+        return proposal
+    cited = proposal.claims[2].evidence_id  # the chosen candidate's number claim
+    cand = next(c for c in similar["candidates"] if c["evidence_id"] == cited)
+    claims = list(proposal.claims)
+
+    def periods() -> None:
+        claims.extend(
+            Claim(field="service_period", value=record["service_period"], evidence_id=ref)
+            for record, ref in ((invoice, invoice["evidence_id"]), (cand, cand["evidence_id"]))
+            if record["service_period"] is not None
+        )
+
+    def compare(name: Literal["same_po", "same_lines"], value: bool) -> None:
+        claims.append(Claim(field=name, value=str(value).lower(), evidence_id=cand["evidence_id"]))
+
+    n = cand["invoice_number"]
+    if cand["same_number"]:  # row 1
+        why = f"Invoice {n} has the same number and the same total."
+    elif proposal.label == "reject_duplicate":  # row 3
+        why = f"Invoice {n} has another number but the same PO, lines, total and service period."
+        periods()
+        compare("same_po", True)
+        compare("same_lines", True)
+    else:  # row 4
+        differs = []
+        if cand["same_service_period"] is False:
+            differs.append("service period")
+            periods()
+        if not cand["same_lines"]:
+            differs.append("lines")
+            compare("same_lines", False)
+        if not cand["same_po"]:
+            differs.append("PO")
+            compare("same_po", False)
+        why = f"Invoice {n} has another number and a different {', '.join(differs)}."
+    return _propose(exception_id, proposal.label, why, claims)
 
 
 def _authorization(exception_id: str, exc: dict[str, Any], obs: Observations) -> Proposal:

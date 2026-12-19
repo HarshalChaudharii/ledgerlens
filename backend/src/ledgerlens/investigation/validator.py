@@ -36,6 +36,9 @@ from ledgerlens.investigation.schema import Claim, ExceptionCase, Proposal
 from ledgerlens.synthetic.scenarios import Label
 
 VALIDATOR_VERSION = "validator-v3"
+# v4: every receipt line of a flagged item is cited, a credit note cites the rejecting lines,
+# and a duplicate decision cites both totals and the evidence that decides it
+VALIDATOR_V4 = "validator-v4"
 
 # claim field -> {record kind: record field holding the value}; None: a number in the text
 FIELD_SOURCES: dict[str, dict[str, str | None]] = {
@@ -53,6 +56,8 @@ FIELD_SOURCES: dict[str, dict[str, str | None]] = {
     "service_period": {"invoice": "service_period", "similar_invoice": "service_period"},
     "po_gross_total": {"po": "gross_total", "exception": "po_gross_total"},
     "authorization": {"auth": "authorization", "auth_empty": "authorization"},
+    "same_po": {"similar_invoice": "same_po"},
+    "same_lines": {"similar_invoice": "same_lines"},
 }
 ITEM_BOUND = frozenset(
     {
@@ -153,7 +158,107 @@ def _duplicate_requirements(exception: ExceptionCase, passing: list[Claim]) -> l
     return missing
 
 
-def _required(proposal: Proposal, exception: ExceptionCase, passing: list[Claim]) -> list[str]:
+def _invoice_of(claim: Claim) -> str:
+    """invoice:<id> and similar:<id> name the same invoice."""
+    return claim.evidence_id.partition(":")[2].partition("#")[0]
+
+
+def _receipt_requirements(
+    label: str, item: str, ledger: EvidenceLedger, passing: list[Claim]
+) -> list[str]:
+    """v4: the receipts behind the explanation. Every returned receipt line of the item is
+    cited for net_received; a credit note cites each line that rejected goods (a true zero on
+    another line may be cited too). The empty-receipt path is the v3 check."""
+    lines = [r for r in ledger.records() if r.kind == "grn_line" and r.item_code == item]
+    cited = {
+        f: {c.evidence_id for c in passing if c.field == f and c.item_code == item}
+        for f in ("net_received", "qty_rejected")
+    }
+    missing = [
+        f"missing_claim:net_received:{item}:{r.evidence_id}"
+        for r in lines
+        if r.evidence_id not in cited["net_received"]
+    ]
+    if label == "hold_for_credit_note":
+        rejecting = [r for r in lines if r.fields.get("qty_rejected", "0") != "0"]
+        if not rejecting:
+            missing.append(f"missing_rejection_evidence:{item}")
+        missing += [
+            f"missing_claim:qty_rejected:{item}:{r.evidence_id}"
+            for r in rejecting
+            if r.evidence_id not in cited["qty_rejected"]
+        ]
+    return missing
+
+
+def _duplicate_requirements_v4(
+    label: str, exception: ExceptionCase, passing: list[Claim]
+) -> list[str]:
+    """v4: both totals, and for a decision on a different number the evidence that decides
+    it. reject_duplicate needs one candidate shown to be the same invoice; approve needs every
+    M3 candidate shown to differ. The validator checks evidence; it never picks the label."""
+    missing = _duplicate_requirements(exception, passing)
+    if label not in ("reject_duplicate", "approve"):
+        return missing
+    subject = exception.document_id
+    # M3's own comparison (its normalised numbers), deterministic runtime evidence
+    same_number = {
+        c["invoice_id"]: bool(c["same_number"])
+        for c in exception.evidence["candidates"]
+        if c["invoice_id"] != subject
+    }
+    candidates = sorted(same_number)
+
+    def values(field: str, invoice: str) -> set[str]:
+        return {
+            normalise(c.value) for c in passing if c.field == field and _invoice_of(c) == invoice
+        }
+
+    def compared(field: str, candidate: str) -> set[str]:
+        return {
+            normalise(c.value)
+            for c in passing
+            if c.field == field and c.evidence_id == f"similar:{candidate}"
+        }
+
+    if not values("total", subject):
+        missing.append("missing_claim:total:subject")
+
+    def same_invoice(cand: str) -> bool:  # rows 1 and 3
+        number, total = values("invoice_number", cand), values("total", cand)
+        if not (number and total):
+            return False
+        if same_number[cand]:
+            return True  # row 1: the numbers and totals are cited; the label is the model's
+        periods = values("service_period", subject), values("service_period", cand)
+        return (
+            all(periods)
+            and "true" in compared("same_po", cand)
+            and "true" in compared("same_lines", cand)
+        )
+
+    def differs(cand: str) -> bool:  # row 4
+        if not (values("invoice_number", cand) and values("total", cand)):
+            return False
+        ps, pc = values("service_period", subject), values("service_period", cand)
+        return bool(ps and pc and not ps & pc) or "false" in (
+            compared("same_po", cand) | compared("same_lines", cand)
+        )
+
+    if label == "reject_duplicate" and not any(same_invoice(c) for c in candidates):
+        missing.append("missing_claim:duplicate_evidence")
+    if label == "approve":
+        missing += [f"missing_claim:difference_evidence:{c}" for c in candidates if not differs(c)]
+    return missing
+
+
+def _required(
+    proposal: Proposal,
+    exception: ExceptionCase,
+    passing: list[Claim],
+    ledger: EvidenceLedger | None = None,
+    version: str = VALIDATOR_VERSION,
+) -> list[str]:
     """Check 4 (and the label-level part of check 3): the required claims, among passing ones."""
     label = proposal.label
     have = {(c.field, c.item_code) for c in passing}
@@ -204,8 +309,13 @@ def _required(proposal: Proposal, exception: ExceptionCase, passing: list[Claim]
                 for prior in line["prior_approved_invoices"]
                 if f"invoice:{prior}" not in prior_cited
             ]
+            if version == VALIDATOR_V4 and ledger is not None:
+                missing += _receipt_requirements(label, item, ledger, passing)
     elif scenario == "potential_duplicate":
-        missing += _duplicate_requirements(exception, passing)
+        if version == VALIDATOR_V4:
+            missing += _duplicate_requirements_v4(label, exception, passing)
+        else:
+            missing += _duplicate_requirements(exception, passing)
     else:
         missing += [
             f"missing_claim:{f}" for f in ("po_gross_total", "authorization") if f not in fields
@@ -283,7 +393,14 @@ def abstain_support(
     return {"reason": reason, "supported": supported, "rule": f"price_{reason}"}
 
 
-def validate(proposal: Proposal, exception: ExceptionCase, ledger: EvidenceLedger) -> Validation:
+def validate(
+    proposal: Proposal,
+    exception: ExceptionCase,
+    ledger: EvidenceLedger,
+    version: str = VALIDATOR_VERSION,
+) -> Validation:
+    if version not in (VALIDATOR_VERSION, VALIDATOR_V4):
+        raise ValueError(f"unknown validator version {version!r}")
     failures: list[str] = []
     if proposal.exception_id != exception.exception_id:
         failures.append("wrong_exception_id")
@@ -308,7 +425,7 @@ def validate(proposal: Proposal, exception: ExceptionCase, ledger: EvidenceLedge
         failures += claim_failures
         if exists and not claim_failures:
             passing.append(claim)
-    failures += _required(proposal, exception, passing)
+    failures += _required(proposal, exception, passing, ledger, version)
     support = None
     if proposal.label == "abstain":
         support = abstain_support(proposal, exception, ledger, passing)

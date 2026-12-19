@@ -146,6 +146,8 @@ expected:
 
 **Multiple values for one field.** When the subject and a prior invoice have different numbers or periods, qualify each key with the invoice ID. For example, use `invoice_number@invoice:<case>` and `invoice_number@invoice:<prior_id>`. A comparison record for the same prior invoice maps to that invoice ID. For conflicting contract versions, use `contract_unit_price:ITEM@contract:<contract_id>/<version>` per version. Omit the chunk suffix. The value of a nonempty authorization claim is the approved amount. Where several amounts differ, use `authorization@auth:<id>`. Use only qualified keys for a field with distinct values. A common value can use the original unqualified key. These keys appear only in the authoring and scoring files.
 
+**Per-source receipts, rejections, prior billing and approvals (2026-12-19 erratum).** When an item has more than one receipt line, give each line its own key, `net_received:ITEM@grn:<id>#line:<n>` and `qty_rejected:ITEM@grn:<id>#line:<n>`, never one aggregate. Do the same for several earlier approved invoice lines: `prior_billed_qty:ITEM@invoice:<id>#line:<n>`. With no earlier approved line, `prior_billed_qty:ITEM` is `"0"`, from the exception's item record. An approval counts only if it belongs to the PO's **current revision** and is dated on or before the review date. If no approval is visible, the expected `authorization` is `"none"`.
+
 **Impact** is given **only** for a price `hold_for_credit_note`:
 - **net** = qty × (I − P) per flagged line, summed;
 - **tax** = net × the line's tax rate, rounded half up to 2 dp;
@@ -189,7 +191,8 @@ uv run python -m ledgerlens.synthetic.investigations validate ../evaluations/dat
 
 **`validate` must exit 0.** It checks that:
 - a rebuild is byte-identical;
-- for **every** case, the deterministic core reaches your `expected.route` and raises exactly your exception keys.
+- for **every** case, the deterministic core reaches your `expected.route` and raises exactly your exception keys;
+- every receipt, rejection, prior-billing and authorization reference names a record the tools return, holding that value, and is unambiguous (`ledgerlens.evaluation.reference_check`).
 
 A failure means the records do not create the situation you intended. **Fix the records, not the answer**, unless the answer itself is wrong under PRODUCT-SPEC.
 
