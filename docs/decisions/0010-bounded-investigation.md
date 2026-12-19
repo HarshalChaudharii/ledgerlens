@@ -1,6 +1,6 @@
 # ADR-0010: Bounded investigation: scoped read-only tools, a structural validator, configurations A/B/C
 
-- Status: Accepted for implementation (M5, 2026-12-18). M5 acceptance stays open until a live B/C run is approved and reported.
+- Status: Accepted (M5, 2026-12-18). M5 accepted 2026-12-19, after GPT's engineering review of the m5-v4 protocol (`f5c4754`); the user approved the EVALUATION §10 targets.
 - Date: 2026-12-18
 
 ## Context

@@ -4,11 +4,11 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) in progress on `feat/m5-investigation`.** Two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 (evaluation consolidation) is planned on `feat/m6-evaluation`, awaiting plan approval.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
-  The one authorised **preliminary** run is also done (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/`): $0.0660710, reconciled. Successful investigations were A 0.70, B 0.825 and C 0.90, with C−B +0.075 [−0.05, +0.21]. GPT accepted it as a historical measurement and held the merge for one offline correction. That correction is done (protocol `m5-v4`, [errata](experiments/M5-PRELIMINARY-ERRATA.md)). **M5 acceptance awaits GPT's verification of it.** M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
+  The one authorised **preliminary** run is also done (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/`): $0.0660710, reconciled. Successful investigations were A 0.70, B 0.825 and C 0.90, with C−B +0.075 [−0.05, +0.21]. GPT accepted it as a historical measurement and held the merge for one offline correction. That correction is done (protocol `m5-v4`, [errata](experiments/M5-PRELIMINARY-ERRATA.md)), and GPT accepted the engineering review. M4 is complete and merged into `main` through PR #2 (`a43fc24`, reviewed head `52f00fd`). No further paid calls are authorised.
 - **M5 summary** ([ADR-0010](decisions/0010-bounded-investigation.md)):
   - **Package** `ledgerlens/investigation/`:
     - seven scoped read-only tools;
@@ -69,11 +69,9 @@
     - The answer-key reference check (`reference_check`) flags exactly the documented prelim-v1 errata.
     - Rescoring with `scoring-v1` reproduces the published results exactly.
   - **GPT's targeted review of `bfa1344`** is done. GPT agreed with the stricter duplicate-approval rule, and its tested patch for three edge cases is applied (ADR-0010 Revision 6, "Offline clarification").
-  - **next:** close M5. Still pending:
-    - the user's human review of 20 explanations of this run (EVALUATION §5), **pending until the user confirms it**;
-    - the user's decision on the M6 targets.
-
-    The held-out set stays sealed. No paid run has used m5-v4. No merge, and M6 has not started.
+  - **M5 closed (2026-12-19):** GPT accepted the engineering review; the user approved the EVALUATION §10 targets, now frozen; `feat/m5-investigation` is merged into `main`.
+  - **Still pending:** the user's human review of 20 explanations (EVALUATION §5), deferred by the user until before the final benchmark report is completed.
+  - **next:** M6 on `feat/m6-evaluation`. The execution plan is proposed and awaits the user's approval. The held-out set stays sealed, and no paid run has used m5-v4.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -118,11 +116,20 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m5-investigation` (all of M5 so far; pushed for review, not merged). `main` holds M2 (`ca43f74`), M3 (`7c0a3d0`) and M4 (`a43fc24`). `feat/m4-retrieval` is kept, merged. `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
+- **File ownership / active branches:** `feat/m6-evaluation` (M6, from `main` after the M5 merge). `main` holds M2 (`ca43f74`), M3 (`7c0a3d0`), M4 (`a43fc24`) and M5 (merge of `feat/m5-investigation`, head `f5c4754` plus the closeout docs). `feat/m5-investigation` and `feat/m4-retrieval` are kept, merged. `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
 
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M5 closeout (Claude Code)
+
+- **Engineering review:** GPT completed and **accepted** the M5 engineering review (the m5-v4 protocol at `f5c4754`). ROADMAP M5's acceptance criteria are met on the dev and preliminary sets.
+- **M6 targets:** the user **approved** the EVALUATION §10 targets. They are frozen with the scoring-v2 definitions as of `f5c4754`, before the held-out set is opened.
+- **Human explanation review** (EVALUATION §5, 20 explanations): **pending**. The user deferred it until before the final benchmark report is completed. It is not done.
+- **Merge:** `feat/m5-investigation` merged into `main` with a merge commit. The feature branch is kept.
+- **Unchanged:** all datasets and historical results. The held-out archive stays sealed. No paid calls.
+- **Tests:** the closeout changes are docs only; the code is as verified at `f5c4754` (see the next entry).
 
 ### 2026-12-19 M5: GPT's targeted review of bfa1344 and its edge-case patch (Claude Code)
 
@@ -134,7 +141,7 @@ Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
   - **Tests and docs:** new tests, and ADR-0010 Revision 6, "Offline clarification".
 - **Unchanged:** the datasets, results and scoring-v1 reproduction. No paid calls.
 - **Human explanation review:** still pending (EVALUATION §5).
-- **Tests:** CHECKS_PLACEHOLDER
+- **Tests:** at `f5c4754`, ruff, format and mypy clean (135 files); `pnpm run check` passed (890 tests); `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left. No change under `evaluations/`; secret scan clean; no ZIP tracked.
 
 ### 2026-12-19 M5: offline correction after GPT's review of 3ff5701 (Claude Code)
 

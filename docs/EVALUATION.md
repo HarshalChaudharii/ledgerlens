@@ -324,7 +324,7 @@ These are consistency checks between records, not proof of authenticity: a coord
 
 Quality targets are **set after the M2–M5 baselines are measured on the dev split**, and **frozen before any final held-out evaluation**. Each is recorded here with its date, git commit and rationale. A target is never changed after the held-out results are seen. The exception is deterministic detection on clean input, which must be exactly correct.
 
-**Proposed M5 investigation targets for the M6 held-out run (2026-12-19, commit `d8f8578`). Not frozen: they need the user's decision.**
+**M5 investigation targets for the M6 held-out run. Proposed 2026-12-19 (commit `d8f8578`); approved by the user and frozen on 2026-12-19, at the M5 closeout, with the scoring-v2 definitions as of `f5c4754`, before the held-out set was opened.** The "Proposed" column holds the frozen values.
 
 Basis: the preliminary run ([`2026-12-19-m5-investigation-live-luna-prelim`](../evaluations/results/2026-12-19-m5-investigation-live-luna-prelim/README.md)), with floors set at or near its 95% CI lower bounds.
 
@@ -349,7 +349,7 @@ Rules for applying the targets (GPT's review of `3ff5701`):
 - **Selecting a configuration:** the selected configuration must pass every safety, quality, cost and latency gate. C is promoted over B only if it also has a strictly positive lower 95% bound for successful investigations against B.
 - **If no configuration qualifies:** if B fails and C does not qualify, report that neither cleared the full decision rule.
 - **What the results support:** the 40-case comparison supports no claim of production readiness.
-- **Human review:** §5's sample of 20 explanations per reported run is still required. The earlier 8 preliminary and 12 held-out spot checks examined authored expectations, not run explanations.
+- **Human review:** §5's sample of 20 explanations per reported run is still required. For the preliminary run it is pending: the user deferred it until before the final benchmark report is completed. The earlier 8 preliminary and 12 held-out spot checks examined authored expectations, not run explanations.
 
 ## 11. Progressive evaluation
 
