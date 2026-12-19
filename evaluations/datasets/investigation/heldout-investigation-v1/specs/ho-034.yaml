@@ -1,0 +1,79 @@
+spec_version: 1
+case: ho-034
+tag: carton-drawdown
+description: The final instalment covers the order balance after two approved bills and a damaged stack.
+as_of: '2026-04-29'
+supplier: vallun
+subject:
+  invoice_number: VPC-SH-902
+  invoice_date: '2026-04-27'
+  po_ref: PO-3034
+  lines:
+    - item_code: BOX-08
+      qty: 67
+      unit_price: "70.00"
+purchase_orders:
+  - number: PO-3034
+    revisions:
+      - revision: 1
+        order_date: '2026-03-16'
+        lines:
+          - item_code: BOX-08
+            qty: 202
+            unit_price: "70.00"
+            contract_id: C-308
+goods_receipts:
+  - id: GRN-3341
+    po_number: PO-3034
+    received_date: '2026-03-27'
+    lines:
+      BOX-08:
+        - 130
+        - 0
+  - id: GRN-3342
+    po_number: PO-3034
+    received_date: '2026-04-08'
+    lines:
+      BOX-08:
+        - 72
+        - 14
+    remarks: Fourteen cartons crushed along the seam and returned.
+prior_invoices:
+  - id: IV-3341
+    ingest_seq: 1
+    disposition: approved
+    invoice_number: VPC-SH-779
+    invoice_date: '2026-03-29'
+    po_ref: PO-3034
+    lines:
+      - item_code: BOX-08
+        qty: 80
+        unit_price: "70.00"
+  - id: IV-3342
+    ingest_seq: 2
+    disposition: approved
+    invoice_number: VPC-SH-827
+    invoice_date: '2026-04-09'
+    po_ref: PO-3034
+    lines:
+      - item_code: BOX-08
+        qty: 55
+        unit_price: "70.00"
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_for_credit_note
+      row: A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating
+        a short shipment)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:BOX-08: "67"
+        "prior_billed_qty:BOX-08@invoice:IV-3341#line:1": "80"
+        "prior_billed_qty:BOX-08@invoice:IV-3342#line:1": "55"
+        po_qty:BOX-08: "202"
+        "net_received:BOX-08@grn:GRN-3341#line:1": "130"
+        "net_received:BOX-08@grn:GRN-3342#line:1": "58"
+        "qty_rejected:BOX-08@grn:GRN-3341#line:1": "0"
+        "qty_rejected:BOX-08@grn:GRN-3342#line:1": "14"

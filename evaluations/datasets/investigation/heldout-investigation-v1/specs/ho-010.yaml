@@ -1,0 +1,44 @@
+spec_version: 1
+case: ho-010
+tag: packing-reorder
+description: The first order under the revised packing schedule updates tape but retains the previous carton rate.
+as_of: '2026-01-29'
+supplier: vallun
+subject:
+  invoice_number: VPC-SH-541
+  invoice_date: '2026-01-24'
+  po_ref: PO-3010
+  lines:
+    - item_code: TAPE-09
+      qty: 42
+      unit_price: "48.75"
+    - item_code: BOX-08
+      qty: 320
+      unit_price: "68.40"
+purchase_orders:
+  - number: PO-3010
+    revisions:
+      - revision: 1
+        order_date: '2026-01-11'
+        lines:
+          - item_code: BOX-08
+            qty: 320
+            unit_price: "72.90"
+            contract_id: C-308
+          - item_code: TAPE-09
+            qty: 42
+            unit_price: "48.75"
+            contract_id: C-308
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: C is known, I = C, and P ≠ C (the PO is out of date)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:BOX-08: "68.40"
+        po_unit_price:BOX-08: "72.90"
+        contract_unit_price:BOX-08: "68.40"
+        po_order_date: '2026-01-11'

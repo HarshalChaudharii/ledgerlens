@@ -1,0 +1,37 @@
+spec_version: 1
+case: ho-026
+tag: coil-reorder
+description: A copied wire order retains the autumn rate after the January revision takes effect.
+as_of: '2026-01-19'
+supplier: kethra
+subject:
+  invoice_number: KRG.782/W
+  invoice_date: '2026-01-14'
+  po_ref: PO-3026
+  lines:
+    - item_code: WIRE-11
+      qty: 17
+      unit_price: "2155.75"
+purchase_orders:
+  - number: PO-3026
+    revisions:
+      - revision: 1
+        order_date: '2026-01-02'
+        lines:
+          - item_code: WIRE-11
+            qty: 17
+            unit_price: "2070.00"
+            contract_id: C-313
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: C is known, I = C, and P ≠ C (the PO is out of date)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:WIRE-11: "2155.75"
+        po_unit_price:WIRE-11: "2070.00"
+        contract_unit_price:WIRE-11: "2155.75"
+        po_order_date: '2026-01-02'

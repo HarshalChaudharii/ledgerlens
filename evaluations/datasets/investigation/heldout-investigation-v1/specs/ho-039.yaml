@@ -1,0 +1,52 @@
+spec_version: 1
+case: ho-039
+tag: dispatch-cutoff
+description: A final tape delivery is booked for the day after the processing cutoff.
+as_of: '2026-01-29'
+supplier: vallun
+subject:
+  invoice_number: VPC/MT/558
+  invoice_date: '2026-01-27'
+  po_ref: PO-3039
+  lines:
+    - item_code: TAPE-09
+      qty: 84
+      unit_price: "35.00"
+purchase_orders:
+  - number: PO-3039
+    revisions:
+      - revision: 1
+        order_date: '2026-01-13'
+        lines:
+          - item_code: TAPE-09
+            qty: 84
+            unit_price: "35.00"
+            contract_id: C-309
+goods_receipts:
+  - id: GRN-3391
+    po_number: PO-3039
+    received_date: '2026-01-26'
+    lines:
+      TAPE-09:
+        - 72
+        - 0
+  - id: GRN-3392
+    po_number: PO-3039
+    received_date: '2026-01-30'
+    lines:
+      TAPE-09:
+        - 12
+        - 0
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:TAPE-09: "84"
+        prior_billed_qty:TAPE-09: "0"
+        po_qty:TAPE-09: "84"
+        net_received:TAPE-09: "72"

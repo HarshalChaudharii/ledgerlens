@@ -1,0 +1,36 @@
+{
+  "case": "ho-046",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:IV-3461": "VPC-MT-567",
+        "invoice_number@invoice:ho-046": "VPC-MT-663",
+        "service_period@invoice:IV-3461": "2026-01",
+        "service_period@invoice:ho-046": "2026-02",
+        "total": "3304.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "A different number and a different service_period, or different lines/PO.",
+      "superseded": false
+    },
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:TAPE-09": "80",
+        "net_received:TAPE-09@grn:GRN-3461#line:1": "80",
+        "net_received:TAPE-09@grn:GRN-3462#line:1": "40",
+        "po_qty:TAPE-09": "160",
+        "prior_billed_qty:TAPE-09": "80"
+      },
+      "impact": null,
+      "label": "hold_pending_receipt",
+      "row": "No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "f04ef626efd745093dbcf9790d6c691ff4518642a4eae792bba24efe47bc6104"
+}

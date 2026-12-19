@@ -1,0 +1,55 @@
+spec_version: 1
+case: ho-038
+tag: gloves-rate-and-count
+description: The supplier discounts a spot order but bills for every pair including those turned away.
+as_of: '2025-11-16'
+supplier: veiro
+subject:
+  invoice_number: VS-C/495
+  invoice_date: '2025-11-12'
+  po_ref: PO-3038
+  lines:
+    - item_code: GLV-01
+      qty: 150
+      unit_price: "49.50"
+purchase_orders:
+  - number: PO-3038
+    revisions:
+      - revision: 1
+        order_date: '2025-11-02'
+        lines:
+          - item_code: GLV-01
+            qty: 150
+            unit_price: "51.00"
+goods_receipts:
+  - id: GRN-3381
+    po_number: PO-3038
+    received_date: '2025-11-10'
+    lines:
+      GLV-01:
+        - 150
+        - 3
+    remarks: Three perforated pairs rejected before shelving.
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: The line has no contract, and I < P (underbilled)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:GLV-01: "49.50"
+        po_unit_price:GLV-01: "51.00"
+    quantity_discrepancy:
+      label: hold_for_credit_note
+      row: A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating
+        a short shipment)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:GLV-01: "150"
+        prior_billed_qty:GLV-01: "0"
+        po_qty:GLV-01: "150"
+        net_received:GLV-01: "147"
+        qty_rejected:GLV-01: "3"

@@ -1,0 +1,36 @@
+spec_version: 1
+case: ho-021
+tag: maintenance-breakers
+description: The maintenance bay orders breakers on the first day of a cable-ties-only schedule.
+as_of: '2026-04-26'
+supplier: belva
+subject:
+  invoice_number: BC/R/1310
+  invoice_date: '2026-04-22'
+  po_ref: PO-3021
+  lines:
+    - item_code: MCB-10
+      qty: 56
+      unit_price: "189.00"
+purchase_orders:
+  - number: PO-3021
+    revisions:
+      - revision: 1
+        order_date: '2026-04-15'
+        lines:
+          - item_code: MCB-10
+            qty: 56
+            unit_price: "179.00"
+            contract_id: C-307
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: missing_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:MCB-10: "189.00"
+        po_unit_price:MCB-10: "179.00"
+        po_order_date: '2026-04-15'

@@ -1,0 +1,118 @@
+{
+  "document": "ho-022",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-11",
+    "invoice_number": "KM-ET-059",
+    "lines": [
+      {
+        "description": "Laser toner cartridge",
+        "item_code": "TNR-07",
+        "line_net": "20670.00",
+        "line_tax": "3720.60",
+        "qty": 13,
+        "tax_rate": "0.18",
+        "unit_price": "1590.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3022",
+    "service_period": null,
+    "subtotal": "20670.00",
+    "supplier_name": "Kamrali Office Mills Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-31952",
+    "tax_total": "3720.60",
+    "total": "24390.60"
+  },
+  "world": {
+    "as_of": "2026-04-14",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-31",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-022",
+        "po_number": "PO-3022",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-022",
+        "lines": [
+          {
+            "item_code": "TNR-07",
+            "qty_received": 13,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3022",
+        "received_date": "2026-04-05",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3022r1",
+        "lines": [
+          {
+            "contract_id": "C-305",
+            "description": "Laser toner cartridge",
+            "item_code": "TNR-07",
+            "qty": 13,
+            "tax_rate": "0.18",
+            "unit_price": "1610.00"
+          }
+        ],
+        "order_date": "2026-03-31",
+        "po_number": "PO-3022",
+        "revision": 1,
+        "supplier_id": "kamra"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "case": "ho-014",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "missing_evidence",
+      "claims": {
+        "invoice_unit_price:TNR-07": "1690.00",
+        "po_order_date": "2026-04-02",
+        "po_unit_price:TNR-07": "1610.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "ac831fe90784b61ae07f6068fce635c813c3e9443c0adcdffe30840ced84a428"
+}

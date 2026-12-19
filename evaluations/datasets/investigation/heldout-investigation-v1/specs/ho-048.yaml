@@ -1,0 +1,51 @@
+spec_version: 1
+case: ho-048
+tag: smaller-revision
+description: An authorized paper order was revised down by five reams with no new signature.
+as_of: '2026-03-14'
+supplier: kamra
+subject:
+  invoice_number: KM/CARE/977
+  invoice_date: '2026-03-11'
+  po_ref: PO-3048
+  lines:
+    - item_code: PPR-06
+      qty: 25
+      unit_price: "264.00"
+purchase_orders:
+  - number: PO-3048
+    revisions:
+      - revision: 1
+        order_date: '2026-03-02'
+        lines:
+          - item_code: PPR-06
+            qty: 30
+            unit_price: "264.00"
+            contract_id: C-304
+      - revision: 2
+        order_date: '2026-03-05'
+        lines:
+          - item_code: PPR-06
+            qty: 25
+            unit_price: "264.00"
+            contract_id: C-304
+authorizations:
+  - id: AUTH-3481
+    po_number: PO-3048
+    revision: 1
+    amount: "8870.40"
+    limit: "10000.00"
+    approved_at: '2026-03-03'
+    approver: M. Vayal
+expected:
+  route: exceptions
+  exceptions:
+    missing_authorization:
+      label: escalate_missing_authorization
+      row: An exception unless at least one authorization record exists for the PO's current revision that satisfies
+        all three conditions
+      abstain_kind: null
+      superseded: false
+      claims:
+        po_gross_total: "7392.00"
+        authorization: "none"

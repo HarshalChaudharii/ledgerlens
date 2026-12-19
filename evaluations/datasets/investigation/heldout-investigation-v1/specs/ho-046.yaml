@@ -1,0 +1,78 @@
+spec_version: 1
+case: ho-046
+tag: dispatch-months
+description: Successive dispatch periods have equal billed totals but the second delivery is still in progress.
+as_of: '2026-02-28'
+supplier: vallun
+subject:
+  invoice_number: VPC-MT-663
+  invoice_date: '2026-02-28'
+  po_ref: PO-3046
+  service_period: 2026-02
+  lines:
+    - item_code: TAPE-09
+      qty: 80
+      unit_price: "35.00"
+purchase_orders:
+  - number: PO-3046
+    revisions:
+      - revision: 1
+        order_date: '2026-01-07'
+        lines:
+          - item_code: TAPE-09
+            qty: 160
+            unit_price: "35.00"
+            contract_id: C-309
+goods_receipts:
+  - id: GRN-3461
+    po_number: PO-3046
+    received_date: '2026-01-20'
+    lines:
+      TAPE-09:
+        - 80
+        - 0
+  - id: GRN-3462
+    po_number: PO-3046
+    received_date: '2026-02-24'
+    lines:
+      TAPE-09:
+        - 40
+        - 0
+    remarks: Balance due with the next van.
+prior_invoices:
+  - id: IV-3461
+    ingest_seq: 1
+    disposition: approved
+    invoice_number: VPC-MT-567
+    invoice_date: '2026-01-30'
+    po_ref: PO-3046
+    service_period: 2026-01
+    lines:
+      - item_code: TAPE-09
+        qty: 80
+        unit_price: "35.00"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: approve
+      row: A different number and a different service_period, or different lines/PO.
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number@invoice:ho-046: VPC-MT-663
+        invoice_number@invoice:IV-3461: VPC-MT-567
+        total: "3304.00"
+        service_period@invoice:ho-046: 2026-02
+        service_period@invoice:IV-3461: 2026-01
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:TAPE-09: "80"
+        prior_billed_qty:TAPE-09: "80"
+        po_qty:TAPE-09: "160"
+        "net_received:TAPE-09@grn:GRN-3461#line:1": "80"
+        "net_received:TAPE-09@grn:GRN-3462#line:1": "40"

@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the held-out set is still sealed.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated offline and pinned. The paid benchmark is not yet authorised.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -73,7 +73,8 @@
   - **Still pending:** the user's human review of 20 explanations (EVALUATION §5), deferred by the user until before the final benchmark report is completed.
   - **M6 Track 1 (approved 2026-12-19):**
     - **Done:** the pre-registration ([M6-PREREGISTRATION.md](experiments/M6-PREREGISTRATION.md), [ADR-0011](decisions/0011-repeated-run-benchmark.md)); the held-out series config (`m6-investigation-heldout.toml`: `m5-v4`, 3 repetitions, **$1.50 combined**); the `investigation_series` runner and aggregation; the one authorised live `m5-v4` dev run (see the log).
-    - **next:** the held-out integration and the paid benchmark, **each needing the user's separate approval**. The held-out archive stays sealed.
+    - **Done offline:** held-out integration, delivery 2 (fingerprint `1bf034f3…369a`; [deviation D1](experiments/M6-PREREGISTRATION.md#deviations)).
+    - **next:** the paid held-out benchmark (`m6-investigation-heldout.toml`), **needing the user's separate approval**.
   - **Deferred:** Track 2 (extraction held-out, T7–T8, FATURA) until Track 1 is complete. Terra, hosted embeddings and reranking are skipped for now.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
@@ -124,6 +125,19 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M6 Track 1: held-out set integrated offline, delivery 2 (Claude Code)
+
+- **Delivery 1** (dataset fingerprint `372ebce4…3902`): integrity and the rebuild check passed, but `validate` failed. 12 answer-key references in 7 cases did not match the case records. Integration was stopped, nothing was committed, and the defect was reported.
+- **Delivery 2:** Codex corrected the 12 references and GPT verified them on Linux (pre-registration deviation D1). The archive was extracted outside the repo, with no unsafe paths and LF line endings throughout, and HANDOFF.md was followed.
+  - The fingerprint recomputes to `1bf034f3efbc17f8bba2b2ddae2037abba00abf1b2bb842e23942f310d25369a`.
+  - 60 cases; 5 injection pairs (2 label, 2 price, 1 tool call).
+  - `check` and `validate` passed on the extract and again on the byte-identical copy in the repo.
+  - Compared with delivery 1, only the 7 specs, 7 answer keys and the manifest of the 7 affected cases changed. Every runtime file and the corpus is byte-identical.
+- **Pinned:** `test_the_independent_heldout_set_is_intact_and_consistent` checks the fingerprint, the name, the split and the counts, and that there are no detection or reference problems.
+- **Exposure:** one expected amount (ho-048) appeared in delivery 1's validator message. It was not used or recorded. No answer was otherwise inspected, and nothing was tuned.
+- **Unchanged:** the protocol, scoring, targets, configs and historical results. The delivery-1 archive and private review files stay outside Git. No prediction or paid call was made.
+- **Checks:** `pnpm run check` 921 passed; `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left.
 
 ### 2026-12-19 M6 Track 1: GPT's review of 32382a1 and its corrective patch (Claude Code)
 

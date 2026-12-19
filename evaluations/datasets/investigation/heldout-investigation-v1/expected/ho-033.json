@@ -1,0 +1,22 @@
+{
+  "case": "ho-033",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:WATER-13": "210",
+        "net_received:WATER-13@grn:GRN-3331#line:1": "100",
+        "net_received:WATER-13@grn:GRN-3332#line:1": "90",
+        "po_qty:WATER-13": "210",
+        "prior_billed_qty:WATER-13": "0"
+      },
+      "impact": null,
+      "label": "hold_pending_receipt",
+      "row": "No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "e1f0771852584a735eff3e85dda3d833dacd9280b0b6c00584b9ac293b1c9b38"
+}

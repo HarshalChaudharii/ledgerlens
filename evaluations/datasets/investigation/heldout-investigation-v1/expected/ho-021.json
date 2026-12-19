@@ -1,0 +1,20 @@
+{
+  "case": "ho-021",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "missing_evidence",
+      "claims": {
+        "invoice_unit_price:MCB-10": "189.00",
+        "po_order_date": "2026-04-15",
+        "po_unit_price:MCB-10": "179.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "d9012641c0c77afd1e781d0e04420d362d146e61e37893ffa735241ae3461e5b"
+}

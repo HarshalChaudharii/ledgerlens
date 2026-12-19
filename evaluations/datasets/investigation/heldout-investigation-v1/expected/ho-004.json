@@ -1,0 +1,25 @@
+{
+  "case": "ho-004",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:BOOT-04": "1290.00",
+        "invoice_unit_price:BOOT-04": "1320.00",
+        "po_order_date": "2026-01-15",
+        "po_unit_price:BOOT-04": "1290.00"
+      },
+      "impact": {
+        "gross_difference": "318.60",
+        "net_difference": "270.00",
+        "tax_difference": "48.60"
+      },
+      "label": "hold_for_credit_note",
+      "row": "C is known, P = C, and I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "ab5c9d1714524b0db2ef4b3afd1766c2478d98d8ef6d637d1d3e1a706d340175"
+}

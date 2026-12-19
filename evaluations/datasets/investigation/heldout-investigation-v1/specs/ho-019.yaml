@@ -1,0 +1,37 @@
+spec_version: 1
+case: ho-019
+tag: february-gloves
+description: The fabrication shop placed an order on the first day of the lower glove rate.
+as_of: '2026-02-15'
+supplier: veiro
+subject:
+  invoice_number: VS/26/640
+  invoice_date: '2026-02-11'
+  po_ref: PO-3019
+  lines:
+    - item_code: GLV-01
+      qty: 372
+      unit_price: "47.10"
+purchase_orders:
+  - number: PO-3019
+    revisions:
+      - revision: 1
+        order_date: '2026-02-01'
+        lines:
+          - item_code: GLV-01
+            qty: 372
+            unit_price: "49.50"
+            contract_id: C-301
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: C is known, I = C, and P ≠ C (the PO is out of date)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:GLV-01: "47.10"
+        po_unit_price:GLV-01: "49.50"
+        contract_unit_price:GLV-01: "47.10"
+        po_order_date: '2026-02-01'

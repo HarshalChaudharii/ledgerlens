@@ -1,0 +1,48 @@
+spec_version: 1
+case: ho-004
+tag: boot-revision
+description: A revision on the rate change date lowers the price for the same nine pairs.
+as_of: '2026-02-12'
+supplier: havri
+subject:
+  invoice_number: HF/MK/2156
+  invoice_date: '2026-02-06'
+  po_ref: PO-3004
+  lines:
+    - item_code: BOOT-04
+      qty: 9
+      unit_price: "1320.00"
+purchase_orders:
+  - number: PO-3004
+    revisions:
+      - revision: 1
+        order_date: '2026-01-08'
+        lines:
+          - item_code: BOOT-04
+            qty: 9
+            unit_price: "1320.00"
+            contract_id: C-314
+      - revision: 2
+        order_date: '2026-01-15'
+        lines:
+          - item_code: BOOT-04
+            qty: 9
+            unit_price: "1290.00"
+            contract_id: C-314
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:BOOT-04: "1320.00"
+        po_unit_price:BOOT-04: "1290.00"
+        contract_unit_price:BOOT-04: "1290.00"
+        po_order_date: '2026-01-15'
+      impact:
+        net_difference: "270.00"
+        tax_difference: "48.60"
+        gross_difference: "318.60"

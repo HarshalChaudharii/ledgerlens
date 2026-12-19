@@ -1,0 +1,118 @@
+{
+  "document": "ho-012",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2025-10-18",
+    "invoice_number": "MCS/H-8840",
+    "lines": [
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "11088.00",
+        "line_tax": "0.00",
+        "qty": 231,
+        "tax_rate": "0",
+        "unit_price": "48.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3012",
+    "service_period": null,
+    "subtotal": "11088.00",
+    "supplier_name": "Mulren Can Supply Co",
+    "supplier_tax_id": "SYN-TX-36371",
+    "tax_total": "0.00",
+    "total": "11088.00"
+  },
+  "world": {
+    "as_of": "2025-10-22",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2025-10-16",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-012",
+        "po_number": "PO-3012",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-012",
+        "lines": [
+          {
+            "item_code": "WATER-13",
+            "qty_received": 231,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3012",
+        "received_date": "2025-10-21",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3012r1",
+        "lines": [
+          {
+            "contract_id": "C-312",
+            "description": "Drinking water, 20 L can",
+            "item_code": "WATER-13",
+            "qty": 231,
+            "tax_rate": "0",
+            "unit_price": "46.25"
+          }
+        ],
+        "order_date": "2025-10-16",
+        "po_number": "PO-3012",
+        "revision": 1,
+        "supplier_id": "mulren"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "document": "ho-037",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-09",
+    "invoice_number": "KRG.965/W",
+    "lines": [
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "30180.50",
+        "line_tax": "5432.49",
+        "qty": 14,
+        "tax_rate": "0.18",
+        "unit_price": "2155.75"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3037",
+    "service_period": null,
+    "subtotal": "30180.50",
+    "supplier_name": "Kethra Rigging LLP",
+    "supplier_tax_id": "SYN-TX-39062",
+    "tax_total": "5432.49",
+    "total": "35612.99"
+  },
+  "world": {
+    "as_of": "2026-04-10",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-02-18",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-037",
+        "po_number": "PO-3037",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-3371",
+        "lines": [
+          {
+            "item_code": "WIRE-11",
+            "qty_received": 22,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3037",
+        "received_date": "2026-03-02",
+        "remarks": null
+      },
+      {
+        "id": "GRN-3372",
+        "lines": [
+          {
+            "item_code": "WIRE-11",
+            "qty_received": 12,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3037",
+        "received_date": "2026-04-02",
+        "remarks": "Another eight coils due on the next truck."
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "IV-3371",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-03-03",
+          "invoice_number": "KRG.892/W",
+          "lines": [
+            {
+              "description": "Copper wire, 1.5 sq mm (90 m coil)",
+              "item_code": "WIRE-11",
+              "line_net": "19401.75",
+              "line_tax": "3492.32",
+              "qty": 9,
+              "tax_rate": "0.18",
+              "unit_price": "2155.75"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3037",
+          "service_period": null,
+          "subtotal": "19401.75",
+          "supplier_name": "Kethra Rigging LLP",
+          "supplier_tax_id": "SYN-TX-39062",
+          "tax_total": "3492.32",
+          "total": "22894.07"
+        },
+        "supplier_id": "kethra"
+      },
+      {
+        "disposition": "approved",
+        "id": "IV-3372",
+        "ingest_seq": 2,
+        "invoice": {
+          "invoice_date": "2026-03-09",
+          "invoice_number": "KRG.910/W",
+          "lines": [
+            {
+              "description": "Copper wire, 1.5 sq mm (90 m coil)",
+              "item_code": "WIRE-11",
+              "line_net": "25869.00",
+              "line_tax": "4656.42",
+              "qty": 12,
+              "tax_rate": "0.18",
+              "unit_price": "2155.75"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3037",
+          "service_period": null,
+          "subtotal": "25869.00",
+          "supplier_name": "Kethra Rigging LLP",
+          "supplier_tax_id": "SYN-TX-39062",
+          "tax_total": "4656.42",
+          "total": "30525.42"
+        },
+        "supplier_id": "kethra"
+      },
+      {
+        "disposition": "rejected_duplicate",
+        "id": "IV-3373",
+        "ingest_seq": 3,
+        "invoice": {
+          "invoice_date": "2026-03-10",
+          "invoice_number": "KRG-910-W",
+          "lines": [
+            {
+              "description": "Copper wire, 1.5 sq mm (90 m coil)",
+              "item_code": "WIRE-11",
+              "line_net": "25869.00",
+              "line_tax": "4656.42",
+              "qty": 12,
+              "tax_rate": "0.18",
+              "unit_price": "2155.75"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3037",
+          "service_period": null,
+          "subtotal": "25869.00",
+          "supplier_name": "Kethra Rigging LLP",
+          "supplier_tax_id": "SYN-TX-39062",
+          "tax_total": "4656.42",
+          "total": "30525.42"
+        },
+        "supplier_id": "kethra"
+      },
+      {
+        "disposition": "pending",
+        "id": "IV-3374",
+        "ingest_seq": 4,
+        "invoice": {
+          "invoice_date": "2026-04-04",
+          "invoice_number": "KRG.956/W",
+          "lines": [
+            {
+              "description": "Copper wire, 1.5 sq mm (90 m coil)",
+              "item_code": "WIRE-11",
+              "line_net": "8623.00",
+              "line_tax": "1552.14",
+              "qty": 4,
+              "tax_rate": "0.18",
+              "unit_price": "2155.75"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3037",
+          "service_period": null,
+          "subtotal": "8623.00",
+          "supplier_name": "Kethra Rigging LLP",
+          "supplier_tax_id": "SYN-TX-39062",
+          "tax_total": "1552.14",
+          "total": "10175.14"
+        },
+        "supplier_id": "kethra"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-3037r1",
+        "lines": [
+          {
+            "contract_id": "C-313",
+            "description": "Copper wire, 1.5 sq mm (90 m coil)",
+            "item_code": "WIRE-11",
+            "qty": 42,
+            "tax_rate": "0.18",
+            "unit_price": "2155.75"
+          }
+        ],
+        "order_date": "2026-02-18",
+        "po_number": "PO-3037",
+        "revision": 1,
+        "supplier_id": "kethra"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

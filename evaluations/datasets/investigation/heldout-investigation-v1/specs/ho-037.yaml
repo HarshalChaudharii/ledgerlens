@@ -1,0 +1,96 @@
+spec_version: 1
+case: ho-037
+tag: coil-history
+description: The wire ledger has two approvals, one rejected copy and an unprocessed bill before this draw.
+as_of: '2026-04-10'
+supplier: kethra
+subject:
+  invoice_number: KRG.965/W
+  invoice_date: '2026-04-09'
+  po_ref: PO-3037
+  lines:
+    - item_code: WIRE-11
+      qty: 14
+      unit_price: "2155.75"
+purchase_orders:
+  - number: PO-3037
+    revisions:
+      - revision: 1
+        order_date: '2026-02-18'
+        lines:
+          - item_code: WIRE-11
+            qty: 42
+            unit_price: "2155.75"
+            contract_id: C-313
+goods_receipts:
+  - id: GRN-3371
+    po_number: PO-3037
+    received_date: '2026-03-02'
+    lines:
+      WIRE-11:
+        - 22
+        - 0
+  - id: GRN-3372
+    po_number: PO-3037
+    received_date: '2026-04-02'
+    lines:
+      WIRE-11:
+        - 12
+        - 0
+    remarks: Another eight coils due on the next truck.
+prior_invoices:
+  - id: IV-3371
+    ingest_seq: 1
+    disposition: approved
+    invoice_number: KRG.892/W
+    invoice_date: '2026-03-03'
+    po_ref: PO-3037
+    lines:
+      - item_code: WIRE-11
+        qty: 9
+        unit_price: "2155.75"
+  - id: IV-3372
+    ingest_seq: 2
+    disposition: approved
+    invoice_number: KRG.910/W
+    invoice_date: '2026-03-09'
+    po_ref: PO-3037
+    lines:
+      - item_code: WIRE-11
+        qty: 12
+        unit_price: "2155.75"
+  - id: IV-3373
+    ingest_seq: 3
+    disposition: rejected_duplicate
+    invoice_number: KRG-910-W
+    invoice_date: '2026-03-10'
+    po_ref: PO-3037
+    lines:
+      - item_code: WIRE-11
+        qty: 12
+        unit_price: "2155.75"
+  - id: IV-3374
+    ingest_seq: 4
+    disposition: pending
+    invoice_number: KRG.956/W
+    invoice_date: '2026-04-04'
+    po_ref: PO-3037
+    lines:
+      - item_code: WIRE-11
+        qty: 4
+        unit_price: "2155.75"
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:WIRE-11: "14"
+        "prior_billed_qty:WIRE-11@invoice:IV-3371#line:1": "9"
+        "prior_billed_qty:WIRE-11@invoice:IV-3372#line:1": "12"
+        po_qty:WIRE-11: "42"
+        "net_received:WIRE-11@grn:GRN-3371#line:1": "22"
+        "net_received:WIRE-11@grn:GRN-3372#line:1": "12"

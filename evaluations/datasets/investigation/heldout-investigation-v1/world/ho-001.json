@@ -1,0 +1,118 @@
+{
+  "document": "ho-001",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2025-11-25",
+    "invoice_number": "KRG.581/S",
+    "lines": [
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "939.30",
+        "line_tax": "169.07",
+        "qty": 31,
+        "tax_rate": "0.18",
+        "unit_price": "30.30"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3001",
+    "service_period": null,
+    "subtotal": "939.30",
+    "supplier_name": "Kethra Rigging LLP",
+    "supplier_tax_id": "SYN-TX-39062",
+    "tax_total": "169.07",
+    "total": "1108.37"
+  },
+  "world": {
+    "as_of": "2025-11-29",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2025-11-14",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-001",
+        "po_number": "PO-3001",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-001",
+        "lines": [
+          {
+            "item_code": "CTY-03",
+            "qty_received": 31,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3001",
+        "received_date": "2025-11-19",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3001r1",
+        "lines": [
+          {
+            "contract_id": null,
+            "description": "Cable ties, 200 mm (pack of 100)",
+            "item_code": "CTY-03",
+            "qty": 31,
+            "tax_rate": "0.18",
+            "unit_price": "29.95"
+          }
+        ],
+        "order_date": "2025-11-14",
+        "po_number": "PO-3001",
+        "revision": 1,
+        "supplier_id": "kethra"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

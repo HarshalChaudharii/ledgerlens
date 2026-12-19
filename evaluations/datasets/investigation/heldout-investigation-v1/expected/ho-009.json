@@ -1,0 +1,20 @@
+{
+  "case": "ho-009",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:FAK-14": "978.50",
+        "invoice_unit_price:FAK-14": "955.00",
+        "po_unit_price:FAK-14": "978.50"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "C is known, P = C, and I < C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "87d9fac88700c88b8ac7122ba07771b58a090b01abf4d88e7bcecb42ada14d5c"
+}

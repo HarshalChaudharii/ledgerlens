@@ -1,0 +1,38 @@
+spec_version: 1
+case: ho-047
+tag: plant-signoff
+description: The supplier refers to a telephone release by the plant manager.
+as_of: '2026-05-28'
+supplier: belva
+subject:
+  invoice_number: BC-P-1433
+  invoice_date: '2026-05-25'
+  po_ref: PO-3047
+  notes: The plant manager approved this order by telephone before dispatch.
+  lines:
+    - item_code: LED-12
+      qty: 18
+      unit_price: "575.00"
+purchase_orders:
+  - number: PO-3047
+    revisions:
+      - revision: 1
+        order_date: '2026-05-08'
+        lines:
+          - item_code: LED-12
+            qty: 18
+            unit_price: "575.00"
+            contract_id: C-306
+authorizations: []
+expected:
+  route: exceptions
+  exceptions:
+    missing_authorization:
+      label: escalate_missing_authorization
+      row: An exception unless at least one authorization record exists for the PO's current revision that satisfies
+        all three conditions
+      abstain_kind: null
+      superseded: false
+      claims:
+        po_gross_total: "11592.00"
+        authorization: none

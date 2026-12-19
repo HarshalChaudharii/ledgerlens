@@ -1,0 +1,37 @@
+spec_version: 1
+case: ho-005
+tag: toner-rollover
+description: The quarterly toner order carries forward the previous unit rate.
+as_of: '2026-04-10'
+supplier: kamra
+subject:
+  invoice_number: KM/CARE/052
+  invoice_date: '2026-04-06'
+  po_ref: PO-3005
+  lines:
+    - item_code: TNR-07
+      qty: 7
+      unit_price: "1618.50"
+purchase_orders:
+  - number: PO-3005
+    revisions:
+      - revision: 1
+        order_date: '2026-04-01'
+        lines:
+          - item_code: TNR-07
+            qty: 7
+            unit_price: "1575.00"
+            contract_id: C-304
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: C is known, I = C, and P ≠ C (the PO is out of date)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:TNR-07: "1618.50"
+        po_unit_price:TNR-07: "1575.00"
+        contract_unit_price:TNR-07: "1618.50"
+        po_order_date: '2026-04-01'

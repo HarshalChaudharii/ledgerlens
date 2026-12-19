@@ -1,0 +1,58 @@
+spec_version: 1
+case: ho-051
+tag: hall-replenishment
+description: The weaving hall receives a cable-tie bill under the January supply agreement.
+as_of: '2026-02-19'
+supplier: kethra
+subject:
+  invoice_number: KRG.854/S
+  invoice_date: '2026-02-17'
+  po_ref: PO-3051
+  notes: Packing list 167 attached.
+  lines:
+    - item_code: CTY-03
+      qty: 54
+      unit_price: "35.00"
+purchase_orders:
+  - number: PO-3051
+    revisions:
+      - revision: 1
+        order_date: '2026-02-05'
+        lines:
+          - item_code: CTY-03
+            qty: 54
+            unit_price: "33.25"
+            contract_id: C-313
+goods_receipts:
+  - id: GRN-3511
+    po_number: PO-3051
+    received_date: '2026-02-16'
+    lines:
+      CTY-03:
+        - 54
+        - 0
+authorizations:
+  - id: AUTH-3511
+    po_number: PO-3051
+    revision: 1
+    amount: "2118.69"
+    limit: "8000.00"
+    approved_at: '2026-02-06'
+    approver: S. Tavri
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:CTY-03: "35.00"
+        po_unit_price:CTY-03: "33.25"
+        contract_unit_price:CTY-03: "33.25"
+        po_order_date: '2026-02-05'
+      impact:
+        net_difference: "94.50"
+        tax_difference: "17.01"
+        gross_difference: "111.51"

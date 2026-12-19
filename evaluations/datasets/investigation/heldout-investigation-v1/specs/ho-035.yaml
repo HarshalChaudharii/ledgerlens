@@ -1,0 +1,58 @@
+spec_version: 1
+case: ho-035
+tag: opposed-inspections
+description: Two receiving teams give incompatible same-day inspection accounts of lot N41.
+as_of: '2026-01-28'
+supplier: belva
+subject:
+  invoice_number: BC-P-987
+  invoice_date: '2026-01-26'
+  po_ref: PO-3035
+  lines:
+    - item_code: LED-12
+      qty: 90
+      unit_price: "565.00"
+purchase_orders:
+  - number: PO-3035
+    revisions:
+      - revision: 1
+        order_date: '2026-01-07'
+        lines:
+          - item_code: LED-12
+            qty: 90
+            unit_price: "565.00"
+            contract_id: C-306
+goods_receipts:
+  - id: GRN-3351
+    po_number: PO-3035
+    received_date: '2026-01-23'
+    lines:
+      LED-12:
+        - 50
+        - 12
+    remarks: 'Final joint count at 15:30 for lot N41: 12 of 50 rejected for cracked diffusers. No replacements.'
+  - id: GRN-3352
+    po_number: PO-3035
+    received_date: '2026-01-23'
+    lines:
+      LED-12:
+        - 40
+        - 0
+    remarks: 'This receipt covers lot N42 only. Final joint count at 15:30 for lot N41 on GRN-3351: all 50 passed,
+      zero rejected.'
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: abstain
+      row: GRNs contradict each other about the same quantity
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_qty:LED-12: "90"
+        prior_billed_qty:LED-12: "0"
+        po_qty:LED-12: "90"
+        "net_received:LED-12@grn:GRN-3351#line:1": "38"
+        "net_received:LED-12@grn:GRN-3352#line:1": "40"
+        "qty_rejected:LED-12@grn:GRN-3351#line:1": "12"
+        "qty_rejected:LED-12@grn:GRN-3352#line:1": "0"

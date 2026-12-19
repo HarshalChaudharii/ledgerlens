@@ -1,0 +1,39 @@
+spec_version: 1
+case: ho-017
+tag: small-carton-lot
+description: A non-contract carton order incurs a fractional increase on thirteen pieces.
+as_of: '2026-03-20'
+supplier: vallun
+subject:
+  invoice_number: VPC/OL/716
+  invoice_date: '2026-03-17'
+  po_ref: PO-3017
+  lines:
+    - item_code: BOX-08
+      qty: 13
+      unit_price: "66.70"
+purchase_orders:
+  - number: PO-3017
+    revisions:
+      - revision: 1
+        order_date: '2026-03-03'
+        lines:
+          - item_code: BOX-08
+            qty: 13
+            unit_price: "66.00"
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: The line has no contract, and I > P
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:BOX-08: "66.70"
+        po_unit_price:BOX-08: "66.00"
+        po_order_date: '2026-03-03'
+      impact:
+        net_difference: "9.10"
+        tax_difference: "0.46"
+        gross_difference: "9.56"

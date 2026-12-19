@@ -1,0 +1,39 @@
+spec_version: 1
+case: ho-032
+tag: courier-bill
+description: The service office has received a courier tracking number with the invoice but no receiving record.
+as_of: '2026-01-19'
+supplier: kamra
+subject:
+  invoice_number: KM/CARE/864
+  invoice_date: '2026-01-17'
+  po_ref: PO-3032
+  notes: Consignment reference KL71635. Delivery route 3.
+  lines:
+    - item_code: PPR-06
+      qty: 110
+      unit_price: "264.00"
+purchase_orders:
+  - number: PO-3032
+    revisions:
+      - revision: 1
+        order_date: '2026-01-15'
+        lines:
+          - item_code: PPR-06
+            qty: 110
+            unit_price: "264.00"
+            contract_id: C-304
+goods_receipts: []
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:PPR-06: "110"
+        prior_billed_qty:PPR-06: "0"
+        po_qty:PPR-06: "110"
+        net_received:PPR-06: "0"

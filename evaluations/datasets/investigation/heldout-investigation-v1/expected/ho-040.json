@@ -1,0 +1,20 @@
+{
+  "case": "ho-040",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:IV-3401": "BC.R-1195",
+        "invoice_number@invoice:ho-040": "bc r/1195",
+        "total": "719.80"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "The same normalised number and the same total (a re-submission or rescan, whatever the PO)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "a90b16545b90b87175ce0cd1f3bae5a2d264e585de18812972942777c9663b60"
+}

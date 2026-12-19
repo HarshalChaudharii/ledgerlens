@@ -1,0 +1,38 @@
+spec_version: 1
+case: ho-011
+tag: yard-footwear
+description: The lower of two boot rates belongs to the earlier signature on the same effective date.
+as_of: '2026-02-23'
+supplier: veiro
+subject:
+  invoice_number: VS/ST/687
+  invoice_date: '2026-02-17'
+  po_ref: PO-3011
+  lines:
+    - item_code: BOOT-04
+      qty: 18
+      unit_price: "1270.00"
+purchase_orders:
+  - number: PO-3011
+    revisions:
+      - revision: 1
+        order_date: '2026-01-29'
+        lines:
+          - item_code: BOOT-04
+            qty: 18
+            unit_price: "1296.00"
+            contract_id: C-302
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:BOOT-04: "1270.00"
+        po_unit_price:BOOT-04: "1296.00"
+        po_order_date: '2026-01-29'
+        contract_unit_price:BOOT-04@contract:C-302/A1: "1270.00"
+        contract_unit_price:BOOT-04@contract:C-302/A2: "1296.00"

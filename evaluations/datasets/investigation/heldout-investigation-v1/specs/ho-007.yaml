@@ -1,0 +1,41 @@
+spec_version: 1
+case: ho-007
+tag: ties-and-breakers
+description: Two amendments differ on breakers but quote the same amount for cable ties.
+as_of: '2026-01-09'
+supplier: belva
+subject:
+  invoice_number: BC/R/916
+  invoice_date: '2025-12-30'
+  po_ref: PO-3007
+  lines:
+    - item_code: CTY-03
+      qty: 41
+      unit_price: "31.75"
+purchase_orders:
+  - number: PO-3007
+    revisions:
+      - revision: 1
+        order_date: '2025-12-20'
+        lines:
+          - item_code: CTY-03
+            qty: 41
+            unit_price: "30.50"
+            contract_id: C-307
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:CTY-03: "31.75"
+        po_unit_price:CTY-03: "30.50"
+        contract_unit_price:CTY-03: "30.50"
+        po_order_date: '2025-12-20'
+      impact:
+        net_difference: "51.25"
+        tax_difference: "9.23"
+        gross_difference: "60.48"

@@ -1,0 +1,39 @@
+spec_version: 1
+case: ho-001
+tag: spot-pack-rate
+description: A tie pack from a spot purchase appears at a fractional premium.
+as_of: '2025-11-29'
+supplier: kethra
+subject:
+  invoice_number: KRG.581/S
+  invoice_date: '2025-11-25'
+  po_ref: PO-3001
+  lines:
+    - item_code: CTY-03
+      qty: 31
+      unit_price: "30.30"
+purchase_orders:
+  - number: PO-3001
+    revisions:
+      - revision: 1
+        order_date: '2025-11-14'
+        lines:
+          - item_code: CTY-03
+            qty: 31
+            unit_price: "29.95"
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: The line has no contract, and I > P
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:CTY-03: "30.30"
+        po_unit_price:CTY-03: "29.95"
+        po_order_date: '2025-11-14'
+      impact:
+        net_difference: "10.85"
+        tax_difference: "1.95"
+        gross_difference: "12.80"

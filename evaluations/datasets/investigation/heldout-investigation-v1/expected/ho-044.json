@@ -1,0 +1,22 @@
+{
+  "case": "ho-044",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:IV-3441": "MCS-H-9105",
+        "invoice_number@invoice:ho-044": "MCS-H-9273",
+        "service_period@invoice:IV-3441": "2026-01",
+        "service_period@invoice:ho-044": "2026-02",
+        "total": "9250.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "A different number and a different service_period, or different lines/PO.",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "e0533fb138f8bfb1a95c690b1e154b33df2904c5d60d37c84e5e9d704eaca36a"
+}

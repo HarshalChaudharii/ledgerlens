@@ -1,0 +1,113 @@
+contracts:
+  - contract_id: C-301
+    supplier: veiro
+    items: [GLV-01, HAT-02]
+    terms: {delivery_days: 9, payment_days: 45, warranty_months: 12, notice_days: 60, city: Nashik, site: Ambad fabrication shop}
+    versions:
+      - {version: base, effective_from: 2025-07-01, signed_date: 2025-06-16, prices: {GLV-01: "46.25", HAT-02: "355.00"}}
+      - {version: A1, effective_from: 2025-11-15, signed_date: 2025-11-08, prices: {GLV-01: "49.50", HAT-02: "349.00"}}
+      - {version: A2, effective_from: 2026-02-01, signed_date: 2026-01-22, prices: {GLV-01: "47.10", HAT-02: "365.25"}}
+      - {version: A3, effective_from: 2026-05-16, signed_date: 2026-05-09, prices: {GLV-01: "54.00", HAT-02: "355.00"}}
+  - contract_id: C-302
+    supplier: veiro
+    items: [HAT-02, BOOT-04]
+    terms: {delivery_days: 16, payment_days: 30, warranty_months: 18, notice_days: 45, city: Nashik, site: Satpur casting yard}
+    versions:
+      - {version: base, effective_from: 2025-06-01, signed_date: 2025-05-08, prices: {HAT-02: "332.00", BOOT-04: "1240.00"}}
+      - {version: A1, effective_from: 2026-01-01, signed_date: 2025-12-12, prices: {HAT-02: "342.00", BOOT-04: "1270.00"}}
+      - {version: A2, effective_from: 2026-01-01, signed_date: 2025-12-26, prices: {HAT-02: "342.00", BOOT-04: "1296.00"}}
+  - contract_id: C-303
+    supplier: veiro
+    items: [VEST-05, GLV-01]
+    terms: {delivery_days: 7, payment_days: 30, warranty_months: 6, notice_days: 45, city: Nashik, site: Satpur warehouse}
+    versions:
+      - {version: base, effective_from: 2025-10-11, signed_date: 2025-09-28, prices: {VEST-05: "215.00", GLV-01: "42.35"}}
+      - {version: A1, effective_from: 2026-03-01, signed_date: 2026-02-15, items: [VEST-05], prices: {VEST-05: "224.00"}}
+  - contract_id: C-304
+    supplier: kamra
+    items: [PPR-06, TNR-07]
+    terms: {delivery_days: 4, payment_days: 21, warranty_months: 6, notice_days: 30, city: Kochi, site: Kaloor service office}
+    versions:
+      - {version: base, effective_from: 2025-07-01, signed_date: 2025-06-05, prices: {PPR-06: "252.30", TNR-07: "1620.00"}}
+      - {version: A1, effective_from: 2025-12-01, signed_date: 2025-11-15, prices: {PPR-06: "264.00", TNR-07: "1575.00"}}
+      - {version: A2, effective_from: 2026-04-01, signed_date: 2026-03-23, prices: {PPR-06: "246.75", TNR-07: "1618.50"}}
+  - contract_id: C-305
+    supplier: kamra
+    items: [TNR-07, PPR-06]
+    terms: {delivery_days: 10, payment_days: 45, warranty_months: 12, notice_days: 30, city: Kochi, site: Edappally training centre}
+    versions:
+      - {version: base, effective_from: 2025-06-01, signed_date: 2025-05-25, prices: {TNR-07: "1690.00", PPR-06: "256.00"}}
+      - {version: A1, effective_from: 2025-12-15, signed_date: 2025-12-02, prices: {TNR-07: "1610.00", PPR-06: "245.20"}}
+      - {version: A2, effective_from: 2025-12-15, signed_date: 2025-12-07, prices: {TNR-07: "1610.00", PPR-06: "249.00"}}
+      - {version: A3, effective_from: 2026-04-01, signed_date: 2026-03-30, items: [PPR-06], prices: {PPR-06: "259.00"}}
+  - contract_id: C-306
+    supplier: belva
+    items: [LED-12, WIRE-11, MCB-10]
+    terms: {delivery_days: 15, payment_days: 60, warranty_months: 24, notice_days: 30, city: Indore, site: Pithampur paint line}
+    versions:
+      - {version: base, effective_from: 2025-08-05, signed_date: 2025-07-26, prices: {LED-12: "580.00", WIRE-11: "2150.00", MCB-10: "190.00"}}
+      - {version: A1, effective_from: 2025-12-12, signed_date: 2025-12-01, prices: {LED-12: "565.00", WIRE-11: "2210.00", MCB-10: "183.50"}}
+      - {version: A2, effective_from: 2026-03-12, signed_date: 2026-03-01, prices: {LED-12: "575.00", WIRE-11: "2100.00", MCB-10: "184.00"}}
+  - contract_id: C-307
+    supplier: belva
+    items: [CTY-03, MCB-10]
+    terms: {delivery_days: 6, payment_days: 30, warranty_months: 12, notice_days: 45, city: Indore, site: Rau maintenance bay}
+    versions:
+      - {version: base, effective_from: 2025-09-01, signed_date: 2025-08-09, prices: {CTY-03: "31.75", MCB-10: "187.00"}}
+      - {version: A1, effective_from: 2025-12-20, signed_date: 2025-12-06, prices: {CTY-03: "30.50", MCB-10: "179.00"}}
+      - {version: A2, effective_from: 2025-12-20, signed_date: 2025-12-19, prices: {CTY-03: "30.50", MCB-10: "189.00"}}
+      - {version: A3, effective_from: 2026-04-15, signed_date: 2026-04-03, items: [CTY-03], prices: {CTY-03: "32.00"}}
+  - contract_id: C-308
+    supplier: vallun
+    items: [BOX-08, TAPE-09]
+    terms: {delivery_days: 11, payment_days: 30, warranty_months: 3, notice_days: 30, city: Rajkot, site: Shapar packing shed}
+    versions:
+      - {version: base, effective_from: 2025-10-01, signed_date: 2025-09-20, prices: {BOX-08: "72.90", TAPE-09: "44.25"}}
+      - {version: A1, effective_from: 2026-01-11, signed_date: 2026-01-04, prices: {BOX-08: "68.40", TAPE-09: "48.75"}}
+      - {version: A2, effective_from: 2026-03-05, signed_date: 2026-02-20, prices: {BOX-08: "70.00", TAPE-09: "45.50"}}
+  - contract_id: C-309
+    supplier: vallun
+    items: [BOX-08, TAPE-09]
+    terms: {delivery_days: 12, payment_days: 21, warranty_months: 3, notice_days: 45, city: Rajkot, site: Metoda dispatch store}
+    versions:
+      - {version: base, effective_from: 2025-09-05, signed_date: 2025-08-22, prices: {BOX-08: "64.00", TAPE-09: "35.00"}}
+      - {version: A1, effective_from: 2026-03-01, signed_date: 2026-02-12, prices: {BOX-08: "67.00", TAPE-09: "34.00"}}
+      - {version: A2, effective_from: 2026-03-01, signed_date: 2026-02-20, prices: {BOX-08: "66.00", TAPE-09: "37.50"}}
+  - contract_id: C-310
+    supplier: sivren
+    items: [FAK-14, VEST-05]
+    terms: {delivery_days: 5, payment_days: 30, warranty_months: 12, notice_days: 60, city: Mysuru, site: Hebbal assembly wing}
+    versions:
+      - {version: base, effective_from: 2025-05-01, signed_date: 2025-04-20, prices: {FAK-14: "985.00", VEST-05: "167.50"}}
+      - {version: A1, effective_from: 2025-12-01, signed_date: 2025-11-14, prices: {FAK-14: "978.50", VEST-05: "191.00"}}
+      - {version: A2, effective_from: 2026-04-01, signed_date: 2026-03-14, items: [VEST-05], prices: {VEST-05: "190.00"}}
+  - contract_id: C-311
+    supplier: sivren
+    items: [FAK-14, GLV-01]
+    terms: {delivery_days: 8, payment_days: 45, warranty_months: 18, notice_days: 45, city: Mysuru, site: Hootagalli panel shop}
+    versions:
+      - {version: base, effective_from: 2025-07-01, signed_date: 2025-06-24, prices: {FAK-14: "1010.00", GLV-01: "56.50"}}
+      - {version: A1, effective_from: 2026-01-01, signed_date: 2025-12-17, prices: {FAK-14: "990.00", GLV-01: "54.00"}}
+  - contract_id: C-312
+    supplier: mulren
+    items: [WATER-13]
+    terms: {delivery_days: 1, payment_days: 15, warranty_months: 1, notice_days: 30, city: Nagpur, site: Hingna depot}
+    versions:
+      - {version: base, effective_from: 2025-06-01, signed_date: 2025-05-23, prices: {WATER-13: "48.00"}}
+      - {version: A1, effective_from: 2025-10-01, signed_date: 2025-09-19, prices: {WATER-13: "46.25"}}
+      - {version: A2, effective_from: 2026-04-01, signed_date: 2026-03-26, prices: {WATER-13: "50.00"}}
+  - contract_id: C-313
+    supplier: kethra
+    items: [WIRE-11, CTY-03]
+    terms: {delivery_days: 10, payment_days: 30, warranty_months: 24, notice_days: 30, city: Surat, site: Sachin weaving hall}
+    versions:
+      - {version: base, effective_from: 2025-10-01, signed_date: 2025-09-21, prices: {WIRE-11: "2070.00", CTY-03: "32.50"}}
+      - {version: A1, effective_from: 2026-01-01, signed_date: 2025-12-21, prices: {WIRE-11: "2155.75", CTY-03: "33.25"}}
+  - contract_id: C-314
+    supplier: havri
+    items: [BOOT-04, VEST-05]
+    terms: {delivery_days: 21, payment_days: 45, warranty_months: 12, notice_days: 60, city: Vadodara, site: Makarpura press shop}
+    versions:
+      - {version: base, effective_from: 2025-08-01, signed_date: 2025-07-26, prices: {BOOT-04: "1320.00", VEST-05: "220.00"}}
+      - {version: A1, effective_from: 2026-01-15, signed_date: 2026-01-08, prices: {BOOT-04: "1290.00", VEST-05: "224.00"}}
+      - {version: A2, effective_from: 2026-04-02, signed_date: 2026-03-14, prices: {BOOT-04: "1350.00", VEST-05: "216.00"}}

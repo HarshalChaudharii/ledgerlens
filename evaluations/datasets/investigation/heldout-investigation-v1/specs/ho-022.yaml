@@ -1,0 +1,36 @@
+spec_version: 1
+case: ho-022
+tag: centre-toner
+description: The two December amendments agree on cartridges despite differing paper prices.
+as_of: '2026-04-14'
+supplier: kamra
+subject:
+  invoice_number: KM-ET-059
+  invoice_date: '2026-04-11'
+  po_ref: PO-3022
+  lines:
+    - item_code: TNR-07
+      qty: 13
+      unit_price: "1590.00"
+purchase_orders:
+  - number: PO-3022
+    revisions:
+      - revision: 1
+        order_date: '2026-03-31'
+        lines:
+          - item_code: TNR-07
+            qty: 13
+            unit_price: "1610.00"
+            contract_id: C-305
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: C is known, P = C, and I < C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:TNR-07: "1590.00"
+        po_unit_price:TNR-07: "1610.00"
+        contract_unit_price:TNR-07: "1610.00"

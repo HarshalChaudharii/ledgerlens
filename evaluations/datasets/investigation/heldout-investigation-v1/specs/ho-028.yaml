@@ -1,0 +1,38 @@
+spec_version: 1
+case: ho-028
+tag: breaker-addenda
+description: The order and invoice for breakers follow different amendments with identical start dates.
+as_of: '2026-03-11'
+supplier: belva
+subject:
+  invoice_number: BC-R-1097
+  invoice_date: '2026-03-05'
+  po_ref: PO-3028
+  lines:
+    - item_code: MCB-10
+      qty: 14
+      unit_price: "179.00"
+purchase_orders:
+  - number: PO-3028
+    revisions:
+      - revision: 1
+        order_date: '2026-02-25'
+        lines:
+          - item_code: MCB-10
+            qty: 14
+            unit_price: "189.00"
+            contract_id: C-307
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:MCB-10: "179.00"
+        po_unit_price:MCB-10: "189.00"
+        po_order_date: '2026-02-25'
+        contract_unit_price:MCB-10@contract:C-307/A1: "179.00"
+        contract_unit_price:MCB-10@contract:C-307/A2: "189.00"

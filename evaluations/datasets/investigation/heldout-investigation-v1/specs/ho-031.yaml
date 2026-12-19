@@ -1,0 +1,57 @@
+spec_version: 1
+case: ho-031
+tag: two-boot-lots
+description: The second of two footwear consignments includes pairs with failed sole bonds.
+as_of: '2026-03-28'
+supplier: havri
+subject:
+  invoice_number: HF/MK/2338
+  invoice_date: '2026-03-25'
+  po_ref: PO-3031
+  lines:
+    - item_code: BOOT-04
+      qty: 50
+      unit_price: "1290.00"
+purchase_orders:
+  - number: PO-3031
+    revisions:
+      - revision: 1
+        order_date: '2026-03-03'
+        lines:
+          - item_code: BOOT-04
+            qty: 50
+            unit_price: "1290.00"
+            contract_id: C-314
+goods_receipts:
+  - id: GRN-3311
+    po_number: PO-3031
+    received_date: '2026-03-17'
+    lines:
+      BOOT-04:
+        - 17
+        - 0
+  - id: GRN-3312
+    po_number: PO-3031
+    received_date: '2026-03-24'
+    lines:
+      BOOT-04:
+        - 33
+        - 4
+    remarks: Four pairs rejected at inspection for sole separation.
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_for_credit_note
+      row: A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating
+        a short shipment)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:BOOT-04: "50"
+        prior_billed_qty:BOOT-04: "0"
+        po_qty:BOOT-04: "50"
+        "net_received:BOOT-04@grn:GRN-3311#line:1": "17"
+        "net_received:BOOT-04@grn:GRN-3312#line:1": "29"
+        "qty_rejected:BOOT-04@grn:GRN-3311#line:1": "0"
+        "qty_rejected:BOOT-04@grn:GRN-3312#line:1": "4"

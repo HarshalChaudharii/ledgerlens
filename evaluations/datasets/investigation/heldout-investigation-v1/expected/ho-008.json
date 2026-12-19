@@ -1,0 +1,19 @@
+{
+  "case": "ho-008",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_unit_price:PPR-06": "245.00",
+        "po_unit_price:PPR-06": "248.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "The line has no contract, and I < P (underbilled)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "112ec8d3c8fa1882e4bada15de30f5b59b11df751291a092f17f16e8adf0e3ed"
+}

@@ -1,0 +1,36 @@
+spec_version: 1
+case: ho-006
+tag: glove-schedule
+description: A warehouse order references a schedule that now lists vests alone.
+as_of: '2026-03-22'
+supplier: veiro
+subject:
+  invoice_number: VS-WH-712
+  invoice_date: '2026-03-18'
+  po_ref: PO-3006
+  lines:
+    - item_code: GLV-01
+      qty: 280
+      unit_price: "47.10"
+purchase_orders:
+  - number: PO-3006
+    revisions:
+      - revision: 1
+        order_date: '2026-03-09'
+        lines:
+          - item_code: GLV-01
+            qty: 280
+            unit_price: "42.35"
+            contract_id: C-303
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: missing_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:GLV-01: "47.10"
+        po_unit_price:GLV-01: "42.35"
+        po_order_date: '2026-03-09'

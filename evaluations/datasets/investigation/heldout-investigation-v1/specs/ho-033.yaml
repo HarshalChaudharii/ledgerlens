@@ -1,0 +1,56 @@
+spec_version: 1
+case: ho-033
+tag: third-water-run
+description: A delivery assertion on the water bill covers more cans than the two gate receipts.
+as_of: '2026-02-06'
+supplier: mulren
+subject:
+  invoice_number: MCS-H-9217
+  invoice_date: '2026-02-05'
+  po_ref: PO-3033
+  notes: Delivered in full across three runs, empty cans collected separately.
+  lines:
+    - item_code: WATER-13
+      qty: 210
+      unit_price: "46.25"
+purchase_orders:
+  - number: PO-3033
+    revisions:
+      - revision: 1
+        order_date: '2026-02-02'
+        lines:
+          - item_code: WATER-13
+            qty: 210
+            unit_price: "46.25"
+            contract_id: C-312
+goods_receipts:
+  - id: GRN-3331
+    po_number: PO-3033
+    received_date: '2026-02-03'
+    lines:
+      WATER-13:
+        - 100
+        - 0
+    remarks: Morning run.
+  - id: GRN-3332
+    po_number: PO-3033
+    received_date: '2026-02-04'
+    lines:
+      WATER-13:
+        - 90
+        - 0
+    remarks: Second run.
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_pending_receipt
+      row: No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:WATER-13: "210"
+        prior_billed_qty:WATER-13: "0"
+        po_qty:WATER-13: "210"
+        "net_received:WATER-13@grn:GRN-3331#line:1": "100"
+        "net_received:WATER-13@grn:GRN-3332#line:1": "90"

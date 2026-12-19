@@ -1,0 +1,37 @@
+spec_version: 1
+case: ho-029
+tag: kit-renewal
+description: The assembly wing's April price schedule has dropped first aid kits while another facility still
+  orders them.
+as_of: '2026-05-19'
+supplier: sivren
+subject:
+  invoice_number: SI/HB/756
+  invoice_date: '2026-05-13'
+  po_ref: PO-3029
+  lines:
+    - item_code: FAK-14
+      qty: 11
+      unit_price: "990.00"
+purchase_orders:
+  - number: PO-3029
+    revisions:
+      - revision: 1
+        order_date: '2026-05-07'
+        lines:
+          - item_code: FAK-14
+            qty: 11
+            unit_price: "978.50"
+            contract_id: C-310
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: missing_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:FAK-14: "990.00"
+        po_unit_price:FAK-14: "978.50"
+        po_order_date: '2026-05-07'

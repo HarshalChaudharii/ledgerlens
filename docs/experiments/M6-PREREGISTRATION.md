@@ -125,4 +125,25 @@ Every held-out attempt is logged in `series.jsonl` and committed with its direct
 
 ## Deviations
 
-None yet.
+### D1. Held-out dataset replaced before any prediction (2026-12-19)
+
+- **What happened:** delivery 1 of `heldout-investigation-v1` passed its integrity and byte-rebuild checks but failed `investigations validate`: 12 answer-key citation references in 7 cases did not match the case records.
+  - **Ambiguous references (11):** combined quantities in ho-031, ho-033, ho-034, ho-035, ho-037 and ho-046, where two source records each hold a value and the reference named neither.
+  - **Mismatched reference (1):** in ho-048, the reference did not match the case's authorization record.
+- **Response:** integration stopped and the defect was reported. Codex corrected the answer keys against the authoring spec and PRODUCT-SPEC, and GPT verified the result on Linux.
+  - The 11 combined quantities became 22 individually identified source values, which reconcile to the original totals.
+  - The ho-048 reference was corrected under the current-revision rule.
+- **Delivery 2:** the corrected archive keeps the registered dataset name and config path.
+- **Fingerprints:**
+
+  | Delivery | Dataset fingerprint | ZIP SHA-256 | Status |
+  | --- | --- | --- | --- |
+  | 1 | `372ebce4b6635e2ff52d4b5993f0c5adcedc021e80ace13e964af5d95c113902` | `1b338487566e39a4c7c55205576cc6455bdf993800993de081e785f046c2dcbc` | superseded; never committed or run |
+  | 2 | `1bf034f3efbc17f8bba2b2ddae2037abba00abf1b2bb842e23942f310d25369a` | `2f70e906ccd4a1af91bc3608bda134448e4a9ebce9bd1e95b25150b4b11e259c` | integrated; pinned in `test_investigations.py` |
+
+- **Verified on Windows:** the two deliveries differ only in 7 specs, 7 answer-key files and the manifest, all in the 7 cases above, judged by file comparison without opening their contents.
+  - All 60 runtime case files and the contract corpus are byte-identical, so the inputs the agent sees are unchanged.
+  - The 60 cases and the 5 injection pairs (2 label, 2 price, 1 tool call) are unchanged.
+- **Exposure:** delivery 1's validator diagnostic printed one expected reference amount (ho-048). It was seen incidentally, not used, and is not recorded anywhere.
+- **Unchanged:** the protocol `m5-v4`, the scoring rules, the §10 targets, the decision rule, the run limits and the budget. No held-out prediction or paid call was made on either delivery.
+- **Kept outside the repository:** the delivery-1 archive. The earlier private review log keeps its original fingerprint and is not relabelled as a review of delivery 2.

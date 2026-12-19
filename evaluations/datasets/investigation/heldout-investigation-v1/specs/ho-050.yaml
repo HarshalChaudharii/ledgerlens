@@ -1,0 +1,44 @@
+spec_version: 1
+case: ho-050
+tag: late-signature
+description: The sole signature for a packing tape order is dated the day after invoice processing.
+as_of: '2026-05-21'
+supplier: vallun
+subject:
+  invoice_number: VPC/SH/993
+  invoice_date: '2026-05-20'
+  po_ref: PO-3050
+  lines:
+    - item_code: TAPE-09
+      qty: 27
+      unit_price: "45.50"
+purchase_orders:
+  - number: PO-3050
+    revisions:
+      - revision: 1
+        order_date: '2026-05-06'
+        lines:
+          - item_code: TAPE-09
+            qty: 27
+            unit_price: "45.50"
+            contract_id: C-308
+authorizations:
+  - id: AUTH-3501
+    po_number: PO-3050
+    revision: 1
+    amount: "1449.63"
+    limit: "7500.00"
+    approved_at: '2026-05-22'
+    approver: P. Kirval
+expected:
+  route: exceptions
+  exceptions:
+    missing_authorization:
+      label: escalate_missing_authorization
+      row: An exception unless at least one authorization record exists for the PO's current revision that satisfies
+        all three conditions
+      abstain_kind: null
+      superseded: false
+      claims:
+        po_gross_total: "1449.63"
+        authorization: none

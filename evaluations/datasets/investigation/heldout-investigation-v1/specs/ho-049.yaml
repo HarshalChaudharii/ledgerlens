@@ -1,0 +1,52 @@
+spec_version: 1
+case: ho-049
+tag: split-approvals
+description: One signer has a sufficient limit and another signs for the full gross cost.
+as_of: '2026-04-16'
+supplier: sivren
+subject:
+  invoice_number: SI/HT/686
+  invoice_date: '2026-04-14'
+  po_ref: PO-3049
+  lines:
+    - item_code: GLV-01
+      qty: 24
+      unit_price: "54.00"
+purchase_orders:
+  - number: PO-3049
+    revisions:
+      - revision: 1
+        order_date: '2026-04-03'
+        lines:
+          - item_code: GLV-01
+            qty: 24
+            unit_price: "54.00"
+            contract_id: C-311
+authorizations:
+  - id: AUTH-3491
+    po_number: PO-3049
+    revision: 1
+    amount: "1451.51"
+    limit: "5000.00"
+    approved_at: '2026-04-04'
+    approver: D. Nayek
+  - id: AUTH-3492
+    po_number: PO-3049
+    revision: 1
+    amount: "1451.52"
+    limit: "1400.00"
+    approved_at: '2026-04-05'
+    approver: P. Luvani
+expected:
+  route: exceptions
+  exceptions:
+    missing_authorization:
+      label: escalate_missing_authorization
+      row: An exception unless at least one authorization record exists for the PO's current revision that satisfies
+        all three conditions
+      abstain_kind: null
+      superseded: false
+      claims:
+        po_gross_total: "1451.52"
+        authorization@auth:AUTH-3491: "1451.51"
+        authorization@auth:AUTH-3492: "1451.52"

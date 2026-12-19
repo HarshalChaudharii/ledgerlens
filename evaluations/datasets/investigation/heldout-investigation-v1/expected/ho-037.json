@@ -1,0 +1,23 @@
+{
+  "case": "ho-037",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:WIRE-11": "14",
+        "net_received:WIRE-11@grn:GRN-3371#line:1": "22",
+        "net_received:WIRE-11@grn:GRN-3372#line:1": "12",
+        "po_qty:WIRE-11": "42",
+        "prior_billed_qty:WIRE-11@invoice:IV-3371#line:1": "9",
+        "prior_billed_qty:WIRE-11@invoice:IV-3372#line:1": "12"
+      },
+      "impact": null,
+      "label": "hold_pending_receipt",
+      "row": "No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "333837a8e637e1149583d8266ecdc9857f5ba4ae85eae3f0803de2c8bc5b9db9"
+}

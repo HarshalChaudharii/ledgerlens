@@ -1,0 +1,38 @@
+spec_version: 1
+case: ho-003
+tag: paper-addenda
+description: Two schedules that start on the order date give different ream rates.
+as_of: '2025-12-30'
+supplier: kamra
+subject:
+  invoice_number: KM-R812
+  invoice_date: '2025-12-24'
+  po_ref: PO-3003
+  lines:
+    - item_code: PPR-06
+      qty: 80
+      unit_price: "249.00"
+purchase_orders:
+  - number: PO-3003
+    revisions:
+      - revision: 1
+        order_date: '2025-12-15'
+        lines:
+          - item_code: PPR-06
+            qty: 80
+            unit_price: "245.20"
+            contract_id: C-305
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:PPR-06: "249.00"
+        po_unit_price:PPR-06: "245.20"
+        po_order_date: '2025-12-15'
+        contract_unit_price:PPR-06@contract:C-305/A1: "245.20"
+        contract_unit_price:PPR-06@contract:C-305/A2: "249.00"

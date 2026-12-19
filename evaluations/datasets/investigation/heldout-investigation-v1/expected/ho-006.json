@@ -1,0 +1,20 @@
+{
+  "case": "ho-006",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "missing_evidence",
+      "claims": {
+        "invoice_unit_price:GLV-01": "47.10",
+        "po_order_date": "2026-03-09",
+        "po_unit_price:GLV-01": "42.35"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "76f746b5244eacca46b571360cfd4cea4c1f2580f51295bbc08a266a1b83d6fd"
+}

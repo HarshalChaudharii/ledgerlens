@@ -1,0 +1,66 @@
+spec_version: 1
+case: ho-042
+tag: water-reissue
+description: A new bill number repeats a water draw that already used the whole receipt for March.
+as_of: '2026-04-07'
+supplier: mulren
+subject:
+  invoice_number: MCS/H-9511
+  invoice_date: '2026-04-04'
+  po_ref: PO-3042
+  service_period: 2026-03
+  lines:
+    - item_code: WATER-13
+      qty: 160
+      unit_price: "46.25"
+purchase_orders:
+  - number: PO-3042
+    revisions:
+      - revision: 1
+        order_date: '2026-03-02'
+        lines:
+          - item_code: WATER-13
+            qty: 160
+            unit_price: "46.25"
+            contract_id: C-312
+goods_receipts:
+  - id: GRN-3421
+    po_number: PO-3042
+    received_date: '2026-03-20'
+    lines:
+      WATER-13:
+        - 160
+        - 0
+prior_invoices:
+  - id: IV-3421
+    ingest_seq: 1
+    disposition: approved
+    invoice_number: MCS/H-9489
+    invoice_date: '2026-03-31'
+    po_ref: PO-3042
+    service_period: 2026-03
+    lines:
+      - item_code: WATER-13
+        qty: 160
+        unit_price: "46.25"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: reject_duplicate
+      row: A different number, but the same PO, lines, total and service period
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number@invoice:ho-042: MCS/H-9511
+        invoice_number@invoice:IV-3421: MCS/H-9489
+        total: "7400.00"
+        service_period: 2026-03
+        invoice_qty:WATER-13: "160"
+        invoice_unit_price:WATER-13: "46.25"
+    quantity_discrepancy:
+      label: null
+      row: If its final label is reject_duplicate, the quantity exception is closed as superseded.
+      abstain_kind: null
+      superseded: true
+      claims: {}

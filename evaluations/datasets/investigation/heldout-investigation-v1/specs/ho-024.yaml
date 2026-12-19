@@ -1,0 +1,34 @@
+spec_version: 1
+case: ho-024
+tag: fractional-threshold
+description: The panel-light discount exceeds the unrounded threshold by a fraction of a paise.
+as_of: '2025-11-16'
+supplier: belva
+subject:
+  invoice_number: BC/OT/684
+  invoice_date: '2025-11-12'
+  po_ref: PO-3024
+  lines:
+    - item_code: LED-12
+      qty: 6
+      unit_price: "494.99"
+purchase_orders:
+  - number: PO-3024
+    revisions:
+      - revision: 1
+        order_date: '2025-10-27'
+        lines:
+          - item_code: LED-12
+            qty: 6
+            unit_price: "499.99"
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: The line has no contract, and I < P (underbilled)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:LED-12: "494.99"
+        po_unit_price:LED-12: "499.99"

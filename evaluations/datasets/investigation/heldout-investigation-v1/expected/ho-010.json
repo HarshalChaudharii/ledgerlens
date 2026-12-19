@@ -1,0 +1,21 @@
+{
+  "case": "ho-010",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:BOX-08": "68.40",
+        "invoice_unit_price:BOX-08": "68.40",
+        "po_order_date": "2026-01-11",
+        "po_unit_price:BOX-08": "72.90"
+      },
+      "impact": null,
+      "label": "request_po_amendment",
+      "row": "C is known, I = C, and P ≠ C (the PO is out of date)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "753c74572adeae16888fa607fb90802592c87057660e096ee9115a6d1169bfa8"
+}

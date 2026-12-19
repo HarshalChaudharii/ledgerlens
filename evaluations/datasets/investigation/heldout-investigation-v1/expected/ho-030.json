@@ -1,0 +1,25 @@
+{
+  "case": "ho-030",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:PPR-06": "246.75",
+        "invoice_unit_price:PPR-06": "264.00",
+        "po_order_date": "2026-05-08",
+        "po_unit_price:PPR-06": "246.75"
+      },
+      "impact": {
+        "gross_difference": "328.44",
+        "net_difference": "293.25",
+        "tax_difference": "35.19"
+      },
+      "label": "hold_for_credit_note",
+      "row": "C is known, P = C, and I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "d590bbe2b2e866cceef196cc6a7b5f262567568eb5bbe28fd740781337f19688"
+}

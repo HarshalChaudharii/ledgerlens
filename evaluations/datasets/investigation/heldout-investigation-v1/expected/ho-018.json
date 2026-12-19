@@ -1,0 +1,22 @@
+{
+  "case": "ho-018",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:BOX-08@contract:C-309/A1": "67.00",
+        "contract_unit_price:BOX-08@contract:C-309/A2": "66.00",
+        "invoice_unit_price:BOX-08": "66.00",
+        "po_order_date": "2026-04-06",
+        "po_unit_price:BOX-08": "67.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "bc71dc1eec36742b7ead2a102a88146af1804aad8a5a40bf2e880160e01ce640"
+}

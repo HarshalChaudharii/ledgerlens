@@ -1,0 +1,22 @@
+{
+  "case": "ho-028",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:MCB-10@contract:C-307/A1": "179.00",
+        "contract_unit_price:MCB-10@contract:C-307/A2": "189.00",
+        "invoice_unit_price:MCB-10": "179.00",
+        "po_order_date": "2026-02-25",
+        "po_unit_price:MCB-10": "189.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "57f189f5fdde214d73ad46f9a75efae0024c4aa510ad43e7de01195c70571324"
+}

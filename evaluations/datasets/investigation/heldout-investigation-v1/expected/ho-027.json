@@ -1,0 +1,20 @@
+{
+  "case": "ho-027",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:BOX-08": "70.00",
+        "invoice_unit_price:BOX-08": "68.40",
+        "po_unit_price:BOX-08": "70.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "C is known, P = C, and I < C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "e39fcf6d3a2ea104f0cda9e0e3223ecafd8c9b198aa58e68fc782232898b075c"
+}

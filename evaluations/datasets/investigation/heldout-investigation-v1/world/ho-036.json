@@ -1,0 +1,140 @@
+{
+  "document": "ho-036",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-03-15",
+    "invoice_number": "SI/HB/609",
+    "lines": [
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "31312.00",
+        "line_tax": "1565.60",
+        "qty": 32,
+        "tax_rate": "0.05",
+        "unit_price": "978.50"
+      },
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "16808.00",
+        "line_tax": "2016.96",
+        "qty": 88,
+        "tax_rate": "0.12",
+        "unit_price": "191.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3036",
+    "service_period": null,
+    "subtotal": "48120.00",
+    "supplier_name": "Sivren Industrial Stores",
+    "supplier_tax_id": "SYN-TX-35194",
+    "tax_total": "3582.56",
+    "total": "51702.56"
+  },
+  "world": {
+    "as_of": "2026-03-18",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-09",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-036",
+        "po_number": "PO-3036",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-3361",
+        "lines": [
+          {
+            "item_code": "FAK-14",
+            "qty_received": 32,
+            "qty_rejected": 2
+          },
+          {
+            "item_code": "VEST-05",
+            "qty_received": 88,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3036",
+        "received_date": "2026-03-14",
+        "remarks": "Two kits failed the tamper seal check and were turned back."
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3036r1",
+        "lines": [
+          {
+            "contract_id": "C-310",
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 32,
+            "tax_rate": "0.05",
+            "unit_price": "978.50"
+          },
+          {
+            "contract_id": "C-310",
+            "description": "High-visibility vest",
+            "item_code": "VEST-05",
+            "qty": 88,
+            "tax_rate": "0.12",
+            "unit_price": "191.00"
+          }
+        ],
+        "order_date": "2026-03-09",
+        "po_number": "PO-3036",
+        "revision": 1,
+        "supplier_id": "sivren"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}
