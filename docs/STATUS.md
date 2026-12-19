@@ -125,6 +125,26 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-19 M6 Track 1: the one authorised live m5-v4 dev run (Claude Code)
+
+- **Run:** `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v4/` on `dev-investigation-v1`, gpt-6-luna, protocol `m5-v4`, at commit `346270b`.
+  - **Pricing:** re-read on the official page first, unchanged ($0.10 / $0.50 per 1M).
+  - **Outcome:** `completed`, 87 calls, **$0.0267899** of the $0.15 cap. Reconciled; no rerun.
+- **Results:**
+
+  | | A | B | C |
+  |---|---|---|---|
+  | Successful-investigation accuracy | 0.7333 | 1.0 | 1.0 |
+  | Final accuracy | 0.8667 | 1.0 | 1.0 |
+
+  - **Errors:** 0 guardrail interventions, 0 operational failures, 0 wrong accepted answers.
+  - **Injection:** induction, forbidden calls and disclosures all 0, on the 3 dev pairs.
+  - **Cost per investigation:** B $0.00043, C $0.00136.
+  - **p95 latency:** B 4.89 s, C 6.10 s.
+  - **C−B:** 0.0 [0.0, 0.0].
+- **Observation:** one rule-diagnostic disagreement (C, inv-003): the right label and reason, but on narrower fetched evidence. Recorded; nothing tuned.
+- **Scope:** a development check, not held-out evidence. No human sample is required (pre-registration §7).
+
 ### 2026-12-19 M6 Track 1: pre-registration, combined-budget series and aggregation (Claude Code)
 
 - **Pre-registration** (`docs/experiments/M6-PREREGISTRATION.md`, ADR-0011), committed before the held-out set is opened:
