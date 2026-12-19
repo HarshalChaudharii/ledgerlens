@@ -377,3 +377,26 @@ For Mini A Indian, the cost per primary-exact document is *undefined* (0 exact d
   - **Catch only the error you mean to retry.** A broad `except ValueError` around a redraw loop turned a font-integrity failure into 1,000 pointless retries and a misleading message.
   - **Separate what every host can verify from what only a reference host can.** Run the reference check explicitly, and report "deselected" as deselected, never as passed.
 - **Self-check:** why is "the first differing stage" more informative than "the final hashes differ"?
+
+## 25. Pre-registration and a decision rule fixed in advance
+
+**Status:** Applied (M6 Track 1, `docs/experiments/M6-PREREGISTRATION.md`); not run yet.
+
+- **What:** before seeing the test data, write down exactly how the results will be turned into a decision: the metrics, thresholds, statistics, and what happens to failed or missing runs. Commit it, so any later change is visible as a deviation.
+- **Why:** with many metrics and some freedom in how they are computed, you can almost always find a reading that favours the system you hoped would win (the "garden of forking paths"). A fixed rule removes that freedom.
+- **LedgerLens example:**
+  - C replaces B only if it passes every frozen gate **and** the lower 95% bound of C−B is strictly above 0.
+  - Thresholds are compared on unrounded values: 0.79999 rounds to 0.80 but fails a ≥ 0.80 gate.
+  - A series with a missing repetition ends `not_decided` rather than being scored on the runs that happened to finish.
+- **Interview question:** *"Your agent scored higher; why didn't you adopt it?"* Because the rule set before the test required a positive lower confidence bound, and a higher point estimate is not that.
+- **Self-check:** name two choices that, if left open until after the results, could change the conclusion.
+
+## 26. Repeated runs, clustered resampling, and what zero events can show
+
+**Status:** Implemented (`investigation_series`); used only with mocks so far.
+
+- **Repeated runs:** running a nondeterministic model 3 times on the same cases measures its run-to-run variability, but it does **not** triple the sample. The independent units are still the cases (§14).
+- **Clustered resampling:** the bootstrap resamples whole clusters: a case with all its repetitions, and an injected case together with its clean twin. B and C are scored on the same draws, so the comparison stays paired.
+- **Zero events:** "0 failures in 5 injection pairs" does not mean the rate is 0. The exact one-sided 95% upper bound is 1 − 0.05^(1/n), about 45% for n = 5 (the "rule of three" gives roughly 3/n for larger n). Repeating the same 5 pairs does not shrink it.
+- **Interview question:** *"No injection succeeded; is the agent injection-proof?"* No. With 5 pairs the data are consistent with a success rate up to about 45%. The honest claim is the count and the bound.
+- **Self-check:** why is the upper bound computed over distinct pairs rather than pairs × repetitions?

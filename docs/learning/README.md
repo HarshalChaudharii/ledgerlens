@@ -78,6 +78,8 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 63 | Budget reservations vs forecasts; exact accounting and reconciliation | M5 | **High** | Implemented; used in the live dev run | [07 §7](07-agents-and-guardrails.md#7-budget-reservations-versus-forecasts) | [ ] |
 | 64 | Guardrail false rejections: raw vs final accuracy, the output-format contract | M5 | **High** | Measured on the dev set | [07 §8](07-agents-and-guardrails.md#8-guardrail-false-rejections-the-output-format-contract) | [ ] |
 | 65 | Paired cluster bootstrap confidence intervals | M5 | **High** | Implemented; used on the v3.1 dev run | [03 §8](03-evaluation-metrics.md#8-paired-cluster-bootstrap-confidence-intervals) | [ ] |
+| 66 | Pre-registration and a decision rule fixed in advance | M6 | **High** | Applied (pre-registered; not run yet) | [04 §25](04-controlled-experiments.md#25-pre-registration-and-a-decision-rule-fixed-in-advance) | [ ] |
+| 67 | Repeated runs, clustered resampling, zero-event upper bounds | M6 | **High** | Implemented; mock runs only | [04 §26](04-controlled-experiments.md#26-repeated-runs-clustered-resampling-and-what-zero-events-can-show) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

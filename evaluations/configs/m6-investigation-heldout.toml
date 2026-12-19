@@ -1,0 +1,30 @@
+# PRE-REGISTERED, NOT AUTHORISED. The M6 final investigation benchmark on the sealed held-out split
+# (docs/experiments/M6-PREREGISTRATION.md, ADR-0011). Running it needs the user's separate approval
+# of the held-out integration and of the paid benchmark, and --allow-live (exit 5 without).
+# It runs only through `python -m ledgerlens.evaluation.investigation_series` (investigation_eval
+# refuses a [series] config on its own, exit 2).
+# budget_usd is the COMBINED limit for the whole series: every repetition, failure, abort and
+# restart counts against it; each attempt's run cap is what remains.
+# Before any run: re-read the model's prices on the official OpenAI page.
+experiment = "m6-investigation-heldout"
+dataset = "datasets/investigation/heldout-investigation-v1"
+provider = "openai"
+model = "gpt-6-luna"
+embedder = "bge"
+pricing = "configs/pricing.toml"
+protocol = "m5-v4"
+budget_usd = "1.50"
+configs = ["A", "B", "C"]
+
+[series]
+repetitions = 3
+# An attempt starts only if at least this much of the combined limit remains (about twice the
+# expected cost of one repetition), so a repetition is not started only to be cut short.
+min_remaining_to_start_usd = "0.30"
+
+[limits]
+max_tool_calls = 12
+token_budget = 60000
+wall_clock_s = 120.0
+max_output_tokens = 2000
+schema_retries = 1

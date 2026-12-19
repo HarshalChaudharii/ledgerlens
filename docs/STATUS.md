@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 (evaluation consolidation) is planned on `feat/m6-evaluation`, awaiting plan approval.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the held-out set is still sealed.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -71,7 +71,10 @@
   - **GPT's targeted review of `bfa1344`** is done. GPT agreed with the stricter duplicate-approval rule, and its tested patch for three edge cases is applied (ADR-0010 Revision 6, "Offline clarification").
   - **M5 closed (2026-12-19):** GPT accepted the engineering review; the user approved the EVALUATION §10 targets, now frozen; `feat/m5-investigation` is merged into `main`.
   - **Still pending:** the user's human review of 20 explanations (EVALUATION §5), deferred by the user until before the final benchmark report is completed.
-  - **next:** M6 on `feat/m6-evaluation`. The execution plan is proposed and awaits the user's approval. The held-out set stays sealed, and no paid run has used m5-v4.
+  - **M6 Track 1 (approved 2026-12-19):**
+    - **Done:** the pre-registration ([M6-PREREGISTRATION.md](experiments/M6-PREREGISTRATION.md), [ADR-0011](decisions/0011-repeated-run-benchmark.md)); the held-out series config (`m6-investigation-heldout.toml`: `m5-v4`, 3 repetitions, **$1.50 combined**); the `investigation_series` runner and aggregation; the one authorised live `m5-v4` dev run (see the log).
+    - **next:** the held-out integration and the paid benchmark, **each needing the user's separate approval**. The held-out archive stays sealed.
+  - **Deferred:** Track 2 (extraction held-out, T7–T8, FATURA) until Track 1 is complete. Terra, hosted embeddings and reranking are skipped for now.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
@@ -121,6 +124,32 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-19 M6 Track 1: pre-registration, combined-budget series and aggregation (Claude Code)
+
+- **Pre-registration** (`docs/experiments/M6-PREREGISTRATION.md`, ADR-0011), committed before the held-out set is opened:
+  - the inputs: `m5-v4`, gpt-6-luna and the unchanged limits;
+  - 3 repetitions under **one combined $1.50 limit**, which counts failures, aborts, interruptions and restarts;
+  - no automatic reruns;
+  - incomplete-run and operational-failure rules;
+  - pooled, paired cluster statistics, with the frozen §10 gates applied to unrounded values;
+  - the decision rule;
+  - reduced adversarial coverage, with zero-event bounds;
+  - human samples: 20 per held-out repetition (60), plus the pending preliminary 20.
+- **Code:**
+  - **`investigation_series`:** `run`, `status`, `aggregate` and `sample`.
+  - **`investigation_eval`:**
+    - `paired_bootstrap(..., digits=None)`;
+    - unrounded `values_s` in `latency.json`;
+    - a `series` block in the manifest;
+    - a `[series]` config refused outside the series.
+  - **Configs:** `m6-investigation-heldout.toml` (not authorised to run) and `m5-investigation-live-v4.toml` (the one dev run, $0.15).
+- **Offline checks:**
+  - a mock `m5-v4` dev run completed, with both leakage checks passed (A 0.7333 / B 1.0 / C 1.0 successful);
+  - a 2-repetition mock series ran, aggregated and sampled end to end.
+- **Unchanged:** all datasets and historical results (the default bootstrap rounding is kept). The human explanation review of the preliminary run is still pending.
+- **Docs:** EVALUATION §6 (recorded reduction) and §9; learning notes 04 §25–26 (tracker 66–67).
+- **Tests:** 19 new; ruff, format and mypy clean; `pnpm run check` 909 passed; `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left.
 
 ### 2026-12-19 M5 closeout (Claude Code)
 
