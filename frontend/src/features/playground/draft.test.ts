@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Extraction, Validation } from "@/lib/api/hooks";
 
-import { draftOf, editedPaths, issuePath, payloadOf, withLine, withoutLine } from "./draft.ts";
+import { draftOf, editedPaths, issuePath, payloadOf, sourcePaths, withLine, withoutLine } from "./draft.ts";
 
 const INVOICE = {
   invoice_number: "KSE/2026/4215",
@@ -96,4 +96,24 @@ test("issuePath maps issues to field paths", () => {
   assert.equal(issuePath(issue({ code: "schema", message: "lines.0.qty: Input should be a valid integer" })), "lines[0].qty");
   assert.equal(issuePath(issue({ code: "schema", message: "invoice_date: Input should be a valid date" })), "invoice_date");
   assert.equal(issuePath(issue({ code: "unknown_code" })), null);
+});
+
+test("PDF evidence follows surviving rows and never leaks row metadata into the request", () => {
+  const original = draftOf(extraction({
+    invoice: { ...INVOICE, lines: [INVOICE.lines[0], { ...INVOICE.lines[0], item_code: "TNR-07" }] } as Extraction["invoice"],
+  }));
+  const draft = withLine(withoutLine(original, 0));
+  draft.invoice_number = "corrected";
+  draft.lines[0] = { ...draft.lines[0], unit_price: "12.00" };
+  const box = [{ page: 1, bbox: [1, 2, 3, 4] }];
+  const sources = sourcePaths(draft, editedPaths(original, draft), {
+    invoice_number: box,
+    po_ref: box,
+    "lines[0].item_code": box,
+    "lines[1].item_code": box,
+    "lines[1].unit_price": box,
+  });
+  assert.deepEqual([...sources], [["po_ref", "po_ref"], ["lines[0].item_code", "lines[1].item_code"]]);
+  assert.equal(JSON.stringify(payloadOf(draft)).includes("sourceRow"), false);
+  assert.equal(editedPaths(original, draft).has("lines"), true);
 });

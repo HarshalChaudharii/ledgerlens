@@ -22,7 +22,7 @@ import {
 } from "./draft";
 
 export type FieldMarks = {
-  located: ReadonlySet<string>;
+  located: ReadonlyMap<string, string>;
   edited: ReadonlySet<string>;
   issues: ReadonlyMap<string, string[]>;
 };
@@ -82,7 +82,7 @@ function Section({ title, children, aside }: { title: string; children: ReactNod
 
 export function FieldPanel({ draft, onChange, marks, active, onSelect, recomputed, readOnly }: Props) {
   const set = (key: keyof Omit<Draft, "lines">, value: string) => onChange({ ...draft, [key]: value });
-  const setLine = (index: number, key: keyof DraftLine, value: string) =>
+  const setLine = (index: number, key: LineField["key"], value: string) =>
     onChange({
       ...draft,
       lines: draft.lines.map((line, i) => (i === index ? { ...line, [key]: value } : line)),
@@ -116,6 +116,7 @@ export function FieldPanel({ draft, onChange, marks, active, onSelect, recompute
               value={draft.notes}
               readOnly={readOnly}
               rows={2}
+              onFocus={() => onSelect("notes", "Notes")}
               onChange={(e) => set("notes", e.target.value)}
               className="min-h-14 bg-surface px-2 py-1 text-[13px]"
             />
@@ -159,7 +160,7 @@ export function FieldPanel({ draft, onChange, marks, active, onSelect, recompute
                   <LineCell key={f.key} {...{ f, index, line, marks, active, onSelect, readOnly, setLine, recomputed }} />
                 ))}
               </div>
-              <div className="mt-2 grid grid-cols-[4rem_minmax(0,1fr)_3.5rem_minmax(0,1.2fr)_minmax(0,1fr)] gap-x-2">
+              <div className="mt-2 grid grid-cols-3 gap-2 @min-[27rem]:grid-cols-[4rem_minmax(0,1fr)_3.5rem_minmax(0,1.2fr)_minmax(0,1fr)]">
                 {LINE_FIELDS.slice(2).map((f) => (
                   <LineCell key={f.key} {...{ f, index, line, marks, active, onSelect, readOnly, setLine, recomputed }} />
                 ))}
@@ -222,7 +223,7 @@ function LineCell({
   active: string | null;
   onSelect: (path: string, label: string) => void;
   readOnly: boolean;
-  setLine: (index: number, key: keyof DraftLine, value: string) => void;
+  setLine: (index: number, key: LineField["key"], value: string) => void;
   recomputed: Validation["recomputed"] | undefined;
 }) {
   const path = `lines[${index}].${f.key}`;

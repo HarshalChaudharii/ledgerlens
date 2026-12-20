@@ -23,10 +23,8 @@ export function formatRate(value: string | null | undefined): string {
   const match = DECIMAL.exec(value);
   if (!match) return value;
   const [, sign, whole, fraction = ""] = match;
-  const digits = (whole + fraction.padEnd(2, "0")).replace(/^0+(?=\d)/, "");
-  const point = digits.length - (fraction.length > 2 ? fraction.length - 2 : 0);
-  const integer = digits.slice(0, point) || "0";
-  const decimals = digits.slice(point).replace(/0+$/, "");
+  const integer = (whole + fraction.slice(0, 2).padEnd(2, "0")).replace(/^0+(?=\d)/, "");
+  const decimals = fraction.slice(2).replace(/0+$/, "");
   return `${sign}${integer}${decimals ? `.${decimals}` : ""}%`;
 }
 

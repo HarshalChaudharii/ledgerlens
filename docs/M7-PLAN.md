@@ -527,3 +527,15 @@ The Cases, Workspace and Extraction playground screens follow sections 1, 2 and 
 6. **Navigation:** Invoices, Review and About are visible in the sidebar but disabled, with a tooltip naming their phase.
 
 **Checks:** frontend unit tests (Node's built-in test runner, for the formatting and draft helpers), lint, typecheck and build pass. The whole offline journey was driven in headless Chrome against the dev servers: load a case, add its sample PDF, run a recorded extraction, highlight a field, edit a price (the line-net mismatch shows), discard, accept (matched, routed to exceptions), then back to the workspace. No console errors. No browser test is committed; Playwright is decided in M7.5.
+
+### M7.1 frontend: review corrections (2026-12-20)
+
+GPT's review of `ba78072` came with a tested patch, applied unchanged:
+
+- **Edits and evidence:** a draft keeps each line's original PDF row, so deleting a line no longer moves highlights onto the wrong values; an edited value shows no PDF highlight; the row metadata never reaches the API.
+- **Accept:** one accept mutation for the whole document; switching runs (and Extract) is locked while edits are unsaved, an accept is pending or a job runs. An accepted document shows its original extraction read only. A conflict from another tab (`already_accepted`) refreshes the views.
+- **Validation:** only the exact draft being shown is validated (no stale previous result); a failed validation shows a problem with Retry and blocks Accept.
+- **PDF and layout:** a page that fails to render shows a problem instead of spinning forever; the sidebar collapses below 768 px; the line items reflow by container width.
+- **`formatRate`:** rates with more than two decimals were wrong (`0.0005` showed `0.5%`); fixed, with an exhaustive test over every four-place rate.
+
+One more fix found while checking the patch in the browser: the field panel's screen-reader labels were positioned against the page instead of their scroller, so the page itself scrolled by up to 100 px. The scroller is now their containing block.

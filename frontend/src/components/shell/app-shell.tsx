@@ -12,8 +12,8 @@ import {
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-svh grid-cols-[208px_1fr] grid-rows-[48px_1fr]">
-      <div className="row-span-2 flex flex-col border-r bg-surface">
+    <div className="grid min-h-svh grid-cols-1 grid-rows-[auto_1fr] md:grid-cols-[208px_minmax(0,1fr)] md:grid-rows-[48px_1fr]">
+      <div className="row-span-2 hidden flex-col border-r bg-surface md:flex">
         <Link
           href="/cases"
           className="flex h-12 items-center gap-2 border-b px-4 text-[15px] font-semibold tracking-tight"
@@ -30,7 +30,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           Demo on synthetic development data. Recommendations only; nothing is paid or posted.
         </p>
       </div>
-      <header className="flex items-center gap-3 border-b bg-surface px-4">
+      <header className="flex min-h-12 flex-wrap items-center gap-2 border-b bg-surface px-3 py-1 md:gap-3 md:px-4">
+        <Link href="/cases" className="inline-flex items-center gap-1 text-sm font-medium md:hidden">
+          <ScanSearch className="size-4 text-primary" aria-hidden /> Cases
+        </Link>
         <Suspense fallback={<WorkspaceSwitcherFallback />}>
           <WorkspaceSwitcher />
         </Suspense>

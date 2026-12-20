@@ -33,7 +33,8 @@ export const LINE_FIELDS = [
 type HeaderKey = (typeof HEADER_FIELDS)[number]["key"] | (typeof TOTAL_FIELDS)[number]["key"] | "notes";
 type LineKey = (typeof LINE_FIELDS)[number]["key"];
 
-export type DraftLine = Record<LineKey, string>;
+// The original PDF row survives deletion of earlier lines. This never crosses the API.
+export type DraftLine = Record<LineKey, string> & { sourceRow: number | null };
 export type Draft = Record<HeaderKey, string> & { lines: DraftLine[] };
 
 const OPTIONAL = new Set(["supplier_tax_id", "service_period", "notes", "line_tax"]);
@@ -43,8 +44,8 @@ function text(value: unknown): string {
   return typeof value === "string" ? value : String(value);
 }
 
-function emptyLine(): DraftLine {
-  return { item_code: "", description: "", qty: "", unit_price: "", tax_rate: "", line_net: "", line_tax: "" };
+function emptyLine(sourceRow: number | null = null): DraftLine {
+  return { sourceRow, item_code: "", description: "", qty: "", unit_price: "", tax_rate: "", line_net: "", line_tax: "" };
 }
 
 /**
@@ -55,9 +56,9 @@ export function draftOf(extraction: Extraction): Draft {
   const source = (extraction.invoice ?? extraction.raw_output ?? {}) as Record<string, unknown>;
   const raw = typeof source === "object" && !Array.isArray(source) ? source : {};
   const rawLines = Array.isArray(raw.lines) ? raw.lines : [];
-  const lines = rawLines.map((line) => {
+  const lines = rawLines.map((line, index) => {
     const row = typeof line === "object" && line !== null ? (line as Record<string, unknown>) : {};
-    const draft = emptyLine();
+    const draft = emptyLine(index);
     for (const { key } of LINE_FIELDS) draft[key] = text(row[key]);
     return draft;
   });
@@ -85,7 +86,8 @@ export function payloadOf(draft: Draft): Record<string, unknown> {
   }
   payload.lines = draft.lines.map((line) => {
     const row: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(line)) {
+    for (const { key } of LINE_FIELDS) {
+      const value = line[key];
       if (OPTIONAL.has(key) && value === "") continue;
       row[key] = key === "qty" && /^\d{1,9}$/.test(value) ? Number.parseInt(value, 10) : value;
     }
@@ -101,13 +103,35 @@ export function editedPaths(original: Draft, draft: Draft): Set<string> {
     if (key !== "lines" && draft[key] !== original[key]) changed.add(key);
   }
   draft.lines.forEach((line, index) => {
-    const before = original.lines[index];
+    const before = line.sourceRow === null ? undefined : original.lines[line.sourceRow];
+    if (line.sourceRow !== original.lines[index]?.sourceRow) changed.add("lines");
     for (const { key } of LINE_FIELDS) {
       if (!before || before[key] !== line[key]) changed.add(`lines[${index}].${key}`);
     }
   });
   if (draft.lines.length !== original.lines.length) changed.add("lines");
   return changed;
+}
+
+/** Current form path -> printed field. A changed value has no printed evidence. */
+export function sourcePaths(
+  draft: Draft,
+  edited: ReadonlySet<string>,
+  locations: Extraction["locations"],
+): Map<string, string> {
+  const paths = new Map<string, string>();
+  for (const { key } of [...HEADER_FIELDS, ...TOTAL_FIELDS]) {
+    if (!edited.has(key) && locations[key]?.length) paths.set(key, key);
+  }
+  draft.lines.forEach(({ sourceRow }, index) => {
+    if (sourceRow === null) return;
+    for (const { key } of LINE_FIELDS) {
+      const current = `lines[${index}].${key}`;
+      const source = `lines[${sourceRow}].${key}`;
+      if (!edited.has(current) && locations[source]?.length) paths.set(current, source);
+    }
+  });
+  return paths;
 }
 
 const ISSUE_FIELDS: Record<string, string> = {

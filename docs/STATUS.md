@@ -127,6 +127,13 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-20 M7.1 frontend: GPT's review corrections (Claude Code)
+
+- **Review:** GPT's independent review of `ba78072` came with a tested frontend patch, applied unchanged (`git apply --check` clean). It covers line evidence after deletions, accept and run switching, stale validation, PDF render errors, the narrow layout and a `formatRate` bug (rates with more than two decimals). Details: M7-PLAN, "M7.1 frontend: review corrections".
+- **Found while verifying:** screen-reader labels in the field panel escaped their scroller and made the whole page scroll (measured in headless Chrome: page height 968 px in a 900 px window). Fixed by positioning the scroller; the page is now exactly the window height.
+- **Verification:** `pnpm run check` passed (955 backend tests, 13 frontend tests, contract up to date, build), `check:reference` passed (2), `check:db` passed (98); the offline journey passed again in headless Chrome with no console errors.
+- **M7.1 accepted** (the user's instruction: accepted once these checks pass). **Next:** M7.2.
+
 ### 2026-12-20 M7.1 frontend: Cases, Workspace and Extraction playground (Claude Code)
 
 - **Built** on the real API and generated types:

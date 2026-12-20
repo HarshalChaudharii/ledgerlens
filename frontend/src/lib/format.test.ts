@@ -42,3 +42,9 @@ test("formatBytes", () => {
   assert.equal(formatBytes(2048), "2.0 KB");
   assert.equal(formatBytes(10 * 1024 * 1024), "10.0 MB");
 });
+
+test("formatRate covers every four-place rate between zero and one", () => {
+  for (let i = 0; i <= 10_000; i++) {
+    assert.equal(formatRate((i / 10_000).toFixed(4)), `${i / 100}%`);
+  }
+});

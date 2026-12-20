@@ -92,7 +92,7 @@ export function PdfViewer({
           {label ? (
             <>
               · Showing <span className="font-medium text-foreground">{label}</span>
-              {highlights.length === 0 && " (not located in the text layer)"}
+              {highlights.length === 0 && " (no PDF highlight available)"}
             </>
           ) : (
             "· Select a field to see where it is printed"
@@ -124,7 +124,7 @@ export function PdfViewer({
         {error ? (
           <ProblemAlert error={error} title="The PDF could not be shown" />
         ) : (
-          <div className="flex flex-col items-center gap-4">
+          <div className="flex w-max min-w-full flex-col items-center gap-4">
             {pageSizes.map((size, i) => (
               <PdfPage
                 key={i}
@@ -157,6 +157,7 @@ function PdfPage({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [rendered, setRendered] = useState(false);
+  const [failure, setFailure] = useState<Error | null>(null);
 
   useEffect(() => {
     const element = canvas.current;
@@ -171,13 +172,14 @@ function PdfPage({
       element.width = Math.floor(viewport.width);
       element.height = Math.floor(viewport.height);
       task = page.render({ canvas: element, viewport });
-      try {
-        await task.promise;
-        if (!cancelled) setRendered(true);
-      } catch {
-        // cancelled by a newer render (zoom change) or unmount
+      await task.promise;
+      if (!cancelled) {
+        setFailure(null);
+        setRendered(true);
       }
-    })();
+    })().catch((cause: unknown) => {
+      if (!cancelled) setFailure(cause instanceof Error ? cause : new Error(String(cause)));
+    });
     return () => {
       cancelled = true;
       task?.cancel();
@@ -194,12 +196,17 @@ function PdfPage({
       role="img"
     >
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />
-      {!rendered && (
+      {failure && (
+        <div className="absolute inset-x-0 top-0 p-2">
+          <ProblemAlert error={failure} title={`Page ${number} could not be rendered`} />
+        </div>
+      )}
+      {!failure && !rendered && (
         <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
           <Loader2 className="size-5 animate-spin" aria-hidden />
         </div>
       )}
-      {boxes.map((box, i) => {
+      {!failure && boxes.map((box, i) => {
         const [x0, y0, x1, y1] = box.bbox;
         return (
           <div

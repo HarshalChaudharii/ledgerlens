@@ -18,6 +18,7 @@ import { ApiError } from "@/lib/api/client";
 import {
   isTerminal,
   keys,
+  useAccept,
   useDocument,
   useExtraction,
   useJob,
@@ -28,6 +29,7 @@ import {
 } from "@/lib/api/hooks";
 import { formatDateTime } from "@/lib/format";
 
+import type { Draft } from "./draft";
 import { ExtractionEditor } from "./extraction-editor";
 import { PdfViewer, type Box } from "./pdf-viewer";
 
@@ -59,7 +61,7 @@ export function Playground({ workspaceId, documentId }: { workspaceId: number; d
     );
   }
   if (document.workspace_id !== workspaceId) return <InvalidRoute what="document in this workspace" />;
-  return <DocumentPlayground document={document} />;
+  return <DocumentPlayground key={document.id} document={document} />;
 }
 
 function DocumentPlayground({ document }: { document: DocumentRecord }) {
@@ -68,7 +70,10 @@ function DocumentPlayground({ document }: { document: DocumentRecord }) {
   const [jobId, setJobId] = useState<number | null>(document.jobs[0]?.id ?? null);
   const [chosen, setChosen] = useState<number | null>(null); // a run the user picked
   const [following, setFollowing] = useState(false); // show the watched job's result when done
-  const [selection, setSelection] = useState<{ path: string; label: string } | null>(null);
+  const [selection, setSelection] = useState<{ id: number; path: string; label: string; source?: string } | null>(null);
+  const [edit, setEdit] = useState<{ id: number; value: Draft } | null>(null);
+  const accept = useAccept(document.id, document.workspace_id);
+  const acceptedRun = document.extractions.find((run) => run.accepted_invoice_id !== null);
 
   const start = useStartExtraction(document.id);
   const job = useJob(jobId);
@@ -76,6 +81,9 @@ function DocumentPlayground({ document }: { document: DocumentRecord }) {
   const extractionId =
     (following ? finished : null) ?? chosen ?? document.extractions[0]?.id ?? null;
   const extraction = useExtraction(extractionId);
+  const invoiceId = accept.data?.invoice_id ?? acceptedRun?.accepted_invoice_id ?? extraction.data?.accepted_invoice_id ?? null;
+  const unsaved = edit !== null && invoiceId === null;
+  const lockRun = unsaved || accept.isPending;
 
   // When the job being watched finishes, refresh the document's list of runs.
   const client = useQueryClient();
@@ -99,16 +107,19 @@ function DocumentPlayground({ document }: { document: DocumentRecord }) {
       },
     });
 
-  const select = useCallback((path: string, label: string) => setSelection({ path, label }), []);
+  const select = useCallback((path: string, label: string, source?: string) => {
+    if (extractionId !== null) setSelection({ id: extractionId, path, label, source });
+  }, [extractionId]);
+  const selected = selection?.id === extractionId ? selection : null;
   const highlights: Box[] = useMemo(() => {
-    const located = extraction.data?.locations[selection?.path ?? ""];
-    return located ?? [];
-  }, [extraction.data, selection]);
+    return extraction.data?.locations[selected?.source ?? ""] ?? [];
+  }, [extraction.data, selected]);
 
   const running = job.data !== undefined && !isTerminal(job.data);
+  const switching = start.isPending || running || (jobId !== null && job.isPending);
 
   return (
-    <div className="flex h-[calc(100svh-48px)] flex-col">
+    <div className="flex flex-col lg:h-[calc(100svh-48px)]">
       <PageHeader
         eyebrow={
           <>
@@ -127,7 +138,7 @@ function DocumentPlayground({ document }: { document: DocumentRecord }) {
         actions={
           <>
             <ModeSelector value={mode} available={available} onChange={setMode} />
-            <Button size="sm" onClick={run} disabled={start.isPending || running}>
+            <Button size="sm" onClick={run} disabled={switching || lockRun}>
               {start.isPending || running ? (
                 <Loader2 className="animate-spin" aria-hidden />
               ) : document.extractions.length ? (
@@ -140,28 +151,38 @@ function DocumentPlayground({ document }: { document: DocumentRecord }) {
           </>
         }
       />
-      <JobBanner job={job.data} startError={start.error} />
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
-        <div className="min-h-[24rem] border-r">
+      {job.error ? (
+        <ProblemAlert error={job.error} title="Could not refresh the extraction job" onRetry={() => job.refetch()} />
+      ) : (
+        <JobBanner job={job.data} startError={start.error} shown={extraction.data?.id} />
+      )}
+      {unsaved && !accept.isPending && (
+        <p className="border-b bg-muted px-6 py-1 text-xs">Accept or discard your edits before switching runs.</p>
+      )}
+      <div className="grid min-h-0 grid-cols-1 lg:flex-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
+        <div className="h-[55svh] min-w-0 border-b lg:h-auto lg:min-h-0 lg:border-r lg:border-b-0">
           <PdfViewer
             fileUrl={document.file_url}
             pageSizes={document.page_sizes}
             highlights={highlights}
-            label={selection?.label ?? null}
+            label={selected?.label ?? null}
           />
         </div>
-        <div className="flex min-h-0 flex-col bg-surface">
+        <div className="flex min-h-0 min-w-0 flex-col bg-surface">
           {document.extractions.length > 1 && (
             <RunPicker
               document={document}
               value={extractionId}
+              disabled={lockRun || switching}
               onChange={(id) => {
+                setSelection(null);
                 setChosen(id);
                 setFollowing(false);
               }}
             />
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          {/* relative: the field panel's sr-only labels are positioned against this scroller, not the page. */}
+          <div className="relative min-h-0 lg:flex-1 lg:overflow-y-auto">
             {extractionId === null ? (
               <div className="p-4">
                 <EmptyState title="Not extracted yet">
@@ -181,7 +202,19 @@ function DocumentPlayground({ document }: { document: DocumentRecord }) {
               <ExtractionEditor
                 key={extraction.data.id}
                 extraction={extraction.data}
-                active={selection?.path ?? null}
+                accept={accept}
+                invoiceId={invoiceId}
+                switching={switching}
+                edit={edit?.id === extraction.data.id ? edit.value : null}
+                setEdit={(value) => {
+                  const id = extraction.data.id;
+                  setSelection(null);
+                  setChosen(id);
+                  setFollowing(false);
+                  setEdit(value ? { id, value } : null);
+                  if (accept.isError) accept.reset();
+                }}
+                active={selected?.path ?? null}
                 onSelect={select}
               />
             )}
@@ -233,7 +266,7 @@ function ModeSelector({
   );
 }
 
-function JobBanner({ job, startError }: { job: Job | undefined; startError: unknown }) {
+function JobBanner({ job, startError, shown }: { job: Job | undefined; startError: unknown; shown?: number }) {
   const [now, setNow] = useState(() => Date.now());
   const running = job !== undefined && !isTerminal(job);
   useEffect(() => {
@@ -273,7 +306,7 @@ function JobBanner({ job, startError }: { job: Job | undefined; startError: unkn
       {(job.status === "failed" || job.status === "interrupted") && (
         <span className="text-muted-foreground">Press Extract to try again: a retry is a new, explicit run.</span>
       )}
-      {job.status === "succeeded" && (
+      {job.status === "succeeded" && job.result_id === shown && (
         <span className="inline-flex items-center gap-1 text-success">
           <CheckCircle2 className="size-3.5" aria-hidden /> Result shown below
         </span>
@@ -285,10 +318,12 @@ function JobBanner({ job, startError }: { job: Job | undefined; startError: unkn
 function RunPicker({
   document,
   value,
+  disabled,
   onChange,
 }: {
   document: DocumentRecord;
   value: number | null;
+  disabled: boolean;
   onChange: (id: number) => void;
 }) {
   return (
@@ -299,8 +334,9 @@ function RunPicker({
           key={e.id}
           type="button"
           aria-pressed={e.id === value}
+          disabled={disabled}
           onClick={() => onChange(e.id)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-xs aria-pressed:border-primary aria-pressed:bg-accent"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-xs disabled:opacity-60 aria-pressed:border-primary aria-pressed:bg-accent"
         >
           <span className="num">#{e.id}</span>
           <span>{e.extractor}</span>

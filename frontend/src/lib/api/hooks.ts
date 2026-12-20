@@ -4,9 +4,9 @@
  * Thin TanStack Query hooks over the generated client: one per operation the M7.1 screens use.
  * No wrapper layer beyond these. Mutations invalidate exactly the queries they change.
  */
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, unwrap, type Schemas } from "./client";
+import { api, ApiError, unwrap, type Schemas } from "./client";
 
 export type DemoCase = Schemas["DemoCaseOut"];
 export type Workspace = Schemas["WorkspaceOut"];
@@ -106,8 +106,7 @@ export function useJob(id: number | null) {
 
 /**
  * Stateless, offline validation of the invoice being edited (PRODUCT-SPEC §5). Keyed by the
- * invoice's JSON, so each distinct edit is validated once; the previous result stays shown
- * while the next one loads.
+ * invoice's JSON. Only show results for the exact draft being validated.
  */
 export function useValidation(invoice: Record<string, unknown> | null) {
   const body = invoice === null ? "" : JSON.stringify(invoice);
@@ -116,7 +115,7 @@ export function useValidation(invoice: Record<string, unknown> | null) {
     queryFn: () =>
       unwrap(api.POST("/api/validate", { body: { invoice: invoice as never } })),
     enabled: invoice !== null,
-    placeholderData: keepPreviousData,
+    retry: false,
     staleTime: Infinity,
   });
 }
@@ -197,18 +196,19 @@ export function useStartExtraction(documentId: number) {
   });
 }
 
-export function useAccept(extractionId: number, documentId: number, workspaceId: number) {
+export function useAccept(documentId: number, workspaceId: number) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (invoice: InvoiceData | null) =>
+    mutationFn: ({ extractionId, invoice }: { extractionId: number; invoice: InvoiceData | null }) =>
       unwrap(
         api.POST("/api/extractions/{extraction_id}/accept", {
           params: { path: { extraction_id: extractionId } },
           body: invoice === null ? {} : { invoice },
         }),
       ),
-    // Not awaited: the result is shown at once, and the refreshed views follow.
-    onSuccess: () => {
+    // A different tab may have accepted another run of this document.
+    onSettled: (_result, error, { extractionId }) => {
+      if (error && !(error instanceof ApiError && error.code === "already_accepted")) return;
       void client.invalidateQueries({ queryKey: keys.extraction(extractionId) });
       void client.invalidateQueries({ queryKey: keys.document(documentId) });
       void invalidateWorkspace(client, workspaceId);

@@ -29,7 +29,7 @@ export function WorkspaceSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="max-w-80 justify-between bg-surface">
+        <Button variant="outline" size="sm" className="max-w-60 justify-between bg-surface lg:max-w-80">
           <FolderOpen aria-hidden />
           <span className="truncate">{active ? active.title : "No workspace open"}</span>
           <ChevronDown className="opacity-60" aria-hidden />
