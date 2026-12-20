@@ -532,7 +532,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "null without a matched order or a known matching date"
           }
         },
         "required": [
@@ -808,6 +809,8 @@
               "pattern": "^-?\\d+(\\.\\d+)?$",
               "type": "string"
             },
+            "maxItems": 2,
+            "minItems": 2,
             "title": "Printed Totals",
             "type": "array"
           },
@@ -851,6 +854,8 @@
                 }
               ]
             },
+            "maxItems": 2,
+            "minItems": 2,
             "title": "Service Periods",
             "type": "array"
           },
@@ -864,6 +869,8 @@
               "pattern": "^-?\\d+(\\.\\d+)?$",
               "type": "string"
             },
+            "maxItems": 2,
+            "minItems": 2,
             "title": "Totals",
             "type": "array"
           }
@@ -1436,7 +1443,8 @@
           "origin": {
             "enum": [
               "case",
-              "accepted"
+              "accepted",
+              "legacy"
             ],
             "title": "Origin",
             "type": "string"
@@ -1831,10 +1839,11 @@
             "type": "string"
           },
           "origin": {
-            "description": "case: history loaded with the demo case (never matched here); accepted: accepted from a document in this workspace",
+            "description": "case: prior invoice from a demo case; accepted: saved from a document; legacy: migrated from before workspaces",
             "enum": [
               "case",
-              "accepted"
+              "accepted",
+              "legacy"
             ],
             "title": "Origin",
             "type": "string"
@@ -1848,7 +1857,7 @@
                 "type": "null"
               }
             ],
-            "description": "null for case history"
+            "description": "null when no match outcome was stored"
           },
           "po_ref": {
             "title": "Po Ref",
@@ -3766,6 +3775,8 @@
             "name": "invoice_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Invoice Id",
               "type": "integer"
             }
@@ -3829,6 +3840,8 @@
             "name": "invoice_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Invoice Id",
               "type": "integer"
             }
@@ -4493,6 +4506,8 @@
             "name": "workspace_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Workspace Id",
               "type": "integer"
             }
@@ -4548,6 +4563,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 2147483647,
                   "minimum": 1,
                   "type": "integer"
                 },

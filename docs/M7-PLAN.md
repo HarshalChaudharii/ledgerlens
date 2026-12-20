@@ -552,3 +552,16 @@ Invoice history, invoice detail and the three-way comparison, on the API of §3 
 6. **Investigate** is shown on each exception, disabled until M7.3. The sidebar's Invoices item opens the current workspace's history.
 
 **Checks:** API tests on throwaway databases (all 50 scenarios; filters, paging and problems; case history; a reviewer's correction), a unit test of the displayed §6.1 check on the spec's examples, frontend unit tests, and the offline journey in headless Chrome: accept, then follow "Open invoice" to the comparison. Screens checked for five cases: price, quantity plus duplicate with history, authorization, an item not on the PO, and a supplier conflict.
+
+### M7.2: review corrections (2026-12-20)
+
+GPT's independent Linux review of `e8ea935` supplied a tested patch, applied unchanged:
+
+- **Consistent reads:** the three invoice routes read in one `REPEATABLE READ` snapshot, so a workspace deleted mid-request cannot leave half a view (tested by deleting during the read).
+- **Bounded ids:** path ids and the cursor are limited to PostgreSQL `INTEGER` (`422` beyond it, not a database error).
+- **Migrated rows:** an invoice in a workspace migrated by 0005 (no demo case) has `origin: "legacy"`. With no matching date, the comparison shows no receipts (`received: null`), only the stored exception evidence, because today's receipts cannot stand in for those seen at matching. Route and scenario filters return only invoices accepted in the demo.
+- **Strict evidence:** stored exception evidence is validated strictly (no coercion, and the scenario must match its evidence); duplicate pairs are exactly two items in the contract.
+- **Receipt cutoff tested:** receipts after the matching date or in another workspace never appear.
+- **Screens:** the next-page error has its own alert and retry; manual-review and legacy wording; line tax and its recomputed value; tax-rate, description and notes corrections marked; whole-invoice entry and changed line counts explained; long names wrap.
+
+**M7.2 accepted** once these checks pass (the user's instruction).

@@ -32,9 +32,11 @@ export function ExceptionList({ invoice }: { invoice: InvoiceDetail }) {
   if (invoice.exceptions.length === 0) {
     return (
       <p className="rounded-md border bg-surface p-4 text-sm text-muted-foreground">
-        {invoice.outcome
-          ? "Matching detected no exception on this invoice."
-          : "Case history: never matched here, so no exceptions were detected for it."}
+        {!invoice.outcome
+          ? "No matching outcome is recorded for this invoice."
+          : invoice.outcome.route === "manual_review"
+            ? "Manual review is required. No exception was recorded for the checks that could run."
+            : "Matching detected no exception on this invoice."}
       </p>
     );
   }
@@ -81,7 +83,7 @@ function Evidence({ exception, workspaceId }: { exception: ExceptionOut; workspa
               <TableHead>Item</TableHead>
               <TableHead className="text-right">PO price</TableHead>
               <TableHead className="text-right">Invoice price</TableHead>
-              <TableHead className="text-right">Difference</TableHead>
+              <TableHead className="text-right">Absolute difference</TableHead>
               <TableHead className="text-right">1% limit</TableHead>
             </TableRow>
           </TableHeader>

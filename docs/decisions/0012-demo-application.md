@@ -76,3 +76,4 @@ Three facts shape it:
 - **Read-only views of stored decisions.** Invoice detail and comparison never re-run matching: the route, the status and the exceptions are those `match_and_save` stored. The comparison's per-line differences are display arithmetic (exact `Decimal`, the matching module's constants), and a check:db test proves on all 50 dev-matching-v2 scenarios that they agree with the stored flags.
 - **Typed evidence in the contract:** exception evidence is served through per-scenario models, a union discriminated by `scenario`, instead of free JSON.
 - **Case history** (the case's own earlier invoices) is listed with its disposition and no route; its comparison is `409 not_matched`.
+- **Review corrections (M7.2):** invoice views read in one `REPEATABLE READ` snapshot; invoices from before workspaces are `origin: "legacy"`, and without a matching date their comparison shows stored evidence only, never today's receipts.

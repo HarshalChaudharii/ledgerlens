@@ -338,7 +338,12 @@ def test_no_amount_in_the_contract_is_a_json_number() -> None:
                 seen += 1
                 types = {o.get("type") for o in prop.get("anyOf", [prop])} - {"null"}
                 assert types == {"string"}, name
-    assert seen == 42  # every amount field of the contract
+    assert seen == 42  # scalar fields, including nullable amounts
+    candidate = schemas["DuplicateCandidate"]["properties"]
+    for key in ("totals", "printed_totals"):
+        pair = candidate[key]
+        assert pair["type"] == "array" and pair["items"]["type"] == "string"
+        assert pair["minItems"] == pair["maxItems"] == 2
 
 
 def test_the_exported_schema_is_reproducible_and_committed() -> None:
@@ -351,3 +356,36 @@ def test_the_exported_schema_is_reproducible_and_committed() -> None:
 def test_demo_errors_keep_their_code_and_job() -> None:
     error = DemoError("job_in_progress", "busy", job_id=4)
     assert (error.code, error.detail, error.job_id) == ("job_in_progress", "busy", 4)
+
+
+def test_stored_exception_evidence_rejects_coercion() -> None:
+    from ledgerlens.api.invoices import _exceptions_out
+    from ledgerlens.db.models import ExceptionRecord
+
+    row = ExceptionRecord(
+        id=1,
+        scenario="price_discrepancy",
+        evidence={
+            "purchase_order_id": "1",
+            "po_number": "PO-X",
+            "revision": 1,
+            "lines": [
+                {
+                    "line_index": 0,
+                    "item_code": "X",
+                    "po_unit_price": "10.00",
+                    "invoice_unit_price": "12.00",
+                    "difference": "2.00",
+                    "limit": "0.1000",
+                }
+            ],
+        },
+    )
+    assert _exceptions_out([row])[0].scenario == "price_discrepancy"
+    row.evidence["revision"] = True
+    with pytest.raises(ValidationError):
+        _exceptions_out([row])
+    row.evidence["revision"] = 1
+    row.scenario = "potential_duplicate"
+    with pytest.raises(ValidationError):
+        _exceptions_out([row])

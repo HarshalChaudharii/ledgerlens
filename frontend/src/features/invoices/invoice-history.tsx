@@ -44,6 +44,7 @@ export function InvoiceHistory({ workspaceId }: { workspaceId: number }) {
     );
   }
   const items = invoices.data?.pages.flatMap((page) => page.items) ?? [];
+  const pageFailed = invoices.isFetchNextPageError;
   const filtered = filters.route !== undefined || filters.scenario !== undefined;
 
   return (
@@ -65,7 +66,7 @@ export function InvoiceHistory({ workspaceId }: { workspaceId: number }) {
         description={
           workspace.data.as_of
             ? `This workspace's invoices, matched as of ${formatDate(workspace.data.as_of)}. Routes and exceptions come from deterministic matching.`
-            : "This workspace's invoices."
+            : "Migrated records. Route and exception filters only apply to documents accepted in the demo."
         }
       />
       <div className="space-y-3 p-6">
@@ -107,11 +108,11 @@ export function InvoiceHistory({ workspaceId }: { workspaceId: number }) {
             </Button>
           )}
           <span className="ml-auto text-xs text-muted-foreground" aria-live="polite">
-            {invoices.isSuccess && `${items.length}${invoices.hasNextPage ? "+" : ""} shown`}
+            {invoices.data && `${items.length}${invoices.hasNextPage ? "+" : ""} shown`}
           </span>
         </div>
 
-        {invoices.error ? (
+        {invoices.error && !pageFailed ? (
           <ProblemAlert error={invoices.error} onRetry={() => invoices.refetch()} />
         ) : invoices.isPending ? (
           <div className="h-40 animate-pulse rounded-md border bg-surface" aria-label="Loading invoices" />
@@ -136,7 +137,13 @@ export function InvoiceHistory({ workspaceId }: { workspaceId: number }) {
           <InvoiceTable items={items} workspaceId={workspaceId} />
         )}
 
-        {invoices.hasNextPage && (
+        {pageFailed ? (
+          <ProblemAlert
+            title="Could not load the next page"
+            error={invoices.error}
+            onRetry={() => invoices.fetchNextPage()}
+          />
+        ) : invoices.hasNextPage && (
           <Button variant="outline" size="sm" disabled={invoices.isFetchingNextPage} onClick={() => invoices.fetchNextPage()}>
             {invoices.isFetchingNextPage && <Loader2 className="animate-spin" aria-hidden />}
             Load more
@@ -193,7 +200,7 @@ function InvoiceTable({ items, workspaceId }: { items: InvoiceSummary[]; workspa
                   {invoice.outcome ? (
                     <RoutePill route={invoice.outcome.route} />
                   ) : (
-                    <StatusPill tone="neutral" icon={History} label={`History · ${DISPOSITION_LABELS[invoice.disposition]}`} />
+                    <StatusPill tone="neutral" icon={History} label={`${invoice.origin === "legacy" ? "Migrated" : "History"} · ${DISPOSITION_LABELS[invoice.disposition]}`} />
                   )}
                 </TableCell>
                 <TableCell>
@@ -216,7 +223,7 @@ function InvoiceTable({ items, workspaceId }: { items: InvoiceSummary[]; workspa
                       <FileText className="size-3.5" aria-hidden /> Document
                     </Link>
                   ) : (
-                    "Case history"
+                    invoice.origin === "legacy" ? "Migrated" : "Case history"
                   )}
                 </TableCell>
               </TableRow>

@@ -570,6 +570,7 @@ export interface components {
             price: components["schemas"]["PriceCheck"] | null;
             /** @description The quantity exception's evidence for this item, when flagged */
             quantity: components["schemas"]["QuantityLine"] | null;
+            /** @description null without a matched order or a known matching date */
             received: components["schemas"]["ReceivedSide"] | null;
         };
         /** CreateWorkspace */
@@ -928,7 +929,7 @@ export interface components {
              * Origin
              * @enum {string}
              */
-            origin: "case" | "accepted";
+            origin: "case" | "accepted" | "legacy";
             outcome: components["schemas"]["MatchOutcomeOut"] | null;
             /** Po Ref */
             po_ref: string;
@@ -1071,11 +1072,11 @@ export interface components {
             invoice_number: string;
             /**
              * Origin
-             * @description case: history loaded with the demo case (never matched here); accepted: accepted from a document in this workspace
+             * @description case: prior invoice from a demo case; accepted: saved from a document; legacy: migrated from before workspaces
              * @enum {string}
              */
-            origin: "case" | "accepted";
-            /** @description null for case history */
+            origin: "case" | "accepted" | "legacy";
+            /** @description null when no match outcome was stored */
             outcome: components["schemas"]["OutcomeSummary"] | null;
             /** Po Ref */
             po_ref: string;

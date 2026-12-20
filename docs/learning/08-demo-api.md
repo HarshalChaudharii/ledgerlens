@@ -132,7 +132,9 @@ Every path takes locks in one order (workspace, then its documents or extraction
 
 **Alternatives:** re-run matching on every view (inconsistent with the record, as above); store the whole comparison at acceptance (exact, but duplicates PO and receipt data that the database already holds).
 
-**Limitations:** the displayed received quantities are as of the workspace's matching date; the screen does not show how a later receipt would change the decision.
+**Limitations:** the displayed received quantities are as of the workspace's matching date; the screen does not show how a later receipt would change the decision. When the matching date is unknown (rows migrated from before workspaces), the screen shows only the stored evidence, never today's receipts: recomputing from the wrong date would contradict the record.
+
+**Consistency of the read:** the view is assembled from several queries (invoice, outcome, exceptions, PO, receipts). They run in one `REPEATABLE READ` transaction, so they all see the same snapshot even if another request deletes the workspace in between.
 
 **Code:** `backend/src/ledgerlens/api/invoices.py`, `tests/api/test_m72_invoices.py`, `tests/api/test_invoice_price_check.py`, `frontend/src/features/invoices/`.
 

@@ -17,10 +17,10 @@ from datetime import date
 from decimal import Decimal, localcontext
 from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Path, Query
 from pydantic import TypeAdapter
 from sqlalchemy import exists, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ledgerlens.api import schemas
 from ledgerlens.api.problems import ApiProblem, responses
@@ -35,7 +35,15 @@ router = APIRouter(tags=["invoices"])
 
 PAGE_SIZE = 50
 MAX_PAGE_SIZE = 200
+MAX_ID = 2**31 - 1  # PostgreSQL INTEGER, including the continuation cursor
+RowId = Annotated[int, Path(ge=1, le=MAX_ID)]
 _EXCEPTION = TypeAdapter[schemas.ExceptionOut](schemas.ExceptionOut)
+
+
+def _snapshot(session: Session) -> None:
+    """Keep the invoice and its related rows consistent across all reads. A concurrent
+    workspace delete can commit during this request without tearing down half the view."""
+    session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
 
 
 def _text(value: Decimal) -> str:
@@ -48,21 +56,26 @@ def _text(value: Decimal) -> str:
     responses=responses("not_found"),
 )
 def list_invoices(
-    workspace_id: int,
+    workspace_id: RowId,
     session: SessionDep,
     route: schemas.Route | None = None,
     scenario: schemas.Scenario | None = None,
     cursor: Annotated[
-        int | None, Query(ge=1, description="next_cursor of the previous page")
+        int | None, Query(ge=1, le=MAX_ID, description="next_cursor of the previous page")
     ] = None,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = PAGE_SIZE,
 ) -> schemas.InvoicePage:
     """The workspace's invoices, newest first: the case's history and the accepted ones.
     ``route`` and ``scenario`` filter on the stored match outcome, so they only ever return
     accepted invoices."""
-    if session.get(models.Workspace, workspace_id) is None:
+    _snapshot(session)
+    workspace = session.get(models.Workspace, workspace_id)
+    if workspace is None:
         raise ApiProblem("not_found", f"workspace {workspace_id} does not exist")
     query = select(models.Invoice).where(models.Invoice.workspace_id == workspace_id)
+    if route is not None or scenario is not None:
+        # Migrated rows can have stored outcomes but no acceptance in this demo.
+        query = query.where(exists().where(models.Extraction.invoice_id == models.Invoice.id))
     if route is not None:
         query = query.join(
             models.MatchOutcome, models.MatchOutcome.invoice_id == models.Invoice.id
@@ -99,7 +112,7 @@ def list_invoices(
                 po_ref=row.po_ref,
                 total=money(row.total),
                 disposition=_disposition(row.disposition),
-                origin="accepted" if row.id in sources else "case",
+                origin=_origin(workspace, row.id in sources),
                 document_id=sources[row.id][0].id if row.id in sources else None,
                 outcome=(
                     schemas.OutcomeSummary(
@@ -121,7 +134,8 @@ def list_invoices(
 
 
 @router.get("/invoices/{invoice_id}", operation_id="getInvoice", responses=responses("not_found"))
-def get_invoice(invoice_id: int, session: SessionDep) -> schemas.InvoiceDetail:
+def get_invoice(invoice_id: RowId, session: SessionDep) -> schemas.InvoiceDetail:
+    _snapshot(session)
     row = _invoice(session, invoice_id)
     workspace = session.get_one(models.Workspace, row.workspace_id)
     outcome = session.get(models.MatchOutcome, row.id)
@@ -155,7 +169,7 @@ def get_invoice(invoice_id: int, session: SessionDep) -> schemas.InvoiceDetail:
         total=money(row.total),
         disposition=_disposition(row.disposition),
         ingest_seq=row.ingest_seq,
-        origin="accepted" if source else "case",
+        origin=_origin(workspace, source is not None),
         supplier=_supplier_ref(supplier),
         validation=schemas.Validation.model_validate(
             validation_json(validate_invoice(invoice_content(row)))
@@ -183,31 +197,32 @@ def get_invoice(invoice_id: int, session: SessionDep) -> schemas.InvoiceDetail:
     operation_id="getInvoiceComparison",
     responses=responses("not_found", "not_matched"),
 )
-def get_comparison(invoice_id: int, session: SessionDep) -> schemas.Comparison:
+def get_comparison(invoice_id: RowId, session: SessionDep) -> schemas.Comparison:
     """Invoice, PO and goods receipts per invoice line, for an invoice matched in this
     workspace. Case history was never matched here (``409 not_matched``)."""
+    _snapshot(session)
     row = _invoice(session, invoice_id)
     outcome = session.get(models.MatchOutcome, row.id)
     if outcome is None:
-        raise ApiProblem("not_matched", f"invoice {invoice_id} is case history, never matched")
+        raise ApiProblem("not_matched", f"invoice {invoice_id} has no stored match outcome")
     as_of = session.get_one(models.Workspace, row.workspace_id).as_of
-    stored = _exceptions_by_invoice(session, [row.id])[row.id]
+    stored = _exceptions_out(_exceptions_by_invoice(session, [row.id])[row.id])
     order = (
         session.get(models.PurchaseOrder, outcome.purchase_order_id)
         if outcome.purchase_order_id is not None
         else None
     )
     priced = {
-        line["line_index"]
+        line.line_index
         for e in stored
         if e.scenario == "price_discrepancy"
-        for line in e.evidence["lines"]
+        for line in e.evidence.lines
     }
     quantities = {
-        line["item_code"]: line
+        line.item_code: line
         for e in stored
         if e.scenario == "quantity_discrepancy"
-        for line in e.evidence["lines"]
+        for line in e.evidence.lines
     }
     po_lines = (
         {
@@ -217,7 +232,9 @@ def get_comparison(invoice_id: int, session: SessionDep) -> schemas.Comparison:
         if order is not None
         else {}
     )
-    receipts = _receipts(session, order, as_of) if order is not None else []
+    # Migration 0005 could preserve a match without its original date. In that case
+    # only the stored evidence is historical. Today's receipts cannot stand in for it.
+    receipts = _receipts(session, order, as_of) if order is not None and as_of is not None else None
     rows = []
     for index, line in enumerate(row.lines):
         po = po_lines.get(line.item_code)
@@ -239,12 +256,8 @@ def get_comparison(invoice_id: int, session: SessionDep) -> schemas.Comparison:
                 ),
                 po=po,
                 price=_price_check(line.unit_price, Decimal(po.unit_price)) if po else None,
-                received=_received(receipts, line.item_code) if order is not None else None,
-                quantity=(
-                    schemas.QuantityLine.model_validate(quantities[line.item_code])
-                    if line.item_code in quantities
-                    else None
-                ),
+                received=_received(receipts, line.item_code) if receipts is not None else None,
+                quantity=quantities.get(line.item_code),
                 flags=flags,
             )
         )
@@ -257,11 +270,17 @@ def get_comparison(invoice_id: int, session: SessionDep) -> schemas.Comparison:
         purchase_order=_po_ref(order),
         rows=rows,
         po_lines_not_invoiced=[po for code, po in po_lines.items() if code not in invoiced],
-        exceptions=_exceptions_out(stored),
+        exceptions=stored,
     )
 
 
 # --- helpers -------------------------------------------------------------------------------
+
+
+def _origin(workspace: models.Workspace, accepted: bool) -> schemas.InvoiceOrigin:
+    if accepted:
+        return "accepted"
+    return "legacy" if workspace.demo_case_id is None else "case"
 
 
 def _invoice(session: Session, invoice_id: int) -> models.Invoice:
@@ -302,7 +321,9 @@ def _sources(
 
 def _exceptions_out(rows: Iterable[models.ExceptionRecord]) -> list[schemas.ExceptionOut]:
     return [
-        _EXCEPTION.validate_python({"id": e.id, "scenario": e.scenario, "evidence": e.evidence})
+        _EXCEPTION.validate_python(
+            {"id": e.id, "scenario": e.scenario, "evidence": e.evidence}, strict=True
+        )
         for e in rows
     ]
 
@@ -377,16 +398,19 @@ def _price_check(invoice_price: Decimal, po_price: Decimal) -> schemas.PriceChec
 
 
 def _receipts(
-    session: Session, order: models.PurchaseOrder, as_of: date | None
+    session: Session, order: models.PurchaseOrder, as_of: date
 ) -> list[models.GoodsReceipt]:
     """Receipts against the PO number, whatever the revision, visible on the matching date
     (as ``detect`` sees them)."""
-    query = select(models.GoodsReceipt).where(
-        models.GoodsReceipt.workspace_id == order.workspace_id,
-        models.GoodsReceipt.po_number == order.po_number,
+    query = (
+        select(models.GoodsReceipt)
+        .where(
+            models.GoodsReceipt.workspace_id == order.workspace_id,
+            models.GoodsReceipt.po_number == order.po_number,
+            models.GoodsReceipt.received_date <= as_of,
+        )
+        .options(selectinload(models.GoodsReceipt.lines))
     )
-    if as_of is not None:
-        query = query.where(models.GoodsReceipt.received_date <= as_of)
     return list(
         session.scalars(query.order_by(models.GoodsReceipt.received_date, models.GoodsReceipt.id))
     )

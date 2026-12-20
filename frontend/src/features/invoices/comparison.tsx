@@ -36,8 +36,11 @@ export function ComparisonView({ invoiceId }: { invoiceId: number }) {
             <span className="num text-foreground">
               {po.po_number} rev {po.revision}
             </span>{" "}
-            (ordered {formatDate(po.order_date)}), with goods receipts visible on {formatDate(data.as_of)}. Amber
-            cells are the exceptions deterministic matching detected; amounts are exact.
+            (ordered {formatDate(po.order_date)}).{" "}
+            {data.as_of
+              ? `Receipts through ${formatDate(data.as_of)} are included.`
+              : "Matching date unknown. Only receipt totals saved in exception evidence are shown."}{" "}
+            Amber cells indicate stored line exceptions.
           </>
         ) : (
           "No purchase order was matched, so there is nothing to compare line by line: see the reasons above, and the printed lines on the Invoice tab."
@@ -127,7 +130,12 @@ function ComparisonRow({ row }: { row: Row }) {
         )}
       </TableCell>
       <TableCell className={cn("text-right", quantityFlag && FLAGGED)}>
-        {row.received ? (
+        {!row.received && row.quantity ? (
+          <span className="inline-flex items-center gap-1 text-xs">
+            <AlertTriangle className="size-3.5" aria-hidden />
+            Stored net {row.quantity.net_received} · billed {row.quantity.billed}
+          </span>
+        ) : row.received ? (
           <>
             <div className="num inline-flex items-center gap-1">
               {quantityFlag && <AlertTriangle className="size-3.5" aria-hidden />}
@@ -165,7 +173,7 @@ function ComparisonRow({ row }: { row: Row }) {
           </span>
         ) : row.po ? (
           <span className="inline-flex items-center gap-1 text-xs text-success">
-            <CheckCircle2 className="size-3.5" aria-hidden /> Agrees
+            <CheckCircle2 className="size-3.5" aria-hidden /> No line exception
           </span>
         ) : (
           <span className="text-muted-foreground">—</span>

@@ -377,6 +377,9 @@ class OutcomeSummary(BaseModel):
     route: Route
 
 
+InvoiceOrigin = Literal["case", "accepted", "legacy"]
+
+
 class InvoiceSummary(BaseModel):
     id: int
     workspace_id: int
@@ -387,12 +390,12 @@ class InvoiceSummary(BaseModel):
     po_ref: str
     total: MoneyText = Field(description="As printed")
     disposition: Disposition
-    origin: Literal["case", "accepted"] = Field(
-        description="case: history loaded with the demo case (never matched here); "
-        "accepted: accepted from a document in this workspace"
+    origin: InvoiceOrigin = Field(
+        description="case: prior invoice from a demo case; accepted: saved from a document; "
+        "legacy: migrated from before workspaces"
     )
     document_id: int | None
-    outcome: OutcomeSummary | None = Field(description="null for case history")
+    outcome: OutcomeSummary | None = Field(description="null when no match outcome was stored")
     exceptions: list[ExceptionRef]
 
 
@@ -464,9 +467,15 @@ class DuplicateCandidate(BaseModel):
     same_po: bool
     same_lines: bool
     same_service_period: bool | None = Field(description="null when either period is missing")
-    service_periods: list[str | None] = Field(description="[earlier invoice, this invoice]")
-    totals: list[AmountText] = Field(description="Recomputed: [earlier, this]")
-    printed_totals: list[AmountText] = Field(description="As printed: [earlier, this]")
+    service_periods: list[str | None] = Field(
+        min_length=2, max_length=2, description="[earlier invoice, this invoice]"
+    )
+    totals: list[AmountText] = Field(
+        min_length=2, max_length=2, description="Recomputed: [earlier, this]"
+    )
+    printed_totals: list[AmountText] = Field(
+        min_length=2, max_length=2, description="As printed: [earlier, this]"
+    )
 
 
 class DuplicateEvidence(BaseModel):
@@ -573,7 +582,7 @@ class InvoiceDetail(BaseModel):
     total: MoneyText
     disposition: Disposition
     ingest_seq: int
-    origin: Literal["case", "accepted"]
+    origin: InvoiceOrigin
     supplier: SupplierRef | None = Field(description="The resolved supplier, if any")
     validation: Validation
     outcome: MatchOutcomeOut | None
@@ -627,7 +636,9 @@ class ComparisonRow(BaseModel):
     invoice: ComparisonInvoiceSide
     po: ComparisonPoSide | None = Field(description="null: the item is not on the PO")
     price: PriceCheck | None
-    received: ReceivedSide | None
+    received: ReceivedSide | None = Field(
+        description="null without a matched order or a known matching date"
+    )
     quantity: QuantityLine | None = Field(
         description="The quantity exception's evidence for this item, when flagged"
     )

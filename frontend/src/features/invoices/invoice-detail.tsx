@@ -44,6 +44,7 @@ export function InvoiceDetailView({ workspaceId, invoiceId }: { workspaceId: num
 function Detail({ invoice, workspaceTitle }: { invoice: InvoiceDetail; workspaceTitle?: string }) {
   const ws = invoice.workspace_id;
   const matched = invoice.outcome !== null;
+  const legacy = invoice.origin === "legacy";
   return (
     <>
       <PageHeader
@@ -66,7 +67,7 @@ function Detail({ invoice, workspaceTitle }: { invoice: InvoiceDetail; workspace
         title={invoice.invoice_number}
         description={
           <>
-            {invoice.supplier_name} · PO <span className="num">{invoice.po_ref}</span> · {formatDate(invoice.invoice_date)} ·{" "}
+            <span className="[overflow-wrap:anywhere]">{invoice.supplier_name} · PO <span className="num">{invoice.po_ref}</span></span> · {formatDate(invoice.invoice_date)} ·{" "}
             <Amount value={invoice.total} className="text-foreground" />
           </>
         }
@@ -78,7 +79,7 @@ function Detail({ invoice, workspaceTitle }: { invoice: InvoiceDetail; workspace
                 <RoutePill route={invoice.outcome.route} />
               </>
             ) : (
-              <StatusPill tone="neutral" icon={History} label={`Case history · ${DISPOSITION_LABELS[invoice.disposition]}`} />
+              <StatusPill tone="neutral" icon={History} label={`${legacy ? "Migrated" : "Case history"} · ${DISPOSITION_LABELS[invoice.disposition]}`} />
             )}
             {invoice.source && (
               <Button asChild size="sm" variant="outline">
@@ -90,7 +91,12 @@ function Detail({ invoice, workspaceTitle }: { invoice: InvoiceDetail; workspace
           </>
         }
       />
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 p-6 [overflow-wrap:anywhere]">
+        {legacy && (
+          <p className="text-sm text-muted-foreground">
+            Migrated invoice. The original document and matching date are unavailable.
+          </p>
+        )}
         <OutcomeSummary invoice={invoice} />
         <Tabs defaultValue={matched ? "matching" : "invoice"}>
           <TabsList>
@@ -105,8 +111,8 @@ function Detail({ invoice, workspaceTitle }: { invoice: InvoiceDetail; workspace
               <ComparisonView invoiceId={invoice.id} />
             ) : (
               <p className="rounded-md border bg-surface p-4 text-sm text-muted-foreground">
-                This invoice is history loaded with the demo case: it is the context earlier invoices give to matching,
-                and it was never matched here itself.
+                {legacy ? "No match outcome was stored for this invoice."
+                  : "This earlier invoice supplies context for matching. It was never matched in this workspace."}
               </p>
             )}
           </TabsContent>
@@ -131,7 +137,7 @@ function OutcomeSummary({ invoice }: { invoice: InvoiceDetail }) {
         <>
           {invoice.supplier.name}
           {invoice.supplier.tax_id && (
-            <span className="num ml-1 whitespace-nowrap text-xs text-muted-foreground">{invoice.supplier.tax_id}</span>
+            <span className="num ml-1 text-xs text-muted-foreground">{invoice.supplier.tax_id}</span>
           )}
         </>
       ) : (
@@ -196,6 +202,8 @@ function OutcomeSummary({ invoice }: { invoice: InvoiceDetail }) {
 function InvoiceContent({ invoice }: { invoice: InvoiceDetail }) {
   const recomputed = invoice.validation.recomputed;
   const edited = new Set(invoice.source?.edited_fields ?? []);
+  const manual = edited.has("*");
+  const linesChanged = edited.has("lines.length");
   const mark = (path: string) =>
     edited.has(path) ? (
       <span className="ml-1 rounded bg-accent px-1 text-[10px] font-medium text-accent-foreground" title="Corrected by the reviewer">
@@ -205,19 +213,24 @@ function InvoiceContent({ invoice }: { invoice: InvoiceDetail }) {
   const fields: [string, string, string | null][] = [
     ["invoice_number", "Invoice number", invoice.invoice_number],
     ["invoice_date", "Invoice date", formatDate(invoice.invoice_date)],
-    ["supplier_name", "Supplier (printed)", invoice.supplier_name],
-    ["supplier_tax_id", "Supplier tax id (printed)", invoice.supplier_tax_id],
+    ["supplier_name", "Supplier name", invoice.supplier_name],
+    ["supplier_tax_id", "Supplier tax ID", invoice.supplier_tax_id],
     ["po_ref", "PO reference", invoice.po_ref],
     ["service_period", "Service period", invoice.service_period],
   ];
   const content = (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {invoice.source && (
         <p className="text-xs text-muted-foreground">
           <Lock className="mr-1 inline size-3 align-[-2px]" aria-hidden />
           Stored as accepted from extraction <span className="num">#{invoice.source.extraction_id}</span> (
           {invoice.source.extractor}, {invoice.source.extraction_mode})
-          {edited.size > 0 ? `, with ${edited.size} reviewer correction${edited.size === 1 ? "" : "s"} marked below.` : "."}
+          {manual
+            ? ". A reviewer entered the whole invoice after extraction failed validation."
+            : edited.size > 0
+              ? ". Edited fields show differences from the extraction."
+              : "."}
+          {linesChanged && " The line count changed. Compare rows by item against the PDF."}
         </p>
       )}
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 rounded-md border bg-surface p-4 text-[13px] sm:grid-cols-2">
@@ -241,6 +254,7 @@ function InvoiceContent({ invoice }: { invoice: InvoiceDetail }) {
               <TableHead className="text-right">Unit price</TableHead>
               <TableHead className="text-right">Rate</TableHead>
               <TableHead className="text-right">Net</TableHead>
+              <TableHead className="text-right">Line tax</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -250,7 +264,10 @@ function InvoiceContent({ invoice }: { invoice: InvoiceDetail }) {
                   {line.item_code}
                   {mark(`lines[${i}].item_code`)}
                 </TableCell>
-                <TableCell>{line.description}</TableCell>
+                <TableCell>
+                  {line.description}
+                  {mark(`lines[${i}].description`)}
+                </TableCell>
                 <TableCell className="num text-right">
                   {line.qty}
                   {mark(`lines[${i}].qty`)}
@@ -259,12 +276,24 @@ function InvoiceContent({ invoice }: { invoice: InvoiceDetail }) {
                   <Amount value={line.unit_price} />
                   {mark(`lines[${i}].unit_price`)}
                 </TableCell>
-                <TableCell className="num text-right">{formatRate(line.tax_rate)}</TableCell>
+                <TableCell className="num text-right">
+                  {formatRate(line.tax_rate)}
+                  {mark(`lines[${i}].tax_rate`)}
+                </TableCell>
                 <TableCell className="text-right">
                   <Amount value={line.line_net} />
                   {mark(`lines[${i}].line_net`)}
                   {recomputed?.lines[i] && !sameDecimal(recomputed.lines[i].line_net, line.line_net) && (
                     <div className="num text-[11px] text-danger">recomputed {recomputed.lines[i].line_net}</div>
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Amount value={line.line_tax} />
+                  {mark(`lines[${i}].line_tax`)}
+                  {recomputed?.lines[i] && (line.line_tax === null || !sameDecimal(recomputed.lines[i].line_tax, line.line_tax)) && (
+                    <div className={line.line_tax === null ? "text-xs text-muted-foreground" : "text-xs text-danger"}>
+                      recomputed {recomputed.lines[i].line_tax}
+                    </div>
                   )}
                 </TableCell>
               </TableRow>
@@ -292,23 +321,24 @@ function InvoiceContent({ invoice }: { invoice: InvoiceDetail }) {
         <ValidationStatus status={invoice.validation.status} />
         {invoice.validation.issues.map((issue, i) => (
           <span key={i} className="text-muted-foreground">
+            {issue.line_index != null && `Line ${issue.line_index + 1} · `}
             {issue.message}
           </span>
         ))}
       </div>
-      {invoice.notes && (
+      {(invoice.notes || edited.has("notes")) && (
         <div className="rounded-md border bg-surface p-3 text-[13px]">
           <p className="text-xs text-muted-foreground">
-            Notes · printed text, shown as written; matching never reads it{mark("notes")}
+            Notes · untrusted text ignored by matching{mark("notes")}
           </p>
-          <p className="mt-1 whitespace-pre-wrap">{invoice.notes}</p>
+          <p className="mt-1 whitespace-pre-wrap">{invoice.notes || "Cleared by the reviewer"}</p>
         </div>
       )}
     </div>
   );
   if (!invoice.source) return content;
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <SourcePdf documentId={invoice.source.document_id} />
       {content}
     </div>

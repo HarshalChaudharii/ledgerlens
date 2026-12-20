@@ -213,3 +213,99 @@ def test_detail_shows_the_reviewer_correction_and_its_validation(api: Api) -> No
     assert detail["source"]["edited_fields"] == ["lines[0].unit_price"]
     comparison = api.json("GET", f"/api/invoices/{accepted['invoice_id']}/comparison", 200)
     assert comparison["purchase_order"] is None and comparison["exceptions"] == []
+
+
+def test_receipt_cutoff_and_legacy_outcomes(api: Api) -> None:
+    """Receipts from elsewhere and after the matching date cannot change the comparison."""
+    from datetime import timedelta
+
+    from sqlalchemy.orm import Session
+
+    from ledgerlens.db import models
+
+    ws = api.workspace("dev-matching-v2/doc-0029")
+    other = api.workspace("dev-matching-v2/doc-0029")
+    content = _ground_truth("doc-0029")
+    item = content.lines[0].item_code
+    with Session(api.engine) as session, session.begin():
+        workspace = session.get_one(models.Workspace, ws)
+        assert workspace.as_of is not None
+        for owner, days, name in ((ws, 0, "today"), (ws, 1, "later"), (other, 0, "elsewhere")):
+            session.add(
+                models.GoodsReceipt(
+                    workspace_id=owner,
+                    po_number=content.po_ref,
+                    grn_number=name,
+                    received_date=workspace.as_of + timedelta(days=days),
+                    lines=[models.GrnLine(item_code=item, qty_received=200, qty_rejected=200)],
+                )
+            )
+    doc = api.sample(ws)
+    extraction = api.extract(doc["id"])["result_id"]
+    accepted = api.json(
+        "POST",
+        f"/api/extractions/{extraction}/accept",
+        201,
+        json={"invoice": content.model_dump(mode="json")},
+    )
+    path = f"/api/invoices/{accepted['invoice_id']}"
+    row = api.json("GET", f"{path}/comparison", 200)["rows"][0]
+    seen = {g["grn_number"] for g in row["received"]["receipts"]}
+    assert "today" in seen and not seen.intersection({"later", "elsewhere"})
+    assert row["received"]["qty_rejected"] == row["quantity"]["qty_rejected"] >= 200
+
+    # Simulate the state left by 0005. The original date and source link are unavailable.
+    with Session(api.engine) as session, session.begin():
+        workspace = session.get_one(models.Workspace, ws)
+        workspace.demo_case_id = None
+        workspace.as_of = None
+        session.get_one(models.Extraction, extraction).invoice_id = None
+    legacy = api.json("GET", path, 200)
+    assert legacy["origin"] == "legacy" and legacy["source"] is None
+    comparison = api.json("GET", f"{path}/comparison", 200)
+    assert comparison["as_of"] is None
+    assert all(line["received"] is None for line in comparison["rows"])
+    assert comparison["rows"][0]["quantity"] == row["quantity"]
+    history = f"/api/workspaces/{ws}/invoices"
+    assert api.json("GET", history, 200)["items"][0]["origin"] == "legacy"
+    for query in ({"route": "exceptions"}, {"scenario": "potential_duplicate"}):
+        assert api.json("GET", history, 200, params=query)["items"] == []
+
+
+def test_invoice_read_stays_consistent_during_workspace_delete(api: Api) -> None:
+    from sqlalchemy import event
+    from sqlalchemy.orm import Session
+
+    from ledgerlens.db import models
+
+    ws, accepted = _accept_ground_truth(api, "doc-0001")
+    path = f"/api/invoices/{accepted['invoice_id']}"
+    before = api.json("GET", path, 200)
+    deleted = False
+
+    def delete_after_first_read(*args: Any) -> None:
+        nonlocal deleted
+        if deleted or not str(args[2]).lstrip().upper().startswith("SELECT"):
+            return
+        deleted = True
+        with Session(api.engine) as other, other.begin():
+            other.delete(other.get_one(models.Workspace, ws))
+
+    event.listen(api.engine, "after_cursor_execute", delete_after_first_read)
+    try:
+        assert api.json("GET", path, 200) == before
+    finally:
+        event.remove(api.engine, "after_cursor_execute", delete_after_first_read)
+    assert deleted
+    _problem(api.client.get(path), 404, "not_found")
+
+
+def test_invoice_ids_and_cursor_are_bounded(api: Api) -> None:
+    too_big = 10**35
+    for endpoint in (
+        f"/api/invoices/{too_big}",
+        f"/api/invoices/{too_big}/comparison",
+        f"/api/workspaces/{too_big}/invoices",
+        f"/api/workspaces/1/invoices?cursor={too_big}",
+    ):
+        _problem(api.client.get(endpoint), 422, "validation_failed")
