@@ -44,7 +44,7 @@ pnpm run dev:frontend               # http://localhost:3000 shows backend connec
 | `pnpm run check` | Everything CI does: lint, typecheck, test, build |
 | `pnpm run lint` / `format` | Ruff + ESLint / Ruff formatter |
 | `pnpm run typecheck` | mypy (strict) + `tsc --noEmit` |
-| `pnpm run test` | pytest |
+| `pnpm run test` | pytest + frontend unit tests (Node's built-in test runner) |
 | `pnpm run build` | Next.js production build |
 | `pnpm run db:up` / `db:down` / `db:logs` / `db:psql` | Start (and wait for healthy), stop, view logs, open psql |
 | `pnpm run db:destroy` | Stop the database **and delete all its data** |

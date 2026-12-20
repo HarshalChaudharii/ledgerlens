@@ -1,0 +1,84 @@
+"use client";
+
+import { FileStack, Info, LibraryBig, ListChecks, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { cn } from "cn";
+
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+type Item = { label: string; icon: LucideIcon } & (
+  | { href: string; match: (path: string) => boolean }
+  | { later: string } // shown for orientation, not yet built (docs/M7-PLAN.md §12)
+);
+
+const ITEMS: Item[] = [
+  {
+    label: "Cases",
+    icon: LibraryBig,
+    href: "/cases",
+    match: (path) => path === "/cases" || path.startsWith("/w/"),
+  },
+  { label: "Invoices", icon: FileStack, later: "Invoice history arrives in M7.2" },
+  { label: "Review", icon: ListChecks, later: "The review queue arrives in M7.4" },
+  { label: "About", icon: Info, later: "How it works arrives in M7.5" },
+];
+
+const ROW = "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium";
+
+/** The navigation rail. Reads the URL, so it renders inside a Suspense boundary. */
+export function SidebarNav() {
+  const pathname = usePathname();
+  return (
+    <ul className="space-y-0.5">
+      {ITEMS.map((item) => (
+        <li key={item.label}>
+          {"href" in item ? (
+            <Link
+              href={item.href}
+              aria-current={item.match(pathname) ? "page" : undefined}
+              className={cn(
+                ROW,
+                "text-foreground/80 hover:bg-muted hover:text-foreground",
+                "aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground",
+              )}
+            >
+              <item.icon className="size-4" aria-hidden />
+              {item.label}
+            </Link>
+          ) : (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span
+                  role="link"
+                  aria-disabled="true"
+                  tabIndex={0}
+                  className={cn(ROW, "cursor-not-allowed text-muted-foreground/70")}
+                >
+                  <item.icon className="size-4" aria-hidden />
+                  {item.label}
+                  <span className="sr-only">: {item.later}</span>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="right">{item.later}</TooltipContent>
+            </Tooltip>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function SidebarNavFallback() {
+  return (
+    <ul className="space-y-0.5" aria-hidden>
+      {ITEMS.map((item) => (
+        <li key={item.label} className={cn(ROW, "text-muted-foreground")}>
+          <item.icon className="size-4" />
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  );
+}

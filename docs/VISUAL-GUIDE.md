@@ -2,7 +2,7 @@
 
 Diagrams of how LedgerLens fits together **today**. Each box is colour-coded by status. Versions and details are in [TECH-STACK.md](TECH-STACK.md), and design rationale is in [ARCHITECTURE.md](ARCHITECTURE.md). The diagrams are Mermaid, which GitHub renders natively.
 
-**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-18.
+**Status colours:** 🟩 implemented and verified · 🟦 configured and verified, but not used by app code · 🟨 configured but deferred (not run) · ⬜ planned (not in the repo). Last checked 2026-12-20.
 
 ## 1. Overall system architecture
 
@@ -11,8 +11,8 @@ flowchart LR
     user(["AP user<br/>browser"])
 
     subgraph FE["frontend/ - Next.js 16"]
-        page["Landing page<br/>BackendStatus component"]
-        futureUI["Demo UI: extraction, exceptions,<br/>investigation trace, simulated review"]
+        page["Demo UI (M7.1): Cases, Workspace,<br/>Extraction playground (pdf.js)<br/>openapi-fetch + TanStack Query"]
+        futureUI["Demo UI (M7.2-M7.5): invoices, matching,<br/>investigation trace, simulated review"]
     end
 
     subgraph BE["backend/ - FastAPI modular monolith"]
@@ -31,6 +31,7 @@ flowchart LR
 
     user --> page
     page -- "fetch JSON" --> health
+    page -- "typed fetch, job polling" --> demoapi
     futureUI -.-> demoapi
     demoapi --> features
     demoapi --> pg
@@ -50,7 +51,7 @@ flowchart LR
     class futureUI,features,emb planned
 ```
 
-The demo API's M7.1 backend exists (workspaces, documents, background extraction jobs, validation and acceptance); the demo UI is next. Dashed boxes and arrows are planned for the rest of M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
+M7.1 is implemented end to end: the API (workspaces, documents, background extraction jobs, validation and acceptance) and its screens. The UI never sends a live request. Dashed boxes and arrows are planned for the rest of M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
 
 ## 2. Local development environment
 
@@ -98,23 +99,22 @@ sequenceDiagram
     participant N as Next.js (:3000)
     participant A as FastAPI (:8000)
 
-    B->>N: GET /
+    B->>N: GET /cases  (/ redirects here)
     N-->>B: Prerendered HTML + JS bundle
-    Note over B: BackendStatus (client component) mounts
+    Note over B: Top bar BackendStatus (TanStack Query, every 30 s)
     B->>A: GET /api/health  (Origin: http://localhost:3000)
     A->>A: CORSMiddleware checks Origin against LEDGERLENS_CORS_ORIGINS
     A-->>B: 200 {"status":"ok","version":"0.1.0"} + Access-Control-Allow-Origin
-    B->>B: Validate shape (status == "ok", version is a string)
-    alt valid
-        B->>B: Green: "Backend reachable"
-    else network error / non-200 / wrong shape
-        B->>B: Red: "Backend unreachable: ..."
+    alt 200
+        B->>B: Green dot: "API v0.1.0"
+    else network error / non-2xx (problem+json)
+        B->>B: Red dot: "API unreachable"
     end
 ```
 
 The browser calls the API directly, using `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8000`). Next.js does not proxy API calls.
 
-**The contract (M7.1, ADR-0012):** `pnpm run api:types` exports the OpenAPI schema without a server to `frontend/src/lib/api/openapi.json` and generates `schema.d.ts` with `openapi-typescript`; `pnpm run api:check` (part of `pnpm run check`) fails if either is stale. Slow work is a job: `POST` returns `202` with the job, and the client polls `GET /api/jobs/{id}` until it is `succeeded`, `failed` or `interrupted`. *Planned (M7.1 frontend):* `openapi-fetch` and TanStack Query over those types.
+**The contract (M7.1, ADR-0012):** `pnpm run api:types` exports the OpenAPI schema without a server to `frontend/src/lib/api/openapi.json` and generates `schema.d.ts` with `openapi-typescript`; `pnpm run api:check` (part of `pnpm run check`) fails if either is stale. Slow work is a job: `POST` returns `202` with the job, and the client polls `GET /api/jobs/{id}` until it is `succeeded`, `failed` or `interrupted`. The frontend calls it through one `openapi-fetch` client typed by those types, with TanStack Query hooks (`useJob` polls every second until a terminal status).
 
 ## 4. Backend internal structure
 
@@ -262,7 +262,7 @@ flowchart LR
         direction TB
         l["lint<br/>ruff check + format --check, eslint"]
         t["typecheck<br/>mypy --strict, next typegen + tsc"]
-        p["test<br/>pytest"]
+        p["test<br/>pytest, node --test (frontend)"]
         b["build<br/>next build"]
         l --> t --> p --> b
     end

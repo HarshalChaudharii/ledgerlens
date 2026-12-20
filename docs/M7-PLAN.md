@@ -514,3 +514,16 @@ GPT's review of `4cc98fe` requested changes; all findings are addressed (ADR-001
 - **Workspaces and files:** the legacy workspace cannot be deleted; a shared PDF is never removed while another workspace is adding it (digest locks, cleanup after commit); one lock order.
 - **PDFium:** one process-wide lock around every pypdfium2 use in the demo; the upload handler is synchronous (threadpool).
 - **API:** recomputed amounts have their own unbounded decimal-string type (`200` with exact amounts, not `500`); framework errors keep their status and headers (`400 bad_request` for a malformed multipart body; `Allow` on a 405); request bodies are bounded while streaming (`413`). The recorded predictions file is pinned by its digest.
+
+## M7.1 frontend: implemented (2026-12-20)
+
+The Cases, Workspace and Extraction playground screens follow sections 1, 2 and 9–11 on the real API and the generated types, with these deviations:
+
+1. **An added `/w/[ws]` workspace page** (counts, documents, "Use sample PDF", "Upload PDF"). §2 starts the workspace at `/w/[ws]/invoices`, which belongs to M7.2; the documents need a home before then.
+2. **Live mode is always disabled in the UI.** The mode selector shows it, disabled, and the client only ever sends `confirm_live: false`. The confirmation dialog with the live estimate is left for when a live run is authorised.
+3. **The split is fixed at 55/45**, not resizable at 60/40: at 40% the line items did not fit. Below 1,024 px the panels stack; the PDF is not a separate tab.
+4. **Line items are two-row blocks** (item and description, then the amounts), not a single-row table, so every amount stays readable in the half-width panel.
+5. **`cn` instead of `clsx` and `tailwind-merge`:** the shadcn CLI (4.24.1) now generates components that import shadcn's own `cn` package.
+6. **Navigation:** Invoices, Review and About are visible in the sidebar but disabled, with a tooltip naming their phase.
+
+**Checks:** frontend unit tests (Node's built-in test runner, for the formatting and draft helpers), lint, typecheck and build pass. The whole offline journey was driven in headless Chrome against the dev servers: load a case, add its sample PDF, run a recorded extraction, highlight a field, edit a price (the line-net mismatch shows), discard, accept (matched, routed to exceptions), then back to the workspace. No console errors. No browser test is committed; Playwright is decided in M7.5.

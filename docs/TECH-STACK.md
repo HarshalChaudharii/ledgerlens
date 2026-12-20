@@ -49,7 +49,13 @@ Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker De
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
 | ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0007`; `pnpm run check:db` on throwaway databases) |
 | API contract | `openapi-typescript` (MIT, frontend dev dependency) generates `frontend/src/lib/api/schema.d.ts` from the committed, server-less OpenAPI export; `pnpm run api:types` / `api:check`, [ADR-0012](decisions/0012-demo-application.md) | 7.13.0 | Implemented · Verified (M7.1) |
-| Frontend data and UI | `openapi-fetch`, TanStack Query, shadcn/ui (Radix), lucide-react, pdfjs-dist | none | **Planned** (M7.1 frontend, [M7-PLAN.md](M7-PLAN.md)) |
+| Frontend unit tests | Node's built-in test runner (`node --test`, `--experimental-strip-types`): pure helpers only (money and rate formatting, the editable draft); no new dependency | Node 22.13.1 | Implemented · Verified (11 tests, part of `pnpm run test`; not yet in the dormant CI workflow) |
+| Frontend API client | `openapi-fetch` (typed by the generated `paths`) | 0.17.0 | Implemented · Verified (M7.1 frontend) |
+| Frontend server state | `@tanstack/react-query` (queries, job polling, invalidation) | 5.108.9 | Implemented · Verified (M7.1 frontend) |
+| UI primitives | shadcn/ui (CLI 4.24.1, copied into `src/components/ui/`) on `radix-ui` 1.9.1, `class-variance-authority` 0.7.1, `cn` 0.5.2, `tw-animate-css` 1.5.0 (dev) | see left | Implemented · Verified (M7.1 frontend) |
+| Icons | `lucide-react` | 1.94.0 | Implemented · Verified (M7.1 frontend) |
+| PDF rendering | `pdfjs-dist` (client-only, module worker) | 6.5.438 | Implemented · Verified (M7.1 frontend) |
+| Fonts | Inter and JetBrains Mono through `next/font/google` (self-hosted at build time) | Next 16.5.1 | Implemented · Verified (M7.1 frontend) |
 | Embeddings | fastembed (Apache-2.0) on onnxruntime (MIT), BAAI/bge-small-en-v1.5 (MIT) pinned to Hugging Face commit `aa8f8b06`, [ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md) | 0.10.0 / 1.32.0 | Implemented · Verified (M4; tests use a hashing stand-in) |
 | Lexical search, fusion | BM25 and RRF, written in Python (`ledgerlens/retrieval/`) | n/a | Implemented · Verified (M4) |
 | Agent loop | Bounded investigation in Python (`ledgerlens/investigation/`), OpenAI Responses function tools through the existing `openai` SDK, [ADR-0010](decisions/0010-bounded-investigation.md) | n/a (no new dependency) | Implemented · Verified offline (M5; mock provider and mocked HTTP only, no live run) |
@@ -189,14 +195,15 @@ Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker De
 
 ### Next.js 16 (App Router, Turbopack)
 - **What:** the React framework: routing, server and client components, bundling (Turbopack) and production builds.
-- **Where:** `frontend/src/app/` (`layout.tsx`, `page.tsx`) and `frontend/next.config.ts` (`cacheComponents`, `partialPrefetching`, the Tailwind Turbopack loader).
-- **Verify:** `pnpm run dev:frontend` serves http://localhost:3000, and `pnpm run build` produces a statically prerendered `/`.
+- **Where:** `frontend/src/app/` (`layout.tsx`, `providers.tsx`, `/cases`, `/w/[ws]`, `/w/[ws]/documents/[doc]`) and `frontend/next.config.ts` (`cacheComponents`, `partialPrefetching`, the Tailwind Turbopack loader).
+- **Verify:** `pnpm run dev:frontend` serves http://localhost:3000, and `pnpm run build` prerenders `/` and `/cases` statically and the workspace and playground routes as partial prerenders.
+- **Cache Components:** dynamic route pages read `params` inside `<Suspense>` (`params.then(...)`), and client components that call `usePathname` or `useParams` sit inside a Suspense boundary, or the build fails.
 - **Important:** Next 16 APIs differ from older docs. Read `frontend/AGENTS.md` and the version-matched docs in `frontend/node_modules/next/dist/docs/`.
-- **Status:** Implemented (landing page only) · Verified.
+- **Status:** Implemented (M7.1 demo screens: Cases, Workspace, Extraction playground) · Verified.
 
 ### React 19
-- **Where:** `frontend/src/components/backend-status.tsx`, a client component (`"use client"`) that calls `GET /api/health` from the browser and validates the response shape.
-- **Status:** Implemented · Verified (the browser-side fetch itself has not been exercised by automation).
+- **Where:** the interactive panels under `frontend/src/features/` and `frontend/src/components/` are client components (`"use client"`); page shells stay server components.
+- **Status:** Implemented · Verified (the M7.1 journey was driven end to end in headless Chrome against the dev servers; no browser test is committed yet, see M7.5).
 
 ### TypeScript (strict)
 - **Where:** `frontend/tsconfig.json` (`strict: true`, the `@/*` → `src/*` alias). The `typecheck` script runs `next typegen && tsc --noEmit`, because `typegen` generates the route types (for example `LayoutProps`).
@@ -205,8 +212,22 @@ Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker De
 
 ### Tailwind CSS 4
 - **What:** utility-first CSS. v4 is configured from CSS (`@import "tailwindcss"` in `src/app/globals.css`), so there is no `tailwind.config.js`.
-- **Where:** `globals.css`, plus the `@tailwindcss/turbopack` loader in `next.config.ts`. There is no PostCSS config.
+- **Where:** `globals.css`, plus the `@tailwindcss/turbopack` loader in `next.config.ts`. There is no PostCSS config. `globals.css` holds the M7 design tokens (M7-PLAN §10) in the shadcn variable format, mapped with `@theme inline`.
 - **Status:** Implemented · Verified (via the build).
+
+### Data and UI libraries (M7.1 frontend)
+- **openapi-fetch:** one client, `frontend/src/lib/api/client.ts`, typed by the generated `paths`. Errors become an `ApiError` carrying the RFC 9457 problem `code`. Node equivalent: a typed fetch wrapper.
+- **TanStack Query:** `frontend/src/lib/api/hooks.ts`. Thin `useXxx` hooks; `useJob` polls every second until a terminal status; mutations never retry, and a 4xx is never retried.
+- **shadcn/ui:** components copied by the CLI into `frontend/src/components/ui/` (configured by `frontend/components.json`), built on Radix (`radix-ui`), `class-variance-authority` and `cn` (shadcn's class-merging package, replacing `clsx` and `tailwind-merge`). We own and edit the copies.
+- **lucide-react:** icons. Status is never shown by colour alone: always an icon plus text.
+- **pdfjs-dist:** `frontend/src/features/playground/pdf-viewer.tsx` loads it by dynamic import in the browser only, with its module worker, and draws highlight boxes from the API's field locations over the canvas.
+- **Status:** Implemented · Verified (lint, typecheck, build, and the manual headless journey).
+
+### Frontend unit tests (Node test runner)
+- **What:** `node --test` with type stripping runs `src/**/*.test.ts` directly, with no bundler or test framework. Only pure modules are tested (they use type-only imports, which stripping erases); `tsconfig.json` sets `allowImportingTsExtensions` so the tests can import `./format.ts` as Node requires.
+- **Verify:** `pnpm run test:frontend`
+- **Node analogy:** exactly this; Vitest or Jest would add a dependency for no gain at this size. Component and browser tests are an M7.5 decision.
+- **Status:** Implemented · Verified.
 
 ### ESLint 10
 - **Where:** `frontend/eslint.config.mjs` (flat config: `core-web-vitals` plus TypeScript rules from `eslint-config-next`).
@@ -249,7 +270,7 @@ Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker De
 
 ### Root task runner (`package.json` scripts)
 - **What:** the root `package.json` has **no dependencies**. Its scripts delegate to `uv --directory backend …` and `pnpm --dir frontend …`.
-- **Commands:** `setup`, `dev:*`, `db:*`, `lint`, `format`, `typecheck`, `test`, `build`, `check`, `doctor`, and since M7.1 `api:types` (export the OpenAPI schema, generate the TypeScript types) and `api:check` (`scripts/api-check.mjs`: fails if either committed file is stale; part of `check`).
+- **Commands:** `setup`, `dev:*`, `db:*`, `lint`, `format`, `typecheck`, `test` (since M7.1 `test:backend` then `test:frontend`), `build`, `check`, `doctor`, and since M7.1 `api:types` (export the OpenAPI schema, generate the TypeScript types) and `api:check` (`scripts/api-check.mjs`: fails if either committed file is stale; part of `check`).
 - **Node analogy:** exactly what it looks like: npm scripts as a cross-platform Makefile ([ADR-0001](decisions/0001-monorepo-modular-monolith.md)).
 - **Status:** Verified (`pnpm run check` exits 0).
 

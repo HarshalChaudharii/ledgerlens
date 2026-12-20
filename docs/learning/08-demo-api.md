@@ -1,6 +1,6 @@
 # 08 · The demo API: contracts, jobs and isolation (M7)
 
-How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its guarantees ([ADR-0012](../decisions/0012-demo-application.md), [M7-PLAN.md](../M7-PLAN.md)). Only the M7.1 backend exists so far; the frontend that consumes it is next.
+How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its guarantees ([ADR-0012](../decisions/0012-demo-application.md), [M7-PLAN.md](../M7-PLAN.md)). M7.1 exists end to end: the backend and the frontend screens that consume it.
 
 ---
 
@@ -17,6 +17,7 @@ How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its gua
 - `pnpm run api:check` regenerates both files into a temporary directory and fails if either differs from the committed copy. It is part of `pnpm run check`.
 - Money is typed as `string` with a pattern on the wire. `Decimal` precision survives JSON, and a client cannot send `10.5` as an amount: the request is a 422 problem, not a rounding.
 - Errors are RFC 9457 `application/problem+json` documents with a stable `code`. Clients branch on `code`, never on message text.
+- **Client side (M7.1 frontend):** `openapi-fetch` takes the generated `paths` type, so `api.POST("/api/documents/{document_id}/extractions", …)` checks the path, the parameters and the body at compile time with no runtime code generated. One `unwrap()` turns a problem response into an `ApiError` with its `code`.
 
 **Example:** `startExtraction` documents 200, 202 and seven problem statuses. The generated `operations["startExtraction"]` type lists all of them, so the UI must handle `409 job_in_progress` explicitly.
 
@@ -52,6 +53,8 @@ How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its gua
 - **No resumption:** at startup, jobs left `queued` or `running` become `interrupted`. A retry is a new request, with `attempt` + 1.
 - **A ledger that outlives the data (M7.1 review):** the budget is summed from a `live_charge` table with **no foreign keys**. Deleting a workspace cascades to its jobs, but never to the money they spent. GPT's review found the first version summed the jobs themselves, so deleting a workspace "refunded" its spend.
 - **Charge what you know, as soon as you know it:** the actual cost is captured the moment the provider reports usage, so a later failure (field location, storing the result) cannot fall back to a smaller reservation or to zero.
+
+**Client side (M7.1 frontend):** TanStack Query's `refetchInterval` can be a function of the latest data: `useJob` returns `1000` while the job is queued or running and `false` once it is terminal, so polling stops by itself. When the job finishes, the document query is invalidated and the new extraction appears. Mutations are never retried automatically, so a paid request can only be re-sent by a click.
 
 **Example:** with a 0.002 USD budget, a live request whose reservation is 0.003 USD is refused (`409 budget_exhausted`), and the mocked provider records zero calls.
 

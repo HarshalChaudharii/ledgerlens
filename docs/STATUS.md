@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied; the M7.1 frontend is next.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied, and the M7.1 frontend is implemented (2026-12-20), awaiting GPT's review.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -77,7 +77,7 @@
     - **Done:** the held-out series (`evaluations/results/2026-12-20-m6-investigation-heldout-luna/`), 3 of 3 repetitions, $0.3389659, no configuration qualified (see the log).
     - **next:** the user's private human review of 80 explanations (60 held-out in `review-sample.json`, plus 20 preliminary), then the final consolidated report and GPT's review. GPT verified the automatic results and resolved ho-035 (the abstention label is correct). No further paid calls are authorised.
   - **Deferred:** Track 2 (extraction held-out, T7–T8, FATURA) until Track 1 is complete. Terra, hosted embeddings and reranking are skipped for now.
-- **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
+- **Development database:** migrated to `0007` with `pnpm run db:migrate` (2026-12-20). It holds demo workspaces created while checking the M7.1 frontend (doc-0001 cases); deleting them from the Cases screen is safe. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
@@ -126,6 +126,25 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-20 M7.1 frontend: Cases, Workspace and Extraction playground (Claude Code)
+
+- **Built** on the real API and generated types:
+  - shell: sidebar, workspace switcher, Offline badge, API status;
+  - design tokens from M7-PLAN §10 (Inter, JetBrains Mono with tabular figures);
+  - shadcn/ui components, Lucide icons;
+  - Cases: case library and loaded workspaces;
+  - Workspace: sample PDF and upload;
+  - Extraction playground: pdf.js with field highlights, editable fields, debounced re-validation, job polling, accept and match.
+- **Dependencies (pinned):** `openapi-fetch`, `@tanstack/react-query`, `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `pdfjs-dist`, `tw-animate-css`.
+- **Deviations** are listed in M7-PLAN ("M7.1 frontend: implemented") and ADR-0012: an added workspace page, Live always disabled, a fixed 55/45 split, two-row line items, `cn` instead of `clsx` and `tailwind-merge`.
+- **Verification:**
+  - frontend unit tests (new: Node's built-in runner, no dependency; 11 tests on money and rate formatting and the editable draft) passed, and run inside `pnpm run test`;
+  - frontend lint, typecheck and build passed;
+  - the offline journey ran end to end in headless Chrome, from loading a case to accept and match, with no console errors;
+  - `pnpm run check`, `check:reference` and `check:db` passed (see the commit's handoff report).
+- **Not done:** no paid call, no live request from the UI; frozen data unchanged; no M7.2 work. The M6 human review stays pending (80).
+- **Next:** GPT's review of the M7.1 frontend, then M7.2.
 
 ### 2026-12-20 M7.1 backend: GPT's final Linux review follow-up (Claude Code)
 

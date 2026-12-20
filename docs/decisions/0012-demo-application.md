@@ -63,3 +63,10 @@ Three facts shape it:
 
 - Job submission takes a shared lock on the workspace before locking the document. Deletion uses the same order. The foreign key check on job insertion can then finish without waiting on a concurrent deletion.
 - The estimate is approximate. If a settled charge exceeds its reservation, even below the overall cap, the demo refuses new live submissions. The ledger preserves the actual charge and the API reports zero available to spend. Deleting a workspace, raising the cap and restarting the server leave this stop in force. Review the estimator before considering a separate recovery policy. Already submitted jobs can still finish. Offline modes remain available.
+
+## Implementation notes (M7.1 frontend, 2026-12-20)
+
+- **Contract use:** one `openapi-fetch` client typed by the generated `paths`, and thin TanStack Query hooks. A problem response becomes an error carrying its `code`; queries never retry a 4xx and mutations never retry, so nothing paid can be re-sent without a click.
+- **Live AI:** the UI never sends a live request (`confirm_live` is always `false`); Live is shown disabled.
+- **Dependencies:** as planned, except that shadcn's `cn` package replaces `clsx` and `tailwind-merge` (the current shadcn CLI generates it), and `tw-animate-css` (dev) supplies the component animations.
+- **Untrusted text:** extracted values and notes are rendered as React text, never as HTML.
