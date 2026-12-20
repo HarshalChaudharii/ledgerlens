@@ -15,3 +15,4 @@ Write an ADR when a decision is significant, hard to reverse, or likely to be qu
 | [0009](0009-hybrid-retrieval-local-embeddings.md) | Hybrid retrieval with a pinned local embedding model, in-process BM25 and pgvector | Accepted |
 | [0010](0010-bounded-investigation.md) | Bounded investigation: scoped read-only tools, a structural validator, configurations A/B/C | Accepted (M5 accepted 2026-12-19) |
 | [0011](0011-repeated-run-benchmark.md) | Repeated-run held-out benchmark under one combined budget | Accepted (pre-registered, not run) |
+| [0012](0012-demo-application.md) | Demo application: workspaces, jobs, offline-first AI, generated API contracts | Accepted (M7 plan, not implemented) |

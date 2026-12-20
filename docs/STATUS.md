@@ -127,6 +127,21 @@
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
 
+### 2026-12-20 M7 plan approved (Claude Code)
+
+- **Plan:** the user approved the M7 plan and API design ([M7-PLAN.md](M7-PLAN.md), [ADR-0012](decisions/0012-demo-application.md)), and ROADMAP M7 now lists phases 7.1–7.5.
+- **Approach:** backend-first and contract-first: the OpenAPI schema is exported and `openapi-typescript` and `openapi-fetch` generate the client, with `pnpm run api:types` and `api:check`.
+- **Decisions:**
+  - scoped demo workspaces;
+  - in-process jobs, polled by the client;
+  - offline by default (rules, then recorded runs), with live AI only when the server is armed and the user confirms the run;
+  - development data only; reviews append-only, with no side effects.
+- **Resolved at approval:**
+  - the branch `feat/m7-demo-app` was created from `feat/m6-evaluation` at `0978ede` (M6 is not merged);
+  - recorded extraction is covered for all 50 `dev-extraction-v1` PDFs by the committed M2 Luna run.
+- **Not done:** docs only. Nothing is installed or implemented, and no paid call was made. The M6 human review stays pending (80).
+- **Next:** M7.1 (upload, extraction and the validation playground), starting with the backend, after the user's go-ahead.
+
 ### 2026-12-20 M6 Track 1: GPT's independent review of the held-out series (Claude Code)
 
 - **Outcome:** GPT verified and accepted the automatic results at `53c7bbc`:

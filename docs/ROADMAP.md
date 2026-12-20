@@ -62,6 +62,15 @@ The final benchmark (EVALUATION §11) on the held-out and adversarial splits, us
 
 A minimal Next.js UI: pick or upload an invoice, see the extracted fields and validation, the exceptions, the investigation trace with cited evidence, and simulated accept/override review. No authentication.
 
+Plan: [M7-PLAN.md](M7-PLAN.md) ([ADR-0012](decisions/0012-demo-application.md)). It is built backend-first and contract-first, in five phases. Each phase takes its backend API through tests and Swagger, then generates the frontend types, then builds the frontend:
+- **M7.1:** upload, extraction and the validation playground;
+- **M7.2:** invoice history, matching and discrepancies;
+- **M7.3:** AI investigation, retrieval and evidence;
+- **M7.4:** human review and overrides;
+- **M7.5:** integration testing and visual polish.
+
+It runs offline by default: live AI only when the server is armed and the user confirms the run.
+
 ## Later (only if justified by results)
 
 More exception types, CI enablement, deployment, and anything from the deferred list in PRODUCT-SPEC §2.
