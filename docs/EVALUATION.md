@@ -361,10 +361,13 @@ Rules for applying the targets (GPT's review of `3ff5701`):
 - **What the results support:** the 40-case comparison supports no claim of production readiness.
 - **Human review:** §5's sample of 20 explanations per reported run is still required. For the preliminary run it is pending: the user deferred it until before the final benchmark report is completed. The earlier 8 preliminary and 12 held-out spot checks examined authored expectations, not run explanations.
 
-**Held-out result (2026-12-20, PROVISIONAL until human review): no configuration qualified.** See [`2026-12-20-m6-investigation-heldout-luna`](../evaluations/results/2026-12-20-m6-investigation-heldout-luna/README.md): 3 repetitions at `a9cf515`, $0.3389659 of the $1.50 combined limit.
+**Held-out result (2026-12-20, PROVISIONAL until human review; automatic results independently verified by GPT): no configuration qualified.** See [`2026-12-20-m6-investigation-heldout-luna`](../evaluations/results/2026-12-20-m6-investigation-heldout-luna/README.md): 3 repetitions at `a9cf515`, $0.3389659 of the $1.50 combined limit.
 - **B fails two gates:** wrong accepted answers (3, all on one case, ho-035) and abstention recall (0.513).
+  - **ho-035:** the gold abstention is correct (contradictory accounts of the same receipt lot, PRODUCT-SPEC §6.2). All three configurations miss it through a shared gap in the rules, the prompt and the validator; see the results README.
 - **C fails the same two:** wrong accepted answers (3, same case) and abstention recall (0.744).
-- **C−B:** successful-investigation accuracy +0.054 [0.000, +0.124]. The lower bound is not > 0.
+- **C−B:**
+  - successful-investigation accuracy +0.054 [0.000, +0.124]. The lower bound is not > 0.
+  - final accuracy +0.0054 [−0.022, +0.045], neither superiority nor equivalence.
 - **Targets:** unchanged after the result.
 
 ## 11. Progressive evaluation

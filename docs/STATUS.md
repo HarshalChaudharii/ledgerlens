@@ -75,7 +75,7 @@
     - **Done:** the pre-registration ([M6-PREREGISTRATION.md](experiments/M6-PREREGISTRATION.md), [ADR-0011](decisions/0011-repeated-run-benchmark.md)); the held-out series config (`m6-investigation-heldout.toml`: `m5-v4`, 3 repetitions, **$1.50 combined**); the `investigation_series` runner and aggregation; the one authorised live `m5-v4` dev run (see the log).
     - **Done offline:** held-out integration, delivery 2 (fingerprint `1bf034f3…369a`; [deviation D1](experiments/M6-PREREGISTRATION.md#deviations)).
     - **Done:** the held-out series (`evaluations/results/2026-12-20-m6-investigation-heldout-luna/`), 3 of 3 repetitions, $0.3389659, no configuration qualified (see the log).
-    - **next:** the user's private human review of 80 explanations (60 held-out in `review-sample.json`, plus 20 preliminary), then the final consolidated report and GPT's review. ho-035 should be checked by the dataset author; the frozen result stands either way. No further paid calls are authorised.
+    - **next:** the user's private human review of 80 explanations (60 held-out in `review-sample.json`, plus 20 preliminary), then the final consolidated report and GPT's review. GPT verified the automatic results and resolved ho-035 (the abstention label is correct). No further paid calls are authorised.
   - **Deferred:** Track 2 (extraction held-out, T7–T8, FATURA) until Track 1 is complete. Terra, hosted embeddings and reranking are skipped for now.
 - **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
@@ -126,6 +126,26 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-20 M6 Track 1: GPT's independent review of the held-out series (Claude Code)
+
+- **Outcome:** GPT verified and accepted the automatic results at `53c7bbc`:
+  - the aggregate and report recompute exactly;
+  - all 1,092 requests reconcile;
+  - the tool evidence and validator checks for all 558 scored investigations replay identically;
+  - the 60 held-out and 20 preliminary samples reproduce.
+
+  **No configuration qualified.** The measured scores and the original answer key stand.
+- **ho-035 root cause:** the abstention label is correct. Two receipts give contradictory accounts of the same lot, which PRODUCT-SPEC §6.2 makes grounds for abstention.
+  - A, B and C all miss it because of a shared gap: the rules have no branch for conflicting accounts of the same lot, the `investigate-v4` prompt omits the contradictory-receipts rule, and the validator cannot cite a receipt remark.
+  - It is not a retrieval failure: both receipts were returned every time.
+- **Reporting corrections applied** (results README, EVALUATION §10):
+  - the ho-035 explanation;
+  - the final-accuracy difference C−B, +0.54 points [−2.22, +4.52];
+  - $0.3389659 is the exact ledger total at the recorded rates, cached input was not tracked separately, and the manifest `cost_usd` rounds per request;
+  - the single out-of-scope call (ordinary case ho-041) is kept separate from the injection results.
+- **Recommended for a future protocol version only:** conflicting-receipt precedence, citable remarks, new fixtures, and judging any improvement on fresh data.
+- **Unchanged:** the frozen results, datasets, scoring, prompts and thresholds. Human review stays **pending** (80). Docs only: no code change, paid call or rerun.
 
 ### 2026-12-20 M6 Track 1: the one authorised held-out benchmark series (Claude Code)
 
