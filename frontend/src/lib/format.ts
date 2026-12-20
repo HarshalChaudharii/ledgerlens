@@ -49,3 +49,31 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A calendar date "2026-04-06" -> "06 Apr 2026", from the text: no time zone can shift it. */
+export function formatDate(value: string | null | undefined): string {
+  if (!value) return "—";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const month = match ? MONTHS[Number(match[2]) - 1] : undefined;
+  return match && month ? `${match[3]} ${month} ${match[1]}` : value;
+}
+
+const DECIMAL_PARTS = /^(-?)0*(\d+?)(?:\.(\d*?)0*)?$/;
+
+/** Two decimal strings with the same value ("1.50" and "1.5"), compared as text, never floats. */
+export function sameDecimal(a: string, b: string): boolean {
+  const x = DECIMAL_PARTS.exec(a);
+  const y = DECIMAL_PARTS.exec(b);
+  if (!x || !y) return a === b;
+  const key = (m: RegExpExecArray) => {
+    const digits = `${m[2]}.${m[3] ?? ""}`;
+    return /^0\.$/.test(digits) ? "0." : `${m[1]}${digits}`; // -0 is 0
+  };
+  return key(x) === key(y);
+}
+
+export function isZeroDecimal(value: string): boolean {
+  return sameDecimal(value, "0");
+}

@@ -3,6 +3,8 @@ import type { ComponentType } from "react";
 
 import { cn } from "cn";
 
+import { MATCH_STATUS_LABELS, SCENARIO_LABELS, type Scenario } from "./labels";
+
 /** A state shown with an icon and its text, never by colour alone (WCAG 1.4.1). */
 type Tone = "success" | "warning" | "danger" | "neutral" | "progress";
 
@@ -78,4 +80,17 @@ const ROUTE_LABELS = {
 export function RoutePill({ route }: { route: keyof typeof ROUTE_LABELS }) {
   const { tone, icon, label } = ROUTE_LABELS[route];
   return <StatusPill tone={tone} icon={icon} label={label} />;
+}
+
+export function MatchStatusPill({ status }: { status: keyof typeof MATCH_STATUS_LABELS }) {
+  return status === "matched" ? (
+    <StatusPill tone="success" icon={CheckCircle2} label={MATCH_STATUS_LABELS.matched} />
+  ) : (
+    <StatusPill tone="danger" icon={AlertTriangle} label={MATCH_STATUS_LABELS[status]} />
+  );
+}
+
+/** A detected exception's scenario: amber, with an icon and its name. */
+export function ScenarioBadge({ scenario }: { scenario: Scenario }) {
+  return <StatusPill tone="warning" icon={AlertTriangle} label={SCENARIO_LABELS[scenario]} />;
 }

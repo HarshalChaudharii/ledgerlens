@@ -11,13 +11,13 @@ flowchart LR
     user(["AP user<br/>browser"])
 
     subgraph FE["frontend/ - Next.js 16"]
-        page["Demo UI (M7.1): Cases, Workspace,<br/>Extraction playground (pdf.js)<br/>openapi-fetch + TanStack Query"]
-        futureUI["Demo UI (M7.2-M7.5): invoices, matching,<br/>investigation trace, simulated review"]
+        page["Demo UI (M7.1-M7.2): Cases, Workspace,<br/>Extraction playground (pdf.js),<br/>Invoice history, three-way comparison<br/>openapi-fetch + TanStack Query"]
+        futureUI["Demo UI (M7.3-M7.5): investigation trace,<br/>simulated review, about"]
     end
 
     subgraph BE["backend/ - FastAPI modular monolith"]
         health["GET /api/health"]
-        demoapi["Demo API (M7.1, ADR-0012)<br/>/meta, /demo-cases, /workspaces,<br/>/documents, /extractions, /validate, /jobs<br/>RFC 9457 problems, decimal strings"]
+        demoapi["Demo API (M7.1-M7.2, ADR-0012)<br/>/meta, /demo-cases, /workspaces,<br/>/documents, /extractions, /validate, /jobs,<br/>/invoices (history, detail, comparison)<br/>RFC 9457 problems, decimal strings"]
         features["Feature packages:<br/>extraction, matching, retrieval,<br/>investigation, review"]
     end
 
@@ -51,7 +51,7 @@ flowchart LR
     class futureUI,features,emb planned
 ```
 
-M7.1 is implemented end to end: the API (workspaces, documents, background extraction jobs, validation and acceptance) and its screens. The UI never sends a live request. Dashed boxes and arrows are planned for the rest of M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
+M7.1 and M7.2 are implemented end to end: the API (workspaces, documents, background extraction jobs, validation, acceptance, invoice history and the three-way comparison) and its screens. The UI never sends a live request. Dashed boxes and arrows are planned for the rest of M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
 
 ## 2. Local development environment
 
@@ -127,7 +127,7 @@ flowchart TB
     cors["CORSMiddleware"]
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
-    demoapi["api/ demo routers (M7.1)<br/>meta, demo, documents, extractions, jobs<br/>schemas.py (decimal strings), problems.py (RFC 9457)<br/>export_openapi.py (pnpm run api:types)"]
+    demoapi["api/ demo routers (M7.1-M7.2)<br/>meta, demo, documents, extractions, jobs,<br/>invoices (read-only views of stored outcomes)<br/>schemas.py (decimal strings), problems.py (RFC 9457)<br/>export_openapi.py (pnpm run api:types)"]
     demo["demo/ (M7.1, ADR-0012)<br/>catalogue (dev datasets, hash-checked)<br/>storage (PDF checks, content-addressed)<br/>extraction modes: rules / recorded (verified) / live (gated)<br/>jobs (one active per target, budget reservations)<br/>workspaces (load case, accept + match)"]
     extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)<br/>rules_baseline.py (v1) + rules_v2.py + ocr.py"]
     tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]

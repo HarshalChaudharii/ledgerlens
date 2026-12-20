@@ -8,19 +8,30 @@ import { cn } from "cn";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
+import { workspaceOf } from "./workspace-path";
+
 type Item = { label: string; icon: LucideIcon } & (
   | { href: string; match: (path: string) => boolean }
   | { later: string } // shown for orientation, not yet built (docs/M7-PLAN.md §12)
+  | { workspace: (id: number) => string; match: (path: string) => boolean; none: string }
 );
+
+const INVOICES = /^\/w\/\d+\/invoices(\/|$)/;
 
 const ITEMS: Item[] = [
   {
     label: "Cases",
     icon: LibraryBig,
     href: "/cases",
-    match: (path) => path === "/cases" || path.startsWith("/w/"),
+    match: (path) => path === "/cases" || (path.startsWith("/w/") && !INVOICES.test(path)),
   },
-  { label: "Invoices", icon: FileStack, later: "Invoice history arrives in M7.2" },
+  {
+    label: "Invoices",
+    icon: FileStack,
+    workspace: (id) => `/w/${id}/invoices`,
+    match: (path) => INVOICES.test(path),
+    none: "Open a workspace to see its invoices",
+  },
   { label: "Review", icon: ListChecks, later: "The review queue arrives in M7.4" },
   { label: "About", icon: Info, later: "How it works arrives in M7.5" },
 ];
@@ -30,42 +41,52 @@ const ROW = "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-me
 /** The navigation rail. Reads the URL, so it renders inside a Suspense boundary. */
 export function SidebarNav() {
   const pathname = usePathname();
+  const workspace = workspaceOf(pathname);
   return (
     <ul className="space-y-0.5">
-      {ITEMS.map((item) => (
-        <li key={item.label}>
-          {"href" in item ? (
-            <Link
-              href={item.href}
-              aria-current={item.match(pathname) ? "page" : undefined}
-              className={cn(
-                ROW,
-                "text-foreground/80 hover:bg-muted hover:text-foreground",
-                "aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground",
-              )}
-            >
-              <item.icon className="size-4" aria-hidden />
-              {item.label}
-            </Link>
-          ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span
-                  role="link"
-                  aria-disabled="true"
-                  tabIndex={0}
-                  className={cn(ROW, "cursor-not-allowed text-muted-foreground/70")}
-                >
-                  <item.icon className="size-4" aria-hidden />
-                  {item.label}
-                  <span className="sr-only">: {item.later}</span>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="right">{item.later}</TooltipContent>
-            </Tooltip>
-          )}
-        </li>
-      ))}
+      {ITEMS.map((item) => {
+        const href =
+          "href" in item
+            ? item.href
+            : "workspace" in item && workspace !== null
+              ? item.workspace(workspace)
+              : null;
+        const later = "later" in item ? item.later : "none" in item ? item.none : "";
+        return (
+          <li key={item.label}>
+            {href !== null && "match" in item ? (
+              <Link
+                href={href}
+                aria-current={item.match(pathname) ? "page" : undefined}
+                className={cn(
+                  ROW,
+                  "text-foreground/80 hover:bg-muted hover:text-foreground",
+                  "aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground",
+                )}
+              >
+                <item.icon className="size-4" aria-hidden />
+                {item.label}
+              </Link>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    role="link"
+                    aria-disabled="true"
+                    tabIndex={0}
+                    className={cn(ROW, "cursor-not-allowed text-muted-foreground/70")}
+                  >
+                    <item.icon className="size-4" aria-hidden />
+                    {item.label}
+                    <span className="sr-only">: {later}</span>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="right">{later}</TooltipContent>
+              </Tooltip>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

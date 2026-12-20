@@ -152,6 +152,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Invoice */
+        get: operations["getInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Comparison
+         * @description Invoice, PO and goods receipts per invoice line, for an invoice matched in this
+         *     workspace. Case history was never matched here (``409 not_matched``).
+         */
+        get: operations["getInvoiceComparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -290,6 +328,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace_id}/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Invoices
+         * @description The workspace's invoices, newest first: the case's history and the accepted ones.
+         *     ``route`` and ``scenario`` filter on the stored match outcome, so they only ever return
+         *     accepted invoices.
+         */
+        get: operations["listInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -326,6 +386,69 @@ export interface components {
             /** @description The reviewed invoice, if edited; else the extraction's own */
             invoice?: components["schemas"]["InvoiceData"] | null;
         };
+        /** AuthorizationEvidence */
+        AuthorizationEvidence: {
+            /**
+             * Authorizations
+             * @description Visible records of the current revision; none qualifies
+             */
+            authorizations: components["schemas"]["AuthorizationRecord"][];
+            /**
+             * Po Gross
+             * @description INR, decimal
+             * @example 19999999999999.98
+             */
+            po_gross: string;
+            /** Po Number */
+            po_number: string;
+            /**
+             * Purchase Order Id
+             * @description A database id, as stored in the evidence
+             */
+            purchase_order_id: string;
+            /** Revision */
+            revision: number;
+        };
+        /** AuthorizationException */
+        AuthorizationException: {
+            evidence: components["schemas"]["AuthorizationEvidence"];
+            /** Id */
+            id: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            scenario: "missing_authorization";
+        };
+        /** AuthorizationRecord */
+        AuthorizationRecord: {
+            /** Amount Covers Gross */
+            amount_covers_gross: boolean;
+            /**
+             * Approved Amount
+             * @description INR, decimal
+             * @example 19999999999999.98
+             */
+            approved_amount: string;
+            /**
+             * Approved At
+             * @example 2026-03-14
+             */
+            approved_at: string;
+            /**
+             * Approver Limit
+             * @description INR, decimal
+             * @example 19999999999999.98
+             */
+            approver_limit: string;
+            /**
+             * Authorization Id
+             * @description A database id, as stored in the evidence
+             */
+            authorization_id: string;
+            /** Limit Covers Gross */
+            limit_covers_gross: boolean;
+        };
         /** Body_uploadDocument */
         Body_uploadDocument: {
             /**
@@ -344,6 +467,110 @@ export interface components {
             bbox: number[];
             /** Page */
             page: number;
+        };
+        /**
+         * Comparison
+         * @description The three-way comparison of an accepted invoice. Flags come from the stored match
+         *     outcome; the amounts beside them are recomputed exactly for display.
+         */
+        Comparison: {
+            /** As Of */
+            as_of: string | null;
+            /** Exceptions */
+            exceptions: (components["schemas"]["PriceException"] | components["schemas"]["QuantityException"] | components["schemas"]["DuplicateException"] | components["schemas"]["AuthorizationException"])[];
+            /** Invoice Id */
+            invoice_id: number;
+            /** Po Lines Not Invoiced */
+            po_lines_not_invoiced: components["schemas"]["ComparisonPoSide"][];
+            purchase_order: components["schemas"]["PurchaseOrderRef"] | null;
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "manual_review" | "exceptions" | "clear";
+            /** Rows */
+            rows: components["schemas"]["ComparisonRow"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "matched" | "invalid_arithmetic" | "unknown_supplier" | "supplier_conflict" | "unmatched_po";
+        };
+        /** ComparisonInvoiceSide */
+        ComparisonInvoiceSide: {
+            /**
+             * Line Net
+             * @description INR, decimal
+             * @example 315.00
+             */
+            line_net: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Tax Rate
+             * @example 0.18
+             */
+            tax_rate: string;
+            /**
+             * Unit Price
+             * @description INR, decimal
+             * @example 315.00
+             */
+            unit_price: string;
+        };
+        /** ComparisonPoSide */
+        ComparisonPoSide: {
+            /** Description */
+            description: string;
+            /**
+             * Evidence Id
+             * @example po:PO-1042#line:1
+             */
+            evidence_id: string;
+            /** Item Code */
+            item_code: string;
+            /**
+             * Line Number
+             * @description 1-based, in the PO revision
+             */
+            line_number: number;
+            /** Qty */
+            qty: number;
+            /**
+             * Tax Rate
+             * @example 0.18
+             */
+            tax_rate: string;
+            /**
+             * Unit Price
+             * @description INR, decimal
+             * @example 315.00
+             */
+            unit_price: string;
+        };
+        /** ComparisonRow */
+        ComparisonRow: {
+            /** Description */
+            description: string;
+            /**
+             * Flags
+             * @description Line-level exceptions, from the stored outcome
+             */
+            flags: ("price_discrepancy" | "quantity_discrepancy" | "potential_duplicate" | "missing_authorization")[];
+            invoice: components["schemas"]["ComparisonInvoiceSide"];
+            /** Item Code */
+            item_code: string;
+            /**
+             * Line Index
+             * @description 0-based invoice line
+             */
+            line_index: number;
+            /** @description null: the item is not on the PO */
+            po: components["schemas"]["ComparisonPoSide"] | null;
+            price: components["schemas"]["PriceCheck"] | null;
+            /** @description The quantity exception's evidence for this item, when flagged */
+            quantity: components["schemas"]["QuantityLine"] | null;
+            received: components["schemas"]["ReceivedSide"] | null;
         };
         /** CreateWorkspace */
         CreateWorkspace: {
@@ -446,6 +673,67 @@ export interface components {
              * @enum {string}
              */
             origin: "upload" | "sample" | "rendered";
+        };
+        /** DuplicateCandidate */
+        DuplicateCandidate: {
+            /** Days Apart */
+            days_apart: number;
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "approved" | "rejected_duplicate" | "pending";
+            /**
+             * Invoice Id
+             * @description A database id, as stored in the evidence
+             */
+            invoice_id: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Printed Totals
+             * @description As printed: [earlier, this]
+             */
+            printed_totals: string[];
+            /** Same Lines */
+            same_lines: boolean;
+            /** Same Number */
+            same_number: boolean;
+            /** Same Po */
+            same_po: boolean;
+            /**
+             * Same Service Period
+             * @description null when either period is missing
+             */
+            same_service_period: boolean | null;
+            /** Same Total */
+            same_total: boolean;
+            /**
+             * Service Periods
+             * @description [earlier invoice, this invoice]
+             */
+            service_periods: (string | null)[];
+            /**
+             * Totals
+             * @description Recomputed: [earlier, this]
+             */
+            totals: string[];
+        };
+        /** DuplicateEvidence */
+        DuplicateEvidence: {
+            /** Candidates */
+            candidates: components["schemas"]["DuplicateCandidate"][];
+        };
+        /** DuplicateException */
+        DuplicateException: {
+            evidence: components["schemas"]["DuplicateEvidence"];
+            /** Id */
+            id: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            scenario: "potential_duplicate";
         };
         /** ExceptionRef */
         ExceptionRef: {
@@ -603,6 +891,78 @@ export interface components {
              */
             total: string;
         };
+        /**
+         * InvoiceDetail
+         * @description An invoice as stored (as printed, or as the reviewer corrected it), with its §5
+         *     validation and its deterministic match outcome. Notes are untrusted text.
+         */
+        InvoiceDetail: {
+            /**
+             * As Of
+             * @description The workspace's matching date
+             */
+            as_of: string | null;
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "approved" | "rejected_duplicate" | "pending";
+            /** Exceptions */
+            exceptions: (components["schemas"]["PriceException"] | components["schemas"]["QuantityException"] | components["schemas"]["DuplicateException"] | components["schemas"]["AuthorizationException"])[];
+            /** Id */
+            id: number;
+            /** Ingest Seq */
+            ingest_seq: number;
+            /**
+             * Invoice Date
+             * Format: date
+             */
+            invoice_date: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /** Lines */
+            lines: components["schemas"]["InvoiceLineOut"][];
+            /** Notes */
+            notes: string | null;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "case" | "accepted";
+            outcome: components["schemas"]["MatchOutcomeOut"] | null;
+            /** Po Ref */
+            po_ref: string;
+            /** Service Period */
+            service_period: string | null;
+            source: components["schemas"]["InvoiceSource"] | null;
+            /**
+             * Subtotal
+             * @description INR, decimal
+             * @example 315.00
+             */
+            subtotal: string;
+            /** @description The resolved supplier, if any */
+            supplier: components["schemas"]["SupplierRef"] | null;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Supplier Tax Id */
+            supplier_tax_id: string | null;
+            /**
+             * Tax Total
+             * @description INR, decimal
+             * @example 315.00
+             */
+            tax_total: string;
+            /**
+             * Total
+             * @description INR, decimal
+             * @example 315.00
+             */
+            total: string;
+            validation: components["schemas"]["Validation"];
+            /** Workspace Id */
+            workspace_id: number;
+        };
         /** InvoiceLineData */
         InvoiceLineData: {
             /** Description */
@@ -630,6 +990,113 @@ export interface components {
              * @example 315.00
              */
             unit_price: string;
+        };
+        /** InvoiceLineOut */
+        InvoiceLineOut: {
+            /** Description */
+            description: string;
+            /** Item Code */
+            item_code: string;
+            /**
+             * Line Net
+             * @description INR, decimal
+             * @example 315.00
+             */
+            line_net: string;
+            /** Line Tax */
+            line_tax: string | null;
+            /** Qty */
+            qty: number;
+            /**
+             * Tax Rate
+             * @example 0.18
+             */
+            tax_rate: string;
+            /**
+             * Unit Price
+             * @description INR, decimal
+             * @example 315.00
+             */
+            unit_price: string;
+        };
+        /** InvoicePage */
+        InvoicePage: {
+            /** Items */
+            items: components["schemas"]["InvoiceSummary"][];
+            /**
+             * Next Cursor
+             * @description Pass as cursor for the next page; null on the last page
+             */
+            next_cursor: number | null;
+        };
+        /** InvoiceSource */
+        InvoiceSource: {
+            /** Document Id */
+            document_id: number;
+            /** Edited Fields */
+            edited_fields: string[];
+            /** Extraction Id */
+            extraction_id: number;
+            /**
+             * Extraction Mode
+             * @enum {string}
+             */
+            extraction_mode: "rules" | "recorded" | "live";
+            /** Extractor */
+            extractor: string;
+            /** File Url */
+            file_url: string;
+            /** Filename */
+            filename: string;
+        };
+        /** InvoiceSummary */
+        InvoiceSummary: {
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "approved" | "rejected_duplicate" | "pending";
+            /** Document Id */
+            document_id: number | null;
+            /** Exceptions */
+            exceptions: components["schemas"]["ExceptionRef"][];
+            /** Id */
+            id: number;
+            /**
+             * Invoice Date
+             * Format: date
+             */
+            invoice_date: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Origin
+             * @description case: history loaded with the demo case (never matched here); accepted: accepted from a document in this workspace
+             * @enum {string}
+             */
+            origin: "case" | "accepted";
+            /** @description null for case history */
+            outcome: components["schemas"]["OutcomeSummary"] | null;
+            /** Po Ref */
+            po_ref: string;
+            /**
+             * Supplier Id
+             * @description The resolved supplier, if any
+             */
+            supplier_id: number | null;
+            /**
+             * Supplier Name
+             * @description As printed
+             */
+            supplier_name: string;
+            /**
+             * Total
+             * @description As printed
+             * @example 315.00
+             */
+            total: string;
+            /** Workspace Id */
+            workspace_id: number;
         };
         /** JobError */
         JobError: {
@@ -753,6 +1220,33 @@ export interface components {
              */
             spent_usd: string;
         };
+        /** MatchOutcomeOut */
+        MatchOutcomeOut: {
+            /** @description The matched PO revision */
+            purchase_order: components["schemas"]["PurchaseOrderRef"] | null;
+            /**
+             * Reasons
+             * @description Why manual review is needed; empty otherwise
+             */
+            reasons: string[];
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "manual_review" | "exceptions" | "clear";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "matched" | "invalid_arithmetic" | "unknown_supplier" | "supplier_conflict" | "unmatched_po";
+            /** @description supplier_conflict only: the name match whose tax id differs */
+            supplier_candidate: components["schemas"]["SupplierRef"] | null;
+            /**
+             * Unmatched Items
+             * @description Invoice item codes absent from the PO
+             */
+            unmatched_items: string[];
+        };
         /** MetaOut */
         MetaOut: {
             /** Environment */
@@ -778,12 +1272,101 @@ export interface components {
              */
             status: "normalised" | "rejected";
         };
+        /** OutcomeSummary */
+        OutcomeSummary: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "manual_review" | "exceptions" | "clear";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "matched" | "invalid_arithmetic" | "unknown_supplier" | "supplier_conflict" | "unmatched_po";
+        };
         /** PageSize */
         PageSize: {
             /** Height */
             height: number;
             /** Width */
             width: number;
+        };
+        /** PriceCheck */
+        PriceCheck: {
+            /**
+             * Difference
+             * @description Invoice minus PO unit price (signed)
+             * @example 19999999999999.98
+             */
+            difference: string;
+            /**
+             * Exceeds
+             * @description |difference| > limit
+             */
+            exceeds: boolean;
+            /**
+             * Limit
+             * @description 1% of the PO unit price
+             * @example 0.4250
+             */
+            limit: string;
+        };
+        /** PriceEvidence */
+        PriceEvidence: {
+            /** Lines */
+            lines: components["schemas"]["PriceLine"][];
+            /** Po Number */
+            po_number: string;
+            /**
+             * Purchase Order Id
+             * @description A database id, as stored in the evidence
+             */
+            purchase_order_id: string;
+            /** Revision */
+            revision: number;
+        };
+        /** PriceException */
+        PriceException: {
+            evidence: components["schemas"]["PriceEvidence"];
+            /** Id */
+            id: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            scenario: "price_discrepancy";
+        };
+        /** PriceLine */
+        PriceLine: {
+            /**
+             * Difference
+             * @description |invoice - PO| unit price
+             * @example 19999999999999.98
+             */
+            difference: string;
+            /**
+             * Invoice Unit Price
+             * @description INR, decimal
+             * @example 19999999999999.98
+             */
+            invoice_unit_price: string;
+            /** Item Code */
+            item_code: string;
+            /**
+             * Limit
+             * @description 1% of the PO unit price
+             * @example 0.4250
+             */
+            limit: string;
+            /** Line Index */
+            line_index: number;
+            /**
+             * Po Unit Price
+             * @description INR, decimal
+             * @example 19999999999999.98
+             */
+            po_unit_price: string;
         };
         /** Problem */
         Problem: {
@@ -824,6 +1407,110 @@ export interface components {
             msg: string;
             /** Type */
             type: string;
+        };
+        /** PurchaseOrderRef */
+        PurchaseOrderRef: {
+            /**
+             * Evidence Id
+             * @example po:PO-1042
+             */
+            evidence_id: string;
+            /** Id */
+            id: number;
+            /**
+             * Order Date
+             * Format: date
+             */
+            order_date: string;
+            /** Po Number */
+            po_number: string;
+            /** Revision */
+            revision: number;
+            /** Supplier Id */
+            supplier_id: number;
+        };
+        /** QuantityEvidence */
+        QuantityEvidence: {
+            /** Lines */
+            lines: components["schemas"]["QuantityLine"][];
+            /** Po Number */
+            po_number: string;
+            /**
+             * Purchase Order Id
+             * @description A database id, as stored in the evidence
+             */
+            purchase_order_id: string;
+            /** Revision */
+            revision: number;
+        };
+        /** QuantityException */
+        QuantityException: {
+            evidence: components["schemas"]["QuantityEvidence"];
+            /** Id */
+            id: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            scenario: "quantity_discrepancy";
+        };
+        /** QuantityLine */
+        QuantityLine: {
+            /** Billed */
+            billed: number;
+            /** Goods Receipts */
+            goods_receipts: string[];
+            /** Item Code */
+            item_code: string;
+            /** Net Received */
+            net_received: number;
+            /** Po Qty */
+            po_qty: number;
+            /** Prior Approved Invoices */
+            prior_approved_invoices: string[];
+            /** Prior Approved Qty */
+            prior_approved_qty: number;
+            /** Qty Received */
+            qty_received: number;
+            /** Qty Rejected */
+            qty_rejected: number;
+            /** This Invoice Qty */
+            this_invoice_qty: number;
+        };
+        /** ReceiptLine */
+        ReceiptLine: {
+            /**
+             * Evidence Id
+             * @example grn:12
+             */
+            evidence_id: string;
+            /** Goods Receipt Id */
+            goods_receipt_id: number;
+            /** Grn Number */
+            grn_number: string;
+            /** Qty Received */
+            qty_received: number;
+            /** Qty Rejected */
+            qty_rejected: number;
+            /**
+             * Received Date
+             * Format: date
+             */
+            received_date: string;
+        };
+        /** ReceivedSide */
+        ReceivedSide: {
+            /** Net Received */
+            net_received: number;
+            /** Qty Received */
+            qty_received: number;
+            /** Qty Rejected */
+            qty_rejected: number;
+            /**
+             * Receipts
+             * @description Receipts visible on the matching date
+             */
+            receipts: components["schemas"]["ReceiptLine"][];
         };
         /**
          * Recomputed
@@ -886,6 +1573,15 @@ export interface components {
              * @default false
              */
             repeat_live: boolean;
+        };
+        /** SupplierRef */
+        SupplierRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Tax Id */
+            tax_id: string | null;
         };
         /** Usage */
         Usage: {
@@ -1137,7 +1833,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1373,7 +2069,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1418,6 +2114,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    getInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getInvoiceComparison: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparison"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -1716,7 +2519,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1796,7 +2599,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1881,8 +2684,63 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listInvoices: {
+        parameters: {
+            query?: {
+                route?: ("manual_review" | "exceptions" | "clear") | null;
+                scenario?: ("price_discrepancy" | "quantity_discrepancy" | "potential_duplicate" | "missing_authorization") | null;
+                /** @description next_cursor of the previous page */
+                cursor?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePage"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

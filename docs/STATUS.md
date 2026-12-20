@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied, and the M7.1 frontend is implemented (2026-12-20), awaiting GPT's review.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied, the M7.1 frontend is implemented with GPT's review corrections, and M7.1 is accepted; M7.2 (invoice history, matching and discrepancies) is implemented (2026-12-20), awaiting GPT's review.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -126,6 +126,19 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-20 M7.2: invoice history, matching and discrepancies (Claude Code)
+
+- **API** (read-only; contract regenerated):
+  - `GET /workspaces/{ws}/invoices` (`listInvoices`): newest first, keyset paging, filters by route and exception;
+  - `GET /invoices/{id}` (`getInvoice`): the stored invoice, its §5 validation, the match outcome, typed exception evidence and its source document;
+  - `GET /invoices/{id}/comparison` (`getInvoiceComparison`): invoice, matched PO revision and visible goods receipts per line;
+  - new problem: `409 not_matched` (case history).
+- **Design point:** flags and routes are the **stored** matching outcome, never a re-run; the displayed differences are exact arithmetic beside them, and a test proves they agree on all 50 dev-matching-v2 scenarios.
+- **Frontend:** Invoice history (route and exception filters, Load more), Invoice detail (outcome summary with manual-review reasons; Matching, Exceptions and Invoice tabs; amber cells with icon and text for flagged lines), the sidebar's Invoices item, and links from the accept result and the workspace page. Investigate is visible but disabled until M7.3.
+- **Verification:** see the commit's handoff. In headless Chrome: the offline journey through to the comparison, and five cases screenshotted (price; quantity plus duplicate with history; authorization; an item not on the PO; a supplier conflict), with no console errors and no page overflow.
+- **Not done:** no paid call, no live request from the UI; frozen data unchanged; no M7.3 work. The M6 human review stays pending (80).
+- **Next:** GPT's independent review of M7.2 (one consolidated handoff), then M7.3.
 
 ### 2026-12-20 M7.1 frontend: GPT's review corrections (Claude Code)
 

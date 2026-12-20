@@ -110,3 +110,34 @@ Every path takes locks in one order (workspace, then its documents or extraction
 - Is a workspace a security boundary here? Why not?
 
 **Self-check:** why does `match_outcome` need its own `workspace_id` column? (So that its foreign keys to the PO and to the candidate supplier can be composite and refuse a cross-workspace reference.)
+
+---
+
+## 4. Showing a stored decision beside recomputed evidence
+
+**Status:** Implemented (M7.2).
+
+**What:** the invoice comparison shows two kinds of value side by side: the **decision** (which lines are flagged, the route), read from what matching stored at acceptance, and the **evidence** (price difference, 1% limit, received quantities), recomputed exactly for display. A test checks that the two agree.
+
+**Why:** re-running the decision for display looks simpler but is wrong. Matching depends on processing order: "earlier invoices" are those before this one by (date, sequence). If a later-accepted invoice has an earlier date, a re-run would see different history and could disagree with what was recorded, and the screen would contradict the audit trail.
+
+**How:**
+- Flags come from the stored `exception` rows; the route from `match_outcome`.
+- Display arithmetic reuses the decision code's own constants and rounding (`PRICE_TOLERANCE`, `paise`), never a re-implementation with different rounding.
+- One test accepts all 50 scenarios and asserts, per line: displayed check exceeds ⇔ stored flag; displayed received quantities = the evidence detect recorded; unflagged lines bill no more than was received. A coverage guard proves every branch ran.
+
+**Example:** doc-0001, line 1: PO 380.00, invoice 398.69. The screen shows +18.69 against a limit of ±3.8000, in an amber cell, because the stored price exception names line 0, and the displayed check agrees.
+
+**Node analogy:** a read model in CQRS: the write side records the decision; the read side renders it with supporting data, and a contract test keeps them consistent.
+
+**Alternatives:** re-run matching on every view (inconsistent with the record, as above); store the whole comparison at acceptance (exact, but duplicates PO and receipt data that the database already holds).
+
+**Limitations:** the displayed received quantities are as of the workspace's matching date; the screen does not show how a later receipt would change the decision.
+
+**Code:** `backend/src/ledgerlens/api/invoices.py`, `tests/api/test_m72_invoices.py`, `tests/api/test_invoice_price_check.py`, `frontend/src/features/invoices/`.
+
+**Interview questions:**
+- Why not recompute the route when the invoice is viewed?
+- How do you test that a display and a decision cannot drift apart?
+
+**Self-check:** what would a re-run see differently, and when? (Invoices accepted later but dated earlier become "earlier" invoices: duplicate candidates or billed quantity that the original match never saw.)

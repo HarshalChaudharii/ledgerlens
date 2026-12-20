@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { ProblemAlert } from "@/components/domain/problem-alert";
-import { RoutePill, StatusPill, ValidationStatus } from "@/components/domain/status";
+import { SCENARIO_LABELS } from "@/components/domain/labels";
+import { MatchStatusPill, RoutePill, ValidationStatus } from "@/components/domain/status";
 import { Button } from "@/components/ui/button";
 import { type useAccept, useValidation, type AcceptOut, type Extraction, type Validation } from "@/lib/api/hooks";
 import { formatUsd } from "@/lib/format";
@@ -230,14 +231,6 @@ function ValidationPanel({ validation, checking }: { validation: Validation | un
   );
 }
 
-const STATUS_LABELS: Record<AcceptOut["status"], string> = {
-  matched: "Matched",
-  invalid_arithmetic: "Invalid arithmetic",
-  unknown_supplier: "Unknown supplier",
-  supplier_conflict: "Supplier conflict",
-  unmatched_po: "Unmatched PO",
-};
-
 function AcceptResult({ result }: { result: AcceptOut }) {
   return (
     <div className="space-y-2 rounded-md border bg-background p-3 text-[13px]" role="status">
@@ -245,11 +238,7 @@ function AcceptResult({ result }: { result: AcceptOut }) {
         <span className="font-medium">
           Accepted as invoice <span className="num">#{result.invoice_id}</span>
         </span>
-        <StatusPill
-          tone={result.status === "matched" ? "success" : "danger"}
-          icon={result.status === "matched" ? CheckCircle2 : AlertTriangle}
-          label={STATUS_LABELS[result.status]}
-        />
+        <MatchStatusPill status={result.status} />
         <RoutePill route={result.route} />
       </div>
       {result.exceptions.length > 0 && (
@@ -257,7 +246,7 @@ function AcceptResult({ result }: { result: AcceptOut }) {
           Exceptions:{" "}
           {result.exceptions.map((e) => (
             <span key={e.id} className="num mr-2 rounded-md bg-discrepancy-bg px-1.5 py-0.5 text-xs text-discrepancy">
-              {e.scenario} #{e.id}
+              {SCENARIO_LABELS[e.scenario]} #{e.id}
             </span>
           ))}
         </p>
@@ -270,8 +259,11 @@ function AcceptResult({ result }: { result: AcceptOut }) {
         <p className="text-muted-foreground">Your edits: {result.edited_fields.join(", ")}</p>
       )}
       <p className="text-xs text-muted-foreground">
-        Routing is decided by deterministic matching. The invoice detail and investigation screens
-        arrive in M7.2 and M7.3;{" "}
+        Routing is decided by deterministic matching.{" "}
+        <Link href={`/w/${result.workspace_id}/invoices/${result.invoice_id}`} className="font-medium text-primary hover:underline">
+          Open invoice #{result.invoice_id}
+        </Link>{" "}
+        for the three-way comparison and the exceptions, or go{" "}
         <Link href={`/w/${result.workspace_id}`} className="text-primary hover:underline">
           back to the workspace
         </Link>

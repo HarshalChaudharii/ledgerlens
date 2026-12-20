@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, FileUp, Loader2, Sparkles } from "lucide-react";
+import { FileStack, FileText, FileUp, Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
@@ -101,47 +101,54 @@ function WorkspaceDetail({ workspace }: { workspace: Workspace }) {
             : "Data from before workspaces: read-only."
         }
         actions={
-          !readOnly && (
-            <>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span tabIndex={sampleUnavailable ? 0 : undefined}>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={sample.isPending || sampleUnavailable}
-                      onClick={() => sample.mutate(undefined, { onSuccess: (d) => open(d.id) })}
-                    >
-                      {sample.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
-                      Use sample PDF
-                    </Button>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-72">
-                  {sampleUnavailable
-                    ? "This case's invoice does not fit the demo PDF templates. Upload a PDF instead."
-                    : "Adds the case's own invoice PDF to this workspace."}
-                </TooltipContent>
-              </Tooltip>
-              <Button size="sm" disabled={upload.isPending} onClick={() => input.current?.click()}>
-                {upload.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <FileUp aria-hidden />}
-                Upload PDF
-              </Button>
-              <input
-                ref={input}
-                type="file"
-                accept="application/pdf,.pdf"
-                className="sr-only"
-                tabIndex={-1}
-                aria-label="Choose a PDF invoice to upload"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) upload.mutate(file, { onSuccess: (d) => open(d.id) });
-                }}
-              />
-            </>
-          )
+          <>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/w/${workspace.id}/invoices`}>
+                <FileStack aria-hidden /> Invoice history
+              </Link>
+            </Button>
+            {!readOnly && (
+              <>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span tabIndex={sampleUnavailable ? 0 : undefined}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={sample.isPending || sampleUnavailable}
+                        onClick={() => sample.mutate(undefined, { onSuccess: (d) => open(d.id) })}
+                      >
+                        {sample.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
+                        Use sample PDF
+                      </Button>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-72">
+                    {sampleUnavailable
+                      ? "This case's invoice does not fit the demo PDF templates. Upload a PDF instead."
+                      : "Adds the case's own invoice PDF to this workspace."}
+                  </TooltipContent>
+                </Tooltip>
+                <Button size="sm" disabled={upload.isPending} onClick={() => input.current?.click()}>
+                  {upload.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <FileUp aria-hidden />}
+                  Upload PDF
+                </Button>
+                <input
+                  ref={input}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-label="Choose a PDF invoice to upload"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) upload.mutate(file, { onSuccess: (d) => open(d.id) });
+                  }}
+                />
+              </>
+            )}
+          </>
         }
       />
       <div className="space-y-4 p-6">

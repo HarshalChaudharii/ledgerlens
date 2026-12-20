@@ -70,3 +70,9 @@ Three facts shape it:
 - **Live AI:** the UI never sends a live request (`confirm_live` is always `false`); Live is shown disabled.
 - **Dependencies:** as planned, except that shadcn's `cn` package replaces `clsx` and `tailwind-merge` (the current shadcn CLI generates it), and `tw-animate-css` (dev) supplies the component animations.
 - **Untrusted text:** extracted values and notes are rendered as React text, never as HTML.
+
+## Implementation notes (M7.2, 2026-12-20)
+
+- **Read-only views of stored decisions.** Invoice detail and comparison never re-run matching: the route, the status and the exceptions are those `match_and_save` stored. The comparison's per-line differences are display arithmetic (exact `Decimal`, the matching module's constants), and a check:db test proves on all 50 dev-matching-v2 scenarios that they agree with the stored flags.
+- **Typed evidence in the contract:** exception evidence is served through per-scenario models, a union discriminated by `scenario`, instead of free JSON.
+- **Case history** (the case's own earlier invoices) is listed with its disposition and no route; its comparison is `409 not_matched`.

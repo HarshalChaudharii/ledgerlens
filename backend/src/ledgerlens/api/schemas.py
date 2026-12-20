@@ -349,3 +349,300 @@ class MetaOut(BaseModel):
     environment: str
     live_ai: LiveStatus
     extraction: ExtractionInfo
+
+
+# --- invoices, matching and exceptions (M7.2) ----------------------------------------------
+
+Route = Literal["manual_review", "exceptions", "clear"]
+MatchStatus = Literal[
+    "matched", "invalid_arithmetic", "unknown_supplier", "supplier_conflict", "unmatched_po"
+]
+Scenario = Literal[
+    "price_discrepancy", "quantity_discrepancy", "potential_duplicate", "missing_authorization"
+]
+Disposition = Literal["approved", "rejected_duplicate", "pending"]
+DecimalText = Annotated[
+    str,
+    Field(
+        pattern=r"^\d+(\.\d+)?$",
+        examples=["0.4250"],
+        description="A calculated value at full precision, decimal",
+    ),
+]
+RecordId = Annotated[str, Field(description="A database id, as stored in the evidence")]
+
+
+class OutcomeSummary(BaseModel):
+    status: MatchStatus
+    route: Route
+
+
+class InvoiceSummary(BaseModel):
+    id: int
+    workspace_id: int
+    invoice_number: str
+    invoice_date: date
+    supplier_name: str = Field(description="As printed")
+    supplier_id: int | None = Field(description="The resolved supplier, if any")
+    po_ref: str
+    total: MoneyText = Field(description="As printed")
+    disposition: Disposition
+    origin: Literal["case", "accepted"] = Field(
+        description="case: history loaded with the demo case (never matched here); "
+        "accepted: accepted from a document in this workspace"
+    )
+    document_id: int | None
+    outcome: OutcomeSummary | None = Field(description="null for case history")
+    exceptions: list[ExceptionRef]
+
+
+class InvoicePage(BaseModel):
+    items: list[InvoiceSummary]
+    next_cursor: int | None = Field(
+        description="Pass as cursor for the next page; null on the last page"
+    )
+
+
+class SupplierRef(BaseModel):
+    id: int
+    name: str
+    tax_id: str | None
+
+
+class PurchaseOrderRef(BaseModel):
+    id: int
+    po_number: str
+    revision: int
+    order_date: date
+    supplier_id: int
+    evidence_id: str = Field(examples=["po:PO-1042"])
+
+
+class PriceLine(BaseModel):
+    line_index: int
+    item_code: str
+    po_unit_price: AmountText
+    invoice_unit_price: AmountText
+    difference: AmountText = Field(description="|invoice - PO| unit price")
+    limit: DecimalText = Field(description="1% of the PO unit price")
+
+
+class PriceEvidence(BaseModel):
+    purchase_order_id: RecordId
+    po_number: str
+    revision: int
+    lines: list[PriceLine]
+
+
+class QuantityLine(BaseModel):
+    item_code: str
+    po_qty: int
+    this_invoice_qty: int
+    prior_approved_qty: int
+    prior_approved_invoices: list[RecordId]
+    billed: int
+    qty_received: int
+    qty_rejected: int
+    net_received: int
+    goods_receipts: list[RecordId]
+
+
+class QuantityEvidence(BaseModel):
+    purchase_order_id: RecordId
+    po_number: str
+    revision: int
+    lines: list[QuantityLine]
+
+
+class DuplicateCandidate(BaseModel):
+    invoice_id: RecordId
+    disposition: Disposition
+    invoice_number: str
+    same_number: bool
+    same_total: bool
+    days_apart: int
+    same_po: bool
+    same_lines: bool
+    same_service_period: bool | None = Field(description="null when either period is missing")
+    service_periods: list[str | None] = Field(description="[earlier invoice, this invoice]")
+    totals: list[AmountText] = Field(description="Recomputed: [earlier, this]")
+    printed_totals: list[AmountText] = Field(description="As printed: [earlier, this]")
+
+
+class DuplicateEvidence(BaseModel):
+    candidates: list[DuplicateCandidate]
+
+
+class AuthorizationRecord(BaseModel):
+    authorization_id: RecordId
+    approved_amount: AmountText
+    approver_limit: AmountText
+    approved_at: DateText
+    amount_covers_gross: bool
+    limit_covers_gross: bool
+
+
+class AuthorizationEvidence(BaseModel):
+    purchase_order_id: RecordId
+    po_number: str
+    revision: int
+    po_gross: AmountText
+    authorizations: list[AuthorizationRecord] = Field(
+        description="Visible records of the current revision; none qualifies"
+    )
+
+
+class PriceException(BaseModel):
+    id: int
+    scenario: Literal["price_discrepancy"]
+    evidence: PriceEvidence
+
+
+class QuantityException(BaseModel):
+    id: int
+    scenario: Literal["quantity_discrepancy"]
+    evidence: QuantityEvidence
+
+
+class DuplicateException(BaseModel):
+    id: int
+    scenario: Literal["potential_duplicate"]
+    evidence: DuplicateEvidence
+
+
+class AuthorizationException(BaseModel):
+    id: int
+    scenario: Literal["missing_authorization"]
+    evidence: AuthorizationEvidence
+
+
+ExceptionOut = Annotated[
+    PriceException | QuantityException | DuplicateException | AuthorizationException,
+    Field(discriminator="scenario"),
+]
+
+
+class MatchOutcomeOut(BaseModel):
+    status: MatchStatus
+    route: Route
+    reasons: list[str] = Field(description="Why manual review is needed; empty otherwise")
+    unmatched_items: list[str] = Field(description="Invoice item codes absent from the PO")
+    purchase_order: PurchaseOrderRef | None = Field(description="The matched PO revision")
+    supplier_candidate: SupplierRef | None = Field(
+        description="supplier_conflict only: the name match whose tax id differs"
+    )
+
+
+class InvoiceLineOut(BaseModel):
+    item_code: str
+    description: str
+    qty: int
+    unit_price: MoneyText
+    tax_rate: RateText
+    line_net: MoneyText
+    line_tax: MoneyText | None
+
+
+class InvoiceSource(BaseModel):
+    document_id: int
+    filename: str
+    file_url: str
+    extraction_id: int
+    extraction_mode: ExtractionMode
+    extractor: str
+    edited_fields: list[str]
+
+
+class InvoiceDetail(BaseModel):
+    """An invoice as stored (as printed, or as the reviewer corrected it), with its §5
+    validation and its deterministic match outcome. Notes are untrusted text."""
+
+    id: int
+    workspace_id: int
+    as_of: date | None = Field(description="The workspace's matching date")
+    invoice_number: str
+    invoice_date: date
+    supplier_name: str
+    supplier_tax_id: str | None
+    po_ref: str
+    service_period: str | None
+    notes: str | None
+    lines: list[InvoiceLineOut]
+    subtotal: MoneyText
+    tax_total: MoneyText
+    total: MoneyText
+    disposition: Disposition
+    ingest_seq: int
+    origin: Literal["case", "accepted"]
+    supplier: SupplierRef | None = Field(description="The resolved supplier, if any")
+    validation: Validation
+    outcome: MatchOutcomeOut | None
+    exceptions: list[ExceptionOut]
+    source: InvoiceSource | None
+
+
+class ComparisonInvoiceSide(BaseModel):
+    qty: int
+    unit_price: MoneyText
+    tax_rate: RateText
+    line_net: MoneyText
+
+
+class ComparisonPoSide(BaseModel):
+    evidence_id: str = Field(examples=["po:PO-1042#line:1"])
+    line_number: int = Field(description="1-based, in the PO revision")
+    item_code: str
+    description: str
+    qty: int
+    unit_price: MoneyText
+    tax_rate: RateText
+
+
+class PriceCheck(BaseModel):
+    difference: AmountText = Field(description="Invoice minus PO unit price (signed)")
+    limit: DecimalText = Field(description="1% of the PO unit price")
+    exceeds: bool = Field(description="|difference| > limit")
+
+
+class ReceiptLine(BaseModel):
+    goods_receipt_id: int
+    evidence_id: str = Field(examples=["grn:12"])
+    grn_number: str
+    received_date: date
+    qty_received: int
+    qty_rejected: int
+
+
+class ReceivedSide(BaseModel):
+    qty_received: int
+    qty_rejected: int
+    net_received: int
+    receipts: list[ReceiptLine] = Field(description="Receipts visible on the matching date")
+
+
+class ComparisonRow(BaseModel):
+    line_index: int = Field(description="0-based invoice line")
+    item_code: str
+    description: str
+    invoice: ComparisonInvoiceSide
+    po: ComparisonPoSide | None = Field(description="null: the item is not on the PO")
+    price: PriceCheck | None
+    received: ReceivedSide | None
+    quantity: QuantityLine | None = Field(
+        description="The quantity exception's evidence for this item, when flagged"
+    )
+    flags: list[Scenario] = Field(description="Line-level exceptions, from the stored outcome")
+
+
+class Comparison(BaseModel):
+    """The three-way comparison of an accepted invoice. Flags come from the stored match
+    outcome; the amounts beside them are recomputed exactly for display."""
+
+    invoice_id: int
+    as_of: date | None
+    status: MatchStatus
+    route: Route
+    purchase_order: PurchaseOrderRef | None
+    rows: list[ComparisonRow]
+    po_lines_not_invoiced: list[ComparisonPoSide]
+    exceptions: list[ExceptionOut]

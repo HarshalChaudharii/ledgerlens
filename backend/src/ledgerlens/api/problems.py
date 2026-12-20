@@ -45,6 +45,7 @@ CODES: dict[str, tuple[int, str]] = {
     "budget_exhausted": (409, "The live AI budget is exhausted"),
     "provider_unavailable": (503, "The live provider is not configured"),
     "already_accepted": (409, "Already accepted"),
+    "not_matched": (409, "This invoice has no match outcome"),
     "nothing_to_accept": (422, "There is no valid invoice to accept"),
     "stored_file_damaged": (500, "A stored file no longer matches its hash"),
     "internal_error": (500, "Internal error"),

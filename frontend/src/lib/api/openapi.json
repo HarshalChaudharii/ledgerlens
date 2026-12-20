@@ -96,6 +96,125 @@
         "title": "AcceptRequest",
         "type": "object"
       },
+      "AuthorizationEvidence": {
+        "properties": {
+          "authorizations": {
+            "description": "Visible records of the current revision; none qualifies",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationRecord"
+            },
+            "title": "Authorizations",
+            "type": "array"
+          },
+          "po_gross": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Po Gross",
+            "type": "string"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "purchase_order_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Purchase Order Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purchase_order_id",
+          "po_number",
+          "revision",
+          "po_gross",
+          "authorizations"
+        ],
+        "title": "AuthorizationEvidence",
+        "type": "object"
+      },
+      "AuthorizationException": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/AuthorizationEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "const": "missing_authorization",
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "evidence"
+        ],
+        "title": "AuthorizationException",
+        "type": "object"
+      },
+      "AuthorizationRecord": {
+        "properties": {
+          "amount_covers_gross": {
+            "title": "Amount Covers Gross",
+            "type": "boolean"
+          },
+          "approved_amount": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Approved Amount",
+            "type": "string"
+          },
+          "approved_at": {
+            "examples": [
+              "2026-03-14"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Approved At",
+            "type": "string"
+          },
+          "approver_limit": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Approver Limit",
+            "type": "string"
+          },
+          "authorization_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Authorization Id",
+            "type": "string"
+          },
+          "limit_covers_gross": {
+            "title": "Limit Covers Gross",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "authorization_id",
+          "approved_amount",
+          "approver_limit",
+          "approved_at",
+          "amount_covers_gross",
+          "limit_covers_gross"
+        ],
+        "title": "AuthorizationRecord",
+        "type": "object"
+      },
       "Body_uploadDocument": {
         "properties": {
           "file": {
@@ -135,6 +254,299 @@
           "bbox"
         ],
         "title": "Box",
+        "type": "object"
+      },
+      "Comparison": {
+        "description": "The three-way comparison of an accepted invoice. Flags come from the stored match\noutcome; the amounts beside them are recomputed exactly for display.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "exceptions": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "missing_authorization": "#/components/schemas/AuthorizationException",
+                  "potential_duplicate": "#/components/schemas/DuplicateException",
+                  "price_discrepancy": "#/components/schemas/PriceException",
+                  "quantity_discrepancy": "#/components/schemas/QuantityException"
+                },
+                "propertyName": "scenario"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PriceException"
+                },
+                {
+                  "$ref": "#/components/schemas/QuantityException"
+                },
+                {
+                  "$ref": "#/components/schemas/DuplicateException"
+                },
+                {
+                  "$ref": "#/components/schemas/AuthorizationException"
+                }
+              ]
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "integer"
+          },
+          "po_lines_not_invoiced": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonPoSide"
+            },
+            "title": "Po Lines Not Invoiced",
+            "type": "array"
+          },
+          "purchase_order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "route": {
+            "enum": [
+              "manual_review",
+              "exceptions",
+              "clear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "invalid_arithmetic",
+              "unknown_supplier",
+              "supplier_conflict",
+              "unmatched_po"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "as_of",
+          "status",
+          "route",
+          "purchase_order",
+          "rows",
+          "po_lines_not_invoiced",
+          "exceptions"
+        ],
+        "title": "Comparison",
+        "type": "object"
+      },
+      "ComparisonInvoiceSide": {
+        "properties": {
+          "line_net": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Line Net",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "tax_rate": {
+            "examples": [
+              "0.18"
+            ],
+            "pattern": "^(?:0(\\.\\d{1,4})?|1(\\.0{1,4})?)$",
+            "title": "Tax Rate",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qty",
+          "unit_price",
+          "tax_rate",
+          "line_net"
+        ],
+        "title": "ComparisonInvoiceSide",
+        "type": "object"
+      },
+      "ComparisonPoSide": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "evidence_id": {
+            "examples": [
+              "po:PO-1042#line:1"
+            ],
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "line_number": {
+            "description": "1-based, in the PO revision",
+            "title": "Line Number",
+            "type": "integer"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "tax_rate": {
+            "examples": [
+              "0.18"
+            ],
+            "pattern": "^(?:0(\\.\\d{1,4})?|1(\\.0{1,4})?)$",
+            "title": "Tax Rate",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "line_number",
+          "item_code",
+          "description",
+          "qty",
+          "unit_price",
+          "tax_rate"
+        ],
+        "title": "ComparisonPoSide",
+        "type": "object"
+      },
+      "ComparisonRow": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "flags": {
+            "description": "Line-level exceptions, from the stored outcome",
+            "items": {
+              "enum": [
+                "price_discrepancy",
+                "quantity_discrepancy",
+                "potential_duplicate",
+                "missing_authorization"
+              ],
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/ComparisonInvoiceSide"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "line_index": {
+            "description": "0-based invoice line",
+            "title": "Line Index",
+            "type": "integer"
+          },
+          "po": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComparisonPoSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: the item is not on the PO"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityLine"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The quantity exception's evidence for this item, when flagged"
+          },
+          "received": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceivedSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "line_index",
+          "item_code",
+          "description",
+          "invoice",
+          "po",
+          "price",
+          "received",
+          "quantity",
+          "flags"
+        ],
+        "title": "ComparisonRow",
         "type": "object"
       },
       "CreateWorkspace": {
@@ -360,6 +772,156 @@
           "created_at"
         ],
         "title": "DocumentSummary",
+        "type": "object"
+      },
+      "DuplicateCandidate": {
+        "properties": {
+          "days_apart": {
+            "title": "Days Apart",
+            "type": "integer"
+          },
+          "disposition": {
+            "enum": [
+              "approved",
+              "rejected_duplicate",
+              "pending"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "invoice_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Invoice Id",
+            "type": "string"
+          },
+          "invoice_number": {
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "printed_totals": {
+            "description": "As printed: [earlier, this]",
+            "items": {
+              "description": "INR, decimal",
+              "examples": [
+                "19999999999999.98"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            "title": "Printed Totals",
+            "type": "array"
+          },
+          "same_lines": {
+            "title": "Same Lines",
+            "type": "boolean"
+          },
+          "same_number": {
+            "title": "Same Number",
+            "type": "boolean"
+          },
+          "same_po": {
+            "title": "Same Po",
+            "type": "boolean"
+          },
+          "same_service_period": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when either period is missing",
+            "title": "Same Service Period"
+          },
+          "same_total": {
+            "title": "Same Total",
+            "type": "boolean"
+          },
+          "service_periods": {
+            "description": "[earlier invoice, this invoice]",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Service Periods",
+            "type": "array"
+          },
+          "totals": {
+            "description": "Recomputed: [earlier, this]",
+            "items": {
+              "description": "INR, decimal",
+              "examples": [
+                "19999999999999.98"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "disposition",
+          "invoice_number",
+          "same_number",
+          "same_total",
+          "days_apart",
+          "same_po",
+          "same_lines",
+          "same_service_period",
+          "service_periods",
+          "totals",
+          "printed_totals"
+        ],
+        "title": "DuplicateCandidate",
+        "type": "object"
+      },
+      "DuplicateEvidence": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidates"
+        ],
+        "title": "DuplicateEvidence",
+        "type": "object"
+      },
+      "DuplicateException": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/DuplicateEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "const": "potential_duplicate",
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "evidence"
+        ],
+        "title": "DuplicateException",
         "type": "object"
       },
       "ExceptionRef": {
@@ -782,6 +1344,226 @@
         "title": "InvoiceData",
         "type": "object"
       },
+      "InvoiceDetail": {
+        "description": "An invoice as stored (as printed, or as the reviewer corrected it), with its §5\nvalidation and its deterministic match outcome. Notes are untrusted text.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The workspace's matching date",
+            "title": "As Of"
+          },
+          "disposition": {
+            "enum": [
+              "approved",
+              "rejected_duplicate",
+              "pending"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "exceptions": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "missing_authorization": "#/components/schemas/AuthorizationException",
+                  "potential_duplicate": "#/components/schemas/DuplicateException",
+                  "price_discrepancy": "#/components/schemas/PriceException",
+                  "quantity_discrepancy": "#/components/schemas/QuantityException"
+                },
+                "propertyName": "scenario"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PriceException"
+                },
+                {
+                  "$ref": "#/components/schemas/QuantityException"
+                },
+                {
+                  "$ref": "#/components/schemas/DuplicateException"
+                },
+                {
+                  "$ref": "#/components/schemas/AuthorizationException"
+                }
+              ]
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "ingest_seq": {
+            "title": "Ingest Seq",
+            "type": "integer"
+          },
+          "invoice_date": {
+            "format": "date",
+            "title": "Invoice Date",
+            "type": "string"
+          },
+          "invoice_number": {
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "origin": {
+            "enum": [
+              "case",
+              "accepted"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "po_ref": {
+            "title": "Po Ref",
+            "type": "string"
+          },
+          "service_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Period"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subtotal": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Subtotal",
+            "type": "string"
+          },
+          "supplier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The resolved supplier, if any"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "supplier_tax_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Tax Id"
+          },
+          "tax_total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Tax Total",
+            "type": "string"
+          },
+          "total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Total",
+            "type": "string"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Validation"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "as_of",
+          "invoice_number",
+          "invoice_date",
+          "supplier_name",
+          "supplier_tax_id",
+          "po_ref",
+          "service_period",
+          "notes",
+          "lines",
+          "subtotal",
+          "tax_total",
+          "total",
+          "disposition",
+          "ingest_seq",
+          "origin",
+          "supplier",
+          "validation",
+          "outcome",
+          "exceptions",
+          "source"
+        ],
+        "title": "InvoiceDetail",
+        "type": "object"
+      },
       "InvoiceLineData": {
         "additionalProperties": false,
         "properties": {
@@ -855,6 +1637,270 @@
           "line_net"
         ],
         "title": "InvoiceLineData",
+        "type": "object"
+      },
+      "InvoiceLineOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "line_net": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Line Net",
+            "type": "string"
+          },
+          "line_tax": {
+            "anyOf": [
+              {
+                "description": "INR, decimal",
+                "examples": [
+                  "315.00"
+                ],
+                "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Tax"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "tax_rate": {
+            "examples": [
+              "0.18"
+            ],
+            "pattern": "^(?:0(\\.\\d{1,4})?|1(\\.0{1,4})?)$",
+            "title": "Tax Rate",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_code",
+          "description",
+          "qty",
+          "unit_price",
+          "tax_rate",
+          "line_net",
+          "line_tax"
+        ],
+        "title": "InvoiceLineOut",
+        "type": "object"
+      },
+      "InvoicePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as cursor for the next page; null on the last page",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "InvoicePage",
+        "type": "object"
+      },
+      "InvoiceSource": {
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "edited_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edited Fields",
+            "type": "array"
+          },
+          "extraction_id": {
+            "title": "Extraction Id",
+            "type": "integer"
+          },
+          "extraction_mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Extraction Mode",
+            "type": "string"
+          },
+          "extractor": {
+            "title": "Extractor",
+            "type": "string"
+          },
+          "file_url": {
+            "title": "File Url",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "filename",
+          "file_url",
+          "extraction_id",
+          "extraction_mode",
+          "extractor",
+          "edited_fields"
+        ],
+        "title": "InvoiceSource",
+        "type": "object"
+      },
+      "InvoiceSummary": {
+        "properties": {
+          "disposition": {
+            "enum": [
+              "approved",
+              "rejected_duplicate",
+              "pending"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "exceptions": {
+            "items": {
+              "$ref": "#/components/schemas/ExceptionRef"
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "invoice_date": {
+            "format": "date",
+            "title": "Invoice Date",
+            "type": "string"
+          },
+          "invoice_number": {
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "origin": {
+            "description": "case: history loaded with the demo case (never matched here); accepted: accepted from a document in this workspace",
+            "enum": [
+              "case",
+              "accepted"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutcomeSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for case history"
+          },
+          "po_ref": {
+            "title": "Po Ref",
+            "type": "string"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The resolved supplier, if any",
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "description": "As printed",
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "total": {
+            "description": "As printed",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Total",
+            "type": "string"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "invoice_number",
+          "invoice_date",
+          "supplier_name",
+          "supplier_id",
+          "po_ref",
+          "total",
+          "disposition",
+          "origin",
+          "document_id",
+          "outcome",
+          "exceptions"
+        ],
+        "title": "InvoiceSummary",
         "type": "object"
       },
       "JobError": {
@@ -1110,6 +2156,78 @@
         "title": "LiveStatus",
         "type": "object"
       },
+      "MatchOutcomeOut": {
+        "properties": {
+          "purchase_order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The matched PO revision"
+          },
+          "reasons": {
+            "description": "Why manual review is needed; empty otherwise",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "route": {
+            "enum": [
+              "manual_review",
+              "exceptions",
+              "clear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "invalid_arithmetic",
+              "unknown_supplier",
+              "supplier_conflict",
+              "unmatched_po"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "supplier_candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "supplier_conflict only: the name match whose tax id differs"
+          },
+          "unmatched_items": {
+            "description": "Invoice item codes absent from the PO",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmatched Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "route",
+          "reasons",
+          "unmatched_items",
+          "purchase_order",
+          "supplier_candidate"
+        ],
+        "title": "MatchOutcomeOut",
+        "type": "object"
+      },
       "MetaOut": {
         "properties": {
           "environment": {
@@ -1187,6 +2305,36 @@
         "title": "NormalisationRecord",
         "type": "object"
       },
+      "OutcomeSummary": {
+        "properties": {
+          "route": {
+            "enum": [
+              "manual_review",
+              "exceptions",
+              "clear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "invalid_arithmetic",
+              "unknown_supplier",
+              "supplier_conflict",
+              "unmatched_po"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "route"
+        ],
+        "title": "OutcomeSummary",
+        "type": "object"
+      },
       "PageSize": {
         "properties": {
           "height": {
@@ -1203,6 +2351,153 @@
           "height"
         ],
         "title": "PageSize",
+        "type": "object"
+      },
+      "PriceCheck": {
+        "properties": {
+          "difference": {
+            "description": "Invoice minus PO unit price (signed)",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Difference",
+            "type": "string"
+          },
+          "exceeds": {
+            "description": "|difference| > limit",
+            "title": "Exceeds",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "1% of the PO unit price",
+            "examples": [
+              "0.4250"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Limit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "difference",
+          "limit",
+          "exceeds"
+        ],
+        "title": "PriceCheck",
+        "type": "object"
+      },
+      "PriceEvidence": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PriceLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "purchase_order_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Purchase Order Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purchase_order_id",
+          "po_number",
+          "revision",
+          "lines"
+        ],
+        "title": "PriceEvidence",
+        "type": "object"
+      },
+      "PriceException": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/PriceEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "const": "price_discrepancy",
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "evidence"
+        ],
+        "title": "PriceException",
+        "type": "object"
+      },
+      "PriceLine": {
+        "properties": {
+          "difference": {
+            "description": "|invoice - PO| unit price",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Difference",
+            "type": "string"
+          },
+          "invoice_unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Invoice Unit Price",
+            "type": "string"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "limit": {
+            "description": "1% of the PO unit price",
+            "examples": [
+              "0.4250"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Limit",
+            "type": "string"
+          },
+          "line_index": {
+            "title": "Line Index",
+            "type": "integer"
+          },
+          "po_unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Po Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_index",
+          "item_code",
+          "po_unit_price",
+          "invoice_unit_price",
+          "difference",
+          "limit"
+        ],
+        "title": "PriceLine",
         "type": "object"
       },
       "Problem": {
@@ -1315,6 +2610,243 @@
         "title": "ProblemError",
         "type": "object"
       },
+      "PurchaseOrderRef": {
+        "properties": {
+          "evidence_id": {
+            "examples": [
+              "po:PO-1042"
+            ],
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "order_date": {
+            "format": "date",
+            "title": "Order Date",
+            "type": "string"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "po_number",
+          "revision",
+          "order_date",
+          "supplier_id",
+          "evidence_id"
+        ],
+        "title": "PurchaseOrderRef",
+        "type": "object"
+      },
+      "QuantityEvidence": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QuantityLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "purchase_order_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Purchase Order Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purchase_order_id",
+          "po_number",
+          "revision",
+          "lines"
+        ],
+        "title": "QuantityEvidence",
+        "type": "object"
+      },
+      "QuantityException": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/QuantityEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "const": "quantity_discrepancy",
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "evidence"
+        ],
+        "title": "QuantityException",
+        "type": "object"
+      },
+      "QuantityLine": {
+        "properties": {
+          "billed": {
+            "title": "Billed",
+            "type": "integer"
+          },
+          "goods_receipts": {
+            "items": {
+              "description": "A database id, as stored in the evidence",
+              "type": "string"
+            },
+            "title": "Goods Receipts",
+            "type": "array"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "net_received": {
+            "title": "Net Received",
+            "type": "integer"
+          },
+          "po_qty": {
+            "title": "Po Qty",
+            "type": "integer"
+          },
+          "prior_approved_invoices": {
+            "items": {
+              "description": "A database id, as stored in the evidence",
+              "type": "string"
+            },
+            "title": "Prior Approved Invoices",
+            "type": "array"
+          },
+          "prior_approved_qty": {
+            "title": "Prior Approved Qty",
+            "type": "integer"
+          },
+          "qty_received": {
+            "title": "Qty Received",
+            "type": "integer"
+          },
+          "qty_rejected": {
+            "title": "Qty Rejected",
+            "type": "integer"
+          },
+          "this_invoice_qty": {
+            "title": "This Invoice Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_code",
+          "po_qty",
+          "this_invoice_qty",
+          "prior_approved_qty",
+          "prior_approved_invoices",
+          "billed",
+          "qty_received",
+          "qty_rejected",
+          "net_received",
+          "goods_receipts"
+        ],
+        "title": "QuantityLine",
+        "type": "object"
+      },
+      "ReceiptLine": {
+        "properties": {
+          "evidence_id": {
+            "examples": [
+              "grn:12"
+            ],
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "goods_receipt_id": {
+            "title": "Goods Receipt Id",
+            "type": "integer"
+          },
+          "grn_number": {
+            "title": "Grn Number",
+            "type": "string"
+          },
+          "qty_received": {
+            "title": "Qty Received",
+            "type": "integer"
+          },
+          "qty_rejected": {
+            "title": "Qty Rejected",
+            "type": "integer"
+          },
+          "received_date": {
+            "format": "date",
+            "title": "Received Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goods_receipt_id",
+          "evidence_id",
+          "grn_number",
+          "received_date",
+          "qty_received",
+          "qty_rejected"
+        ],
+        "title": "ReceiptLine",
+        "type": "object"
+      },
+      "ReceivedSide": {
+        "properties": {
+          "net_received": {
+            "title": "Net Received",
+            "type": "integer"
+          },
+          "qty_received": {
+            "title": "Qty Received",
+            "type": "integer"
+          },
+          "qty_rejected": {
+            "title": "Qty Rejected",
+            "type": "integer"
+          },
+          "receipts": {
+            "description": "Receipts visible on the matching date",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLine"
+            },
+            "title": "Receipts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "qty_received",
+          "qty_rejected",
+          "net_received",
+          "receipts"
+        ],
+        "title": "ReceivedSide",
+        "type": "object"
+      },
       "Recomputed": {
         "description": "Exact amounts recomputed from the printed quantities, prices and rates.",
         "properties": {
@@ -1417,6 +2949,36 @@
           }
         },
         "title": "StartExtraction",
+        "type": "object"
+      },
+      "SupplierRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tax_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Id"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tax_id"
+        ],
+        "title": "SupplierRef",
         "type": "object"
       },
       "Usage": {
@@ -1844,7 +3406,7 @@
                 }
               }
             },
-            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched"
           },
           "422": {
             "content": {
@@ -2144,7 +3706,7 @@
                 }
               }
             },
-            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched"
           },
           "422": {
             "content": {
@@ -2192,6 +3754,141 @@
         "summary": "Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/invoices/{invoice_id}": {
+      "get": {
+        "operationId": "getInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Invoice",
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
+    "/api/invoices/{invoice_id}/comparison": {
+      "get": {
+        "description": "Invoice, PO and goods receipts per invoice line, for an invoice matched in this\nworkspace. Case history was never matched here (``409 not_matched``).",
+        "operationId": "getInvoiceComparison",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Comparison",
+        "tags": [
+          "invoices"
         ]
       }
     },
@@ -2492,7 +4189,7 @@
                 }
               }
             },
-            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched"
           },
           "422": {
             "content": {
@@ -2654,7 +4351,7 @@
                 }
               }
             },
-            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched"
           },
           "413": {
             "content": {
@@ -2757,7 +4454,7 @@
                 }
               }
             },
-            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched"
           },
           "422": {
             "content": {
@@ -2783,6 +4480,143 @@
         "summary": "Add Sample Document",
         "tags": [
           "documents"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}/invoices": {
+      "get": {
+        "description": "The workspace's invoices, newest first: the case's history and the accepted ones.\n``route`` and ``scenario`` filter on the stored match outcome, so they only ever return\naccepted invoices.",
+        "operationId": "listInvoices",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "route",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "manual_review",
+                    "exceptions",
+                    "clear"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "price_discrepancy",
+                    "quantity_discrepancy",
+                    "potential_duplicate",
+                    "missing_authorization"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario"
+            }
+          },
+          {
+            "description": "next_cursor of the previous page",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "next_cursor of the previous page",
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "List Invoices",
+        "tags": [
+          "invoices"
         ]
       }
     }

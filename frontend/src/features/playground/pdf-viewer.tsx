@@ -36,11 +36,13 @@ export function PdfViewer({
   pageSizes,
   highlights,
   label,
+  hint = "Select a field to see where it is printed",
 }: {
   fileUrl: string;
   pageSizes: { width: number; height: number }[];
   highlights: Box[];
   label: string | null;
+  hint?: string;
 }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -95,7 +97,7 @@ export function PdfViewer({
               {highlights.length === 0 && " (no PDF highlight available)"}
             </>
           ) : (
-            "· Select a field to see where it is printed"
+            `· ${hint}`
           )}
         </span>
         <div className="ml-auto flex items-center gap-1">

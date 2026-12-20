@@ -4,7 +4,7 @@
  * Thin TanStack Query hooks over the generated client: one per operation the M7.1 screens use.
  * No wrapper layer beyond these. Mutations invalidate exactly the queries they change.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, ApiError, unwrap, type Schemas } from "./client";
 
@@ -18,6 +18,12 @@ export type Validation = Schemas["Validation"];
 export type AcceptOut = Schemas["AcceptOut"];
 export type Meta = Schemas["MetaOut"];
 export type ExtractionMode = Job["mode"];
+export type InvoiceSummary = Schemas["InvoiceSummary"];
+export type InvoiceDetail = Schemas["InvoiceDetail"];
+export type Comparison = Schemas["Comparison"];
+export type ExceptionOut = InvoiceDetail["exceptions"][number];
+export type Route = Schemas["OutcomeSummary"]["route"];
+export type InvoiceFilters = { route?: Route; scenario?: ExceptionOut["scenario"] };
 
 export const keys = {
   health: ["health"] as const,
@@ -28,6 +34,9 @@ export const keys = {
   document: (id: number) => ["document", id] as const,
   job: (id: number) => ["job", id] as const,
   extraction: (id: number) => ["extraction", id] as const,
+  invoices: (workspaceId: number) => ["invoices", workspaceId] as const,
+  invoice: (id: number) => ["invoice", id] as const,
+  comparison: (id: number) => ["comparison", id] as const,
 };
 
 const TERMINAL: ReadonlySet<Job["status"]> = new Set(["succeeded", "failed", "interrupted"]);
@@ -212,6 +221,43 @@ export function useAccept(documentId: number, workspaceId: number) {
       void client.invalidateQueries({ queryKey: keys.extraction(extractionId) });
       void client.invalidateQueries({ queryKey: keys.document(documentId) });
       void invalidateWorkspace(client, workspaceId);
+      void client.invalidateQueries({ queryKey: keys.invoices(workspaceId) });
     },
   });
 }
+export function useInvoices(workspaceId: number, filters: InvoiceFilters) {
+  return useInfiniteQuery({
+    queryKey: [...keys.invoices(workspaceId), filters],
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        api.GET("/api/workspaces/{workspace_id}/invoices", {
+          params: {
+            path: { workspace_id: workspaceId },
+            query: { ...filters, cursor: pageParam ?? undefined },
+          },
+        }),
+      ),
+    initialPageParam: null as number | null,
+    getNextPageParam: (page) => page.next_cursor,
+  });
+}
+
+export function useInvoice(id: number) {
+  return useQuery({
+    queryKey: keys.invoice(id),
+    queryFn: () =>
+      unwrap(api.GET("/api/invoices/{invoice_id}", { params: { path: { invoice_id: id } } })),
+  });
+}
+
+/** The three-way comparison of a matched invoice (case history has none). */
+export function useComparison(id: number) {
+  return useQuery({
+    queryKey: keys.comparison(id),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/invoices/{invoice_id}/comparison", { params: { path: { invoice_id: id } } }),
+      ),
+  });
+}
+

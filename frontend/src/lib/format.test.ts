@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { formatAmount, formatBytes, formatRate } from "./format.ts";
+import { formatAmount, formatBytes, formatDate, formatRate, isZeroDecimal, sameDecimal } from "./format.ts";
 
 test("formatAmount groups Indian-style without touching the digits", () => {
   assert.equal(formatAmount("2134462.59"), "21,34,462.59");
@@ -47,4 +47,26 @@ test("formatRate covers every four-place rate between zero and one", () => {
   for (let i = 0; i <= 10_000; i++) {
     assert.equal(formatRate((i / 10_000).toFixed(4)), `${i / 100}%`);
   }
+});
+
+test("formatDate reads the calendar date as text, with no time zone", () => {
+  assert.equal(formatDate("2026-04-06"), "06 Apr 2026");
+  assert.equal(formatDate("2026-12-31"), "31 Dec 2026");
+  assert.equal(formatDate(null), "—");
+  assert.equal(formatDate("2026-13-01"), "2026-13-01");
+  assert.equal(formatDate("06/04/2026"), "06/04/2026");
+});
+
+test("sameDecimal compares values, not spellings, without floats", () => {
+  assert.equal(sameDecimal("1.50", "1.5"), true);
+  assert.equal(sameDecimal("1", "1.00"), true);
+  assert.equal(sameDecimal("0100.10", "100.1"), true);
+  assert.equal(sameDecimal("-0.00", "0"), true);
+  assert.equal(sameDecimal("1.5", "1.05"), false);
+  assert.equal(sameDecimal("10", "1"), false);
+  assert.equal(sameDecimal("-1.5", "1.5"), false);
+  assert.equal(sameDecimal("0.1000000000000000055511", "0.1"), false);
+  assert.equal(isZeroDecimal("0.00"), true);
+  assert.equal(isZeroDecimal("-0.0"), true);
+  assert.equal(isZeroDecimal("0.01"), false);
 });

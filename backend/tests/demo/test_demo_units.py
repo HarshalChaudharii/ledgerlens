@@ -322,6 +322,14 @@ def test_no_amount_in_the_contract_is_a_json_number() -> None:
         "budget_usd",
         "spent_usd",
         "remaining_usd",
+        # M7.2: comparison and exception evidence
+        "approved_amount",
+        "approver_limit",
+        "difference",
+        "limit",
+        "invoice_unit_price",
+        "po_unit_price",
+        "po_gross",
     }
     seen = 0
     for model in schemas.values():
@@ -330,7 +338,7 @@ def test_no_amount_in_the_contract_is_a_json_number() -> None:
                 seen += 1
                 types = {o.get("type") for o in prop.get("anyOf", [prop])} - {"null"}
                 assert types == {"string"}, name
-    assert seen == 20  # every amount field of the contract
+    assert seen == 42  # every amount field of the contract
 
 
 def test_the_exported_schema_is_reproducible_and_committed() -> None:

@@ -539,3 +539,16 @@ GPT's review of `ba78072` came with a tested patch, applied unchanged:
 - **`formatRate`:** rates with more than two decimals were wrong (`0.0005` showed `0.5%`); fixed, with an exhaustive test over every four-place rate.
 
 One more fix found while checking the patch in the browser: the field panel's screen-reader labels were positioned against the page instead of their scroller, so the page itself scrolled by up to 100 px. The scroller is now their containing block.
+
+## M7.2: implemented (2026-12-20)
+
+Invoice history, invoice detail and the three-way comparison, on the API of §3 and the screens of §2, with these deviations:
+
+1. **List paging:** `GET /workspaces/{ws}/invoices?route=&scenario=&cursor=&limit=` pages newest first by id; `cursor` is the integer `next_cursor` of the previous page (keyset paging, `limit` up to 200).
+2. **Case history is listed too:** the invoices loaded with the demo case appear with `origin: "case"` and no route. They are the context that makes duplicates and billed quantities detectable, but they were never matched in the workspace. `route` and `scenario` filters return accepted invoices only.
+3. **Flags come from the stored outcome, never a re-run.** The comparison places the invoice, the matched PO revision and the goods receipts visible on the matching date side by side. Its per-line price difference and received quantities are recomputed exactly for display with the matching module's own constants, but its flags are the stored exceptions. A later invoice can change what "earlier" means for a re-run, so re-running `detect` could disagree with what was recorded. A check:db test accepts every dev-matching-v2 case's printed invoice and checks, line by line, that the displayed arithmetic and the stored flags agree.
+4. **Typed evidence:** each exception's evidence has its own response model (a union discriminated by `scenario`), so the generated TypeScript knows every field. `GET /invoices/{id}/comparison` on case history returns `409 not_matched`, a new problem code.
+5. **Detail tabs:** Matching, Exceptions and Invoice. The plan's "Document" tab is the Invoice tab: the stored invoice (with reviewer corrections marked) beside its PDF.
+6. **Investigate** is shown on each exception, disabled until M7.3. The sidebar's Invoices item opens the current workspace's history.
+
+**Checks:** API tests on throwaway databases (all 50 scenarios; filters, paging and problems; case history; a reviewer's correction), a unit test of the displayed §6.1 check on the spec's examples, frontend unit tests, and the offline journey in headless Chrome: accept, then follow "Open invoice" to the comparison. Screens checked for five cases: price, quantity plus duplicate with history, authorization, an item not on the PO, and a supplier conflict.

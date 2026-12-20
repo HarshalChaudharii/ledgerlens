@@ -24,14 +24,18 @@ import { formatUsd } from "@/lib/format";
 export function WorkspaceSwitcher() {
   const params = useParams<{ ws?: string }>();
   const current = params.ws ? Number(params.ws) : null;
-  const { data: workspaces } = useWorkspaces();
+  const { data: workspaces, isPending } = useWorkspaces();
   const active = workspaces?.find((w) => w.id === current);
+  const label =
+    current === null
+      ? "No workspace open"
+      : (active?.title ?? (isPending ? "Loading workspace…" : `Workspace ${current}`));
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="max-w-60 justify-between bg-surface lg:max-w-80">
           <FolderOpen aria-hidden />
-          <span className="truncate">{active ? active.title : "No workspace open"}</span>
+          <span className="truncate">{label}</span>
           <ChevronDown className="opacity-60" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
