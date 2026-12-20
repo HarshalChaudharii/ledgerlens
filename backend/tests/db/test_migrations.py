@@ -1,5 +1,7 @@
 """Alembic migrations against a throwaway PostgreSQL database (`pnpm run check:db`)."""
 
+from decimal import Decimal
+
 import pytest
 from alembic import command
 from sqlalchemy import Engine, text
@@ -25,6 +27,7 @@ DOMAIN_TABLES = {
     "document",
     "job",
     "extraction",
+    "live_charge",  # M7.1 review (0007)
 }
 
 
@@ -45,7 +48,7 @@ def test_upgrade_enables_pgvector_and_downgrade_keeps_it(empty_engine: Engine) -
         migrate(connection)
     assert "vector" in _extensions(empty_engine)
     with empty_engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0006"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0007"
     assert _tables(empty_engine) == DOMAIN_TABLES | {"alembic_version"}
     with empty_engine.begin() as connection:
         command.downgrade(alembic_config(connection), "base")
@@ -110,6 +113,36 @@ def test_0005_moves_existing_rows_into_one_legacy_workspace(empty_engine: Engine
         assert list(scoped) == [1, 1]
         command.downgrade(alembic_config(connection), "0004")  # and back, data kept
         assert connection.execute(text("SELECT count(*) FROM invoice")).scalar() == 1
+
+
+def test_0007_copies_live_jobs_into_the_ledger_and_downgrades(empty_engine: Engine) -> None:
+    with empty_engine.begin() as connection:
+        migrate(connection, "0006")
+        connection.execute(
+            text(
+                "INSERT INTO workspace (id, title) VALUES (1, 'W');"
+                " INSERT INTO document (id, workspace_id, sha256, filename, media_type,"
+                " size_bytes, pages, page_sizes, origin) VALUES (1, 1, repeat('a', 64), 'a.pdf',"
+                " 'application/pdf', 1, 1, '[]', 'upload');"
+                " INSERT INTO job (id, workspace_id, kind, target_id, mode, status, attempt,"
+                " error_code, cost_usd) VALUES"
+                " (1, 1, 'extraction', 1, 'live', 'failed', 1, 'provider_error', 0.003),"
+                " (2, 1, 'extraction', 1, 'live', 'running', 2, NULL, 0.003),"
+                " (3, 1, 'extraction', 1, 'rules', 'failed', 1, 'x', 0)"
+            )
+        )
+        migrate(connection)
+        rows = connection.execute(
+            text("SELECT job_id, reserved_usd, amount_usd, basis FROM live_charge ORDER BY 1")
+        ).all()
+        assert [tuple(r) for r in rows] == [
+            (1, Decimal("0.003"), Decimal("0.003"), "unknown"),
+            (2, Decimal("0.003"), Decimal("0.003"), "reserved"),
+        ]
+        reserved = connection.execute(text("SELECT reserved_usd FROM job ORDER BY id")).scalars()
+        assert list(reserved) == [Decimal("0.003"), Decimal("0.003"), Decimal("0")]
+        command.downgrade(alembic_config(connection), "0006")  # and back, jobs kept
+        assert connection.execute(text("SELECT count(*) FROM job")).scalar() == 3
 
 
 def test_0005_on_an_empty_database_creates_no_workspace(empty_engine: Engine) -> None:

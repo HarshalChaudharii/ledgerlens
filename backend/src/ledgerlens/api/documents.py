@@ -1,9 +1,12 @@
 """Documents: upload a PDF or add the case's sample, read its record, stream its bytes.
 
 Uploads are checked before anything is stored (``demo.storage.inspect_pdf``): a PDF signature,
-opened by pdfium, at most 10 MB and 10 pages. The same file twice in one workspace is one
-document (200 with the existing record). The original filename is display text only; files
-are stored and served by hash and id, never by a client-supplied name or path.
+opened by pdfium, at most 10 MiB and 10 pages. The request body itself is bounded while it
+streams, before multipart parsing (``ledgerlens.api.limits``). The upload handler is
+synchronous, so its PDF, disk and database work runs on the threadpool, never on the event
+loop. The same file twice in one workspace is one document (200 with the existing record). The
+original filename is display text only; files are stored and served by hash and id, never by a
+client-supplied name or path.
 """
 
 import unicodedata
@@ -20,8 +23,14 @@ from ledgerlens.api.views import ServicesDep, SessionDep, document_out
 from ledgerlens.db import models
 from ledgerlens.demo.errors import DemoError
 from ledgerlens.demo.services import Services
-from ledgerlens.demo.storage import MAX_BYTES, MEDIA_TYPE, StoredFileMismatch, inspect_pdf
-from ledgerlens.demo.workspaces import editable_workspace
+from ledgerlens.demo.storage import (
+    MAX_BYTES,
+    MEDIA_TYPE,
+    StoredFileMismatch,
+    inspect_pdf,
+    sha256_hex,
+)
+from ledgerlens.demo.workspaces import editable_workspace, lock_stored_file
 
 router = APIRouter(tags=["documents"])
 
@@ -46,8 +55,11 @@ def add_document(
     origin: str,
 ) -> tuple[models.Document, bool]:
     """(document, created), in the caller's transaction. The file is stored first: a stored
-    file without a row is harmless (content-addressed), a row without its file is not."""
+    file without a row is harmless (content-addressed), a row without its file is not. The
+    file's digest lock is held until the caller commits, so a workspace being deleted elsewhere
+    cannot remove the shared file before this document is visible."""
     info = inspect_pdf(data)
+    lock_stored_file(session, sha256_hex(data))
     sha256 = services.store.save(data)
     existing = session.scalars(
         select(models.Document).where(
@@ -85,6 +97,7 @@ def add_document(
     responses={
         200: {"model": schemas.DocumentOut, "description": "The same file was already there"},
         **responses(
+            "bad_request",
             "not_found",
             "unsupported_media",
             "file_too_large",
@@ -93,7 +106,7 @@ def add_document(
         ),
     },
 )
-async def upload_document(
+def upload_document(
     workspace_id: int,
     file: Annotated[UploadFile, File(description="A PDF invoice, at most 10 MB and 10 pages")],
     services: ServicesDep,
@@ -103,7 +116,7 @@ async def upload_document(
     content_type = (file.content_type or "").split(";")[0].strip().lower()
     if content_type not in ACCEPTED_CONTENT_TYPES:
         raise ApiProblem("unsupported_media", f"expected a PDF, got {content_type[:64]!r}")
-    data = await file.read(MAX_BYTES + 1)
+    data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ApiProblem("file_too_large", f"the file is larger than {MAX_BYTES} bytes")
     with session.begin():

@@ -46,6 +46,7 @@ def job_out(job: models.Job) -> schemas.JobOut:
         mode=cast(schemas.ExtractionMode, job.mode),
         status=cast(schemas.JobStatus, job.status),
         attempt=job.attempt,
+        reserved_usd=usd(job.reserved_usd),
         cost_usd=usd(job.cost_usd),
         result_id=job.result_id,
         error=error,

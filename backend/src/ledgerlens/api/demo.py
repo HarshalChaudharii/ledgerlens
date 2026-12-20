@@ -75,9 +75,11 @@ def get_workspace(workspace_id: int, session: SessionDep) -> schemas.WorkspaceOu
     "/workspaces/{workspace_id}",
     operation_id="deleteWorkspace",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=responses("not_found", "job_in_progress"),
+    responses=responses("not_found", "job_in_progress", "workspace_read_only"),
 )
 def delete_workspace(workspace_id: int, services: ServicesDep, session: SessionDep) -> Response:
-    """Delete the workspace and everything in it. Refused while one of its jobs runs."""
+    """Delete the workspace and everything in it. Refused while one of its jobs runs, and
+    always for the workspace of data from before workspaces. The live budget already spent
+    is kept."""
     delete(session, services, workspace_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

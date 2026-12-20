@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), awaiting GPT's review.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections applied (local, awaiting re-review).** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -126,6 +126,18 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-20 M7.1 backend: GPT's review corrections (Claude Code)
+
+- **Review:** GPT requested changes on `4cc98fe` (live AI to stay off). Its test-only regression patch is applied unchanged as `backend/tests/api/test_m71_review.py`: 12 cases failed before the fix, as GPT observed; all 14 pass now.
+- **Fixes** (details in [M7-PLAN.md](M7-PLAN.md), "M7.1 backend: review corrections", and ADR-0012):
+  - migration `0007`: a `live_charge` ledger without foreign keys (deleting a workspace keeps the spend), `job.reserved_usd`, and composite foreign keys binding an extraction and its job;
+  - live cost: known usage charged despite later failures, overruns charged in full, open reservations settled at restart, strict boolean confirmations, a local per-document estimate endpoint, a 60 s live timeout;
+  - the legacy workspace cannot be deleted; a shared PDF is never removed while another workspace adds it;
+  - one process-wide PDFium lock, and a synchronous upload handler;
+  - wider recomputed amounts, framework errors with their real status and headers, request bodies bounded while streaming, and the recorded predictions pinned by digest.
+- **Not done:** no paid call (mocked providers only); frozen datasets and results unchanged; no frontend, no M7.2, no push. The M6 human review stays pending (80).
+- **Next:** GPT's re-review of the corrections, then the M7.1 frontend.
 
 ### 2026-12-20 M7.1 backend: upload, extraction, validation and accept (Claude Code)
 

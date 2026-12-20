@@ -14,6 +14,7 @@ Every mode's output is untrusted. It goes through the same normalisation (raw am
 strict schema and §5 validation (``validate_raw``) before anything is shown or accepted.
 """
 
+import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ import pypdfium2 as pdfium
 
 from ledgerlens.demo.catalogue import EVALUATIONS_DIR, Catalogue
 from ledgerlens.demo.errors import DemoError
+from ledgerlens.demo.pdfium_lock import PDFIUM
 from ledgerlens.evaluation import openai_provider
 from ledgerlens.evaluation.harness import normalise_output
 from ledgerlens.evaluation.openai_provider import AmountMode, OpenAIProvider
@@ -56,6 +58,10 @@ RECORDED_RUN = Path("results/2026-12-15-m2-08-luna-vs-rules-dev/luna-run")
 LIVE_MODEL = "gpt-6-luna"
 LIVE_PROMPT_VERSION = openai_provider.RAW_PROMPT_VERSION  # as the recorded M2 run
 LIVE_SETTINGS = {"max_output_tokens": 4000, "reasoning_effort": "none", "detail": "high"}
+# The recorded predictions exactly as committed (sha256 of the file with LF line endings): a
+# changed output is never replayed, even under an unchanged request hash.
+RECORDED_PREDICTIONS_SHA256 = "62d090453940d35306315c119312c4701b0027f9123997494f01c17ec755d04a"
+LIVE_TIMEOUT_S = 60.0  # M7-PLAN §7; the evaluation harness keeps its own 120 s
 MAX_LOCATIONS = 3  # a value printed more often than this is not highlighted
 
 
@@ -96,17 +102,18 @@ class Outcome:
 
 
 def run_rules(pdf: bytes, tesseract: Callable[[], Tesseract]) -> Outcome:
-    if rules_v2.has_text_layer(pdf):
-        text, source = rules_v2.document_text(pdf, None)
-    else:
-        try:
-            engine = tesseract()
-        except Exception:
-            raise ExtractionUnavailable(
-                "ocr_unavailable",
-                "the PDF has no text layer and Tesseract OCR is not installed or configured",
-            ) from None
-        text, source = rules_v2.document_text(pdf, engine)
+    with PDFIUM:  # the text layer, or the OCR page rendering (Tesseract runs under it too)
+        if rules_v2.has_text_layer(pdf):
+            text, source = rules_v2.document_text(pdf, None)
+        else:
+            try:
+                engine = tesseract()
+            except Exception:
+                raise ExtractionUnavailable(
+                    "ocr_unavailable",
+                    "the PDF has no text layer and Tesseract OCR is not installed or configured",
+                ) from None
+            text, source = rules_v2.document_text(pdf, engine)
     raw = rules_v2.extract_fields(text, ocr=source == "ocr")
     return Outcome(
         extractor=rules_v2.VERSION,
@@ -167,9 +174,12 @@ class Recordings:
         }
         if actual != expected:
             return {}  # the recording no longer describes today's extractor: never replayed
+        predictions = (self.run_dir / "predictions.jsonl").read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(predictions).hexdigest() != RECORDED_PREDICTIONS_SHA256:
+            return {}  # not the committed recording: never replayed
         documents = self.catalogue.extraction_documents
         index = {}
-        for line in (self.run_dir / "predictions.jsonl").read_text(encoding="utf-8").splitlines():
+        for line in predictions.decode("utf-8").splitlines():
             row = json.loads(line)
             if row["error"] is None and row["doc_id"] in documents:
                 index[documents[row["doc_id"]]] = row
@@ -210,7 +220,7 @@ def live_provider() -> ExtractionProvider:
     """The live provider, with the recorded run's settings. Needs OPENAI_API_KEY (backend/.env);
     the key is read by ``make_client`` and never logged or returned."""
     return OpenAIProvider(
-        openai_provider.make_client(),
+        openai_provider.make_client(timeout=LIVE_TIMEOUT_S),
         LIVE_MODEL,
         LIVE_PROMPT_VERSION,
         max_output_tokens=cast(int, LIVE_SETTINGS["max_output_tokens"]),
@@ -275,6 +285,11 @@ def locate_fields(pdf: bytes, invoice: Invoice) -> dict[str, list[dict[str, Any]
     not found, or found more than ``MAX_LOCATIONS`` times, is left out: never guessed. A scanned
     PDF (no text layer) gets no locations.
     """
+    with PDFIUM:
+        return _locate(pdf, invoice)
+
+
+def _locate(pdf: bytes, invoice: Invoice) -> dict[str, list[dict[str, Any]]]:
     if not rules_v2.has_text_layer(pdf):
         return {}
     document = pdfium.PdfDocument(pdf)

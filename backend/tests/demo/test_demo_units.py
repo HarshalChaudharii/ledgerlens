@@ -187,6 +187,28 @@ def test_a_recording_made_under_another_prompt_is_never_replayed(tmp_path: Path)
     assert not any(recordings.available(s) for s in CATALOGUE.extraction_documents.values())
 
 
+def _recording_copy(tmp_path: Path, predictions: bytes) -> Recordings:
+    run = tmp_path / RECORDED_RUN
+    run.mkdir(parents=True)
+    shutil.copyfile(EVALUATIONS / RECORDED_RUN / "manifest.json", run / "manifest.json")
+    (run / "predictions.jsonl").write_bytes(predictions)
+    return Recordings(CATALOGUE, tmp_path)
+
+
+def test_a_changed_recorded_output_is_never_replayed(tmp_path: Path) -> None:
+    """The request hash names the input only: the outputs are pinned by their file digest."""
+    original = (EVALUATIONS / RECORDED_RUN / "predictions.jsonl").read_bytes()
+    rows = [json.loads(line) for line in original.decode("utf-8").splitlines()]
+    replayable = next(r for r in rows if r["error"] is None and isinstance(r["raw"], dict))
+    replayable["raw"]["invoice_number"] = "CHANGED-1"
+    changed = "".join(json.dumps(r) + "\n" for r in rows).encode("utf-8")
+    recordings = _recording_copy(tmp_path / "changed", changed)
+    assert not any(recordings.available(s) for s in CATALOGUE.extraction_documents.values())
+    # The same committed bytes with Windows line endings are still the committed recording.
+    crlf = _recording_copy(tmp_path / "crlf", original.replace(b"\n", b"\r\n"))
+    assert all(crlf.available(s) for s in CATALOGUE.extraction_documents.values())
+
+
 def test_a_rejected_raw_amount_is_a_schema_failure() -> None:
     raw = RECORDINGS.replay(_sample(), sha256_hex(_sample())).raw
     outcome = Outcome("gpt-6-luna", "p", "0" * 64, {**raw, "total": "12,34,5.6.7"}, "raw")
@@ -295,6 +317,8 @@ def test_no_amount_in_the_contract_is_a_json_number() -> None:
         "total",
         "tax_rate",
         "cost_usd",
+        "reserved_usd",
+        "estimate_usd",
         "budget_usd",
         "spent_usd",
         "remaining_usd",
@@ -306,7 +330,7 @@ def test_no_amount_in_the_contract_is_a_json_number() -> None:
                 seen += 1
                 types = {o.get("type") for o in prop.get("anyOf", [prop])} - {"null"}
                 assert types == {"string"}, name
-    assert seen == 17  # every amount field of the contract
+    assert seen == 20  # every amount field of the contract
 
 
 def test_the_exported_schema_is_reproducible_and_committed() -> None:

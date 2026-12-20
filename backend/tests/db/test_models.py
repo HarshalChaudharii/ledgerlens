@@ -327,6 +327,10 @@ FK_TARGETS = {
     "uq_purchase_order_id_workspace_id",
     "uq_invoice_id_workspace_id",
     "uq_document_id_workspace_id",
+    # supersets of a primary key, so no row can violate them: targets of the M7.1-review
+    # composite foreign keys binding an extraction and its job to each other
+    "uq_job_id_workspace_id_target_id_mode",
+    "uq_extraction_id_job_id",
 }
 
 
@@ -342,7 +346,7 @@ def test_the_bad_rows_cover_every_check_and_unique_constraint() -> None:
         | DEMO_TESTED
         | FK_TARGETS
     )
-    assert len(CHECKS_AND_UNIQUES) == 55  # 39 CHECK (25 M3-M4, 14 M7) + 16 UNIQUE
+    assert len(CHECKS_AND_UNIQUES) == 62  # 43 CHECK (25 M3-M4, 18 M7) + 19 UNIQUE
     assert tested == CHECKS_AND_UNIQUES
 
 

@@ -50,6 +50,8 @@ How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its gua
 - **Paid runs are gated three times:** the server must be armed; the request must carry `confirm_live`; and a second live run of the same document needs `repeat_live`.
 - **Budget reservations:** before a live call, its upper-bound cost is reserved on the job row, under a database advisory lock, so two concurrent requests cannot both spend the last of the budget. Afterwards the job is charged the actual cost, nothing if the call was refused before generation, or the whole reservation if the outcome is unknown.
 - **No resumption:** at startup, jobs left `queued` or `running` become `interrupted`. A retry is a new request, with `attempt` + 1.
+- **A ledger that outlives the data (M7.1 review):** the budget is summed from a `live_charge` table with **no foreign keys**. Deleting a workspace cascades to its jobs, but never to the money they spent. GPT's review found the first version summed the jobs themselves, so deleting a workspace "refunded" its spend.
+- **Charge what you know, as soon as you know it:** the actual cost is captured the moment the provider reports usage, so a later failure (field location, storing the result) cannot fall back to a smaller reservation or to zero.
 
 **Example:** with a 0.002 USD budget, a live request whose reservation is 0.003 USD is refused (`409 budget_exhausted`), and the mocked provider records zero calls.
 
@@ -66,6 +68,8 @@ How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its gua
 - Why charge the whole reservation when the outcome of a call is unknown?
 
 **Self-check:** two requests arrive at the same moment for the same document. What stops both from starting a job? (The document row lock serialises them, and the partial unique index refuses the second insert even if the lock were missed.)
+
+**Self-check:** why must the budget ledger have no foreign key to `job`? (A foreign key would either cascade, deleting the charge, or block deleting the workspace. Accounting must survive both.)
 
 ---
 
@@ -87,6 +91,12 @@ How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its gua
 **Node analogy:** row-level multi-tenancy with a `tenantId` on every entity, but with the guarantee in the schema rather than in a TypeORM subscriber.
 
 **Alternatives:** one schema or database per workspace (strong isolation, heavy migrations); PostgreSQL row-level security (strong, but it needs per-session tenant settings and roles).
+
+**Shared resources across tenants (M7.1 review):** isolation of rows is not isolation of everything. Identical PDFs in two workspaces share one content-addressed file. Without care, deleting workspace A can remove the bytes while workspace B is still adding the same file in an uncommitted transaction. The fix is an advisory lock per file digest:
+- adding a document holds the lock until it commits;
+- deleting a workspace removes the file only after its own commit, in a new transaction, under the same lock, and only if no document still uses it.
+
+Every path takes locks in one order (workspace, then its documents or extraction, then the digest lock), so two transactions never wait on each other in opposite order (a deadlock).
 
 **Limitations:** contract versions are not workspace-scoped yet (M7.3), and an id is still global: `GET /documents/7` needs no workspace. There is no authentication (ADR-0004), so a workspace is a boundary for data correctness, not for access control.
 

@@ -23,8 +23,9 @@ def test_migrations_form_one_linear_history() -> None:
     from alembic.config import Config
 
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
-    assert script.get_heads() == ["0006"]
+    assert script.get_heads() == ["0007"]
     assert [r.revision for r in script.walk_revisions()] == [
+        "0007",
         "0006",
         "0005",
         "0004",

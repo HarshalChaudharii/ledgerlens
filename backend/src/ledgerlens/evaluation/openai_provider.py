@@ -194,15 +194,18 @@ class OpenAISettings(BaseSettings):
     openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
 
 
-def make_client(settings: OpenAISettings | None = None) -> openai.OpenAI:
-    """A client with SDK retries disabled: each attempt is accounted for by the harness."""
+def make_client(
+    settings: OpenAISettings | None = None, *, timeout: float = REQUEST_TIMEOUT_S
+) -> openai.OpenAI:
+    """A client with SDK retries disabled: each attempt is accounted for by the harness. The
+    evaluation harness uses the default timeout; the demo passes its own (60 s)."""
     settings = settings or OpenAISettings()
     if settings.openai_api_key is None:
         raise RuntimeError("OPENAI_API_KEY is not set (environment or backend/.env)")
     return openai.OpenAI(
         api_key=settings.openai_api_key.get_secret_value(),
         max_retries=0,
-        timeout=REQUEST_TIMEOUT_S,
+        timeout=timeout,
     )
 
 

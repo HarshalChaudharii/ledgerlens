@@ -34,6 +34,7 @@ def get_meta(services: ServicesDep, session: SessionDep) -> schemas.MetaOut:
             budget_usd=usd(budget),
             spent_usd=usd(spent),
             remaining_usd=usd(max(budget - spent, Decimal("0"))),
+            exhausted=spent >= budget,
         ),
         extraction=schemas.ExtractionInfo(
             modes=["rules", "recorded", "live"],

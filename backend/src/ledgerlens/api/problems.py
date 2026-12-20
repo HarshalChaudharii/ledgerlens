@@ -4,10 +4,12 @@
 Raised as ``DemoError`` by the services (or ``ApiProblem`` by a route), and mapped here. Request
 validation errors become ``validation_failed`` with the failing locations, unknown routes
 ``not_found``, and anything unexpected ``internal_error`` with no internal detail: exception
-text is logged by type only, never returned.
+text is logged by type only, never returned. Framework HTTP errors keep their own status and
+headers (e.g. ``Allow`` on a 405): the body's ``status`` always equals the response's.
 """
 
 import logging
+from http import HTTPStatus
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -25,6 +27,7 @@ TYPE_BASE = "https://ledgerlens.local/problems/"
 
 # code -> (HTTP status, title)
 CODES: dict[str, tuple[int, str]] = {
+    "bad_request": (400, "The request could not be read"),
     "not_found": (404, "Not found"),
     "method_not_allowed": (405, "Method not allowed"),
     "validation_failed": (422, "The request is not valid"),
@@ -45,6 +48,16 @@ CODES: dict[str, tuple[int, str]] = {
     "nothing_to_accept": (422, "There is no valid invoice to accept"),
     "stored_file_damaged": (500, "A stored file no longer matches its hash"),
     "internal_error": (500, "Internal error"),
+}
+
+
+# Framework (Starlette) HTTP errors by status; any other status keeps itself as "http_error".
+FRAMEWORK_CODES = {
+    400: "bad_request",
+    404: "not_found",
+    405: "method_not_allowed",
+    413: "file_too_large",
+    415: "unsupported_media",
 }
 
 
@@ -78,8 +91,14 @@ def problem(
     instance: str | None = None,
     job_id: int | None = None,
     errors: list[ProblemError] | None = None,
+    status: int | None = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
-    status, title = CODES.get(code, CODES["internal_error"])
+    known, title = CODES.get(code, CODES["internal_error"])
+    if status is None:
+        status = known
+    elif code not in CODES:
+        title = HTTPStatus(status).phrase
     body = Problem(
         type=TYPE_BASE + code.replace("_", "-"),
         title=title,
@@ -91,7 +110,10 @@ def problem(
         errors=errors,
     )
     return JSONResponse(
-        body.model_dump(mode="json", exclude_none=True), status_code=status, media_type=MEDIA_TYPE
+        body.model_dump(mode="json", exclude_none=True),
+        status_code=status,
+        media_type=MEDIA_TYPE,
+        headers=headers,
     )
 
 
@@ -138,12 +160,20 @@ def install(app: FastAPI) -> None:
 
     async def http_error(request: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, HTTPException)  # noqa: S101
-        code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code)
-        if code is None:
-            response = problem("internal_error", "the request failed", instance=request.url.path)
-            response.status_code = exc.status_code
-            return response
-        return problem(code, "no such resource or method", instance=request.url.path)
+        status = exc.status_code
+        code = FRAMEWORK_CODES.get(status, "http_error" if status < 500 else "internal_error")
+        detail = {
+            "bad_request": "the request body could not be read (e.g. a malformed multipart form)",
+            "not_found": "no such resource",
+            "method_not_allowed": "this method is not allowed here",
+        }.get(code, HTTPStatus(status).phrase)
+        return problem(
+            code,
+            detail,
+            instance=request.url.path,
+            status=status,
+            headers=dict(exc.headers) if exc.headers else None,
+        )
 
     async def unexpected(request: Request, exc: Exception) -> JSONResponse:
         logger.error(

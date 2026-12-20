@@ -16,6 +16,7 @@ from pathlib import Path
 import pypdfium2 as pdfium
 
 from ledgerlens.demo.errors import DemoError
+from ledgerlens.demo.pdfium_lock import PDFIUM
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 10
@@ -42,6 +43,11 @@ def inspect_pdf(data: bytes) -> PdfInfo:
         raise InvalidPdf("unsupported_media", "the file is not a PDF (no %PDF- signature)")
     if len(data) > MAX_BYTES:
         raise InvalidPdf("file_too_large", f"the file is larger than {MAX_BYTES} bytes")
+    with PDFIUM:
+        return _inspect(data)
+
+
+def _inspect(data: bytes) -> PdfInfo:
     try:
         pdf = pdfium.PdfDocument(data)
     except pdfium.PdfiumError:

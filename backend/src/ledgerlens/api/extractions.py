@@ -3,19 +3,26 @@
 - ``POST /documents/{id}/extractions`` returns the job (202). A deterministic mode that already
   succeeded returns that job instead (200): nothing is processed twice. Live mode is refused
   unless the server is armed, the request confirms, and the budget covers the reservation.
+- ``GET /documents/{id}/live-estimate`` is the most a live run of the document may cost, for the
+  confirmation dialog: computed locally, never by a paid request. The budget is checked again
+  (under its lock) when the run is submitted.
 - ``POST /validate`` is stateless and offline: the §5 validation of an edited invoice.
 - ``POST /extractions/{id}/accept`` stores and matches the invoice (or the reviewer's edit) in
   the extraction's workspace, once.
 """
+
+from decimal import Decimal
 
 from fastapi import APIRouter, BackgroundTasks, Response, status
 from pydantic import ValidationError
 
 from ledgerlens.api import schemas
 from ledgerlens.api.problems import ApiProblem, responses
-from ledgerlens.api.views import ServicesDep, SessionDep, extraction_out, job_out
+from ledgerlens.api.views import ServicesDep, SessionDep, extraction_out, job_out, usd
 from ledgerlens.db import models
-from ledgerlens.demo.jobs import run_job, start_extraction
+from ledgerlens.demo.errors import DemoError
+from ledgerlens.demo.extraction import LIVE_MODEL
+from ledgerlens.demo.jobs import live_estimate, live_spent, run_job, start_extraction
 from ledgerlens.demo.serialise import validation_json
 from ledgerlens.demo.workspaces import accept_extraction
 from ledgerlens.extraction.schema import Invoice
@@ -66,6 +73,31 @@ def start(
     else:
         response.status_code = status.HTTP_200_OK
     return out
+
+
+@router.get(
+    "/documents/{document_id}/live-estimate",
+    operation_id="estimateLiveExtraction",
+    responses=responses("not_found", "live_disabled", "provider_unavailable"),
+)
+def estimate_live(
+    document_id: int, services: ServicesDep, session: SessionDep
+) -> schemas.LiveEstimate:
+    """No paid request is made. Refused unless the server is armed for live AI."""
+    document = session.get(models.Document, document_id)
+    if document is None:
+        raise ApiProblem("not_found", f"document {document_id} does not exist")
+    if not services.live_armed:
+        raise DemoError("live_disabled", "live AI is off: no live run can be estimated or made")
+    estimate = live_estimate(services, document)
+    remaining = max(services.settings.live_budget_usd - live_spent(session), Decimal("0"))
+    return schemas.LiveEstimate(
+        document_id=document.id,
+        model=LIVE_MODEL,
+        estimate_usd=usd(estimate),
+        remaining_usd=usd(remaining),
+        fits_budget=estimate <= remaining,
+    )
 
 
 @router.get(

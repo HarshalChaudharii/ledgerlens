@@ -885,7 +885,7 @@
             "type": "integer"
           },
           "cost_usd": {
-            "description": "Live jobs: reservation while running, then charged",
+            "description": "Live jobs: the reservation while running, then the charged cost (above the reservation only if the provider reported more usage than estimated); else 0",
             "examples": [
               "0.0002"
             ],
@@ -936,6 +936,15 @@
               "live"
             ],
             "title": "Mode",
+            "type": "string"
+          },
+          "reserved_usd": {
+            "description": "Live jobs: the upper-bound reservation made before the call; else 0",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Reserved Usd",
             "type": "string"
           },
           "result_id": {
@@ -991,6 +1000,7 @@
           "mode",
           "status",
           "attempt",
+          "reserved_usd",
           "cost_usd",
           "result_id",
           "error",
@@ -1002,6 +1012,50 @@
         "type": "object"
       },
       "JsonValue": {},
+      "LiveEstimate": {
+        "description": "The most a live extraction of this document may cost, computed locally from the PDF\n(no paid request). The budget is checked again when the run is submitted.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "estimate_usd": {
+            "description": "Reserved from the budget when the run starts",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Estimate Usd",
+            "type": "string"
+          },
+          "fits_budget": {
+            "title": "Fits Budget",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "remaining_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Remaining Usd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "model",
+          "estimate_usd",
+          "remaining_usd",
+          "fits_budget"
+        ],
+        "title": "LiveEstimate",
+        "type": "object"
+      },
       "LiveStatus": {
         "properties": {
           "armed": {
@@ -1017,6 +1071,11 @@
             "title": "Budget Usd",
             "type": "string"
           },
+          "exhausted": {
+            "description": "Nothing remains: every live request is refused",
+            "title": "Exhausted",
+            "type": "boolean"
+          },
           "model": {
             "title": "Model",
             "type": "string"
@@ -1031,7 +1090,7 @@
             "type": "string"
           },
           "spent_usd": {
-            "description": "USD, decimal",
+            "description": "Charged or reserved by live jobs, including jobs of deleted workspaces",
             "examples": [
               "0.0002"
             ],
@@ -1045,7 +1104,8 @@
           "model",
           "budget_usd",
           "spent_usd",
-          "remaining_usd"
+          "remaining_usd",
+          "exhausted"
         ],
         "title": "LiveStatus",
         "type": "object"
@@ -1256,6 +1316,7 @@
         "type": "object"
       },
       "Recomputed": {
+        "description": "Exact amounts recomputed from the printed quantities, prices and rates.",
         "properties": {
           "lines": {
             "items": {
@@ -1267,27 +1328,27 @@
           "subtotal": {
             "description": "INR, decimal",
             "examples": [
-              "315.00"
+              "19999999999999.98"
             ],
-            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
             "title": "Subtotal",
             "type": "string"
           },
           "tax_total": {
             "description": "INR, decimal",
             "examples": [
-              "315.00"
+              "19999999999999.98"
             ],
-            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
             "title": "Tax Total",
             "type": "string"
           },
           "total": {
             "description": "INR, decimal",
             "examples": [
-              "315.00"
+              "19999999999999.98"
             ],
-            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
             "title": "Total",
             "type": "string"
           }
@@ -1306,18 +1367,18 @@
           "line_net": {
             "description": "INR, decimal",
             "examples": [
-              "315.00"
+              "19999999999999.98"
             ],
-            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
             "title": "Line Net",
             "type": "string"
           },
           "line_tax": {
             "description": "INR, decimal",
             "examples": [
-              "315.00"
+              "19999999999999.98"
             ],
-            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
             "title": "Line Tax",
             "type": "string"
           }
@@ -1334,7 +1395,7 @@
         "properties": {
           "confirm_live": {
             "default": false,
-            "description": "Required for a live (paid) run",
+            "description": "Required (JSON true) for a live, paid run",
             "title": "Confirm Live",
             "type": "boolean"
           },
@@ -1350,7 +1411,7 @@
           },
           "repeat_live": {
             "default": false,
-            "description": "Pay for another live run of an already extracted document",
+            "description": "JSON true to pay for another live run of an already extracted document",
             "title": "Repeat Live",
             "type": "boolean"
           }
@@ -1753,7 +1814,7 @@
                 }
               }
             },
-            "description": "live_confirmation_required"
+            "description": "bad_request, live_confirmation_required"
           },
           "403": {
             "content": {
@@ -1882,6 +1943,89 @@
         "summary": "Get Document File",
         "tags": [
           "documents"
+        ]
+      }
+    },
+    "/api/documents/{document_id}/live-estimate": {
+      "get": {
+        "description": "No paid request is made. Refused unless the server is armed for live AI.",
+        "operationId": "estimateLiveExtraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveEstimate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "live_disabled"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "provider_unavailable"
+          }
+        },
+        "summary": "Estimate Live",
+        "tags": [
+          "extractions"
         ]
       }
     },
@@ -2313,7 +2457,7 @@
     },
     "/api/workspaces/{workspace_id}": {
       "delete": {
-        "description": "Delete the workspace and everything in it. Refused while one of its jobs runs.",
+        "description": "Delete the workspace and everything in it. Refused while one of its jobs runs, and\nalways for the workspace of data from before workspaces. The live budget already spent\nis kept.",
         "operationId": "deleteWorkspace",
         "parameters": [
           {
@@ -2481,6 +2625,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "bad_request, live_confirmation_required"
           },
           "404": {
             "content": {

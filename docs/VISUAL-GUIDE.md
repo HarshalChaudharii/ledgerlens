@@ -133,7 +133,7 @@ flowchart TB
     tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]
     synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders<br/>embedded fonts for new datasets (ADR-0007)<br/>scenarios: frozen matching specs (M3)"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
-    db["db/ engine + session (SQLAlchemy 2, psycopg 3)<br/>migrations/ (Alembic): 0001 pgvector, 0002 domain tables, 0003 match outcome, 0004 contract chunks (pgvector HNSW),<br/>0005 workspaces (composite FKs), 0006 document / job / extraction<br/>tests: throwaway databases (check:db)"]
+    db["db/ engine + session (SQLAlchemy 2, psycopg 3)<br/>migrations/ (Alembic): 0001 pgvector, 0002 domain tables, 0003 match outcome, 0004 contract chunks (pgvector HNSW),<br/>0005 workspaces (composite FKs), 0006 document / job / extraction,<br/>0007 live-charge ledger, job-extraction binding<br/>tests: throwaway databases (check:db)"]
     evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)<br/>matching_eval: clean + end-to-end detection (M3)<br/>retrieval_eval: BM25 / dense / hybrid (M4)<br/>investigation_eval: A / B / C (M5)"]
     inv["investigation/ (M5, ADR-0010)<br/>7 scoped read-only tools, version rule,<br/>decision tables, citation validator,<br/>runner A / B / C with budgets<br/>mock + scripted + OpenAI agent providers"]
     openai["OpenAI API<br/>(live runs need --allow-live;<br/>2 approved prototype runs)"]

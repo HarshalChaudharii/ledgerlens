@@ -4,12 +4,19 @@ Accepting stores the reviewed invoice and matches it **in its own workspace only
 existing repository (``ingest`` and ``match_and_save``, one transaction): the routing, statuses
 and exceptions are exactly what ``detect`` and ``route`` decide. An arithmetically invalid
 invoice is accepted too; it routes to manual review, as PRODUCT-SPEC §10 requires.
+
+**Locks** (one order everywhere, so no two transactions wait on each other in opposite order):
+the workspace row first (``FOR SHARE`` to add to it, ``FOR UPDATE`` to delete it or accept into
+it), then its documents or extraction, then a stored file's digest lock. A stored file is shared
+by every document with the same hash, in any workspace: adding a document holds the file's
+digest lock until its transaction commits, and deleting a workspace removes a file only after
+its own commit, in a new transaction under the same lock and only if no document still uses it.
 """
 
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from ledgerlens.db import models
@@ -55,12 +62,51 @@ def counts(session: Session, workspace_id: int) -> dict[str, int]:
     }
 
 
+FILE_LOCK_CLASS = 7_120_002  # pg_advisory_xact_lock(class, key) for a stored file's digest
+
+
+def lock_stored_file(session: Session, sha256: str) -> None:
+    """Hold the digest lock of a stored file until the transaction ends."""
+    key = int(sha256[:8], 16) - 2**31  # a signed 32-bit key; a collision only serialises more
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(:cls, :key)"), {"cls": FILE_LOCK_CLASS, "key": key}
+    )
+
+
+def remove_unused_file(session: Session, services: Services, sha256: str) -> None:
+    """Delete a stored file if no document uses it any more (its own transaction)."""
+    with session.begin():
+        lock_stored_file(session, sha256)
+        used = session.scalars(
+            select(models.Document.id).where(models.Document.sha256 == sha256).limit(1)
+        ).first()
+        if used is None:
+            services.store.delete(sha256)
+
+
+def _read_only(workspace: models.Workspace) -> bool:
+    return workspace.demo_case_id is None or workspace.as_of is None
+
+
+READ_ONLY = "this workspace holds data from before workspaces; load a demo case instead"
+
+
 def delete_workspace(session: Session, services: Services, workspace_id: int) -> None:
-    """Delete the workspace and everything in it; then its files nothing else uses."""
+    """Delete the workspace and everything in it; then its files nothing else uses. The
+    workspace of data from before workspaces is never deleted (``workspace_read_only``)."""
     with session.begin():
         workspace = session.get(models.Workspace, workspace_id, with_for_update=True)
         if workspace is None:
             raise DemoError("not_found", f"workspace {workspace_id} does not exist")
+        if _read_only(workspace):
+            raise DemoError("workspace_read_only", READ_ONLY)
+        hashes = set(  # locked as start_extraction locks them, so no job can start meanwhile
+            session.scalars(
+                select(models.Document.sha256)
+                .where(models.Document.workspace_id == workspace_id)
+                .with_for_update()
+            )
+        )
         active = session.scalars(
             select(models.Job.id).where(
                 models.Job.workspace_id == workspace_id,
@@ -71,31 +117,19 @@ def delete_workspace(session: Session, services: Services, workspace_id: int) ->
             raise DemoError(
                 "job_in_progress", "a job in this workspace is still running", job_id=active
             )
-        hashes = set(
-            session.scalars(
-                select(models.Document.sha256).where(models.Document.workspace_id == workspace_id)
-            )
-        )
         session.delete(workspace)
-        session.flush()
-        still_used = set(
-            session.scalars(
-                select(models.Document.sha256).where(models.Document.sha256.in_(hashes))
-            )
-        )
-    for sha256 in hashes - still_used:
-        services.store.delete(sha256)
+    for sha256 in sorted(hashes):
+        remove_unused_file(session, services, sha256)
 
 
 def editable_workspace(session: Session, workspace_id: int) -> models.Workspace:
-    workspace = session.get(models.Workspace, workspace_id)
+    """The workspace, locked ``FOR SHARE`` until the transaction ends: it cannot be deleted
+    while something is being added to it."""
+    workspace = session.get(models.Workspace, workspace_id, with_for_update={"read": True})
     if workspace is None:
         raise DemoError("not_found", f"workspace {workspace_id} does not exist")
-    if workspace.demo_case_id is None or workspace.as_of is None:
-        raise DemoError(
-            "workspace_read_only",
-            "this workspace holds data from before workspaces; load a demo case instead",
-        )
+    if _read_only(workspace):
+        raise DemoError("workspace_read_only", READ_ONLY)
     return workspace
 
 
@@ -137,12 +171,23 @@ def accept_extraction(session: Session, extraction_id: int, edited: Invoice | No
     One invoice per document: a second acceptance, of this or another extraction of the same
     document, is refused (``already_accepted``)."""
     with session.begin():
-        extraction = session.get(models.Extraction, extraction_id, with_for_update=True)
-        if extraction is None:
+        workspace_id = session.scalar(
+            select(models.Extraction.workspace_id).where(models.Extraction.id == extraction_id)
+        )
+        workspace = (  # the workspace first: the lock order of delete_workspace
+            session.get(models.Workspace, workspace_id, with_for_update=True)
+            if workspace_id is not None
+            else None
+        )
+        extraction = (
+            session.get(models.Extraction, extraction_id, with_for_update=True)
+            if workspace is not None
+            else None
+        )
+        if workspace is None or extraction is None:
             raise DemoError("not_found", f"extraction {extraction_id} does not exist")
         if extraction.invoice_id is not None:
             raise DemoError("already_accepted", "this extraction has already been accepted")
-        workspace = session.get_one(models.Workspace, extraction.workspace_id, with_for_update=True)
         if workspace.as_of is None:
             raise DemoError("workspace_read_only", "this workspace cannot accept invoices")
         source = f"document-{extraction.document_id}"

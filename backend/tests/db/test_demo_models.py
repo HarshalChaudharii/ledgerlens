@@ -1,8 +1,9 @@
 """M7 demo tables and workspace isolation in the database (`pnpm run check:db`).
 
-Every CHECK and UNIQUE constraint of ``document``, ``job`` and ``extraction`` rejects a bad row;
-the composite foreign keys refuse a reference into another workspace; at most one job per target
-is active; deleting a workspace removes everything in it and nothing else."""
+Every CHECK and UNIQUE constraint of ``document``, ``job``, ``extraction`` and ``live_charge``
+rejects a bad row; the composite foreign keys refuse a reference into another workspace, and an
+extraction of another job, document or mode; at most one job per target is active; deleting a
+workspace removes everything in it and nothing else, and never its live charges."""
 
 from collections.abc import Callable
 from datetime import date
@@ -19,6 +20,7 @@ from ledgerlens.db.models import (
     Extraction,
     Invoice,
     Job,
+    LiveCharge,
     MatchOutcome,
     PurchaseOrder,
     Supplier,
@@ -189,6 +191,7 @@ DEMO_BAD_ROWS: list[tuple[str, Callable[[Graph], None]]] = [
     ("ck_job_status_known", _set(JOB, "status", "paused")),
     ("ck_job_attempt_positive", _set(JOB, "attempt", 0)),
     ("ck_job_cost_non_negative", _set(JOB, "cost_usd", Decimal("-0.0000000001"))),
+    ("ck_job_reserved_non_negative", _set(JOB, "reserved_usd", Decimal("-0.0000000001"))),
     ("ck_job_result_iff_succeeded", _set(JOB, "status", "succeeded")),
     ("ck_job_result_iff_succeeded", _set(JOB, "result_id", 1)),
     ("ck_job_error_iff_unsuccessful", _set(JOB, "status", "failed")),
@@ -200,7 +203,31 @@ DEMO_BAD_ROWS: list[tuple[str, Callable[[Graph], None]]] = [
     ("uq_extraction_job_id", _add_extraction(job_id=0)),  # the first extraction's job
     ("uq_extraction_invoice_id", _add_extraction(invoice_id=0)),
 ]
-DEMO_TESTED = {name for name, _ in DEMO_BAD_ROWS if name != "uq_job_active_target"}  # an index
+
+
+def _charge(**fields: Any) -> LiveCharge:
+    values: dict[str, Any] = {
+        "job_id": 1,
+        "reserved_usd": Decimal("0.003"),
+        "amount_usd": Decimal("0.003"),
+        "basis": "reserved",
+        **fields,
+    }
+    return LiveCharge(**values)
+
+
+CHARGE_BAD_ROWS: list[tuple[str, LiveCharge]] = [
+    ("ck_live_charge_basis_known", _charge(basis="refunded")),
+    ("ck_live_charge_amounts_non_negative", _charge(amount_usd=Decimal("-0.0001"))),
+    ("ck_live_charge_amounts_non_negative", _charge(reserved_usd=Decimal("-0.0001"))),
+    ("ck_live_charge_settled_iff_final", _charge(basis="usage")),  # settled, but no time
+    ("uq_live_charge_job_id", _charge(job_id=0)),  # the job of the row added first
+]
+DEMO_TESTED = {
+    name
+    for name, _ in DEMO_BAD_ROWS
+    if name != "uq_job_active_target"  # an index
+} | {name for name, _ in CHARGE_BAD_ROWS}
 
 
 def test_every_demo_constraint_rejects_a_bad_row(migrated_engine: Engine) -> None:
@@ -217,6 +244,18 @@ def test_every_demo_constraint_rejects_a_bad_row(migrated_engine: Engine) -> Non
                 session.scalars(select(Job)).one(),
                 session.scalars(select(Extraction)).one(),
             )
+
+
+def test_every_live_charge_constraint_rejects_a_bad_row(migrated_engine: Engine) -> None:
+    with Session(migrated_engine) as session, session.begin():
+        session.add(_charge(job_id=0))
+        session.flush()
+        for constraint, row in CHARGE_BAD_ROWS:
+            savepoint = session.begin_nested()
+            session.add(row)
+            with pytest.raises(IntegrityError, match=constraint):
+                session.flush()
+            savepoint.rollback()
 
 
 def test_finished_jobs_do_not_block_a_new_one(migrated_engine: Engine) -> None:
@@ -303,11 +342,12 @@ def test_a_reference_into_another_workspace_is_refused(migrated_engine: Engine) 
         invoice_b = _invoice(b, seq=2)
         session.add(invoice_b)
         session.flush()
-        fields: dict[str, Any]
-        for constraint, fields in [
+        bad: list[tuple[str, dict[str, Any]]] = [
             ("fk_extraction_document_id_document", {"workspace_id": b}),  # document_a, in B
+            ("fk_extraction_job_id_job", {"mode": "recorded"}),  # job_a ran rules
             ("fk_extraction_invoice_id_invoice", {"invoice_id": invoice_b.id}),  # from A
-        ]:
+        ]
+        for constraint, fields in bad:
             savepoint = session.begin_nested()
             session.add(_extraction(job_a, **fields))
             with pytest.raises(IntegrityError, match=constraint):
@@ -320,11 +360,14 @@ def test_deleting_a_workspace_removes_its_rows_only(migrated_engine: Engine) -> 
         _graph(session)
         kept = _graph(session)[0].workspace_id
         removed = session.scalars(select(Workspace.id).where(Workspace.id != kept)).one()
+        removed_job = session.scalars(select(Job.id).where(Job.workspace_id == removed)).one()
+        session.add(_charge(job_id=removed_job))  # the ledger has no foreign keys
     with Session(migrated_engine) as session, session.begin():
         session.delete(session.get_one(Workspace, removed))
     with Session(migrated_engine) as session:
         for model in (Document, Job, Extraction):
             assert session.scalars(select(model.workspace_id)).all() == [kept]
+        assert session.scalars(select(LiveCharge.job_id)).all() == [removed_job]
 
 
 def test_deleting_an_invoice_only_clears_the_extraction_link(migrated_engine: Engine) -> None:

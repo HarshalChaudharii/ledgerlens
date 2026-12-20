@@ -2,7 +2,10 @@
 
 - **Money, rates and costs are decimal strings** (``"315.00"``, ``"0.18"``, ``"0.0002"``) with a
   pattern, never JSON numbers, so a client can neither send nor receive a float amount. Only
-  geometry (PDF boxes, page sizes) uses numbers.
+  geometry (PDF boxes, page sizes) uses numbers. A printed amount (``MoneyText``) has the
+  extraction schema's limits; a recomputed one (``AmountText``) can be larger (quantity x price
+  over many lines), so it has no digit limit.
+- Paid-run confirmations are strict booleans: only JSON ``true`` confirms.
 - Request models forbid unknown fields. ``InvoiceData`` mirrors the extraction schema
   (``ledgerlens.extraction.schema.Invoice``), which validates it again before anything is stored.
 - Extractor output and invoice text are untrusted data: clients display them escaped and never
@@ -12,7 +15,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool
 
 from ledgerlens.extraction.schema import (
     MAX_LINES,
@@ -25,6 +28,10 @@ from ledgerlens.extraction.schema import (
 
 MoneyText = Annotated[
     str, Field(pattern=f"^(?:{MONEY_PATTERN})$", examples=["315.00"], description="INR, decimal")
+]
+AmountText = Annotated[
+    str,
+    Field(pattern=r"^-?\d+(\.\d+)?$", examples=["19999999999999.98"], description="INR, decimal"),
 ]
 RateText = Annotated[str, Field(pattern=f"^(?:{RATE_PATTERN})$", examples=["0.18"])]
 UsdText = Annotated[
@@ -79,15 +86,17 @@ class ValidationIssue(BaseModel):
 
 
 class RecomputedLine(BaseModel):
-    line_net: MoneyText
-    line_tax: MoneyText
+    line_net: AmountText
+    line_tax: AmountText
 
 
 class Recomputed(BaseModel):
+    """Exact amounts recomputed from the printed quantities, prices and rates."""
+
     lines: list[RecomputedLine]
-    subtotal: MoneyText
-    tax_total: MoneyText
-    total: MoneyText
+    subtotal: AmountText
+    tax_total: AmountText
+    total: AmountText
 
 
 class Validation(BaseModel):
@@ -122,7 +131,13 @@ class JobOut(BaseModel):
     mode: ExtractionMode
     status: JobStatus
     attempt: int
-    cost_usd: UsdText = Field(description="Live jobs: reservation while running, then charged")
+    reserved_usd: UsdText = Field(
+        description="Live jobs: the upper-bound reservation made before the call; else 0"
+    )
+    cost_usd: UsdText = Field(
+        description="Live jobs: the reservation while running, then the charged cost (above "
+        "the reservation only if the provider reported more usage than estimated); else 0"
+    )
     result_id: int | None = Field(description="The extraction, once succeeded")
     error: JobError | None
     created_at: datetime
@@ -193,10 +208,24 @@ class ExtractionSummary(BaseModel):
 
 class StartExtraction(_Request):
     mode: ExtractionMode = "rules"
-    confirm_live: bool = Field(default=False, description="Required for a live (paid) run")
-    repeat_live: bool = Field(
-        default=False, description="Pay for another live run of an already extracted document"
+    confirm_live: StrictBool = Field(
+        default=False, description="Required (JSON true) for a live, paid run"
     )
+    repeat_live: StrictBool = Field(
+        default=False,
+        description="JSON true to pay for another live run of an already extracted document",
+    )
+
+
+class LiveEstimate(BaseModel):
+    """The most a live extraction of this document may cost, computed locally from the PDF
+    (no paid request). The budget is checked again when the run is submitted."""
+
+    document_id: int
+    model: str
+    estimate_usd: UsdText = Field(description="Reserved from the budget when the run starts")
+    remaining_usd: UsdText
+    fits_budget: bool
 
 
 class AcceptRequest(_Request):
@@ -301,8 +330,11 @@ class LiveStatus(BaseModel):
     armed: bool
     model: str
     budget_usd: UsdText
-    spent_usd: UsdText
+    spent_usd: UsdText = Field(
+        description="Charged or reserved by live jobs, including jobs of deleted workspaces"
+    )
     remaining_usd: UsdText
+    exhausted: bool = Field(description="Nothing remains: every live request is refused")
 
 
 class ExtractionInfo(BaseModel):

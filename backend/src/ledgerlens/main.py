@@ -12,6 +12,7 @@ from sqlalchemy.exc import OperationalError
 
 from ledgerlens import __version__
 from ledgerlens.api import problems
+from ledgerlens.api.limits import BodyLimit
 from ledgerlens.api.router import api_router
 from ledgerlens.core.config import Settings, get_settings
 from ledgerlens.core.logging import configure_logging
@@ -48,6 +49,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         lifespan=lifespan,
     )
     app.state.services = services
+    app.add_middleware(BodyLimit)  # inside CORS, so a 413 still carries the CORS headers
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

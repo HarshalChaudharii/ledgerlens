@@ -78,6 +78,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/{document_id}/live-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estimate Live
+         * @description No paid request is made. Refused unless the server is armed for live AI.
+         */
+        get: operations["estimateLiveExtraction"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/extractions/{extraction_id}": {
         parameters: {
             query?: never;
@@ -222,7 +242,9 @@ export interface paths {
         post?: never;
         /**
          * Delete Workspace
-         * @description Delete the workspace and everything in it. Refused while one of its jobs runs.
+         * @description Delete the workspace and everything in it. Refused while one of its jobs runs, and
+         *     always for the workspace of data from before workspaces. The live budget already spent
+         *     is kept.
          */
         delete: operations["deleteWorkspace"];
         options?: never;
@@ -625,7 +647,7 @@ export interface components {
             attempt: number;
             /**
              * Cost Usd
-             * @description Live jobs: reservation while running, then charged
+             * @description Live jobs: the reservation while running, then the charged cost (above the reservation only if the provider reported more usage than estimated); else 0
              * @example 0.0002
              */
             cost_usd: string;
@@ -650,6 +672,12 @@ export interface components {
              */
             mode: "rules" | "recorded" | "live";
             /**
+             * Reserved Usd
+             * @description Live jobs: the upper-bound reservation made before the call; else 0
+             * @example 0.0002
+             */
+            reserved_usd: string;
+            /**
              * Result Id
              * @description The extraction, once succeeded
              */
@@ -670,6 +698,31 @@ export interface components {
             workspace_id: number;
         };
         JsonValue: unknown;
+        /**
+         * LiveEstimate
+         * @description The most a live extraction of this document may cost, computed locally from the PDF
+         *     (no paid request). The budget is checked again when the run is submitted.
+         */
+        LiveEstimate: {
+            /** Document Id */
+            document_id: number;
+            /**
+             * Estimate Usd
+             * @description Reserved from the budget when the run starts
+             * @example 0.0002
+             */
+            estimate_usd: string;
+            /** Fits Budget */
+            fits_budget: boolean;
+            /** Model */
+            model: string;
+            /**
+             * Remaining Usd
+             * @description USD, decimal
+             * @example 0.0002
+             */
+            remaining_usd: string;
+        };
         /** LiveStatus */
         LiveStatus: {
             /** Armed */
@@ -680,6 +733,11 @@ export interface components {
              * @example 0.0002
              */
             budget_usd: string;
+            /**
+             * Exhausted
+             * @description Nothing remains: every live request is refused
+             */
+            exhausted: boolean;
             /** Model */
             model: string;
             /**
@@ -690,7 +748,7 @@ export interface components {
             remaining_usd: string;
             /**
              * Spent Usd
-             * @description USD, decimal
+             * @description Charged or reserved by live jobs, including jobs of deleted workspaces
              * @example 0.0002
              */
             spent_usd: string;
@@ -767,26 +825,29 @@ export interface components {
             /** Type */
             type: string;
         };
-        /** Recomputed */
+        /**
+         * Recomputed
+         * @description Exact amounts recomputed from the printed quantities, prices and rates.
+         */
         Recomputed: {
             /** Lines */
             lines: components["schemas"]["RecomputedLine"][];
             /**
              * Subtotal
              * @description INR, decimal
-             * @example 315.00
+             * @example 19999999999999.98
              */
             subtotal: string;
             /**
              * Tax Total
              * @description INR, decimal
-             * @example 315.00
+             * @example 19999999999999.98
              */
             tax_total: string;
             /**
              * Total
              * @description INR, decimal
-             * @example 315.00
+             * @example 19999999999999.98
              */
             total: string;
         };
@@ -795,13 +856,13 @@ export interface components {
             /**
              * Line Net
              * @description INR, decimal
-             * @example 315.00
+             * @example 19999999999999.98
              */
             line_net: string;
             /**
              * Line Tax
              * @description INR, decimal
-             * @example 315.00
+             * @example 19999999999999.98
              */
             line_tax: string;
         };
@@ -809,7 +870,7 @@ export interface components {
         StartExtraction: {
             /**
              * Confirm Live
-             * @description Required for a live (paid) run
+             * @description Required (JSON true) for a live, paid run
              * @default false
              */
             confirm_live: boolean;
@@ -821,7 +882,7 @@ export interface components {
             mode: "rules" | "recorded" | "live";
             /**
              * Repeat Live
-             * @description Pay for another live run of an already extracted document
+             * @description JSON true to pay for another live run of an already extracted document
              * @default false
              */
             repeat_live: boolean;
@@ -1049,7 +1110,7 @@ export interface operations {
                     "application/json": components["schemas"]["JobOut"];
                 };
             };
-            /** @description live_confirmation_required */
+            /** @description bad_request, live_confirmation_required */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1154,6 +1215,73 @@ export interface operations {
             };
             /** @description stored_file_damaged, internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    estimateLiveExtraction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveEstimate"];
+                };
+            };
+            /** @description live_disabled */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description provider_unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1648,6 +1776,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description bad_request, live_confirmation_required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description not_found */

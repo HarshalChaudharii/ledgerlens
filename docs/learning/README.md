@@ -81,8 +81,8 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 66 | Pre-registration and a decision rule fixed in advance | M6 | **High** | Applied (pre-registered; not run yet) | [04 §25](04-controlled-experiments.md#25-pre-registration-and-a-decision-rule-fixed-in-advance) | [ ] |
 | 67 | Repeated runs, clustered resampling, zero-event upper bounds | M6 | **High** | Implemented; mock runs only | [04 §26](04-controlled-experiments.md#26-repeated-runs-clustered-resampling-and-what-zero-events-can-show) | [ ] |
 | 68 | Contract-first APIs with generated types | M7.1 | Medium | Implemented | [08 §1](08-demo-api.md#1-contract-first-apis-with-generated-types) | [ ] |
-| 69 | Background jobs, polling and duplicate-work protection | M7.1 | **High** | Implemented | [08 §2](08-demo-api.md#2-background-jobs-polling-and-duplicate-work-protection) | [ ] |
-| 70 | Multi-tenant isolation enforced by the database | M7.1 | **High** | Implemented | [08 §3](08-demo-api.md#3-multi-tenant-isolation-enforced-by-the-database) | [ ] |
+| 69 | Background jobs, polling and duplicate-work protection; a budget ledger that outlives deletion | M7.1 | **High** | Implemented | [08 §2](08-demo-api.md#2-background-jobs-polling-and-duplicate-work-protection) | [ ] |
+| 70 | Multi-tenant isolation enforced by the database; shared files, digest locks and lock order | M7.1 | **High** | Implemented | [08 §3](08-demo-api.md#3-multi-tenant-isolation-enforced-by-the-database) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

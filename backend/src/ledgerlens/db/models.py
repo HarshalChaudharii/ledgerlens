@@ -435,6 +435,7 @@ EXTRACTION_MODES = ("rules", "recorded", "live")
 JOB_KINDS = ("extraction",)
 JOB_STATUSES = ("queued", "running", "succeeded", "failed", "interrupted")
 ACTIVE_JOB_STATUSES = ("queued", "running")
+LIVE_CHARGE_BASES = ("reserved", "usage", "not_billed", "unknown")
 
 
 class Document(Base):
@@ -465,9 +466,11 @@ class Document(Base):
 
 class Job(Base):
     """A slow operation run in the background. At most one active (queued or running) job per
-    kind and target, enforced by a partial unique index. ``cost_usd`` holds the reservation
-    while a live job runs and its charged cost afterwards (the reservation if the outcome is
-    unknown), so the live budget is never under-counted."""
+    kind and target, enforced by a partial unique index. ``reserved_usd`` is a live job's
+    upper-bound reservation; ``cost_usd`` holds it while the job runs and the charged cost
+    afterwards (the reservation if the outcome is unknown). The live budget itself is counted
+    in ``LiveCharge``, which survives the job. ``result_id`` can only name this job's own
+    extraction (a composite foreign key on ``(result_id, id)``)."""
 
     __tablename__ = "job"
     __table_args__ = (
@@ -476,6 +479,7 @@ class Job(Base):
         CheckConstraint(_one_of("status", JOB_STATUSES), name="status_known"),
         CheckConstraint("attempt >= 1", name="attempt_positive"),
         CheckConstraint("cost_usd >= 0", name="cost_non_negative"),
+        CheckConstraint("reserved_usd >= 0", name="reserved_non_negative"),
         CheckConstraint(
             "(status = 'succeeded') = (result_id IS NOT NULL)", name="result_iff_succeeded"
         ),
@@ -488,6 +492,10 @@ class Job(Base):
             ["document.id", "document.workspace_id"],
             ondelete="CASCADE",
         ),
+        UniqueConstraint("id", "workspace_id", "target_id", "mode"),
+        ForeignKeyConstraint(
+            ["result_id", "id"], ["extraction.id", "extraction.job_id"], use_alter=True
+        ),
         Index(
             "uq_job_active_target",
             "kind",
@@ -497,7 +505,8 @@ class Job(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    # also in the (result_id, id) foreign key, so SQLAlchemy needs the SERIAL stated
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     workspace_id: Mapped[int] = _workspace_fk()
     kind: Mapped[str] = mapped_column(String(16))
     target_id: Mapped[int] = mapped_column(Integer)  # the document, for an extraction
@@ -506,6 +515,7 @@ class Job(Base):
     attempt: Mapped[int] = mapped_column(Integer)
     error_code: Mapped[str | None] = mapped_column(String(64))
     error_detail: Mapped[str | None] = mapped_column(SHORT)
+    reserved_usd: Mapped[Decimal] = mapped_column(USD, server_default="0")
     cost_usd: Mapped[Decimal] = mapped_column(USD)
     result_id: Mapped[int | None] = mapped_column(Integer)  # the extraction, once succeeded
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -517,7 +527,8 @@ class Extraction(Base):
     """One extractor run over a document. ``raw_output`` is untrusted extractor output, kept
     as returned; ``invoice`` is it after normalisation and the strict schema (NULL when the
     schema refused it); ``validation`` is the PRODUCT-SPEC §5 result. ``invoice_id`` is set when
-    the extraction is accepted into the workspace."""
+    the extraction is accepted into the workspace. Its job must be the job that produced it:
+    the same workspace, document and mode (a composite foreign key)."""
 
     __tablename__ = "extraction"
     __table_args__ = (
@@ -525,6 +536,12 @@ class Extraction(Base):
         CheckConstraint("input_tokens >= 0 AND output_tokens >= 0", name="tokens_non_negative"),
         CheckConstraint("cost_usd >= 0", name="cost_non_negative"),
         UniqueConstraint("invoice_id"),
+        UniqueConstraint("id", "job_id"),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id", "document_id", "mode"],
+            ["job.id", "job.workspace_id", "job.target_id", "job.mode"],
+            ondelete="CASCADE",
+        ),
         ForeignKeyConstraint(
             ["document_id", "workspace_id"],
             ["document.id", "document.workspace_id"],
@@ -540,7 +557,7 @@ class Extraction(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     workspace_id: Mapped[int] = _workspace_fk()
     document_id: Mapped[int] = mapped_column(Integer)
-    job_id: Mapped[int] = mapped_column(ForeignKey("job.id", ondelete="CASCADE"), unique=True)
+    job_id: Mapped[int] = mapped_column(Integer, unique=True)
     mode: Mapped[str] = mapped_column(String(16))
     extractor: Mapped[str] = mapped_column(SHORT)  # e.g. "rules-v2", "gpt-6-luna"
     prompt_version: Mapped[str] = mapped_column(SHORT)
@@ -558,3 +575,27 @@ class Extraction(Base):
     invoice_id: Mapped[int | None] = mapped_column(Integer)
     edited_fields: Mapped[list[str]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class LiveCharge(Base):
+    """The live AI budget's ledger: one row per live job, kept when the job, its document or its
+    workspace is deleted (deliberately no foreign keys), so deleting data never gives money
+    back. ``amount_usd`` is the reservation while the job runs (``reserved``), then what it is
+    charged: the reported usage, nothing if the call was refused before generation, or the
+    reservation if the outcome is unknown (including a server stopped mid-job). It holds no
+    invoice content: only the job id and amounts."""
+
+    __tablename__ = "live_charge"
+    __table_args__ = (
+        CheckConstraint(_one_of("basis", LIVE_CHARGE_BASES), name="basis_known"),
+        CheckConstraint("reserved_usd >= 0 AND amount_usd >= 0", name="amounts_non_negative"),
+        CheckConstraint("(basis = 'reserved') = (settled_at IS NULL)", name="settled_iff_final"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    job_id: Mapped[int] = mapped_column(Integer, unique=True)  # no foreign key: outlives the job
+    reserved_usd: Mapped[Decimal] = mapped_column(USD)
+    amount_usd: Mapped[Decimal] = mapped_column(USD)
+    basis: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
