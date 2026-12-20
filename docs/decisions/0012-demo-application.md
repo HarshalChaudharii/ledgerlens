@@ -1,6 +1,6 @@
 # ADR-0012: Demo application: workspaces, jobs, offline-first AI and generated API contracts
 
-- Status: Accepted (M7 plan, 2026-12-20). Not yet implemented.
+- Status: Accepted (M7 plan, 2026-12-20). M7.1 backend implemented (2026-12-20): workspaces, documents, jobs, the three extraction modes, problem details and the generated contract. Contract scoping, investigations and reviews follow in M7.3 and M7.4.
 - Date: 2026-12-20
 
 ## Context
@@ -45,3 +45,12 @@ Three facts shape it:
 - **One process:** in-process jobs are lost on restart; by design, they are reported as `interrupted`. The demo runs as a single process.
 - **Recorded mode is not a new measurement:** it shows historical model output and is labelled as such. Benchmark results stay in `evaluations/` and are frozen.
 - **New dependencies:** `python-multipart` on the backend. On the frontend, `openapi-typescript`, `openapi-fetch`, `@tanstack/react-query`, the shadcn/ui primitives with `radix-ui`, `class-variance-authority`, `clsx` and `tailwind-merge`, `lucide-react` and `pdfjs-dist`. Each is added in the phase that first needs it, and recorded in TECH-STACK.
+
+## Implementation notes (M7.1 backend, 2026-12-20)
+
+- **Database-level isolation:** besides per-workspace uniques, references between workspace rows are composite foreign keys on `(id, workspace_id)` (PO to supplier, invoice to supplier, match outcome to invoice, PO and candidate supplier, and the demo tables to documents and invoices), so PostgreSQL itself refuses a cross-workspace reference. `match_outcome` carries `workspace_id` for that reason.
+- **Contract versions are not workspace-scoped yet.** Only investigations need them, and the frozen retrieval and investigation evaluations index contracts into their own throwaway databases; scoping them (and the `Retriever`) moves to M7.3 with the investigation endpoints, so no evaluation code changes in M7.1.
+- **Duplicate work:** a partial unique index allows one active job per target; a deterministic mode that already succeeded returns its job instead of running again; a second live run of the same document needs `repeat_live`.
+- **Recorded extraction is proved, not assumed:** the run manifest must name the `dev-extraction-v1` fingerprint and today's prompt and schema hashes, and the request hash recomputed from the stored PDF must equal the recorded one (it does for all 50).
+- **Live budget:** reservations (the provider's upper-bound estimate at exact cost) and charges are summed over all live jobs under an advisory lock; an unknown outcome is charged its whole reservation.
+- **Dependencies:** `python-multipart` (backend) and `openapi-typescript` (frontend, dev). `fpdf2` and `PyYAML` move from the `eval` group to the runtime dependencies, because the API now uses the scenario loader and the PDF renderer.

@@ -17,11 +17,13 @@ flowchart LR
 
     subgraph BE["backend/ - FastAPI modular monolith"]
         health["GET /api/health"]
+        demoapi["Demo API (M7.1, ADR-0012)<br/>/meta, /demo-cases, /workspaces,<br/>/documents, /extractions, /validate, /jobs<br/>RFC 9457 problems, decimal strings"]
         features["Feature packages:<br/>extraction, matching, retrieval,<br/>investigation, review"]
     end
 
     subgraph DATA["Data"]
-        pg[("PostgreSQL 18<br/>+ pgvector")]
+        pg[("PostgreSQL 18<br/>+ pgvector<br/>workspace-scoped rows")]
+        files[("backend/var/documents<br/>PDFs by SHA-256")]
     end
 
     llm["OpenAI Responses API<br/>(extraction; mocked tests only,<br/>no live call yet)"]
@@ -29,7 +31,11 @@ flowchart LR
 
     user --> page
     page -- "fetch JSON" --> health
-    futureUI -.-> features
+    futureUI -.-> demoapi
+    demoapi --> features
+    demoapi --> pg
+    demoapi --> files
+    demoapi -. "live mode: armed + confirmed + budget<br/>(mocked in tests)" .-> llm
     features -.-> pg
     features -.-> llm
     features -.-> emb
@@ -38,13 +44,13 @@ flowchart LR
     classDef ready fill:#d6e9f8,stroke:#1f6feb,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
     classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
-    class page,health done
-    class pg done
+    class page,health,demoapi done
+    class pg,files done
     class llm deferred
     class futureUI,features,emb planned
 ```
 
-Only the health check path exists. Dashed boxes and arrows are planned for roadmap M2–M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
+The demo API's M7.1 backend exists (workspaces, documents, background extraction jobs, validation and acceptance); the demo UI is next. Dashed boxes and arrows are planned for the rest of M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
 
 ## 2. Local development environment
 
@@ -106,7 +112,9 @@ sequenceDiagram
     end
 ```
 
-The browser calls the API directly, using `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8000`). Next.js does not proxy API calls. *Planned:* TypeScript types generated from `/openapi.json`, and TanStack Query for data fetching.
+The browser calls the API directly, using `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8000`). Next.js does not proxy API calls.
+
+**The contract (M7.1, ADR-0012):** `pnpm run api:types` exports the OpenAPI schema without a server to `frontend/src/lib/api/openapi.json` and generates `schema.d.ts` with `openapi-typescript`; `pnpm run api:check` (part of `pnpm run check`) fails if either is stale. Slow work is a job: `POST` returns `202` with the job, and the client polls `GET /api/jobs/{id}` until it is `succeeded`, `failed` or `interrupted`. *Planned (M7.1 frontend):* `openapi-fetch` and TanStack Query over those types.
 
 ## 4. Backend internal structure
 
@@ -119,11 +127,13 @@ flowchart TB
     cors["CORSMiddleware"]
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
+    demoapi["api/ demo routers (M7.1)<br/>meta, demo, documents, extractions, jobs<br/>schemas.py (decimal strings), problems.py (RFC 9457)<br/>export_openapi.py (pnpm run api:types)"]
+    demo["demo/ (M7.1, ADR-0012)<br/>catalogue (dev datasets, hash-checked)<br/>storage (PDF checks, content-addressed)<br/>extraction modes: rules / recorded (verified) / live (gated)<br/>jobs (one active per target, budget reservations)<br/>workspaces (load case, accept + match)"]
     extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)<br/>rules_baseline.py (v1) + rules_v2.py + ocr.py"]
     tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]
     synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders<br/>embedded fonts for new datasets (ADR-0007)<br/>scenarios: frozen matching specs (M3)"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
-    db["db/ engine + session (SQLAlchemy 2, psycopg 3)<br/>migrations/ (Alembic): 0001 pgvector, 0002 domain tables, 0003 match outcome, 0004 contract chunks (pgvector HNSW)<br/>tests: throwaway databases (check:db)"]
+    db["db/ engine + session (SQLAlchemy 2, psycopg 3)<br/>migrations/ (Alembic): 0001 pgvector, 0002 domain tables, 0003 match outcome, 0004 contract chunks (pgvector HNSW),<br/>0005 workspaces (composite FKs), 0006 document / job / extraction<br/>tests: throwaway databases (check:db)"]
     evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)<br/>matching_eval: clean + end-to-end detection (M3)<br/>retrieval_eval: BM25 / dense / hybrid (M4)<br/>investigation_eval: A / B / C (M5)"]
     inv["investigation/ (M5, ADR-0010)<br/>7 scoped read-only tools, version rule,<br/>decision tables, citation validator,<br/>runner A / B / C with budgets<br/>mock + scripted + OpenAI agent providers"]
     openai["OpenAI API<br/>(live runs need --allow-live;<br/>2 approved prototype runs)"]
@@ -135,6 +145,11 @@ flowchart TB
     main --> cors
     main --> router
     router --> health
+    router --> demoapi
+    demoapi --> demo
+    demo --> extr
+    demo --> db
+    demo -. "live mode only (mocked in tests)" .-> openai
     router -.-> feat
     feat -.-> db
     tests --> main
@@ -153,7 +168,7 @@ flowchart TB
     classDef done fill:#d4edda,stroke:#28a745,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
     classDef deferred fill:#fff3cd,stroke:#d4a72c,color:#000
-    class entry,main,cfg,log,cors,router,health,tests,extr,evalh,openai,synth,inv done
+    class entry,main,cfg,log,cors,router,health,demoapi,demo,tests,extr,evalh,openai,synth,inv done
     class feat planned
     class db done
     class tess done

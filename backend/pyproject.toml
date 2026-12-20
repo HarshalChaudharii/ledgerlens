@@ -7,12 +7,15 @@ dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.168.0",
     "fastembed>=0.10.0",
+    "fpdf2>=2.9.0",
     "openai>=3.68.0",
     "pgvector>=0.5.1",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
     "pypdfium2>=5.15.2",
+    "python-multipart>=0.0.37",
+    "pyyaml>=6.0.4",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
 ]
@@ -74,14 +77,9 @@ dev = [
     "ruff>=0.17.7",
     "types-pyyaml>=6.0",
 ]
-eval = [
-    "fpdf2>=2.9.0",
-    "pyyaml>=6.0.4",
-]
 
 [tool.uv]
-# eval: offline evaluation tooling (synthetic data generation), never imported by the API.
-default-groups = ["dev", "eval"]
+default-groups = ["dev"]
 
 [[tool.mypy.overrides]]
 # pypdfium2 ships no type information (no py.typed marker).

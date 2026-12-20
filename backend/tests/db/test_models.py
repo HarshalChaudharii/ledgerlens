@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import CheckConstraint, Engine, UniqueConstraint, select
+from sqlalchemy import CheckConstraint, Engine, UniqueConstraint, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -25,15 +25,26 @@ from ledgerlens.db.models import (
     PoLine,
     PurchaseOrder,
     Supplier,
+    Workspace,
 )
+from tests.db.test_demo_models import DEMO_TESTED
 
 pytestmark = pytest.mark.postgres
 
 
+def _workspace(session: Session, title: str = "Test") -> int:
+    workspace = Workspace(title=title)
+    session.add(workspace)
+    session.flush()
+    return workspace.id
+
+
 def _records(session: Session) -> Invoice:
-    """One valid row in every table; returns the invoice."""
-    supplier = Supplier(name="Acme Safety Supplies", tax_id="27AAACA1234A1Z5")
+    """One valid row in every M3 table, in one workspace; returns the invoice."""
+    ws = _workspace(session)
+    supplier = Supplier(workspace_id=ws, name="Acme Safety Supplies", tax_id="27AAACA1234A1Z5")
     order = PurchaseOrder(
+        workspace_id=ws,
         po_number="PO-1001",
         revision=1,
         supplier=supplier,
@@ -57,6 +68,7 @@ def _records(session: Session) -> Invoice:
         ],
     )
     receipt = GoodsReceipt(
+        workspace_id=ws,
         grn_number="GRN-771",
         po_number="PO-1001",
         received_date=date(2026, 1, 9),
@@ -64,6 +76,7 @@ def _records(session: Session) -> Invoice:
         lines=[GrnLine(item_code="GLV-01", qty_received=500, qty_rejected=20)],
     )
     invoice = Invoice(
+        workspace_id=ws,
         invoice_number="INV-2026/0457",
         supplier_name="Acme Safety Supplies",
         supplier_tax_id="27AAACA1234A1Z5",
@@ -149,6 +162,7 @@ def _add_duplicate_po_revision(invoice: Invoice) -> None:
     order = _order(invoice)
     _session(invoice).add(
         PurchaseOrder(
+            workspace_id=order.workspace_id,
             po_number=order.po_number,
             revision=order.revision,
             supplier_id=order.supplier_id,
@@ -182,6 +196,7 @@ def _add_invoice_like(invoice: Invoice, **same: object) -> None:
     fields: dict[str, object] = {"source_document_id": "doc-0002", "ingest_seq": 2, **same}
     _session(invoice).add(
         Invoice(
+            workspace_id=invoice.workspace_id,
             invoice_number="INV-2",
             supplier_name="Acme Safety Supplies",
             supplier_id=invoice.supplier_id,
@@ -213,7 +228,9 @@ def _add_outcome(**fields: object) -> Callable[[Invoice], None]:
             "purchase_order_id": _order(invoice).id,
             **fields,
         }
-        _session(invoice).add(MatchOutcome(invoice_id=invoice.id, **values))
+        _session(invoice).add(
+            MatchOutcome(invoice_id=invoice.id, workspace_id=invoice.workspace_id, **values)
+        )
 
     return mutate
 
@@ -236,7 +253,7 @@ BAD_ROWS: list[tuple[str, Callable[[Invoice], None]]] = [
     ("ck_po_line_unit_price_non_negative", _set("po_line", "unit_price", Decimal("-0.01"))),
     ("ck_po_line_tax_rate_fraction", _set("po_line", "tax_rate", Decimal("1.0001"))),
     ("ck_purchase_order_revision_positive", _set("purchase_order", "revision", 0)),
-    ("uq_purchase_order_po_number_revision", _add_duplicate_po_revision),
+    ("uq_purchase_order_workspace_id_po_number_revision", _add_duplicate_po_revision),
     ("uq_po_line_purchase_order_id_item_code", _add_duplicate_po_item),
     ("ck_grn_line_qty_rejected_in_range", _set("grn_line", "qty_rejected", 501)),
     ("ck_grn_line_qty_rejected_in_range", _set("grn_line", "qty_rejected", -1)),
@@ -265,9 +282,9 @@ BAD_ROWS: list[tuple[str, Callable[[Invoice], None]]] = [
     ("ck_invoice_line_tax_rate_fraction", _set("invoice_line", "tax_rate", Decimal("-0.0001"))),
     ("ck_invoice_line_line_net_non_negative", _set("invoice_line", "line_net", Decimal("-0.01"))),
     ("uq_grn_line_goods_receipt_id_item_code", _add_duplicate_grn_item),
-    ("uq_invoice_ingest_seq", lambda invoice: _add_invoice_like(invoice, ingest_seq=1)),
+    ("uq_invoice_workspace_id_ingest_seq", lambda inv: _add_invoice_like(inv, ingest_seq=1)),
     (
-        "uq_invoice_source_document_id",
+        "uq_invoice_workspace_id_source_document_id",
         lambda invoice: _add_invoice_like(invoice, source_document_id="doc-0001"),
     ),
     ("ck_invoice_resolved_unless_pending", _unresolved_approved),
@@ -303,14 +320,29 @@ CHECKS_AND_UNIQUES = {
 }
 
 
+# (id, workspace_id) uniques: implied by the primary key, they exist only as the targets of the
+# composite foreign keys (tested in test_demo_models: a cross-workspace reference is refused).
+FK_TARGETS = {
+    "uq_supplier_id_workspace_id",
+    "uq_purchase_order_id_workspace_id",
+    "uq_invoice_id_workspace_id",
+    "uq_document_id_workspace_id",
+}
+
+
 def test_the_bad_rows_cover_every_check_and_unique_constraint() -> None:
-    tested = {c for c, _ in BAD_ROWS if not c.startswith("pk_")} | {
-        "uq_supplier_tax_id",
-        "uq_goods_receipt_grn_number",
-        "uq_contract_version_contract_id_version",
-        "uq_contract_chunk_contract_version_id_clause",
-    }  # the last four: test_unique_business_keys
-    assert len(CHECKS_AND_UNIQUES) == 34  # 25 CHECK + 9 UNIQUE
+    tested = (
+        {c for c, _ in BAD_ROWS if not c.startswith("pk_")}
+        | {
+            "uq_supplier_workspace_id_tax_id",
+            "uq_goods_receipt_workspace_id_grn_number",
+            "uq_contract_version_contract_id_version",
+            "uq_contract_chunk_contract_version_id_clause",
+        }  # these four: test_unique_business_keys
+        | DEMO_TESTED
+        | FK_TARGETS
+    )
+    assert len(CHECKS_AND_UNIQUES) == 55  # 39 CHECK (25 M3-M4, 14 M7) + 16 UNIQUE
     assert tested == CHECKS_AND_UNIQUES
 
 
@@ -355,11 +387,17 @@ def test_unique_business_keys(migrated_engine: Engine) -> None:
         session.add(existing)
         session.flush()
         for constraint, row in [
-            ("uq_supplier_tax_id", Supplier(name="Other", tax_id="27AAACA1234A1Z5")),
             (
-                "uq_goods_receipt_grn_number",
+                "uq_supplier_workspace_id_tax_id",
+                Supplier(workspace_id=invoice.workspace_id, name="Other", tax_id="27AAACA1234A1Z5"),
+            ),
+            (
+                "uq_goods_receipt_workspace_id_grn_number",
                 GoodsReceipt(
-                    grn_number="GRN-771", po_number="PO-1", received_date=date(2026, 1, 10)
+                    workspace_id=invoice.workspace_id,
+                    grn_number="GRN-771",
+                    po_number="PO-1",
+                    received_date=date(2026, 1, 10),
                 ),
             ),
             ("uq_contract_version_contract_id_version", _contract("base")),
@@ -371,3 +409,13 @@ def test_unique_business_keys(migrated_engine: Engine) -> None:
                 session.flush()
             savepoint.rollback()
         assert invoice.id is not None
+
+
+def test_business_keys_are_unique_per_workspace_only(migrated_engine: Engine) -> None:
+    """A second workspace may hold the same tax id, PO number, GRN number and invoice ids."""
+    with Session(migrated_engine) as session, session.begin():
+        _records(session)
+        _records(session)
+    with Session(migrated_engine) as session:
+        assert session.scalar(select(func.count()).select_from(Invoice)) == 2
+        assert len(set(session.scalars(select(Supplier.workspace_id)))) == 2

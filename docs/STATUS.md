@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations).** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), awaiting GPT's review.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -126,6 +126,17 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-20 M7.1 backend: upload, extraction, validation and accept (Claude Code)
+
+- **Scope:** the M7.1 backend on `feat/m7-demo-app`, following [M7-PLAN.md](M7-PLAN.md) and [ADR-0012](decisions/0012-demo-application.md). No frontend screens; M7.2 not started.
+- **Database:** migration `0005` adds workspaces (per-workspace uniques, composite `(id, workspace_id)` foreign keys, a legacy backfill when rows exist); `0006` adds `document`, `job` and `extraction`, with a partial unique index allowing one active job per target.
+- **Services** (`ledgerlens/demo/`): the development case catalogue (65 cases, files verified against their manifests), content-addressed PDF storage with upload checks, extraction in rules, recorded (the M2 Luna run, verified by dataset, prompt, schema, settings and per-request hash) and gated live modes, in-process jobs, accept through the existing `ingest` and `match_and_save`.
+- **API:** 16 operations under `/api`, money as decimal strings, RFC 9457 problem documents. The OpenAPI schema and TypeScript types are generated (`pnpm run api:types`) and checked by `pnpm run api:check`, now part of `pnpm run check`.
+- **Dependencies:** `python-multipart` (uploads); `fpdf2` and `pyyaml` moved from the `eval` group to the main dependencies (sample rendering and the catalogue); `openapi-typescript` 7.13.0 (frontend dev).
+- **Deviations** are listed in M7-PLAN.md ("M7.1 backend: implemented"): contract versions are not workspace-scoped until M7.3; `inv-015` has no sample PDF (its note does not fit any frozen template).
+- **Not done:** no paid call (live mode is tested with a mocked provider only); frozen datasets and results unchanged. The M6 human review stays pending (80).
+- **Next:** GPT's independent review of the M7.1 backend, then the M7.1 frontend.
 
 ### 2026-12-20 M7 plan approved (Claude Code)
 

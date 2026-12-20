@@ -1,0 +1,2636 @@
+{
+  "components": {
+    "schemas": {
+      "AcceptOut": {
+        "properties": {
+          "edited_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edited Fields",
+            "type": "array"
+          },
+          "exceptions": {
+            "items": {
+              "$ref": "#/components/schemas/ExceptionRef"
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "extraction_id": {
+            "title": "Extraction Id",
+            "type": "integer"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "route": {
+            "enum": [
+              "manual_review",
+              "exceptions",
+              "clear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "invalid_arithmetic",
+              "unknown_supplier",
+              "supplier_conflict",
+              "unmatched_po"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unmatched_items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmatched Items",
+            "type": "array"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "workspace_id",
+          "extraction_id",
+          "edited_fields",
+          "status",
+          "route",
+          "reasons",
+          "unmatched_items",
+          "exceptions"
+        ],
+        "title": "AcceptOut",
+        "type": "object"
+      },
+      "AcceptRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reviewed invoice, if edited; else the extraction's own"
+          }
+        },
+        "title": "AcceptRequest",
+        "type": "object"
+      },
+      "Body_uploadDocument": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "A PDF invoice, at most 10 MB and 10 pages",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_uploadDocument",
+        "type": "object"
+      },
+      "Box": {
+        "properties": {
+          "bbox": {
+            "description": "[x0, y0, x1, y1], PDF points from top-left",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox",
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "bbox"
+        ],
+        "title": "Box",
+        "type": "object"
+      },
+      "CreateWorkspace": {
+        "additionalProperties": false,
+        "properties": {
+          "demo_case_id": {
+            "examples": [
+              "dev-matching-v2/doc-0001"
+            ],
+            "title": "Demo Case Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "demo_case_id"
+        ],
+        "title": "CreateWorkspace",
+        "type": "object"
+      },
+      "DemoCaseOut": {
+        "properties": {
+          "case": {
+            "title": "Case",
+            "type": "string"
+          },
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "extraction_modes": {
+            "description": "For the sample document",
+            "items": {
+              "enum": [
+                "rules",
+                "recorded",
+                "live"
+              ],
+              "type": "string"
+            },
+            "title": "Extraction Modes",
+            "type": "array"
+          },
+          "id": {
+            "examples": [
+              "dev-matching-v2/doc-0001"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "sample_document": {
+            "enum": [
+              "dataset",
+              "rendered",
+              "none"
+            ],
+            "title": "Sample Document",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "matching",
+              "investigation"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "dataset",
+          "case",
+          "title",
+          "tag",
+          "sample_document",
+          "extraction_modes"
+        ],
+        "title": "DemoCaseOut",
+        "type": "object"
+      },
+      "DocumentOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "extraction_modes": {
+            "description": "Modes available for this file",
+            "items": {
+              "enum": [
+                "rules",
+                "recorded",
+                "live"
+              ],
+              "type": "string"
+            },
+            "title": "Extraction Modes",
+            "type": "array"
+          },
+          "extractions": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractionSummary"
+            },
+            "title": "Extractions",
+            "type": "array"
+          },
+          "file_url": {
+            "title": "File Url",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "jobs": {
+            "description": "Most recent first",
+            "items": {
+              "$ref": "#/components/schemas/JobOut"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "media_type": {
+            "const": "application/pdf",
+            "title": "Media Type",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "upload",
+              "sample",
+              "rendered"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "page_sizes": {
+            "items": {
+              "$ref": "#/components/schemas/PageSize"
+            },
+            "title": "Page Sizes",
+            "type": "array"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "sha256",
+          "filename",
+          "media_type",
+          "size_bytes",
+          "pages",
+          "page_sizes",
+          "origin",
+          "created_at",
+          "file_url",
+          "extraction_modes",
+          "extractions",
+          "jobs"
+        ],
+        "title": "DocumentOut",
+        "type": "object"
+      },
+      "DocumentSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "origin": {
+            "enum": [
+              "upload",
+              "sample",
+              "rendered"
+            ],
+            "title": "Origin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "origin",
+          "created_at"
+        ],
+        "title": "DocumentSummary",
+        "type": "object"
+      },
+      "ExceptionRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "enum": [
+              "price_discrepancy",
+              "quantity_discrepancy",
+              "potential_duplicate",
+              "missing_authorization"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario"
+        ],
+        "title": "ExceptionRef",
+        "type": "object"
+      },
+      "ExtractionInfo": {
+        "properties": {
+          "max_pages": {
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_upload_bytes": {
+            "title": "Max Upload Bytes",
+            "type": "integer"
+          },
+          "modes": {
+            "items": {
+              "enum": [
+                "rules",
+                "recorded",
+                "live"
+              ],
+              "type": "string"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "ocr_available": {
+            "title": "Ocr Available",
+            "type": "boolean"
+          },
+          "recorded_run": {
+            "title": "Recorded Run",
+            "type": "string"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "modes",
+          "rules_version",
+          "recorded_run",
+          "ocr_available",
+          "max_upload_bytes",
+          "max_pages"
+        ],
+        "title": "ExtractionInfo",
+        "type": "object"
+      },
+      "ExtractionOut": {
+        "properties": {
+          "accepted_invoice_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Invoice Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "edited_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edited Fields",
+            "type": "array"
+          },
+          "extractor": {
+            "examples": [
+              "rules-v2",
+              "gpt-6-luna"
+            ],
+            "title": "Extractor",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the schema refused the output"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "locations": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/Box"
+              },
+              "type": "array"
+            },
+            "description": "Where each field is printed, e.g. \"total\" or \"lines[0].unit_price\"",
+            "title": "Locations",
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "normalisation": {
+            "items": {
+              "$ref": "#/components/schemas/NormalisationRecord"
+            },
+            "title": "Normalisation",
+            "type": "array"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "raw_output": {
+            "$ref": "#/components/schemas/JsonValue",
+            "description": "Untrusted extractor output, as returned"
+          },
+          "recorded_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded From"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          },
+          "text_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "text_layer",
+                  "ocr"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Source"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Validation"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "document_id",
+          "job_id",
+          "mode",
+          "extractor",
+          "prompt_version",
+          "text_source",
+          "request_sha256",
+          "raw_output",
+          "normalisation",
+          "invoice",
+          "validation",
+          "locations",
+          "usage",
+          "recorded_from",
+          "accepted_invoice_id",
+          "edited_fields",
+          "created_at"
+        ],
+        "title": "ExtractionOut",
+        "type": "object"
+      },
+      "ExtractionSummary": {
+        "properties": {
+          "accepted_invoice_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Invoice Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "extractor": {
+            "title": "Extractor",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "validation_status": {
+            "enum": [
+              "valid",
+              "rounding_warning",
+              "invalid"
+            ],
+            "title": "Validation Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "extractor",
+          "validation_status",
+          "accepted_invoice_id",
+          "created_at"
+        ],
+        "title": "ExtractionSummary",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "InvoiceData": {
+        "additionalProperties": false,
+        "description": "An invoice as printed: the extraction schema, with amounts as decimal strings.",
+        "properties": {
+          "invoice_date": {
+            "examples": [
+              "2026-03-14"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Invoice Date",
+            "type": "string"
+          },
+          "invoice_number": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineData"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "po_ref": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Po Ref",
+            "type": "string"
+          },
+          "service_period": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Period"
+          },
+          "subtotal": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Subtotal",
+            "type": "string"
+          },
+          "supplier_name": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "supplier_tax_id": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Tax Id"
+          },
+          "tax_total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Tax Total",
+            "type": "string"
+          },
+          "total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_number",
+          "invoice_date",
+          "supplier_name",
+          "po_ref",
+          "lines",
+          "subtotal",
+          "tax_total",
+          "total"
+        ],
+        "title": "InvoiceData",
+        "type": "object"
+      },
+      "InvoiceLineData": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "item_code": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Item Code",
+            "type": "string"
+          },
+          "line_net": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Line Net",
+            "type": "string"
+          },
+          "line_tax": {
+            "anyOf": [
+              {
+                "description": "INR, decimal",
+                "examples": [
+                  "315.00"
+                ],
+                "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Tax"
+          },
+          "qty": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Qty",
+            "type": "integer"
+          },
+          "tax_rate": {
+            "examples": [
+              "0.18"
+            ],
+            "pattern": "^(?:0(\\.\\d{1,4})?|1(\\.0{1,4})?)$",
+            "title": "Tax Rate",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_code",
+          "description",
+          "qty",
+          "unit_price",
+          "tax_rate",
+          "line_net"
+        ],
+        "title": "InvoiceLineData",
+        "type": "object"
+      },
+      "JobError": {
+        "properties": {
+          "code": {
+            "examples": [
+              "provider_error"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ],
+        "title": "JobError",
+        "type": "object"
+      },
+      "JobOut": {
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "Live jobs: reservation while running, then charged",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "extraction",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The extraction, once succeeded",
+            "title": "Result Id"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_id": {
+            "description": "The document, for an extraction",
+            "title": "Target Id",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "kind",
+          "target_id",
+          "mode",
+          "status",
+          "attempt",
+          "cost_usd",
+          "result_id",
+          "error",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "JobOut",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "LiveStatus": {
+        "properties": {
+          "armed": {
+            "title": "Armed",
+            "type": "boolean"
+          },
+          "budget_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Budget Usd",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "remaining_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Remaining Usd",
+            "type": "string"
+          },
+          "spent_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Spent Usd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "armed",
+          "model",
+          "budget_usd",
+          "spent_usd",
+          "remaining_usd"
+        ],
+        "title": "LiveStatus",
+        "type": "object"
+      },
+      "MetaOut": {
+        "properties": {
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "extraction": {
+            "$ref": "#/components/schemas/ExtractionInfo"
+          },
+          "live_ai": {
+            "$ref": "#/components/schemas/LiveStatus"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "environment",
+          "live_ai",
+          "extraction"
+        ],
+        "title": "MetaOut",
+        "type": "object"
+      },
+      "NormalisationRecord": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "normalised": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalised"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "normalised",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "original",
+          "normalised",
+          "status",
+          "reason"
+        ],
+        "title": "NormalisationRecord",
+        "type": "object"
+      },
+      "PageSize": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "number"
+          },
+          "width": {
+            "title": "Width",
+            "type": "number"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ],
+        "title": "PageSize",
+        "type": "object"
+      },
+      "Problem": {
+        "properties": {
+          "code": {
+            "examples": [
+              "live_disabled"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProblemError"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "validation_failed only",
+            "title": "Errors"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The job concerned, if any",
+            "title": "Job Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "examples": [
+              "https://ledgerlens.local/problems/live-disabled"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "detail"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "ProblemError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ProblemError",
+        "type": "object"
+      },
+      "Recomputed": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RecomputedLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "subtotal": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Subtotal",
+            "type": "string"
+          },
+          "tax_total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Tax Total",
+            "type": "string"
+          },
+          "total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "subtotal",
+          "tax_total",
+          "total"
+        ],
+        "title": "Recomputed",
+        "type": "object"
+      },
+      "RecomputedLine": {
+        "properties": {
+          "line_net": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Line Net",
+            "type": "string"
+          },
+          "line_tax": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Line Tax",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_net",
+          "line_tax"
+        ],
+        "title": "RecomputedLine",
+        "type": "object"
+      },
+      "StartExtraction": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_live": {
+            "default": false,
+            "description": "Required for a live (paid) run",
+            "title": "Confirm Live",
+            "type": "boolean"
+          },
+          "mode": {
+            "default": "rules",
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "repeat_live": {
+            "default": false,
+            "description": "Pay for another live run of an already extracted document",
+            "title": "Repeat Live",
+            "type": "boolean"
+          }
+        },
+        "title": "StartExtraction",
+        "type": "object"
+      },
+      "Usage": {
+        "properties": {
+          "cost_basis": {
+            "description": "none: offline; recorded: the historical cost of the replayed run (not charged now); live: charged to the live budget",
+            "enum": [
+              "none",
+              "recorded",
+              "live"
+            ],
+            "title": "Cost Basis",
+            "type": "string"
+          },
+          "cost_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "cost_usd",
+          "cost_basis"
+        ],
+        "title": "Usage",
+        "type": "object"
+      },
+      "ValidateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "description": "Untrusted invoice data, e.g. a form being edited: schema problems are reported as issues, never rejected with an error.",
+            "title": "Invoice",
+            "type": "object"
+          }
+        },
+        "required": [
+          "invoice"
+        ],
+        "title": "ValidateRequest",
+        "type": "object"
+      },
+      "Validation": {
+        "description": "PRODUCT-SPEC §5: deterministic arithmetic validation. ``recomputed`` is null only when\nthe schema itself failed.",
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "recomputed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recomputed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "rounding_warning",
+              "invalid"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "issues",
+          "recomputed"
+        ],
+        "title": "Validation",
+        "type": "object"
+      },
+      "ValidationIssue": {
+        "properties": {
+          "code": {
+            "examples": [
+              "line_net_mismatch"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "line_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0-based line, if line-level",
+            "title": "Line Index"
+          },
+          "message": {
+            "examples": [
+              "printed 3150.00, recomputed 3150.50"
+            ],
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ValidationIssue",
+        "type": "object"
+      },
+      "WorkspaceCounts": {
+        "properties": {
+          "documents": {
+            "title": "Documents",
+            "type": "integer"
+          },
+          "goods_receipts": {
+            "title": "Goods Receipts",
+            "type": "integer"
+          },
+          "invoices": {
+            "title": "Invoices",
+            "type": "integer"
+          },
+          "purchase_orders": {
+            "title": "Purchase Orders",
+            "type": "integer"
+          },
+          "suppliers": {
+            "title": "Suppliers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "suppliers",
+          "purchase_orders",
+          "goods_receipts",
+          "invoices",
+          "documents"
+        ],
+        "title": "WorkspaceCounts",
+        "type": "object"
+      },
+      "WorkspaceOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/WorkspaceCounts"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "demo_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Case Id"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentSummary"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "demo_case_id",
+          "title",
+          "as_of",
+          "created_at",
+          "counts",
+          "documents"
+        ],
+        "title": "WorkspaceOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "LedgerLens API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/demo-cases": {
+      "get": {
+        "description": "Development cases only. Answer keys are never loaded.",
+        "operationId": "listDemoCases",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DemoCaseOut"
+                  },
+                  "title": "Response Listdemocases",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "List Demo Cases",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/documents/{document_id}": {
+      "get": {
+        "operationId": "getDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/documents/{document_id}/extractions": {
+      "post": {
+        "description": "Poll ``GET /jobs/{id}`` until the job finishes; its ``result_id`` is the extraction.",
+        "operationId": "startExtraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartExtraction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "This mode already succeeded: that job"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "live_confirmation_required"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "live_disabled"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "provider_unavailable"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/documents/{document_id}/file": {
+      "get": {
+        "operationId": "getDocumentFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The PDF"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Document File",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/extractions/{extraction_id}": {
+      "get": {
+        "operationId": "getExtraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "extraction_id",
+            "required": true,
+            "schema": {
+              "title": "Extraction Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Extraction",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/extractions/{extraction_id}/accept": {
+      "post": {
+        "operationId": "acceptExtraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "extraction_id",
+            "required": true,
+            "schema": {
+              "title": "Extraction Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Accept",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Liveness probe. Deliberately has no dependencies (no database check).",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "operationId": "getJob",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "operationId": "getMeta",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Meta",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/validate": {
+      "post": {
+        "description": "Schema and §5 arithmetic validation of untrusted invoice data. Stateless and offline:\na schema problem is an issue in the result, not an error.",
+        "operationId": "validateInvoice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Validation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Validate",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/workspaces": {
+      "get": {
+        "operationId": "listWorkspaces",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceOut"
+                  },
+                  "title": "Response Listworkspaces",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "List Workspaces",
+        "tags": [
+          "demo"
+        ]
+      },
+      "post": {
+        "description": "Load a demo case into a new workspace: its suppliers, PO revisions, authorizations,\ngoods receipts and prior invoices. Each call creates a new, independent workspace.",
+        "operationId": "createWorkspace",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkspace"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Create Workspace",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}": {
+      "delete": {
+        "description": "Delete the workspace and everything in it. Refused while one of its jobs runs.",
+        "operationId": "deleteWorkspace",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Delete Workspace",
+        "tags": [
+          "demo"
+        ]
+      },
+      "get": {
+        "operationId": "getWorkspace",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Workspace",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}/documents": {
+      "post": {
+        "operationId": "uploadDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_uploadDocument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "The same file was already there"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "file_too_large"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "unsupported_media"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Upload Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}/documents/sample": {
+      "post": {
+        "description": "The case's own invoice PDF: the frozen dataset file (matching cases), or the case invoice\nrendered with template T1 (investigation cases).",
+        "operationId": "addSampleDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "The sample was already added"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Add Sample Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    }
+  }
+}

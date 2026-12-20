@@ -20,7 +20,7 @@ The demo is for recruiters, engineering managers and business users, so it must 
   - **Scoped workspaces:** each demo case is loaded into its own workspace, so history can show many invoices.
   - **Offline by default:** live gpt-6-luna is possible only when the server is armed and the user confirms each run.
 
-**Status:** plan approved; implementation starts with M7.1 after the user's go-ahead. No dependency is installed before the phase that needs it.
+**Status:** plan approved; the M7.1 backend is implemented (see the last section); the M7.1 frontend is next. No dependency is installed before the phase that needs it.
 
 **Frozen:**
 - all datasets, protocols, results and thresholds;
@@ -493,3 +493,14 @@ Every phase follows the same order:
 
 1. **Branch:** `feat/m7-demo-app`, created from `feat/m6-evaluation` at `0978ede`. M6 is not merged into `main` yet; merging it needs the user's approval.
 2. **Recorded extraction:** the committed M2 gpt-6-luna run `evaluations/results/2026-12-15-m2-08-luna-vs-rules-dev/luna-run` covers all 50 `dev-extraction-v1` PDFs (dataset sha256 `10dd64f4…8c09`), so recorded extraction is available for every matching case. For the investigation cases, whose PDFs are rendered, it is not, and the UI offers rules or live.
+
+## M7.1 backend: implemented (2026-12-20)
+
+Endpoints, schemas and behaviour follow sections 3–8, with these deviations, each recorded in ADR-0012:
+
+1. **`contract_version` is not workspace-scoped in 0005.** Contracts are only needed by investigations; their scoping, chunk indexing per workspace and the `Retriever` filter move to M7.3. The workspace counts therefore omit contract versions.
+2. **Migration 0006 holds `document`, `job` and `extraction` only**; `investigation_run`, `recommendation` and `review` arrive with M7.3 and M7.4.
+3. **`inv-015` has no sample PDF:** its injected note does not fit any demo template (`render_pdf` raises `LayoutError`, and the frozen renderer is not changed). Its workspace loads; the sample endpoint returns `409 sample_unavailable`, and a PDF can be uploaded.
+4. **Additional problem codes:** `too_many_pages`, `sample_unavailable`, `workspace_read_only` (the legacy workspace created by migration 0005 for pre-existing rows), `recording_mismatch`, `live_result_exists`, `provider_unavailable`, `already_accepted`, `nothing_to_accept`, `stored_file_damaged`, `method_not_allowed`.
+5. **Live re-runs:** a second live extraction of an already extracted document needs `repeat_live: true` (409 `live_result_exists` otherwise), in addition to `confirm_live`.
+6. **Field locations** are exact whole-word text-layer matches of the printed value (money in western, Indian and ungrouped forms; dates in the dataset's formats); quantities and rates are not located, nor is anything on a scanned PDF. A value found more than 3 times is not highlighted.

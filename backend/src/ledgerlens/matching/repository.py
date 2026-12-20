@@ -12,9 +12,13 @@ all live in ``match.py``. Record ids in evidence are the database ids, as string
 - ``ingest_and_match`` stores the invoice, its outcome and its exceptions in one transaction.
 - An arithmetically invalid invoice (§5) is not matched: ``detect`` returns
   ``invalid_arithmetic``, it routes to manual review, and it stays unresolved and out of history.
+- **Workspaces (M7, ADR-0012).** Every read and write is scoped to one workspace: ``load_world``
+  sees only that workspace's records, and an invoice is matched against its own workspace only.
+  The database enforces the same boundary with composite foreign keys.
 """
 
 from datetime import date
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -65,17 +69,29 @@ def invoice_content(row: models.Invoice) -> Invoice:
     )
 
 
-def load_world(session: Session, *, as_of: date, exclude_invoice_id: int | None = None) -> World:
-    """Every record, in id order. ``detect`` applies ``as_of`` visibility itself."""
-    orders = session.scalars(select(models.PurchaseOrder).order_by(models.PurchaseOrder.id))
+def load_world(
+    session: Session, *, workspace_id: int, as_of: date, exclude_invoice_id: int | None = None
+) -> World:
+    """Every record of one workspace, in id order. ``detect`` applies ``as_of`` visibility."""
+    orders = session.scalars(
+        select(models.PurchaseOrder)
+        .where(models.PurchaseOrder.workspace_id == workspace_id)
+        .order_by(models.PurchaseOrder.id)
+    )
     authorizations = session.execute(
         select(models.PoAuthorization, models.PurchaseOrder)
         .join(models.PurchaseOrder)
+        .where(models.PurchaseOrder.workspace_id == workspace_id)
         .order_by(models.PoAuthorization.id)
     )
-    receipts = session.scalars(select(models.GoodsReceipt).order_by(models.GoodsReceipt.id))
+    receipts = session.scalars(
+        select(models.GoodsReceipt)
+        .where(models.GoodsReceipt.workspace_id == workspace_id)
+        .order_by(models.GoodsReceipt.id)
+    )
     invoices_query = (
         select(models.Invoice)
+        .where(models.Invoice.workspace_id == workspace_id)
         .where(models.Invoice.supplier_id.is_not(None))
         .order_by(models.Invoice.id)
     )
@@ -86,7 +102,11 @@ def load_world(session: Session, *, as_of: date, exclude_invoice_id: int | None 
         as_of=as_of,
         suppliers=tuple(
             Supplier(id=str(s.id), name=s.name, tax_id=s.tax_id)
-            for s in session.scalars(select(models.Supplier).order_by(models.Supplier.id))
+            for s in session.scalars(
+                select(models.Supplier)
+                .where(models.Supplier.workspace_id == workspace_id)
+                .order_by(models.Supplier.id)
+            )
         ),
         purchase_orders=tuple(
             PurchaseOrder(
@@ -159,10 +179,16 @@ def _disposition(value: str) -> Disposition:
 
 
 def ingest(
-    session: Session, content: Invoice, *, source_document_id: str, ingest_seq: int
+    session: Session,
+    content: Invoice,
+    *,
+    workspace_id: int,
+    source_document_id: str,
+    ingest_seq: int,
 ) -> models.Invoice:
     """Store an extracted invoice as ``pending`` and unresolved, exactly as printed."""
     row = models.Invoice(
+        workspace_id=workspace_id,
         invoice_number=content.invoice_number,
         supplier_name=content.supplier_name,
         supplier_tax_id=content.supplier_tax_id,
@@ -210,7 +236,9 @@ def match_and_save(
         raise ValueError(f"invoice {row.id} is {row.disposition}, not pending: not matched")
     if session.get(models.MatchOutcome, row.id) is not None:
         raise ValueError(f"invoice {row.id} already has a match outcome")
-    world = load_world(session, as_of=as_of, exclude_invoice_id=row.id)
+    world = load_world(
+        session, workspace_id=row.workspace_id, as_of=as_of, exclude_invoice_id=row.id
+    )
     result = detect(
         invoice_content(row), document_id=str(row.id), ingest_seq=row.ingest_seq, world=world
     )
@@ -219,6 +247,7 @@ def match_and_save(
     session.add(
         models.MatchOutcome(
             invoice_id=row.id,
+            workspace_id=row.workspace_id,
             status=result.status,
             route=routing.route,
             reasons=list(routing.reasons),
@@ -239,15 +268,101 @@ def ingest_and_match(
     session: Session,
     content: Invoice,
     *,
+    workspace_id: int,
     source_document_id: str,
     ingest_seq: int,
     as_of: date,
 ) -> tuple[models.Invoice, MatchResult, Routing]:
     """Store the invoice, its outcome and its exceptions atomically: all of them or none."""
     with session.begin():
-        row = ingest(session, content, source_document_id=source_document_id, ingest_seq=ingest_seq)
+        row = ingest(
+            session,
+            content,
+            workspace_id=workspace_id,
+            source_document_id=source_document_id,
+            ingest_seq=ingest_seq,
+        )
         result, routing = match_and_save(session, row.id, as_of=as_of)
     return row, result, routing
+
+
+def persist_world(session: Session, world: World, *, workspace_id: int) -> dict[str, str]:
+    """Write an in-memory ``World`` into one workspace, in the caller's transaction.
+
+    Prior invoices are stored resolved, with their disposition and no match outcome (they are
+    history, not subjects). Returns each record id mapped to its database id, as a string.
+    Contract versions are not part of a ``World`` and are not written here."""
+    ids: dict[str, str] = {}
+    orders: dict[tuple[str, int], models.PurchaseOrder] = {}
+
+    def add(record_id: str, row: Any) -> Any:
+        session.add(row)
+        session.flush()
+        ids[record_id] = str(row.id)
+        return row
+
+    for s in world.suppliers:
+        add(s.id, models.Supplier(workspace_id=workspace_id, name=s.name, tax_id=s.tax_id))
+    for po in world.purchase_orders:
+        lines = [
+            models.PoLine(
+                item_code=ln.item_code,
+                description=ln.description,
+                qty=ln.qty,
+                unit_price=ln.unit_price,
+                tax_rate=ln.tax_rate,
+                contract_id=ln.contract_id,
+            )
+            for ln in po.lines
+        ]
+        row = models.PurchaseOrder(
+            workspace_id=workspace_id,
+            po_number=po.po_number,
+            revision=po.revision,
+            supplier_id=int(ids[po.supplier_id]),
+            order_date=po.order_date,
+            lines=lines,
+        )
+        orders[(po.po_number, po.revision)] = add(po.id, row)
+    for a in world.authorizations:
+        approval = models.PoAuthorization(
+            purchase_order_id=orders[(a.po_number, a.po_revision)].id,
+            approver_name=a.approver_name,
+            approver_limit=a.approver_limit,
+            approved_amount=a.approved_amount,
+            approved_at=a.approved_at,
+        )
+        add(a.id, approval)
+    for g in world.goods_receipts:
+        receipt = models.GoodsReceipt(
+            workspace_id=workspace_id,
+            grn_number=g.id,
+            po_number=g.po_number,
+            received_date=g.received_date,
+            remarks=g.remarks,
+            lines=[
+                models.GrnLine(
+                    item_code=ln.item_code,
+                    qty_received=ln.qty_received,
+                    qty_rejected=ln.qty_rejected,
+                )
+                for ln in g.lines
+            ],
+        )
+        add(g.id, receipt)
+    for p in world.invoices:
+        stored = ingest(
+            session,
+            p.invoice,
+            workspace_id=workspace_id,
+            source_document_id=p.id,
+            ingest_seq=p.ingest_seq,
+        )
+        stored.supplier_id = int(ids[p.supplier_id])
+        stored.disposition = p.disposition
+        session.flush()
+        ids[p.id] = str(stored.id)
+    return ids
 
 
 def _int(value: str | None) -> int | None:
