@@ -355,7 +355,7 @@ It returns 201 with `{id, recommendation_id, decision, override_label, reason, r
 
 **Live mode needs all of these:**
 1. **Armed server:** started with `LEDGERLENS_LIVE_AI=armed` and `LEDGERLENS_LIVE_BUDGET_USD`, defaulting to $0.25.
-2. **Confirmation:** `confirm_live: true` in the request, sent only from a confirmation dialog that shows the estimated maximum cost.
+2. **Confirmation:** `confirm_live: true` in the request, sent only from a confirmation dialog that shows the estimated cost and a warning that actual cost may be higher.
 3. **Budget left:** the remaining budget, computed from the sum of job `cost_usd`, covers the reservation.
 - **Key handling:** the API key is read only from `backend/.env` through the existing settings, and is never logged or returned.
 - **Tests and CI** use mocked or recorded providers only.
@@ -510,7 +510,7 @@ Endpoints, schemas and behaviour follow sections 3–8, with these deviations, e
 GPT's review of `4cc98fe` requested changes; all findings are addressed (ADR-0012, implementation notes):
 
 - **Migration 0007:** the `live_charge` ledger (no foreign keys, so deletion keeps spend), `job.reserved_usd`, and composite foreign keys binding an extraction and its job to each other.
-- **Live cost:** known usage is charged even when a later step fails; overruns are charged in full and exhaust the budget; a restart settles open reservations. `confirm_live` and `repeat_live` are strict booleans. `GET /documents/{id}/live-estimate` (`estimateLiveExtraction`) gives the per-document estimate of §8 without a paid request; the live client's timeout is 60 s, as §7 plans.
+- **Live cost:** known usage is charged even when a later step fails; an overrun is charged in full and blocks new live requests even if total spend is below the cap; a restart settles open reservations. `confirm_live` and `repeat_live` are strict booleans. `GET /documents/{id}/live-estimate` (`estimateLiveExtraction`) gives the per-document estimate of §8 without a paid request; the live client's timeout is 60 s, as §7 plans.
 - **Workspaces and files:** the legacy workspace cannot be deleted; a shared PDF is never removed while another workspace is adding it (digest locks, cleanup after commit); one lock order.
 - **PDFium:** one process-wide lock around every pypdfium2 use in the demo; the upload handler is synchronous (threadpool).
 - **API:** recomputed amounts have their own unbounded decimal-string type (`200` with exact amounts, not `500`); framework errors keep their status and headers (`400 bad_request` for a malformed multipart body; `Allow` on a 405); request bodies are bounded while streaming (`413`). The recorded predictions file is pinned by its digest.

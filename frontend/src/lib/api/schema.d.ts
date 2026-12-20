@@ -673,7 +673,7 @@ export interface components {
             mode: "rules" | "recorded" | "live";
             /**
              * Reserved Usd
-             * @description Live jobs: the upper-bound reservation made before the call; else 0
+             * @description Estimated reservation for live jobs, otherwise 0
              * @example 0.0002
              */
             reserved_usd: string;
@@ -700,8 +700,8 @@ export interface components {
         JsonValue: unknown;
         /**
          * LiveEstimate
-         * @description The most a live extraction of this document may cost, computed locally from the PDF
-         *     (no paid request). The budget is checked again when the run is submitted.
+         * @description Estimated live extraction cost, computed locally from the PDF
+         *     (no paid request). Actual cost may be higher. The budget is rechecked on submission.
          */
         LiveEstimate: {
             /** Document Id */
@@ -735,7 +735,7 @@ export interface components {
             budget_usd: string;
             /**
              * Exhausted
-             * @description Nothing remains: every live request is refused
+             * @description Live spending is blocked by the cap or a prior overrun
              */
             exhausted: boolean;
             /** Model */

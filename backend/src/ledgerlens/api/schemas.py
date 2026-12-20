@@ -131,9 +131,7 @@ class JobOut(BaseModel):
     mode: ExtractionMode
     status: JobStatus
     attempt: int
-    reserved_usd: UsdText = Field(
-        description="Live jobs: the upper-bound reservation made before the call; else 0"
-    )
+    reserved_usd: UsdText = Field(description="Estimated reservation for live jobs, otherwise 0")
     cost_usd: UsdText = Field(
         description="Live jobs: the reservation while running, then the charged cost (above "
         "the reservation only if the provider reported more usage than estimated); else 0"
@@ -218,8 +216,8 @@ class StartExtraction(_Request):
 
 
 class LiveEstimate(BaseModel):
-    """The most a live extraction of this document may cost, computed locally from the PDF
-    (no paid request). The budget is checked again when the run is submitted."""
+    """Estimated live extraction cost, computed locally from the PDF
+    (no paid request). Actual cost may be higher. The budget is rechecked on submission."""
 
     document_id: int
     model: str
@@ -334,7 +332,7 @@ class LiveStatus(BaseModel):
         description="Charged or reserved by live jobs, including jobs of deleted workspaces"
     )
     remaining_usd: UsdText
-    exhausted: bool = Field(description="Nothing remains: every live request is refused")
+    exhausted: bool = Field(description="Live spending is blocked by the cap or a prior overrun")
 
 
 class ExtractionInfo(BaseModel):

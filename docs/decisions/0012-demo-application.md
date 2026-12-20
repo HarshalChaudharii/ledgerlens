@@ -58,3 +58,8 @@ Three facts shape it:
 - **Concurrency (M7.1 review):** one lock order everywhere (workspace, then documents or extraction, then a stored file's digest lock). Adding a document holds its file's digest lock until commit, and deleting a workspace removes a shared file only after its own commit, under the same lock, if nothing uses it. Every pypdfium2 call in the demo holds one process-wide lock (PDFium is not thread-safe); the upload handler is synchronous, so that work runs on the threadpool. Request bodies are bounded while they stream, before multipart parsing.
 - **Read-only legacy workspace:** the workspace migration 0005 creates for pre-existing rows can be neither changed nor deleted (`409 workspace_read_only`).
 - **Dependencies:** `python-multipart` (backend) and `openapi-typescript` (frontend, dev). `fpdf2` and `PyYAML` move from the `eval` group to the runtime dependencies, because the API now uses the scenario loader and the PDF renderer.
+
+### M7.1 follow-up on extraction jobs
+
+- Job submission takes a shared lock on the workspace before locking the document. Deletion uses the same order. The foreign key check on job insertion can then finish without waiting on a concurrent deletion.
+- The estimate is approximate. If a settled charge exceeds its reservation, even below the overall cap, the demo refuses new live submissions. The ledger preserves the actual charge and the API reports zero available to spend. Deleting a workspace, raising the cap and restarting the server leave this stop in force. Review the estimator before considering a separate recovery policy. Already submitted jobs can still finish. Offline modes remain available.

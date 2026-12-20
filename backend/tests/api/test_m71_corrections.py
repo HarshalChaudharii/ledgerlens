@@ -49,10 +49,11 @@ def test_a_restart_settles_open_reservations_and_deleting_keeps_them(
     assert not api.live.calls
 
 
+@pytest.mark.parametrize("budget", ["0.0035", "0.25"])
 def test_an_overrun_is_charged_in_full_and_blocks_further_requests(
-    make_api: MakeApi, monkeypatch: pytest.MonkeyPatch
+    make_api: MakeApi, monkeypatch: pytest.MonkeyPatch, budget: str
 ) -> None:
-    api = make_api(live_ai="armed", live_budget_usd="0.0035")
+    api = make_api(live_ai="armed", live_budget_usd=budget)
     original = api.live.extract
 
     def above_reservation(pdf: bytes) -> ProviderResponse:
@@ -60,12 +61,18 @@ def test_an_overrun_is_charged_in_full_and_blocks_further_requests(
         return ProviderResponse(r.raw, Usage(20_000, 4000), r.request_sha256, r.served_model)
 
     monkeypatch.setattr(api.live, "extract", above_reservation)
-    document = api.sample(api.workspace())["id"]
+    workspace = api.workspace()
+    document = api.sample(workspace)["id"]
     job = api.extract(document, "live", confirm_live=True)
     assert (job["status"], job["reserved_usd"], job["cost_usd"]) == ("succeeded", "0.003", "0.004")
     live = api.json("GET", "/api/meta", 200)["live_ai"]
     assert (live["spent_usd"], live["remaining_usd"], live["exhausted"]) == ("0.004", "0", True)
+    assert api.client.delete(f"/api/workspaces/{workspace}").status_code == 204
+    with TestClient(create_app(api.services.settings, api.services)):
+        pass
     other = api.sample(api.workspace("dev-matching-v2/doc-0002"))["id"]
+    estimate = api.json("GET", f"/api/documents/{other}/live-estimate", 200)
+    assert estimate["remaining_usd"] == "0" and estimate["fits_budget"] is False
     refused = api.json(
         "POST",
         f"/api/documents/{other}/extractions",
@@ -131,3 +138,31 @@ def test_a_framework_error_keeps_its_status_and_headers(api: Api) -> None:
     response = api.client.put("/api/meta")
     _problem_of(response, 405, "method_not_allowed")
     assert response.headers["allow"] == "GET"
+
+
+def test_start_blocks_workspace_deletion_before_job_insert(
+    make_api: MakeApi, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """During estimation the document is locked but the job FK has not been checked yet."""
+    api = make_api(live_ai="armed")
+    workspace = api.workspace()
+    document = api.sample(workspace)["id"]
+    original = api.live.estimate
+
+    def estimate(pdf: bytes) -> Usage:
+        # Simulate the first step of DELETE in another transaction without hanging the test.
+        with Session(api.engine) as other:
+            row = other.scalar(
+                select(models.Workspace.id)
+                .where(models.Workspace.id == workspace)
+                .with_for_update(skip_locked=True)
+            )
+            assert row is None, "DELETE could lock the workspace while start held the document"
+        return original(pdf)
+
+    monkeypatch.setattr(api.live, "estimate", estimate)
+    with api.services.session_factory() as session, session.begin():
+        _, created = start_extraction(session, api.services, document, "live", confirm_live=True)
+        assert created
+    assert api.client.delete(f"/api/workspaces/{workspace}").status_code == 409
+    assert not api.live.calls

@@ -939,7 +939,7 @@
             "type": "string"
           },
           "reserved_usd": {
-            "description": "Live jobs: the upper-bound reservation made before the call; else 0",
+            "description": "Estimated reservation for live jobs, otherwise 0",
             "examples": [
               "0.0002"
             ],
@@ -1013,7 +1013,7 @@
       },
       "JsonValue": {},
       "LiveEstimate": {
-        "description": "The most a live extraction of this document may cost, computed locally from the PDF\n(no paid request). The budget is checked again when the run is submitted.",
+        "description": "Estimated live extraction cost, computed locally from the PDF\n(no paid request). Actual cost may be higher. The budget is rechecked on submission.",
         "properties": {
           "document_id": {
             "title": "Document Id",
@@ -1072,7 +1072,7 @@
             "type": "string"
           },
           "exhausted": {
-            "description": "Nothing remains: every live request is refused",
+            "description": "Live spending is blocked by the cap or a prior overrun",
             "title": "Exhausted",
             "type": "boolean"
           },

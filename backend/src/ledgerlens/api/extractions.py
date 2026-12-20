@@ -3,15 +3,13 @@
 - ``POST /documents/{id}/extractions`` returns the job (202). A deterministic mode that already
   succeeded returns that job instead (200): nothing is processed twice. Live mode is refused
   unless the server is armed, the request confirms, and the budget covers the reservation.
-- ``GET /documents/{id}/live-estimate`` is the most a live run of the document may cost, for the
+- ``GET /documents/{id}/live-estimate`` estimates the cost of a live run, for the
   confirmation dialog: computed locally, never by a paid request. The budget is checked again
   (under its lock) when the run is submitted.
 - ``POST /validate`` is stateless and offline: the §5 validation of an edited invoice.
 - ``POST /extractions/{id}/accept`` stores and matches the invoice (or the reviewer's edit) in
   the extraction's workspace, once.
 """
-
-from decimal import Decimal
 
 from fastapi import APIRouter, BackgroundTasks, Response, status
 from pydantic import ValidationError
@@ -22,7 +20,7 @@ from ledgerlens.api.views import ServicesDep, SessionDep, extraction_out, job_ou
 from ledgerlens.db import models
 from ledgerlens.demo.errors import DemoError
 from ledgerlens.demo.extraction import LIVE_MODEL
-from ledgerlens.demo.jobs import live_estimate, live_spent, run_job, start_extraction
+from ledgerlens.demo.jobs import live_budget, live_estimate, run_job, start_extraction
 from ledgerlens.demo.serialise import validation_json
 from ledgerlens.demo.workspaces import accept_extraction
 from ledgerlens.extraction.schema import Invoice
@@ -90,13 +88,13 @@ def estimate_live(
     if not services.live_armed:
         raise DemoError("live_disabled", "live AI is off: no live run can be estimated or made")
     estimate = live_estimate(services, document)
-    remaining = max(services.settings.live_budget_usd - live_spent(session), Decimal("0"))
+    budget = live_budget(session, services.settings.live_budget_usd)
     return schemas.LiveEstimate(
         document_id=document.id,
         model=LIVE_MODEL,
         estimate_usd=usd(estimate),
-        remaining_usd=usd(remaining),
-        fits_budget=estimate <= remaining,
+        remaining_usd=usd(budget.remaining),
+        fits_budget=budget.fits(estimate),
     )
 
 

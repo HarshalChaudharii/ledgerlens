@@ -8,7 +8,7 @@
 - recorded mode needs a verified recording of this exact document (``recording_unavailable``);
 - live mode needs an armed server (``live_disabled``), the request's explicit confirmation
   (``live_confirmation_required``), ``repeat_live`` if a live result already exists
-  (``live_result_exists``), and a reservation, the provider's upper-bound estimate at exact
+  (``live_result_exists``), and a reservation, the provider's estimate at exact
   cost, that fits the remaining live budget (``budget_exhausted``). The budget check and the
   reservation hold a transaction-level advisory lock, so two requests cannot both spend it.
 
@@ -29,13 +29,20 @@ money back, and a server restart turns open reservations into charges (outcome u
 import logging
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, NamedTuple
 
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
-from ledgerlens.db.models import ACTIVE_JOB_STATUSES, Document, Extraction, Job, LiveCharge
+from ledgerlens.db.models import (
+    ACTIVE_JOB_STATUSES,
+    Document,
+    Extraction,
+    Job,
+    LiveCharge,
+    Workspace,
+)
 from ledgerlens.demo.errors import DemoError
 from ledgerlens.demo.extraction import Outcome, locate_fields, outcome_from_live, run_rules
 from ledgerlens.demo.pdfium_lock import PDFIUM
@@ -58,14 +65,34 @@ def now() -> datetime:
 Charge = tuple[Decimal, str]  # (amount, basis): see ``LiveCharge``
 
 
-def live_spent(session: Session) -> Decimal:
-    """Everything charged or reserved by live jobs, deleted ones included (one statement)."""
-    total = session.scalar(select(func.sum(LiveCharge.amount_usd)))
-    return total if total is not None else Decimal("0")
+class LiveBudget(NamedTuple):
+    spent: Decimal
+    remaining: Decimal
+    overrun: bool
+
+    def fits(self, estimate: Decimal) -> bool:
+        return self.remaining > 0 and estimate <= self.remaining
+
+
+def live_budget(session: Session, cap: Decimal) -> LiveBudget:
+    """Use the same ledger snapshot for charges and the overrun stop.
+
+    Once an estimate has been exceeded it cannot be trusted to bound the next call.
+    Keep actual spend exact and make the spendable balance zero, even after a restart.
+    """
+    total, exceeded = session.execute(
+        select(
+            func.sum(LiveCharge.amount_usd),
+            func.bool_or(LiveCharge.amount_usd > LiveCharge.reserved_usd),
+        )
+    ).one()
+    spent = total if total is not None else Decimal("0")
+    remaining = Decimal("0") if exceeded else max(cap - spent, Decimal("0"))
+    return LiveBudget(spent, remaining, bool(exceeded))
 
 
 def live_estimate(services: Services, document: Document) -> Decimal:
-    """The upper-bound cost of one live extraction of ``document``: computed locally from the
+    """The estimated cost of one live extraction of ``document``: computed locally from the
     PDF, never by a paid request. Raises ``provider_unavailable`` if live AI is not set up."""
     try:
         provider = services.live_provider()
@@ -104,12 +131,16 @@ def _succeeded(session: Session, document_id: int, mode: str) -> Job | None:
 def _reserve_live(session: Session, services: Services, document: Document) -> Decimal:
     reservation = live_estimate(services, document)
     session.execute(select(func.pg_advisory_xact_lock(LIVE_BUDGET_LOCK)))
-    remaining = services.settings.live_budget_usd - live_spent(session)
-    if reservation > remaining:
+    budget = live_budget(session, services.settings.live_budget_usd)
+    if budget.overrun:
         raise DemoError(
             "budget_exhausted",
-            f"this request may cost up to {reservation} USD; {max(remaining, Decimal(0))} USD "
-            "of the live budget remains",
+            "a previous live call exceeded its reservation. Live requests are blocked.",
+        )
+    if not budget.fits(reservation):
+        raise DemoError(
+            "budget_exhausted",
+            f"estimated cost {reservation} USD. {budget.remaining} USD of the live budget remains",
         )
     return reservation
 
@@ -125,8 +156,20 @@ def start_extraction(
 ) -> tuple[Job, bool]:
     """(job, created). Runs in the caller's transaction; the caller commits, then schedules
     ``run_job`` for a created job."""
+    # DELETE locks the workspace, then its documents. The job FK also locks the workspace
+    # during INSERT, so take the shared parent lock first, including for offline modes.
+    workspace_id = session.scalar(
+        select(Workspace.id)
+        .join(Document, Document.workspace_id == Workspace.id)
+        .where(Document.id == document_id)
+        .with_for_update(read=True, of=Workspace)
+    )
+    if workspace_id is None:
+        raise DemoError("not_found", f"document {document_id} does not exist")
     document = session.scalars(
-        select(Document).where(Document.id == document_id).with_for_update()
+        select(Document)
+        .where(Document.id == document_id, Document.workspace_id == workspace_id)
+        .with_for_update()
     ).one_or_none()
     if document is None:
         raise DemoError("not_found", f"document {document_id} does not exist")
