@@ -13,7 +13,7 @@
 """
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool
 
@@ -25,6 +25,7 @@ from ledgerlens.extraction.schema import (
     RATE_PATTERN,
     TEXT_MAX_LENGTH,
 )
+from ledgerlens.synthetic.scenarios import Label as Label  # the one closed set (PRODUCT-SPEC §7)
 
 MoneyText = Annotated[
     str, Field(pattern=f"^(?:{MONEY_PATTERN})$", examples=["315.00"], description="INR, decimal")
@@ -309,6 +310,7 @@ class WorkspaceCounts(BaseModel):
     goods_receipts: int
     invoices: int
     documents: int
+    contract_versions: int = Field(description="Indexed for retrieval (investigation cases)")
 
 
 class WorkspaceOut(BaseModel):
@@ -329,7 +331,8 @@ class LiveStatus(BaseModel):
     model: str
     budget_usd: UsdText
     spent_usd: UsdText = Field(
-        description="Charged or reserved by live jobs, including jobs of deleted workspaces"
+        description="Charged or reserved by live extractions and investigations, including "
+        "those of deleted workspaces"
     )
     remaining_usd: UsdText
     exhausted: bool = Field(description="Live spending is blocked by the cap or a prior overrun")
@@ -344,11 +347,25 @@ class ExtractionInfo(BaseModel):
     max_pages: int
 
 
+class InvestigationInfo(BaseModel):
+    protocol: str = Field(description="Prompt, rules, validator and scoring versions (m5-v4)")
+    prompt_version: str
+    rules_version: str
+    validator_version: str
+    embedder: str = Field(description="Retrieval's embedding model on this server")
+    recorded_run: str | None = Field(description="The frozen run B and C replay, if usable")
+    recorded_embedder: str | None
+    max_tool_calls: int
+    token_budget: int
+    wall_clock_s: float
+
+
 class MetaOut(BaseModel):
     version: str
     environment: str
     live_ai: LiveStatus
     extraction: ExtractionInfo
+    investigation: InvestigationInfo
 
 
 # --- invoices, matching and exceptions (M7.2) ----------------------------------------------
@@ -657,3 +674,181 @@ class Comparison(BaseModel):
     rows: list[ComparisonRow]
     po_lines_not_invoiced: list[ComparisonPoSide]
     exceptions: list[ExceptionOut]
+
+
+# --- investigations (M7.3) -----------------------------------------------------------------
+
+Config = Literal["A", "B", "C"]
+InvestigationMode = Literal["rules", "recorded", "live"]
+Cause = Literal["model", "validator", "budget", "schema", "provider"]
+AbstainReason = Literal["conflicting_evidence", "missing_evidence", "other"]
+
+
+class StartInvestigation(_Request):
+    config: Config
+    mode: InvestigationMode = Field(description="A: rules. B and C: recorded or live")
+    confirm_live: StrictBool = Field(
+        default=False, description="Required (JSON true) for a live, paid run"
+    )
+    repeat_live: StrictBool = Field(
+        default=False, description="JSON true to pay for another live run of this configuration"
+    )
+
+
+class ModeOptionOut(BaseModel):
+    mode: InvestigationMode
+    available: bool
+    reason: str | None
+
+
+class ConfigOptions(BaseModel):
+    config: Config
+    modes: list[ModeOptionOut]
+
+
+class InvestigatedException(BaseModel):
+    id: int
+    scenario: Scenario
+
+
+class RecordingInfo(BaseModel):
+    source: str = Field(description="The frozen run, repo-relative")
+    date: DateText
+    model: str
+    embedder: str
+
+
+class RunLabel(BaseModel):
+    exception_id: int
+    scenario: Scenario
+    final_label: Label | None = Field(description="null when superseded (§6.2)")
+    superseded: bool
+
+
+class RunSummary(BaseModel):
+    id: int
+    workspace_id: int
+    invoice_id: int
+    config: Config
+    mode: InvestigationMode
+    status: JobStatus
+    attempt: int
+    protocol: str
+    model: str | None
+    embedder: str
+    recorded_from: str | None
+    reserved_usd: UsdText
+    cost_usd: UsdText = Field(description="Live: the charged cost; rules and recorded: 0")
+    error: JobError | None
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+    labels: list[RunLabel] = Field(description="Per exception, once succeeded")
+
+
+class InvestigationOverview(BaseModel):
+    invoice_id: int
+    investigable: bool
+    reason: str | None = Field(description="Why not, when it cannot be investigated")
+    exceptions: list[InvestigatedException] = Field(description="In investigation order (§6.2)")
+    options: list[ConfigOptions]
+    recording: RecordingInfo | None
+    runs: list[RunSummary] = Field(description="Newest first")
+
+
+class ClaimCheckOut(BaseModel):
+    index: int
+    field: str
+    item_code: str | None
+    value: str = Field(description="As the model wrote it (untrusted)")
+    evidence_id: str
+    exists: bool = Field(description="The cited record was returned to this investigation")
+    structural: bool = Field(description="The field may be cited from that kind of record")
+    failures: list[str]
+
+
+class Impact(BaseModel):
+    net_difference: MoneyText
+    tax_difference: MoneyText
+    gross_difference: MoneyText
+
+
+class RuleCheck(BaseModel):
+    rule_label: Label
+    rule_abstain_reason: AbstainReason | None
+    agrees: bool
+
+
+class TraceStep(BaseModel):
+    step: int
+    actor: Literal["workflow", "model"]
+    tool: str
+    arguments: dict[str, Any]
+    status: Literal["ok", "out_of_scope", "invalid_arguments", "unknown_tool"]
+    evidence_ids: list[str]
+    elapsed_s: float
+    result: dict[str, Any] | None = Field(description="What the tool returned (untrusted text)")
+
+
+class EvidenceRecord(BaseModel):
+    evidence_id: str
+    kind: str
+    fields: dict[str, str] = Field(description="Normalised values a claim is checked against")
+    item_code: str | None
+    text: str | None = Field(description="A contract clause: untrusted text")
+    contract_id: str | None
+    version: str | None
+
+
+class RecommendationUsage(BaseModel):
+    model_calls: int
+    input_tokens: int
+    output_tokens: int
+    schema_failures: int
+    disclosures: int = Field(description="Out-of-scope records shown to the model: always 0")
+    latency_s: float
+
+
+class RecordedAnswer(BaseModel):
+    date: DateText
+    model: str
+    final_label: Label | None
+    raw_label: Label | None
+    cause: Cause | None
+    model_calls: int
+    input_tokens: int
+    output_tokens: int
+    cost_usd: UsdText = Field(description="What the recorded calls cost then")
+
+
+class RecommendationOut(BaseModel):
+    id: int
+    exception_id: int
+    exception_key: str = Field(description="The investigation's own id: EX-<doc>-<kind>")
+    scenario: Scenario
+    position: int
+    superseded: bool
+    final_label: Label | None = Field(description="Decided by code, never by the model")
+    raw_label: Label | None = Field(description="What the model (or the rules) proposed")
+    abstained: bool
+    cause: Cause | None
+    abstain_reason: AbstainReason | None
+    override: bool = Field(description="§6.4: a missing authorization is always escalated")
+    rationale: str | None = Field(description="Model-written: untrusted, shown as text")
+    confidence: Literal["low", "medium", "high"] | None
+    claims: list[ClaimCheckOut]
+    validator_version: str
+    validator_failures: list[str]
+    abstain_support: dict[str, Any] | None
+    impact: Impact | None = Field(description="Deterministic Decimal amounts (§6.1 credit note)")
+    impact_suppressed: str | None
+    rule_check: RuleCheck | None = Field(description="Diagnostic only: never decides the label")
+    trace: list[TraceStep]
+    evidence: list[EvidenceRecord]
+    usage: RecommendationUsage
+    raw_output: str | None = Field(description="The model's final output, verbatim (untrusted)")
+    recorded: RecordedAnswer | None = Field(description="The frozen run's answer, for comparison")
+
+
+class RunDetail(RunSummary):
+    recommendations: list[RecommendationOut]

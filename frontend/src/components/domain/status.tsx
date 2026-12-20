@@ -1,9 +1,22 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, Clock, Loader2, OctagonX, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  Ban,
+  CheckCircle2,
+  CircleDashed,
+  CircleHelp,
+  Clock,
+  FilePenLine,
+  Loader2,
+  OctagonX,
+  PauseCircle,
+  ShieldAlert,
+  XCircle,
+} from "lucide-react";
 import type { ComponentType } from "react";
 
 import { cn } from "cn";
 
-import { MATCH_STATUS_LABELS, SCENARIO_LABELS, type Scenario } from "./labels";
+import { LABELS, MATCH_STATUS_LABELS, SCENARIO_LABELS, type Scenario } from "./labels";
 
 /** A state shown with an icon and its text, never by colour alone (WCAG 1.4.1). */
 type Tone = "success" | "warning" | "danger" | "neutral" | "progress";
@@ -93,4 +106,20 @@ export function MatchStatusPill({ status }: { status: keyof typeof MATCH_STATUS_
 /** A detected exception's scenario: amber, with an icon and its name. */
 export function ScenarioBadge({ scenario }: { scenario: Scenario }) {
   return <StatusPill tone="warning" icon={AlertTriangle} label={SCENARIO_LABELS[scenario]} />;
+}
+
+const LABEL_STYLES: Record<keyof typeof LABELS, { tone: Tone; icon: Icon }> = {
+  approve: { tone: "success", icon: CheckCircle2 },
+  hold_for_credit_note: { tone: "warning", icon: PauseCircle },
+  hold_pending_receipt: { tone: "warning", icon: PauseCircle },
+  reject_duplicate: { tone: "danger", icon: Ban },
+  escalate_missing_authorization: { tone: "danger", icon: ShieldAlert },
+  request_po_amendment: { tone: "progress", icon: FilePenLine },
+  abstain: { tone: "neutral", icon: CircleHelp },
+};
+
+/** A recommendation label from the closed set, with its icon and name. */
+export function LabelPill({ label, className }: { label: keyof typeof LABELS; className?: string }) {
+  const { tone, icon } = LABEL_STYLES[label];
+  return <StatusPill tone={tone} icon={icon} label={LABELS[label]} className={className} />;
 }

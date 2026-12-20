@@ -26,7 +26,7 @@ Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (962 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 105 `postgres` tests run by `pnpm run check:db`) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (963 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 119 `postgres` tests run by `pnpm run check:db`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
 | Scenario specs | PyYAML (MIT; `safe_load` only), main dependency since M7.1 (was group `eval`), with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder, M7.1 demo case loader) |
@@ -47,16 +47,16 @@ Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker De
 | Containers | Docker Engine / Compose | 29.10.1 / v5.8.1 | Verified (database only) |
 | CI | GitHub Actions | `ci.yml` | Configured · **Deferred** (no run observed) |
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
-| ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0007`; `pnpm run check:db` on throwaway databases) |
+| ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0008`; `pnpm run check:db` on throwaway databases) |
 | API contract | `openapi-typescript` (MIT, frontend dev dependency) generates `frontend/src/lib/api/schema.d.ts` from the committed, server-less OpenAPI export; `pnpm run api:types` / `api:check`, [ADR-0012](decisions/0012-demo-application.md) | 7.13.0 | Implemented · Verified (M7.1) |
-| Frontend unit tests | Node's built-in test runner (`node --test`, `--experimental-strip-types`): pure helpers only (money, rate and date formatting, decimal comparison, the editable draft, URL parsing); no new dependency | Node 22.13.1 | Implemented · Verified (16 tests, part of `pnpm run test`; not yet in the dormant CI workflow) |
+| Frontend unit tests | Node's built-in test runner (`node --test`, `--experimental-strip-types`): pure helpers only (money, rate and date formatting, decimal comparison, the editable draft, URL parsing, evidence highlighting and validator failure text); no new dependency | Node 22.13.1 | Implemented · Verified (20 tests, part of `pnpm run test`; not yet in the dormant CI workflow) |
 | Frontend API client | `openapi-fetch` (typed by the generated `paths`) | 0.17.0 | Implemented · Verified (M7.1 frontend) |
 | Frontend server state | `@tanstack/react-query` (queries, job polling, invalidation) | 5.108.9 | Implemented · Verified (M7.1 frontend) |
 | UI primitives | shadcn/ui (CLI 4.24.1, copied into `src/components/ui/`) on `radix-ui` 1.9.1, `class-variance-authority` 0.7.1, `cn` 0.5.2, `tw-animate-css` 1.5.0 (dev) | see left | Implemented · Verified (M7.1 frontend) |
 | Icons | `lucide-react` | 1.94.0 | Implemented · Verified (M7.1 frontend) |
 | PDF rendering | `pdfjs-dist` (client-only, module worker) | 6.5.438 | Implemented · Verified (M7.1 frontend) |
 | Fonts | Inter and JetBrains Mono through `next/font/google` (self-hosted at build time) | Next 16.5.1 | Implemented · Verified (M7.1 frontend) |
-| Embeddings | fastembed (Apache-2.0) on onnxruntime (MIT), BAAI/bge-small-en-v1.5 (MIT) pinned to Hugging Face commit `aa8f8b06`, [ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md) | 0.10.0 / 1.32.0 | Implemented · Verified (M4; tests use a hashing stand-in) |
+| Embeddings | fastembed (Apache-2.0) on onnxruntime (MIT), BAAI/bge-small-en-v1.5 (MIT) pinned to Hugging Face commit `aa8f8b06`, [ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md) | 0.10.0 / 1.32.0 | Implemented · Verified (M4; tests use a hashing stand-in; the M7.3 demo uses it through a per-text memo, and recorded investigations require it) |
 | Lexical search, fusion | BM25 and RRF, written in Python (`ledgerlens/retrieval/`) | n/a | Implemented · Verified (M4) |
 | Agent loop | Bounded investigation in Python (`ledgerlens/investigation/`), OpenAI Responses function tools through the existing `openai` SDK, [ADR-0010](decisions/0010-bounded-investigation.md) | n/a (no new dependency) | Implemented · Verified offline (M5; mock provider and mocked HTTP only, no live run) |
 | AI stack (remaining) | reranker | none | **Planned** (an optional M6 experiment) |

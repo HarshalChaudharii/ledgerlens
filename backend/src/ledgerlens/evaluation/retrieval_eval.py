@@ -153,7 +153,11 @@ def evaluate(dataset: Path, session: Session, embedder: Embedder) -> dict[str, A
         records, queries = load_runtime(dataset)
     _audit(inputs, frozenset({root / "corpus" / "contracts.json", root / "queries.json"}))
 
-    if session.scalar(select(func.count()).select_from(ContractVersion)):
+    if session.scalar(
+        select(func.count())
+        .select_from(ContractVersion)
+        .where(ContractVersion.workspace_id.is_(None))  # demo workspaces are never read
+    ):
         raise ValueError("the database already holds contract versions: refusing to mix them")
     allowed = embedder.verified_files if isinstance(embedder, FastEmbedEmbedder) else frozenset()
     with record_opened_files() as indexing:

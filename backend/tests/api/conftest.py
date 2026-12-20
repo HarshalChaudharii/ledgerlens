@@ -19,6 +19,7 @@ from ledgerlens.demo.services import Services
 from ledgerlens.demo.storage import DocumentStore
 from ledgerlens.evaluation.providers import ProviderError, ProviderResponse, Usage, request_hash
 from ledgerlens.main import create_app
+from ledgerlens.retrieval.embeddings import Embedder, HashEmbedder
 from tests.db.pg import migrate, throwaway_database
 
 ESTIMATE = Usage(10_000, 4_000)  # reserved at gpt-6-luna prices: 0.003 USD
@@ -96,10 +97,11 @@ MakeApi = Callable[..., Api]
 @pytest.fixture
 def make_api(tmp_path: Path) -> Iterator[MakeApi]:
     """``make_api(live_ai="armed", live_budget_usd="0.01", ...)``: one API per test, each on its
-    own migrated throwaway database."""
+    own migrated throwaway database. Retrieval uses the hash embedder unless ``embedder`` is
+    given (the pinned bge model is slow to embed and may not be cached)."""
     stack: list[Any] = []
 
-    def make(**overrides: Any) -> Api:
+    def make(embedder: Embedder | None = None, **overrides: Any) -> Api:
         context = throwaway_database()
         engine = context.__enter__()
         stack.append(context)
@@ -117,6 +119,7 @@ def make_api(tmp_path: Path) -> Iterator[MakeApi]:
             values["live_budget_usd"] = Decimal(values["live_budget_usd"])
         settings = Settings(**values)
         live = FakeLiveProvider(recorded_raw("doc-0001"))
+        chosen = embedder if embedder is not None else HashEmbedder()
         services = Services(
             settings=settings,
             session_factory=make_session_factory(engine),
@@ -124,6 +127,7 @@ def make_api(tmp_path: Path) -> Iterator[MakeApi]:
             catalogue=_CATALOGUE,
             recordings=_RECORDINGS,
             live_provider=lambda: live,
+            embedder=lambda: chosen,
         )
         client = TestClient(create_app(settings, services))
         client.__enter__()

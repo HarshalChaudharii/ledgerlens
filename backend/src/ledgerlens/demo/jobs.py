@@ -39,6 +39,7 @@ from ledgerlens.db.models import (
     ACTIVE_JOB_STATUSES,
     Document,
     Extraction,
+    InvestigationRun,
     Job,
     LiveCharge,
     Workspace,
@@ -374,23 +375,27 @@ def run_job(services: Services, job_id: int) -> None:
 
 
 def interrupt_active_jobs(session_factory: sessionmaker[Session]) -> int:
-    """At startup: jobs left queued or running by a stopped server are marked interrupted, never
-    resumed. A live job keeps its reservation as its cost (its outcome is unknown), and every
-    open ledger reservation is settled as charged (``unknown``), even one whose job is gone."""
+    """At startup: jobs and investigation runs left queued or running by a stopped server are
+    marked interrupted, never resumed. A live one keeps its reservation as its cost (its outcome
+    is unknown), and every open ledger reservation is settled as charged (``unknown``), even one
+    whose job or run is gone. Returns how many were interrupted."""
     with session_factory() as session, session.begin():
         session.execute(
             update(LiveCharge)
             .where(LiveCharge.basis == "reserved")
             .values(basis="unknown", settled_at=now())
         )
-        result = session.execute(
-            update(Job)
-            .where(Job.status.in_(ACTIVE_JOB_STATUSES))
-            .values(
-                status="interrupted",
-                error_code="interrupted",
-                error_detail="the server stopped before the job finished; start it again",
-                finished_at=now(),
+        interrupted = 0
+        for model in (Job, InvestigationRun):
+            result = session.execute(
+                update(model)
+                .where(model.status.in_(ACTIVE_JOB_STATUSES))
+                .values(
+                    status="interrupted",
+                    error_code="interrupted",
+                    error_detail="the server stopped before it finished; start it again",
+                    finished_at=now(),
+                )
             )
-        )
-        return int(getattr(result, "rowcount", 0) or 0)
+            interrupted += int(getattr(result, "rowcount", 0) or 0)
+        return interrupted

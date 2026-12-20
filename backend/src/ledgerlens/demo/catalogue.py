@@ -8,7 +8,8 @@ Two sources, both frozen and both development splits:
   case invoice rendered with ``synthetic.render.render_pdf`` (template T1). That rendering is a
   demo convenience, not a dataset file, so no recorded extraction exists for it. A case whose
   invoice the templates cannot lay out (inv-015: a long injected note) has no sample PDF; its
-  workspace still loads, and a PDF can be uploaded to it.
+  workspace still loads, and a PDF can be uploaded to it. Its contracts (M7.3) are the corpus
+  versions of the world's own suppliers: the versions an investigation of the case may see.
 
 Never read: ``expected/`` (the answer keys), ``specs/``, ground truth, and the held-out and
 preliminary sets. Every file read is checked against its manifest hash first.
@@ -16,6 +17,7 @@ preliminary sets. Every file read is checked against its manifest hash first.
 
 import json
 from dataclasses import dataclass
+from datetime import date
 from functools import cached_property
 from pathlib import Path
 from typing import Any, Literal
@@ -24,6 +26,7 @@ from ledgerlens.core.config import BACKEND_DIR
 from ledgerlens.evaluation.harness import IntegrityError, load_dataset, read_verified
 from ledgerlens.extraction.schema import Invoice
 from ledgerlens.matching.records import World
+from ledgerlens.retrieval.store import ContractRecord
 from ledgerlens.synthetic.render import LayoutError, render_pdf
 from ledgerlens.synthetic.scenarios import load_world_file
 
@@ -49,6 +52,12 @@ class DemoCase:
     @property
     def title(self) -> str:
         return self.tag.replace("-", " ").capitalize()
+
+
+@dataclass(frozen=True)
+class CaseContract:
+    supplier_id: str  # the world's supplier id
+    record: ContractRecord
 
 
 @dataclass(frozen=True)
@@ -143,6 +152,39 @@ class Catalogue:
         if document != case.case:
             raise IntegrityError(f"{path.name} describes {document!r}, not {case.case!r}")
         return LoadedCase(case, document, ingest_seq, world)
+
+    @cached_property
+    def investigation_fingerprint(self) -> str:
+        return str(self._manifest(INVESTIGATION)["fingerprint"])
+
+    @cached_property
+    def _corpus(self) -> list[dict[str, Any]]:
+        path = self.root / INVESTIGATION / "corpus" / "contracts.json"
+        sha256 = self._manifest(INVESTIGATION)["files"]["corpus/contracts.json"]
+        rows: list[dict[str, Any]] = json.loads(read_verified(path, sha256))
+        return rows
+
+    def contracts(self, case: DemoCase, world: World) -> list[CaseContract]:
+        """The contract versions of the world's suppliers (investigation cases only), in corpus
+        order. A matching case has no corpus."""
+        if case.source != "investigation":
+            return []
+        suppliers = {s.id for s in world.suppliers}
+        return [
+            CaseContract(
+                r["supplier_id"],
+                ContractRecord(
+                    r["contract_id"],
+                    r["supplier_name"],
+                    r["version"],
+                    date.fromisoformat(r["effective_from"]),
+                    date.fromisoformat(r["signed_date"]),
+                    r["text"],
+                ),
+            )
+            for r in self._corpus
+            if r["supplier_id"] in suppliers
+        ]
 
     def sample_pdf(self, case: DemoCase) -> bytes | None:
         """The case's sample PDF, verified (dataset) or rendered; None if it has none."""

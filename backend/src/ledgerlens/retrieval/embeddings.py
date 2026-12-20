@@ -128,8 +128,10 @@ _TOKEN = re.compile(r"[a-z0-9]+")
 
 
 class HashEmbedder:
-    """Tests only: each lowercased word is hashed into one of ``dimensions`` buckets, and the
-    count vector is L2-normalised. Deterministic across processes and platforms."""
+    """Tests, and the demo's fallback when the pinned model is not cached (it is never
+    downloaded there): each lowercased word is hashed into one of ``dimensions`` buckets, and the
+    count vector is L2-normalised. Deterministic across processes and platforms. Its "dense"
+    ranking is only a bag of words; BM25 is unaffected."""
 
     name = "hash-bow-test"
 

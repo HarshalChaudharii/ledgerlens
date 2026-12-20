@@ -77,3 +77,11 @@ Three facts shape it:
 - **Typed evidence in the contract:** exception evidence is served through per-scenario models, a union discriminated by `scenario`, instead of free JSON.
 - **Case history** (the case's own earlier invoices) is listed with its disposition and no route; its comparison is `409 not_matched`.
 - **Review corrections (M7.2):** invoice views read in one `REPEATABLE READ` snapshot; invoices from before workspaces are `origin: "legacy"`, and without a matching date their comparison shows stored evidence only, never today's receipts.
+
+## Implementation notes (M7.3, 2026-12-20)
+
+- **Runs per invoice and configuration:** one run investigates all of an invoice's exceptions in §6.2 order, so a rejected duplicate supersedes the rest as in the evaluation. The `investigation_run` row is its own job (one active per invoice and configuration).
+- **Evidence stored with the recommendation:** a citation resolves against the records the investigation was shown, never against today's rows.
+- **Workspace contracts (migration 0008):** an investigation case's contract versions are copied into its workspace and retrieval is scoped to it; the global evaluation corpus is unchanged.
+- **Recorded is verified, not trusted:** recorded B and C replay the frozen 2026-12-19 dev-v4 run through today's tools and validator; request hashes (B all, C the first) and C's trace must match the recording, or the run fails with `recording_mismatch`. Recorded mode needs the recording's embedder (bge).
+- **Live investigation:** gated like live extraction (armed, confirmed, budgeted, charged to `live_charge`), tested with a mock provider only; the UI never starts one.

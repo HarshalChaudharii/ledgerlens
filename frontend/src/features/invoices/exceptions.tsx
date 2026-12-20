@@ -26,7 +26,7 @@ const RULES: Record<ExceptionOut["scenario"], string> = {
 
 /**
  * Detected exceptions with their deterministic evidence: computed values and record ids only.
- * No label or recommendation here: investigation arrives in M7.3.
+ * No label or recommendation here: Investigate opens configurations A, B and C (M7.3).
  */
 export function ExceptionList({ invoice }: { invoice: InvoiceDetail }) {
   if (invoice.exceptions.length === 0) {
@@ -50,18 +50,26 @@ export function ExceptionList({ invoice }: { invoice: InvoiceDetail }) {
             </span>
             <span className="num text-xs text-muted-foreground">exception #{exception.id}</span>
             <span className="text-xs text-muted-foreground">{RULES[exception.scenario]}</span>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="ml-auto" tabIndex={0}>
-                  <Button size="xs" variant="outline" disabled>
-                    <Sparkles aria-hidden /> Investigate
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-64">
-                Recommendations with cited evidence (configurations A, B and C) arrive in M7.3.
-              </TooltipContent>
-            </Tooltip>
+            {invoice.outcome?.route === "exceptions" ? (
+              <Button asChild size="xs" variant="outline" className="ml-auto">
+                <Link href={`/w/${invoice.workspace_id}/invoices/${invoice.id}/investigation?exception=${exception.id}`}>
+                  <Sparkles aria-hidden /> Investigate
+                </Link>
+              </Button>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="ml-auto" tabIndex={0}>
+                    <Button size="xs" variant="outline" disabled>
+                      <Sparkles aria-hidden /> Investigate
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-64">
+                  Only an invoice routed to exceptions by matching in this workspace is investigated.
+                </TooltipContent>
+              </Tooltip>
+            )}
           </header>
           <div className="overflow-x-auto p-1">
             <Evidence exception={exception} workspaceId={invoice.workspace_id} />

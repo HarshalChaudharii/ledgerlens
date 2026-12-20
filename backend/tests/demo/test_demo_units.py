@@ -5,17 +5,18 @@ import json
 import shutil
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import pypdfium2 as pdfium
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from ledgerlens.api import problems
+from ledgerlens.api import problems, schemas
 from ledgerlens.api.documents import display_name
 from ledgerlens.api.export_openapi import render
 from ledgerlens.core.config import Settings
+from ledgerlens.db.models import LABELS
 from ledgerlens.demo.catalogue import MATCHING, Catalogue, DemoCase
 from ledgerlens.demo.errors import DemoError
 from ledgerlens.demo.extraction import (
@@ -40,6 +41,7 @@ from ledgerlens.evaluation.harness import IntegrityError
 from ledgerlens.evaluation.providers import Usage
 from ledgerlens.extraction.schema import Invoice
 from ledgerlens.main import create_app
+from ledgerlens.synthetic import scenarios
 
 BACKEND = Path(__file__).resolve().parents[2]
 EVALUATIONS = BACKEND.parent / "evaluations"
@@ -306,6 +308,13 @@ def test_every_problem_code_has_a_status_and_documented_errors_are_problem_json(
                     assert list(response["content"]) == ["application/problem+json"], path
 
 
+def test_the_label_set_has_one_definition() -> None:
+    # typing caches Literal[...] by its members, ignoring order: a second definition in another
+    # order made the exported enum order depend on which module was imported first.
+    assert schemas.Label is scenarios.Label
+    assert set(get_args(scenarios.Label)) == set(LABELS)
+
+
 def test_no_amount_in_the_contract_is_a_json_number() -> None:
     schemas = json.loads(render())["components"]["schemas"]
     amounts = {
@@ -330,6 +339,10 @@ def test_no_amount_in_the_contract_is_a_json_number() -> None:
         "invoice_unit_price",
         "po_unit_price",
         "po_gross",
+        # M7.3: run costs and the deterministic impact
+        "net_difference",
+        "tax_difference",
+        "gross_difference",
     }
     seen = 0
     for model in schemas.values():
@@ -338,7 +351,7 @@ def test_no_amount_in_the_contract_is_a_json_number() -> None:
                 seen += 1
                 types = {o.get("type") for o in prop.get("anyOf", [prop])} - {"null"}
                 assert types == {"string"}, name
-    assert seen == 42  # scalar fields, including nullable amounts
+    assert seen == 50  # scalar fields, including nullable amounts (M7.3: 5 run costs, 3 impact)
     candidate = schemas["DuplicateCandidate"]["properties"]
     for key in ("totals", "printed_totals"):
         pair = candidate[key]

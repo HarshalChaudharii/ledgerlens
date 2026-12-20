@@ -28,6 +28,8 @@ DOMAIN_TABLES = {
     "job",
     "extraction",
     "live_charge",  # M7.1 review (0007)
+    "investigation_run",  # M7.3 (0008)
+    "recommendation",
 }
 
 
@@ -48,7 +50,7 @@ def test_upgrade_enables_pgvector_and_downgrade_keeps_it(empty_engine: Engine) -
         migrate(connection)
     assert "vector" in _extensions(empty_engine)
     with empty_engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0007"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0008"
     assert _tables(empty_engine) == DOMAIN_TABLES | {"alembic_version"}
     with empty_engine.begin() as connection:
         command.downgrade(alembic_config(connection), "base")
@@ -143,6 +145,38 @@ def test_0007_copies_live_jobs_into_the_ledger_and_downgrades(empty_engine: Engi
         assert list(reserved) == [Decimal("0.003"), Decimal("0.003"), Decimal("0")]
         command.downgrade(alembic_config(connection), "0006")  # and back, jobs kept
         assert connection.execute(text("SELECT count(*) FROM job")).scalar() == 3
+
+
+def test_0008_scopes_contracts_and_its_downgrade_keeps_the_global_corpus(
+    empty_engine: Engine,
+) -> None:
+    with empty_engine.begin() as connection:
+        migrate(connection, "0007")
+        connection.execute(
+            text(
+                "INSERT INTO workspace (id, title) VALUES (1, 'W');"
+                " INSERT INTO contract_version (contract_id, supplier_name, version,"
+                " effective_from, signed_date, text)"
+                " VALUES ('C-1', 'S', 'base', '2026-01-01', '2026-01-01', 'global')"
+            )
+        )
+        migrate(connection)
+        connection.execute(  # the same contract id and version, now in a workspace
+            text(
+                "INSERT INTO supplier (id, workspace_id, name) VALUES (1, 1, 'S');"
+                " INSERT INTO contract_version (workspace_id, supplier_id, contract_id,"
+                " supplier_name, version, effective_from, signed_date, text)"
+                " VALUES (1, 1, 'C-1', 'S', 'base', '2026-01-01', '2026-01-01', 'scoped')"
+            )
+        )
+        rows = connection.execute(
+            text("SELECT workspace_id, text FROM contract_version ORDER BY id")
+        ).all()
+        assert [tuple(r) for r in rows] == [(None, "global"), (1, "scoped")]
+        command.downgrade(alembic_config(connection), "0007")  # workspace copies are dropped
+        kept = connection.execute(text("SELECT text FROM contract_version")).scalars()
+        assert list(kept) == ["global"]
+        assert connection.execute(text("SELECT count(*) FROM workspace")).scalar() == 1
 
 
 def test_0005_on_an_empty_database_creates_no_workspace(empty_engine: Engine) -> None:

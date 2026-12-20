@@ -11,13 +11,13 @@ flowchart LR
     user(["AP user<br/>browser"])
 
     subgraph FE["frontend/ - Next.js 16"]
-        page["Demo UI (M7.1-M7.2): Cases, Workspace,<br/>Extraction playground (pdf.js),<br/>Invoice history, three-way comparison<br/>openapi-fetch + TanStack Query"]
-        futureUI["Demo UI (M7.3-M7.5): investigation trace,<br/>simulated review, about"]
+        page["Demo UI (M7.1-M7.3): Cases, Workspace,<br/>Extraction playground (pdf.js),<br/>Invoice history, three-way comparison,<br/>Investigation: A/B/C, evidence, trace<br/>openapi-fetch + TanStack Query"]
+        futureUI["Demo UI (M7.4-M7.5):<br/>simulated review, about"]
     end
 
     subgraph BE["backend/ - FastAPI modular monolith"]
         health["GET /api/health"]
-        demoapi["Demo API (M7.1-M7.2, ADR-0012)<br/>/meta, /demo-cases, /workspaces,<br/>/documents, /extractions, /validate, /jobs,<br/>/invoices (history, detail, comparison)<br/>RFC 9457 problems, decimal strings"]
+        demoapi["Demo API (M7.1-M7.3, ADR-0012)<br/>/meta, /demo-cases, /workspaces,<br/>/documents, /extractions, /validate, /jobs,<br/>/invoices (history, detail, comparison),<br/>/investigations (rules, recorded, gated live)<br/>RFC 9457 problems, decimal strings"]
         features["Feature packages:<br/>extraction, matching, retrieval,<br/>investigation, review"]
     end
 
@@ -51,7 +51,7 @@ flowchart LR
     class futureUI,features,emb planned
 ```
 
-M7.1 and M7.2 are implemented end to end: the API (workspaces, documents, background extraction jobs, validation, acceptance, invoice history and the three-way comparison) and its screens. The UI never sends a live request. Dashed boxes and arrows are planned for the rest of M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
+M7.1 to M7.3 are implemented end to end: the API (workspaces, documents, background extraction jobs, validation, acceptance, invoice history, the three-way comparison, and investigations with configurations A, B and C) and its screens. Recorded B and C replay the frozen 2026-12-19 run through today's tools and validator, verified against its request hashes and trace. The UI never sends a live request. Dashed boxes and arrows are planned for the rest of M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
 
 ## 2. Local development environment
 
@@ -127,13 +127,13 @@ flowchart TB
     cors["CORSMiddleware"]
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
-    demoapi["api/ demo routers (M7.1-M7.2)<br/>meta, demo, documents, extractions, jobs,<br/>invoices (read-only views of stored outcomes)<br/>schemas.py (decimal strings), problems.py (RFC 9457)<br/>export_openapi.py (pnpm run api:types)"]
-    demo["demo/ (M7.1, ADR-0012)<br/>catalogue (dev datasets, hash-checked)<br/>storage (PDF checks, content-addressed)<br/>extraction modes: rules / recorded (verified) / live (gated)<br/>jobs (one active per target, budget reservations)<br/>workspaces (load case, accept + match)"]
+    demoapi["api/ demo routers (M7.1-M7.3)<br/>meta, demo, documents, extractions, jobs,<br/>invoices (read-only views of stored outcomes),<br/>investigations (runs, recommendations, evidence)<br/>schemas.py (decimal strings), problems.py (RFC 9457)<br/>export_openapi.py (pnpm run api:types)"]
+    demo["demo/ (M7.1-M7.3, ADR-0012)<br/>catalogue (dev datasets, hash-checked)<br/>storage (PDF checks, content-addressed)<br/>extraction modes: rules / recorded (verified) / live (gated)<br/>jobs (one active per target, budget reservations)<br/>workspaces (load case, contracts, accept + match)<br/>investigations (rebuild the case, run A/B/C)<br/>recorded (verified replay of the frozen run)"]
     extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)<br/>rules_baseline.py (v1) + rules_v2.py + ocr.py"]
     tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]
     synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders<br/>embedded fonts for new datasets (ADR-0007)<br/>scenarios: frozen matching specs (M3)"]
     feat["ledgerlens/{feature}/<br/>router + schemas + service + models"]
-    db["db/ engine + session (SQLAlchemy 2, psycopg 3)<br/>migrations/ (Alembic): 0001 pgvector, 0002 domain tables, 0003 match outcome, 0004 contract chunks (pgvector HNSW),<br/>0005 workspaces (composite FKs), 0006 document / job / extraction,<br/>0007 live-charge ledger, job-extraction binding<br/>tests: throwaway databases (check:db)"]
+    db["db/ engine + session (SQLAlchemy 2, psycopg 3)<br/>migrations/ (Alembic): 0001 pgvector, 0002 domain tables, 0003 match outcome, 0004 contract chunks (pgvector HNSW),<br/>0005 workspaces (composite FKs), 0006 document / job / extraction,<br/>0007 live-charge ledger, job-extraction binding,<br/>0008 workspace contracts, investigation runs, recommendations<br/>tests: throwaway databases (check:db)"]
     evalh["evaluation/<br/>harness + providers: rules v1/v2, replay mock, openai<br/>budget cap, leakage checks, run manifest<br/>series runner + series ledger, amount analysis<br/>compare (paired + breakdowns)<br/>matching_eval: clean + end-to-end detection (M3)<br/>retrieval_eval: BM25 / dense / hybrid (M4)<br/>investigation_eval: A / B / C (M5)"]
     inv["investigation/ (M5, ADR-0010)<br/>7 scoped read-only tools, version rule,<br/>decision tables, citation validator,<br/>runner A / B / C with budgets<br/>mock + scripted + OpenAI agent providers"]
     openai["OpenAI API<br/>(live runs need --allow-live;<br/>2 approved prototype runs)"]
@@ -149,6 +149,7 @@ flowchart TB
     demoapi --> demo
     demo --> extr
     demo --> db
+    demo -- "A / B / C on the workspace's case" --> inv
     demo -. "live mode only (mocked in tests)" .-> openai
     router -.-> feat
     feat -.-> db
@@ -159,7 +160,7 @@ flowchart TB
     evalh -.-> openai
     evalh --> inv
     tests --> inv
-    inv -- "scoped contract search" --> db
+    inv -- "scoped contract search<br/>(supplier; workspace in the demo)" --> db
     inv -. "agent calls (mocked tests only)" .-> openai
     extr -.-> tess
     tests --> synth

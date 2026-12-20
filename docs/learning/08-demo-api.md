@@ -1,6 +1,6 @@
 # 08 · The demo API: contracts, jobs and isolation (M7)
 
-How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its guarantees ([ADR-0012](../decisions/0012-demo-application.md), [M7-PLAN.md](../M7-PLAN.md)). M7.1 exists end to end: the backend and the frontend screens that consume it.
+How the M7 demo exposes the M2–M5 pipeline over HTTP without weakening its guarantees ([ADR-0012](../decisions/0012-demo-application.md), [M7-PLAN.md](../M7-PLAN.md)). M7.1 to M7.3 exist end to end: the backend and the frontend screens that consume it.
 
 ---
 
@@ -143,3 +143,33 @@ Every path takes locks in one order (workspace, then its documents or extraction
 - How do you test that a display and a decision cannot drift apart?
 
 **Self-check:** what would a re-run see differently, and when? (Invoices accepted later but dated earlier become "earlier" invoices: duplicate candidates or billed quantity that the original match never saw.)
+
+## 5. Replaying recorded model output, verified against the recording
+
+**Status:** Implemented (M7.3).
+
+**What:** the demo shows real model behaviour without calling the model. Recorded B and C feed the frozen 2026-12-19 run's model turns back into today's investigation code (tools, validator, budgets), one turn at a time, and check at every step that the replay is still the same conversation. If anything differs, the run fails instead of showing a result.
+
+**Why:** a recording is only evidence if it still reproduces. Showing the stored final labels would hide drift: a changed tool, prompt or validator would silently produce a screen that no longer matches what the code does. Replaying through today's code shows real validator output, and the checks prove that the model would have been asked exactly the same questions.
+
+**How:**
+- `RecordedProvider` stands in for the model. For C it returns each recorded tool call in order, then the recorded final output; for B, the one final output. Usage and latency come from the recording.
+- Before answering, it hashes the request it was given (`AgentRequest.sha256`: prompt, tools, every message) and compares it with the recorded hash. B's request is checked whole. C's first request is checked; its later ones contain OpenAI call ids the recording did not keep, so C is checked step by step instead: each trace step's actor, tool, arguments, status and returned evidence ids must equal the recording's.
+- The recording is identified, not assumed: manifest status, protocol, dataset fingerprint, model and the predictions file's SHA-256 are verified when the server loads it.
+- Inputs must be identical too: the case is rebuilt from the database and must match the evaluation's case byte for byte (one finding: PostgreSQL returned tax rates with column scale, `0.1800`, which changed the hash until normalised).
+
+**Example:** inv-002, B: the rebuilt request's hash equals the recorded one, the recorded output proposes `request_po_amendment`, today's validator checks its claims, and the screen shows "the frozen run ended with Request PO amendment: this replay matches it". Edit the case's invoice note and the hash differs: the run fails with `recording_mismatch`.
+
+**Node analogy:** record-and-replay HTTP testing (Polly.js, nock's recorder) in strict mode: a request that does not match the recorded one fails the test instead of falling through.
+
+**Alternatives:** show stored results (no proof they still hold); re-run live (costs money, and the model may answer differently); a replay without request checks (would replay answers to questions that were never asked).
+
+**Limitations:** the recording covers the 15 development cases only, and needs the recording's embedder (bge): the hashing fallback changes the retrieved chunks, so recorded mode is then unavailable. The latency shown is the replay's own, not the original call's.
+
+**Code:** `backend/src/ledgerlens/demo/recorded.py`, `backend/src/ledgerlens/demo/investigations.py`, `tests/api/test_m73_investigations.py` (`test_recorded_runs_replay_the_frozen_labels`, `test_a_replay_that_differs_from_its_recording_fails`).
+
+**Interview questions:**
+- How do you know a recorded LLM run still applies to today's code?
+- Why is a final-label match not enough?
+
+**Self-check:** why can't C's later request hashes be rebuilt, and what checks them instead? (They contain provider call ids the recording did not store; the trace is compared step by step.)

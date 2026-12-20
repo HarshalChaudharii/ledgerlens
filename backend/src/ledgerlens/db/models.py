@@ -108,6 +108,9 @@ class Workspace(Base):
     title: Mapped[str] = mapped_column(SHORT)
     as_of: Mapped[date | None] = mapped_column(Date)  # the case's matching date
     subject_ingest_seq: Mapped[int | None] = mapped_column(Integer)  # the case's own invoice
+    # M7.3: the case's own record ids, by table and database id ({"supplier": {"12": "SUP-1"}}),
+    # so an investigation cites the same evidence ids as the evaluation. NULL before 0008.
+    source_ids: Mapped[dict[str, dict[str, str]] | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -381,12 +384,29 @@ EMBEDDING_DIMENSIONS = 384  # BAAI/bge-small-en-v1.5 (ledgerlens.retrieval.embed
 
 class ContractVersion(Base):
     """One version of a supplier contract (PRODUCT-SPEC §4). The version metadata is structured;
-    prices exist only in ``text``, which is untrusted and found by retrieval (§6.5)."""
+    prices exist only in ``text``, which is untrusted and found by retrieval (§6.5).
+
+    ``workspace_id`` NULL: the evaluation corpus (M4, M5), indexed inside a rolled-back
+    transaction. Set (M7.3): a demo workspace's contracts, with the supplier they belong to."""
 
     __tablename__ = "contract_version"
-    __table_args__ = (UniqueConstraint("contract_id", "version"),)
+    __table_args__ = (
+        UniqueConstraint(
+            "workspace_id", "contract_id", "version", postgresql_nulls_not_distinct=True
+        ),
+        CheckConstraint(
+            "(workspace_id IS NULL) = (supplier_id IS NULL)", name="supplier_iff_workspace"
+        ),
+        ForeignKeyConstraint(
+            ["supplier_id", "workspace_id"], ["supplier.id", "supplier.workspace_id"]
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[int | None] = mapped_column(
+        ForeignKey("workspace.id", ondelete="CASCADE"), index=True
+    )
+    supplier_id: Mapped[int | None] = mapped_column(Integer)
     contract_id: Mapped[str] = mapped_column(SHORT)
     supplier_name: Mapped[str] = mapped_column(SHORT)  # the party as written in the contract
     version: Mapped[str] = mapped_column(SHORT)  # "base", "A1", ...
@@ -433,6 +453,16 @@ class ContractChunk(Base):
 DOCUMENT_ORIGINS = ("upload", "sample", "rendered")
 EXTRACTION_MODES = ("rules", "recorded", "live")
 JOB_KINDS = ("extraction",)
+CONFIGS = ("A", "B", "C")  # EVALUATION §7: rules, fixed RAG, agent
+LABELS = (  # PRODUCT-SPEC §7: the closed label set
+    "approve",
+    "hold_for_credit_note",
+    "hold_pending_receipt",
+    "reject_duplicate",
+    "escalate_missing_authorization",
+    "request_po_amendment",
+    "abstain",
+)
 JOB_STATUSES = ("queued", "running", "succeeded", "failed", "interrupted")
 ACTIVE_JOB_STATUSES = ("queued", "running")
 LIVE_CHARGE_BASES = ("reserved", "usage", "not_billed", "unknown")
@@ -590,12 +620,107 @@ class LiveCharge(Base):
         CheckConstraint(_one_of("basis", LIVE_CHARGE_BASES), name="basis_known"),
         CheckConstraint("reserved_usd >= 0 AND amount_usd >= 0", name="amounts_non_negative"),
         CheckConstraint("(basis = 'reserved') = (settled_at IS NULL)", name="settled_iff_final"),
+        CheckConstraint("(job_id IS NULL) <> (run_id IS NULL)", name="one_owner"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    job_id: Mapped[int] = mapped_column(Integer, unique=True)  # no foreign key: outlives the job
+    # no foreign keys: the charge outlives its extraction job or investigation run (M7.3)
+    job_id: Mapped[int | None] = mapped_column(Integer, unique=True)
+    run_id: Mapped[int | None] = mapped_column(Integer, unique=True)
     reserved_usd: Mapped[Decimal] = mapped_column(USD)
     amount_usd: Mapped[Decimal] = mapped_column(USD)
     basis: Mapped[str] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# --- M7.3 investigations (ADR-0012) ------------------------------------------------------------
+
+INVESTIGATION_MODES = ("rules", "recorded", "live")
+
+
+class InvestigationRun(Base):
+    """One configuration (A, B or C) run over every exception of one invoice, in the §6.2 order.
+    It is its own background job: queued -> running -> succeeded, failed or interrupted. A runs
+    the rules; B and C replay a frozen recording (``recorded``) or call the live model (``live``,
+    charged to ``live_charge``). At most one run per invoice and configuration is active."""
+
+    __tablename__ = "investigation_run"
+    __table_args__ = (
+        CheckConstraint(_one_of("config", CONFIGS), name="config_known"),
+        CheckConstraint(_one_of("mode", INVESTIGATION_MODES), name="mode_known"),
+        CheckConstraint(_one_of("status", JOB_STATUSES), name="status_known"),
+        CheckConstraint("(config = 'A') = (mode = 'rules')", name="rules_iff_a"),
+        CheckConstraint("attempt >= 1", name="attempt_positive"),
+        CheckConstraint("reserved_usd >= 0 AND cost_usd >= 0", name="usd_non_negative"),
+        CheckConstraint(
+            "(status IN ('failed', 'interrupted')) = (error_code IS NOT NULL)",
+            name="error_iff_unsuccessful",
+        ),
+        ForeignKeyConstraint(
+            ["invoice_id", "workspace_id"],
+            ["invoice.id", "invoice.workspace_id"],
+            ondelete="CASCADE",
+        ),
+        Index(
+            "uq_investigation_run_active",
+            "invoice_id",
+            "config",
+            unique=True,
+            postgresql_where="status IN ('queued', 'running')",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[int] = _workspace_fk()
+    invoice_id: Mapped[int] = mapped_column(Integer, index=True)
+    config: Mapped[str] = mapped_column(String(1))
+    mode: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(16))
+    attempt: Mapped[int] = mapped_column(Integer)
+    protocol: Mapped[str] = mapped_column(SHORT)  # m5-v4: prompt, rules, validator, scoring
+    model: Mapped[str | None] = mapped_column(SHORT)  # B and C
+    embedder: Mapped[str] = mapped_column(SHORT)
+    recorded_from: Mapped[str | None] = mapped_column(SHORT)  # repo-relative, recorded only
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    error_detail: Mapped[str | None] = mapped_column(Text)
+    reserved_usd: Mapped[Decimal] = mapped_column(USD)
+    cost_usd: Mapped[Decimal] = mapped_column(USD)  # live: charged; recorded and rules: 0
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    recommendations: Mapped[list["Recommendation"]] = relationship(
+        back_populates="run", cascade="all, delete-orphan", order_by="Recommendation.position"
+    )
+
+
+class Recommendation(Base):
+    """The recommendation for one exception in one run, with everything needed to audit it:
+    the raw model output and proposal as returned (untrusted, stored before validation), the
+    validator's claim checks, the final label decided by code, the deterministic impact, the tool
+    trace with each tool's result, and the evidence records the run could cite."""
+
+    __tablename__ = "recommendation"
+    __table_args__ = (
+        CheckConstraint(_one_of("final_label", LABELS), name="final_label_known"),
+        CheckConstraint("superseded = (final_label IS NULL)", name="label_unless_superseded"),
+        CheckConstraint("position >= 1", name="position_positive"),
+        UniqueConstraint("run_id", "exception_id"),
+        UniqueConstraint("run_id", "position"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("investigation_run.id", ondelete="CASCADE"))
+    exception_id: Mapped[int] = mapped_column(
+        ForeignKey("exception.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)  # the §6.2 order within the run
+    exception_key: Mapped[str] = mapped_column(SHORT)  # the investigation's id: EX-<doc>-<kind>
+    final_label: Mapped[str | None] = mapped_column(String(40))
+    superseded: Mapped[bool]
+    record: Mapped[dict[str, Any]] = mapped_column(JSONB)  # the runner's Recommendation
+    evidence: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)  # citable records
+    recorded: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # the frozen run's answer
+
+    run: Mapped[InvestigationRun] = relationship(back_populates="recommendations")

@@ -28,6 +28,7 @@ from ledgerlens.db.models import (
     Workspace,
 )
 from tests.db.test_demo_models import DEMO_TESTED
+from tests.db.test_investigation_models import INVESTIGATION_TESTED
 
 pytestmark = pytest.mark.postgres
 
@@ -340,13 +341,14 @@ def test_the_bad_rows_cover_every_check_and_unique_constraint() -> None:
         | {
             "uq_supplier_workspace_id_tax_id",
             "uq_goods_receipt_workspace_id_grn_number",
-            "uq_contract_version_contract_id_version",
+            "uq_contract_version_workspace_id_contract_id_version",
             "uq_contract_chunk_contract_version_id_clause",
         }  # these four: test_unique_business_keys
         | DEMO_TESTED
+        | INVESTIGATION_TESTED
         | FK_TARGETS
     )
-    assert len(CHECKS_AND_UNIQUES) == 62  # 43 CHECK (25 M3-M4, 18 M7) + 19 UNIQUE
+    assert len(CHECKS_AND_UNIQUES) == 77  # 55 CHECK (25 M3-M4, 30 M7) + 22 UNIQUE
     assert tested == CHECKS_AND_UNIQUES
 
 
@@ -404,7 +406,7 @@ def test_unique_business_keys(migrated_engine: Engine) -> None:
                     received_date=date(2026, 1, 10),
                 ),
             ),
-            ("uq_contract_version_contract_id_version", _contract("base")),
+            ("uq_contract_version_workspace_id_contract_id_version", _contract("base")),
             ("uq_contract_chunk_contract_version_id_clause", _chunk(2, existing.id)),
         ]:
             savepoint = session.begin_nested()

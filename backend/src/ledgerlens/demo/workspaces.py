@@ -26,11 +26,29 @@ from ledgerlens.demo.serialise import invoice_json
 from ledgerlens.demo.services import Services
 from ledgerlens.extraction.schema import Invoice
 from ledgerlens.matching.match import MatchResult, Routing
+from ledgerlens.matching.records import World
 from ledgerlens.matching.repository import ingest, match_and_save, persist_world
+from ledgerlens.retrieval.store import index_contracts
+
+
+def source_ids(world: World, ids: dict[str, str]) -> dict[str, dict[str, str]]:
+    """The case's own record ids, by table and database id. Refused if two records of the world
+    share an id: ``persist_world``'s mapping would then have lost one."""
+    tables = {
+        "supplier": [s.id for s in world.suppliers],
+        "purchase_order": [po.id for po in world.purchase_orders],
+        "authorization": [a.id for a in world.authorizations],
+        "goods_receipt": [g.id for g in world.goods_receipts],
+        "invoice": [p.id for p in world.invoices],
+    }
+    if len(ids) != sum(len(v) for v in tables.values()):
+        raise ValueError("the case's record ids are not unique across its tables")
+    return {table: {ids[record]: record for record in records} for table, records in tables.items()}
 
 
 def create_workspace(session: Session, services: Services, case: DemoCase) -> models.Workspace:
-    """A new workspace holding the case's world (in the caller's transaction)."""
+    """A new workspace holding the case's world and its contracts, indexed for retrieval with
+    the server's embedder (in the caller's transaction)."""
     loaded = services.catalogue.load(case)
     workspace = models.Workspace(
         demo_case_id=case.id,
@@ -40,7 +58,17 @@ def create_workspace(session: Session, services: Services, case: DemoCase) -> mo
     )
     session.add(workspace)
     session.flush()
-    persist_world(session, loaded.world, workspace_id=workspace.id)
+    ids = persist_world(session, loaded.world, workspace_id=workspace.id)
+    workspace.source_ids = source_ids(loaded.world, ids)
+    contracts = services.catalogue.contracts(case, loaded.world)
+    if contracts:
+        index_contracts(
+            session,
+            [c.record for c in contracts],
+            services.embedder(),
+            workspace_id=workspace.id,
+            supplier_ids=[int(ids[c.supplier_id]) for c in contracts],
+        )
     return workspace
 
 
@@ -59,6 +87,7 @@ def counts(session: Session, workspace_id: int) -> dict[str, int]:
         "goods_receipts": count(models.GoodsReceipt),
         "invoices": count(models.Invoice),
         "documents": count(models.Document),
+        "contract_versions": count(models.ContractVersion),
     }
 
 

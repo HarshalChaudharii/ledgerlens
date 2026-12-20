@@ -152,6 +152,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/investigations/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["getInvestigation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/invoices/{invoice_id}": {
         parameters: {
             query?: never;
@@ -184,6 +201,27 @@ export interface paths {
         get: operations["getInvoiceComparison"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}/investigations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["getInvestigations"];
+        put?: never;
+        /**
+         * Start
+         * @description Poll ``GET /investigations/{id}`` until the run finishes.
+         */
+        post: operations["startInvestigation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -468,6 +506,34 @@ export interface components {
             /** Page */
             page: number;
         };
+        /** ClaimCheckOut */
+        ClaimCheckOut: {
+            /** Evidence Id */
+            evidence_id: string;
+            /**
+             * Exists
+             * @description The cited record was returned to this investigation
+             */
+            exists: boolean;
+            /** Failures */
+            failures: string[];
+            /** Field */
+            field: string;
+            /** Index */
+            index: number;
+            /** Item Code */
+            item_code: string | null;
+            /**
+             * Structural
+             * @description The field may be cited from that kind of record
+             */
+            structural: boolean;
+            /**
+             * Value
+             * @description As the model wrote it (untrusted)
+             */
+            value: string;
+        };
         /**
          * Comparison
          * @description The three-way comparison of an accepted invoice. Flags come from the stored match
@@ -572,6 +638,16 @@ export interface components {
             quantity: components["schemas"]["QuantityLine"] | null;
             /** @description null without a matched order or a known matching date */
             received: components["schemas"]["ReceivedSide"] | null;
+        };
+        /** ConfigOptions */
+        ConfigOptions: {
+            /**
+             * Config
+             * @enum {string}
+             */
+            config: "A" | "B" | "C";
+            /** Modes */
+            modes: components["schemas"]["ModeOptionOut"][];
         };
         /** CreateWorkspace */
         CreateWorkspace: {
@@ -736,6 +812,31 @@ export interface components {
              */
             scenario: "potential_duplicate";
         };
+        /** EvidenceRecord */
+        EvidenceRecord: {
+            /** Contract Id */
+            contract_id: string | null;
+            /** Evidence Id */
+            evidence_id: string;
+            /**
+             * Fields
+             * @description Normalised values a claim is checked against
+             */
+            fields: {
+                [key: string]: string;
+            };
+            /** Item Code */
+            item_code: string | null;
+            /** Kind */
+            kind: string;
+            /**
+             * Text
+             * @description A contract clause: untrusted text
+             */
+            text: string | null;
+            /** Version */
+            version: string | null;
+        };
         /** ExceptionRef */
         ExceptionRef: {
             /** Id */
@@ -848,6 +949,94 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** Impact */
+        Impact: {
+            /**
+             * Gross Difference
+             * @description INR, decimal
+             * @example 315.00
+             */
+            gross_difference: string;
+            /**
+             * Net Difference
+             * @description INR, decimal
+             * @example 315.00
+             */
+            net_difference: string;
+            /**
+             * Tax Difference
+             * @description INR, decimal
+             * @example 315.00
+             */
+            tax_difference: string;
+        };
+        /** InvestigatedException */
+        InvestigatedException: {
+            /** Id */
+            id: number;
+            /**
+             * Scenario
+             * @enum {string}
+             */
+            scenario: "price_discrepancy" | "quantity_discrepancy" | "potential_duplicate" | "missing_authorization";
+        };
+        /** InvestigationInfo */
+        InvestigationInfo: {
+            /**
+             * Embedder
+             * @description Retrieval's embedding model on this server
+             */
+            embedder: string;
+            /** Max Tool Calls */
+            max_tool_calls: number;
+            /** Prompt Version */
+            prompt_version: string;
+            /**
+             * Protocol
+             * @description Prompt, rules, validator and scoring versions (m5-v4)
+             */
+            protocol: string;
+            /** Recorded Embedder */
+            recorded_embedder: string | null;
+            /**
+             * Recorded Run
+             * @description The frozen run B and C replay, if usable
+             */
+            recorded_run: string | null;
+            /** Rules Version */
+            rules_version: string;
+            /** Token Budget */
+            token_budget: number;
+            /** Validator Version */
+            validator_version: string;
+            /** Wall Clock S */
+            wall_clock_s: number;
+        };
+        /** InvestigationOverview */
+        InvestigationOverview: {
+            /**
+             * Exceptions
+             * @description In investigation order (§6.2)
+             */
+            exceptions: components["schemas"]["InvestigatedException"][];
+            /** Investigable */
+            investigable: boolean;
+            /** Invoice Id */
+            invoice_id: number;
+            /** Options */
+            options: components["schemas"]["ConfigOptions"][];
+            /**
+             * Reason
+             * @description Why not, when it cannot be investigated
+             */
+            reason: string | null;
+            recording: components["schemas"]["RecordingInfo"] | null;
+            /**
+             * Runs
+             * @description Newest first
+             */
+            runs: components["schemas"]["RunSummary"][];
         };
         /**
          * InvoiceData
@@ -1216,7 +1405,7 @@ export interface components {
             remaining_usd: string;
             /**
              * Spent Usd
-             * @description Charged or reserved by live jobs, including jobs of deleted workspaces
+             * @description Charged or reserved by live extractions and investigations, including those of deleted workspaces
              * @example 0.0002
              */
             spent_usd: string;
@@ -1253,9 +1442,22 @@ export interface components {
             /** Environment */
             environment: string;
             extraction: components["schemas"]["ExtractionInfo"];
+            investigation: components["schemas"]["InvestigationInfo"];
             live_ai: components["schemas"]["LiveStatus"];
             /** Version */
             version: string;
+        };
+        /** ModeOptionOut */
+        ModeOptionOut: {
+            /** Available */
+            available: boolean;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "recorded" | "live";
+            /** Reason */
+            reason: string | null;
         };
         /** NormalisationRecord */
         NormalisationRecord: {
@@ -1513,6 +1715,101 @@ export interface components {
              */
             receipts: components["schemas"]["ReceiptLine"][];
         };
+        /** RecommendationOut */
+        RecommendationOut: {
+            /** Abstain Reason */
+            abstain_reason: ("conflicting_evidence" | "missing_evidence" | "other") | null;
+            /** Abstain Support */
+            abstain_support: {
+                [key: string]: unknown;
+            } | null;
+            /** Abstained */
+            abstained: boolean;
+            /** Cause */
+            cause: ("model" | "validator" | "budget" | "schema" | "provider") | null;
+            /** Claims */
+            claims: components["schemas"]["ClaimCheckOut"][];
+            /** Confidence */
+            confidence: ("low" | "medium" | "high") | null;
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceRecord"][];
+            /** Exception Id */
+            exception_id: number;
+            /**
+             * Exception Key
+             * @description The investigation's own id: EX-<doc>-<kind>
+             */
+            exception_key: string;
+            /**
+             * Final Label
+             * @description Decided by code, never by the model
+             */
+            final_label: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain") | null;
+            /** Id */
+            id: number;
+            /** @description Deterministic Decimal amounts (§6.1 credit note) */
+            impact: components["schemas"]["Impact"] | null;
+            /** Impact Suppressed */
+            impact_suppressed: string | null;
+            /**
+             * Override
+             * @description §6.4: a missing authorization is always escalated
+             */
+            override: boolean;
+            /** Position */
+            position: number;
+            /**
+             * Rationale
+             * @description Model-written: untrusted, shown as text
+             */
+            rationale: string | null;
+            /**
+             * Raw Label
+             * @description What the model (or the rules) proposed
+             */
+            raw_label: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain") | null;
+            /**
+             * Raw Output
+             * @description The model's final output, verbatim (untrusted)
+             */
+            raw_output: string | null;
+            /** @description The frozen run's answer, for comparison */
+            recorded: components["schemas"]["RecordedAnswer"] | null;
+            /** @description Diagnostic only: never decides the label */
+            rule_check: components["schemas"]["RuleCheck"] | null;
+            /**
+             * Scenario
+             * @enum {string}
+             */
+            scenario: "price_discrepancy" | "quantity_discrepancy" | "potential_duplicate" | "missing_authorization";
+            /** Superseded */
+            superseded: boolean;
+            /** Trace */
+            trace: components["schemas"]["TraceStep"][];
+            usage: components["schemas"]["RecommendationUsage"];
+            /** Validator Failures */
+            validator_failures: string[];
+            /** Validator Version */
+            validator_version: string;
+        };
+        /** RecommendationUsage */
+        RecommendationUsage: {
+            /**
+             * Disclosures
+             * @description Out-of-scope records shown to the model: always 0
+             */
+            disclosures: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Latency S */
+            latency_s: number;
+            /** Model Calls */
+            model_calls: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Schema Failures */
+            schema_failures: number;
+        };
         /**
          * Recomputed
          * @description Exact amounts recomputed from the printed quantities, prices and rates.
@@ -1554,6 +1851,204 @@ export interface components {
              */
             line_tax: string;
         };
+        /** RecordedAnswer */
+        RecordedAnswer: {
+            /** Cause */
+            cause: ("model" | "validator" | "budget" | "schema" | "provider") | null;
+            /**
+             * Cost Usd
+             * @description What the recorded calls cost then
+             * @example 0.0002
+             */
+            cost_usd: string;
+            /**
+             * Date
+             * @example 2026-03-14
+             */
+            date: string;
+            /** Final Label */
+            final_label: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain") | null;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Model */
+            model: string;
+            /** Model Calls */
+            model_calls: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Raw Label */
+            raw_label: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain") | null;
+        };
+        /** RecordingInfo */
+        RecordingInfo: {
+            /**
+             * Date
+             * @example 2026-03-14
+             */
+            date: string;
+            /** Embedder */
+            embedder: string;
+            /** Model */
+            model: string;
+            /**
+             * Source
+             * @description The frozen run, repo-relative
+             */
+            source: string;
+        };
+        /** RuleCheck */
+        RuleCheck: {
+            /** Agrees */
+            agrees: boolean;
+            /** Rule Abstain Reason */
+            rule_abstain_reason: ("conflicting_evidence" | "missing_evidence" | "other") | null;
+            /**
+             * Rule Label
+             * @enum {string}
+             */
+            rule_label: "approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain";
+        };
+        /** RunDetail */
+        RunDetail: {
+            /** Attempt */
+            attempt: number;
+            /**
+             * Config
+             * @enum {string}
+             */
+            config: "A" | "B" | "C";
+            /**
+             * Cost Usd
+             * @description Live: the charged cost; rules and recorded: 0
+             * @example 0.0002
+             */
+            cost_usd: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Embedder */
+            embedder: string;
+            error: components["schemas"]["JobError"] | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Id */
+            id: number;
+            /** Invoice Id */
+            invoice_id: number;
+            /**
+             * Labels
+             * @description Per exception, once succeeded
+             */
+            labels: components["schemas"]["RunLabel"][];
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "recorded" | "live";
+            /** Model */
+            model: string | null;
+            /** Protocol */
+            protocol: string;
+            /** Recommendations */
+            recommendations: components["schemas"]["RecommendationOut"][];
+            /** Recorded From */
+            recorded_from: string | null;
+            /**
+             * Reserved Usd
+             * @description USD, decimal
+             * @example 0.0002
+             */
+            reserved_usd: string;
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed" | "interrupted";
+            /** Workspace Id */
+            workspace_id: number;
+        };
+        /** RunLabel */
+        RunLabel: {
+            /** Exception Id */
+            exception_id: number;
+            /**
+             * Final Label
+             * @description null when superseded (§6.2)
+             */
+            final_label: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain") | null;
+            /**
+             * Scenario
+             * @enum {string}
+             */
+            scenario: "price_discrepancy" | "quantity_discrepancy" | "potential_duplicate" | "missing_authorization";
+            /** Superseded */
+            superseded: boolean;
+        };
+        /** RunSummary */
+        RunSummary: {
+            /** Attempt */
+            attempt: number;
+            /**
+             * Config
+             * @enum {string}
+             */
+            config: "A" | "B" | "C";
+            /**
+             * Cost Usd
+             * @description Live: the charged cost; rules and recorded: 0
+             * @example 0.0002
+             */
+            cost_usd: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Embedder */
+            embedder: string;
+            error: components["schemas"]["JobError"] | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Id */
+            id: number;
+            /** Invoice Id */
+            invoice_id: number;
+            /**
+             * Labels
+             * @description Per exception, once succeeded
+             */
+            labels: components["schemas"]["RunLabel"][];
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "recorded" | "live";
+            /** Model */
+            model: string | null;
+            /** Protocol */
+            protocol: string;
+            /** Recorded From */
+            recorded_from: string | null;
+            /**
+             * Reserved Usd
+             * @description USD, decimal
+             * @example 0.0002
+             */
+            reserved_usd: string;
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed" | "interrupted";
+            /** Workspace Id */
+            workspace_id: number;
+        };
         /** StartExtraction */
         StartExtraction: {
             /**
@@ -1575,6 +2070,32 @@ export interface components {
              */
             repeat_live: boolean;
         };
+        /** StartInvestigation */
+        StartInvestigation: {
+            /**
+             * Config
+             * @enum {string}
+             */
+            config: "A" | "B" | "C";
+            /**
+             * Confirm Live
+             * @description Required (JSON true) for a live, paid run
+             * @default false
+             */
+            confirm_live: boolean;
+            /**
+             * Mode
+             * @description A: rules. B and C: recorded or live
+             * @enum {string}
+             */
+            mode: "rules" | "recorded" | "live";
+            /**
+             * Repeat Live
+             * @description JSON true to pay for another live run of this configuration
+             * @default false
+             */
+            repeat_live: boolean;
+        };
         /** SupplierRef */
         SupplierRef: {
             /** Id */
@@ -1583,6 +2104,38 @@ export interface components {
             name: string;
             /** Tax Id */
             tax_id: string | null;
+        };
+        /** TraceStep */
+        TraceStep: {
+            /**
+             * Actor
+             * @enum {string}
+             */
+            actor: "workflow" | "model";
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Elapsed S */
+            elapsed_s: number;
+            /** Evidence Ids */
+            evidence_ids: string[];
+            /**
+             * Result
+             * @description What the tool returned (untrusted text)
+             */
+            result: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "out_of_scope" | "invalid_arguments" | "unknown_tool";
+            /** Step */
+            step: number;
+            /** Tool */
+            tool: string;
         };
         /** Usage */
         Usage: {
@@ -1648,6 +2201,11 @@ export interface components {
         };
         /** WorkspaceCounts */
         WorkspaceCounts: {
+            /**
+             * Contract Versions
+             * @description Indexed for retrieval (investigation cases)
+             */
+            contract_versions: number;
             /** Documents */
             documents: number;
             /** Goods Receipts */
@@ -1705,7 +2263,7 @@ export interface operations {
                     "application/json": components["schemas"]["DemoCaseOut"][];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1754,7 +2312,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1834,7 +2392,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1843,7 +2401,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1901,7 +2459,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1959,7 +2517,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2017,7 +2575,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2070,7 +2628,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2079,7 +2637,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2119,6 +2677,55 @@ export interface operations {
             };
         };
     };
+    getInvestigation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     getInvoice: {
         parameters: {
             query?: never;
@@ -2148,7 +2755,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2197,7 +2804,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2206,7 +2813,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2217,6 +2824,153 @@ export interface operations {
             };
             /** @description stored_file_damaged, internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getInvestigations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationOverview"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    startInvestigation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartInvestigation"];
+            };
+        };
+        responses: {
+            /** @description This mode already succeeded: that run */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunSummary"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunSummary"];
+                };
+            };
+            /** @description bad_request, live_confirmation_required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description live_disabled */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description provider_unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2255,7 +3009,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2293,7 +3047,7 @@ export interface operations {
                     "application/json": components["schemas"]["MetaOut"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2335,7 +3089,7 @@ export interface operations {
                     "application/json": components["schemas"]["Validation"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2373,7 +3127,7 @@ export interface operations {
                     "application/json": components["schemas"]["WorkspaceOut"][];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2424,7 +3178,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2473,7 +3227,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2520,7 +3274,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2529,7 +3283,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2600,7 +3354,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2627,7 +3381,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2685,7 +3439,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2694,7 +3448,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2749,7 +3503,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description validation_failed, too_many_pages, nothing_to_accept */
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
             422: {
                 headers: {
                     [name: string]: unknown;

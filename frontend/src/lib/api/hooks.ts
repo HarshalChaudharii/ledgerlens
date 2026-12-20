@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Thin TanStack Query hooks over the generated client: one per operation the M7.1 screens use.
+ * Thin TanStack Query hooks over the generated client: one per operation the screens use.
  * No wrapper layer beyond these. Mutations invalidate exactly the queries they change.
  */
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,6 +37,8 @@ export const keys = {
   invoices: (workspaceId: number) => ["invoices", workspaceId] as const,
   invoice: (id: number) => ["invoice", id] as const,
   comparison: (id: number) => ["comparison", id] as const,
+  investigations: (invoiceId: number) => ["investigations", invoiceId] as const,
+  investigation: (runId: number) => ["investigation", runId] as const,
 };
 
 const TERMINAL: ReadonlySet<Job["status"]> = new Set(["succeeded", "failed", "interrupted"]);
@@ -261,3 +263,59 @@ export function useComparison(id: number) {
   });
 }
 
+
+// --- investigations (M7.3) -------------------------------------------------------------------
+
+export type InvestigationOverview = Schemas["InvestigationOverview"];
+export type RunSummary = Schemas["RunSummary"];
+export type RunDetail = Schemas["RunDetail"];
+export type RecommendationOut = Schemas["RecommendationOut"];
+export type ConfigName = RunSummary["config"];
+export type InvestigationMode = RunSummary["mode"];
+export type Label = NonNullable<RecommendationOut["final_label"]>;
+
+function runActive(run: RunSummary): boolean {
+  return run.status === "queued" || run.status === "running";
+}
+
+/** What can run on an invoice, and its runs: polled while one of them is still running. */
+export function useInvestigations(invoiceId: number) {
+  return useQuery({
+    queryKey: keys.investigations(invoiceId),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/invoices/{invoice_id}/investigations", {
+          params: { path: { invoice_id: invoiceId } },
+        }),
+      ),
+    refetchInterval: (query) => (query.state.data?.runs.some(runActive) ? 1000 : false),
+  });
+}
+
+/** One run with its recommendations, polled until it finishes. */
+export function useInvestigation(runId: number | null) {
+  return useQuery({
+    queryKey: keys.investigation(runId ?? 0),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/investigations/{run_id}", { params: { path: { run_id: runId ?? 0 } } }),
+      ),
+    enabled: runId !== null,
+    refetchInterval: (query) => (query.state.data && !runActive(query.state.data) ? false : 1000),
+  });
+}
+
+/** Offline modes only: this interface never starts a paid live run. */
+export function useStartInvestigation(invoiceId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ config, mode }: { config: ConfigName; mode: "rules" | "recorded" }) =>
+      unwrap(
+        api.POST("/api/invoices/{invoice_id}/investigations", {
+          params: { path: { invoice_id: invoiceId } },
+          body: { config, mode, confirm_live: false, repeat_live: false },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: keys.investigations(invoiceId) }),
+  });
+}

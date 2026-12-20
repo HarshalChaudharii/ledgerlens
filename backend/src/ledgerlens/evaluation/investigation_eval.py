@@ -1099,7 +1099,11 @@ def load_config(path: Path) -> RunConfig:
 
 def _pg_index(session: Session, embedder: Embedder) -> IndexFn:
     def index(records: list[ContractRecord]) -> ContractSearch:
-        if session.scalar(select(func.count()).select_from(ContractVersion)):
+        if session.scalar(
+            select(func.count())
+            .select_from(ContractVersion)
+            .where(ContractVersion.workspace_id.is_(None))  # demo workspaces are never read
+        ):
             raise ValueError("the database already holds contract versions: refusing to mix them")
         index_contracts(session, records, embedder)
         return RetrieverSearch(Retriever(session, embedder))

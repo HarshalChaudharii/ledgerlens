@@ -84,6 +84,7 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 69 | Background jobs, polling and duplicate-work protection; a budget ledger that outlives deletion | M7.1 | **High** | Implemented | [08 §2](08-demo-api.md#2-background-jobs-polling-and-duplicate-work-protection) | [ ] |
 | 70 | Multi-tenant isolation enforced by the database; shared files, digest locks and lock order | M7.1 | **High** | Implemented | [08 §3](08-demo-api.md#3-multi-tenant-isolation-enforced-by-the-database) | [ ] |
 | 71 | Showing a stored decision beside recomputed evidence (read model), tested for agreement | M7.2 | Medium | Implemented | [08 §4](08-demo-api.md#4-showing-a-stored-decision-beside-recomputed-evidence) | [ ] |
+| 72 | Replaying recorded model output through today's code, verified by request hashes and trace | M7.3 | **High** | Implemented | [08 §5](08-demo-api.md#5-replaying-recorded-model-output-verified-against-the-recording) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

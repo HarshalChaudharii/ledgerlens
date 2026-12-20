@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, History, Lock } from "lucide-react";
+import { FileText, History, Lock, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -80,6 +80,13 @@ function Detail({ invoice, workspaceTitle }: { invoice: InvoiceDetail; workspace
               </>
             ) : (
               <StatusPill tone="neutral" icon={History} label={`${legacy ? "Migrated" : "Case history"} · ${DISPOSITION_LABELS[invoice.disposition]}`} />
+            )}
+            {invoice.outcome?.route === "exceptions" && (
+              <Button asChild size="sm">
+                <Link href={`/w/${ws}/invoices/${invoice.id}/investigation`}>
+                  <Sparkles aria-hidden /> Investigate
+                </Link>
+              </Button>
             )}
             {invoice.source && (
               <Button asChild size="sm" variant="outline">
