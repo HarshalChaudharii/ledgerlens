@@ -97,3 +97,8 @@ Three facts shape it:
 A queue link identifies the exact successful run the reviewer selected. A later attempt can fail or produce a different recommendation. Opening that link must preserve the original review target.
 
 Migration `0010` supplements the update guards with deletion guards and a foreign key from the review's recommendation ID and judged label to the corresponding recommendation. This preserves the review history for the lifetime of the workspace. Workspace deletion remains the intentional reset.
+
+## Implementation notes (M7.5, 2026-12-21)
+
+- **Seed and test the journey through the public API:** `pnpm run demo:seed` uses the same HTTP routes as the screens, offline modes only; `check:db` runs the same seed through the test client and follows the visitor's path end to end.
+- **No browser-automation dependency:** the smoke test drives a locally installed Chrome over the DevTools Protocol. It is a manual pre-handoff check, not part of `pnpm run check`.

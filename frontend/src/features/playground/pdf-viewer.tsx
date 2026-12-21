@@ -8,9 +8,9 @@ import { ProblemAlert } from "@/components/domain/problem-alert";
 import { Button } from "@/components/ui/button";
 import { apiUrl } from "@/lib/api/client";
 
-export type Box = { page: number; bbox: number[] }; // [x0, y0, x1, y1], PDF points, top-left
+import { fitZoom, ZOOMS, type Zoom } from "./zoom";
 
-const ZOOMS = [0.75, 1, 1.25, 1.5, 2] as const;
+export type Box = { page: number; bbox: number[] }; // [x0, y0, x1, y1], PDF points, top-left
 
 let workerStarted = false;
 
@@ -46,8 +46,18 @@ export function PdfViewer({
 }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [error, setError] = useState<Error | null>(null);
-  const [zoom, setZoom] = useState<(typeof ZOOMS)[number]>(1);
+  const [zoom, setZoom] = useState<Zoom>(1);
   const scroller = useRef<HTMLDivElement>(null);
+  const fitted = useRef(false);
+  // On first layout, fit the page to a narrow panel (a phone); the zoom buttons then take over.
+  const measure = (element: HTMLDivElement | null) => {
+    scroller.current = element;
+    if (!element || fitted.current) return;
+    fitted.current = true;
+    const padding = 32; // p-4 on both sides
+    const fit = fitZoom(element.clientWidth - padding, pageSizes[0]?.width);
+    if (fit !== 1) setZoom(fit);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -122,7 +132,7 @@ export function PdfViewer({
           </Button>
         </div>
       </div>
-      <div ref={scroller} className="min-h-0 flex-1 overflow-auto bg-muted p-4">
+      <div ref={measure} className="min-h-0 flex-1 overflow-auto bg-muted p-4">
         {error ? (
           <ProblemAlert error={error} title="The PDF could not be shown" />
         ) : (

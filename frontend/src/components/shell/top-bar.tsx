@@ -17,25 +17,22 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { API_BASE_URL } from "@/lib/api/client";
-import { useHealth, useMeta, useWorkspaces } from "@/lib/api/hooks";
+import { useHealth, useMeta, useWorkspace, useWorkspaces } from "@/lib/api/hooks";
 import { formatUsd } from "@/lib/format";
 
 /** Switch between loaded workspaces. Reads the URL, so it renders inside a Suspense boundary. */
 export function WorkspaceSwitcher() {
   const params = useParams<{ ws?: string }>();
   const current = params.ws ? Number(params.ws) : null;
-  const { data: workspaces, isPending } = useWorkspaces();
-  const active = workspaces?.find((w) => w.id === current);
-  const label =
-    current === null
-      ? "No workspace open"
-      : (active?.title ?? (isPending ? "Loading workspace…" : `Workspace ${current}`));
+  const { data: workspaces } = useWorkspaces();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="max-w-60 justify-between bg-surface lg:max-w-80">
           <FolderOpen aria-hidden />
-          <span className="truncate">{label}</span>
+          <span className="truncate">
+            {current === null ? "No workspace open" : <CurrentWorkspace id={current} />}
+          </span>
           <ChevronDown className="opacity-60" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
@@ -60,6 +57,12 @@ export function WorkspaceSwitcher() {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+/** The open workspace's title, from the request its page already makes (the list is slower). */
+function CurrentWorkspace({ id }: { id: number }) {
+  const { data, isPending } = useWorkspace(id);
+  return <>{data?.title ?? (isPending ? "Loading workspace…" : `Workspace ${id}`)}</>;
 }
 
 export function WorkspaceSwitcherFallback() {

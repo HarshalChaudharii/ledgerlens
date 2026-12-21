@@ -12,7 +12,6 @@ import { workspaceOf } from "./workspace-path";
 
 type Item = { label: string; icon: LucideIcon } & (
   | { href: string; match: (path: string) => boolean }
-  | { later: string } // shown for orientation, not yet built (docs/M7-PLAN.md §12)
   | { workspace: (id: number) => string; match: (path: string) => boolean; none: string }
 );
 
@@ -41,17 +40,18 @@ const ITEMS: Item[] = [
     match: (path) => REVIEW.test(path),
     none: "Open a workspace to see its review queue",
   },
-  { label: "About", icon: Info, later: "How it works arrives in M7.5" },
+  { label: "About", icon: Info, href: "/about", match: (path) => path === "/about" },
 ];
 
 const ROW = "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium";
 
-/** The navigation rail. Reads the URL, so it renders inside a Suspense boundary. */
-export function SidebarNav() {
+/** The navigation rail (a row on small screens). Reads the URL, so it renders inside a Suspense
+ * boundary. */
+export function SidebarNav({ row = false }: { row?: boolean }) {
   const pathname = usePathname();
   const workspace = workspaceOf(pathname);
   return (
-    <ul className="space-y-0.5">
+    <ul className={row ? "flex gap-1 overflow-x-auto" : "space-y-0.5"}>
       {ITEMS.map((item) => {
         const href =
           "href" in item
@@ -59,7 +59,7 @@ export function SidebarNav() {
             : "workspace" in item && workspace !== null
               ? item.workspace(workspace)
               : null;
-        const later = "later" in item ? item.later : "none" in item ? item.none : "";
+        const later = "none" in item ? item.none : "";
         return (
           <li key={item.label}>
             {href !== null && "match" in item ? (
@@ -99,9 +99,9 @@ export function SidebarNav() {
   );
 }
 
-export function SidebarNavFallback() {
+export function SidebarNavFallback({ row = false }: { row?: boolean }) {
   return (
-    <ul className="space-y-0.5" aria-hidden>
+    <ul className={row ? "flex gap-1" : "space-y-0.5"} aria-hidden>
       {ITEMS.map((item) => (
         <li key={item.label} className={cn(ROW, "text-muted-foreground")}>
           <item.icon className="size-4" />

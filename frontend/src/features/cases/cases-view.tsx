@@ -91,9 +91,13 @@ function TableSkeleton({ rows = 4 }: { rows?: number }) {
   );
 }
 
+const RECENT = 8; // newest first; the rest behind "Show all"
+
 function LoadedWorkspaces() {
   const { data, error, isPending, refetch } = useWorkspaces();
   const [deleting, setDeleting] = useState<Workspace | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? data : data?.slice(0, RECENT);
 
   return (
     <section className="space-y-2" aria-labelledby="workspaces-title">
@@ -123,7 +127,7 @@ function LoadedWorkspaces() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.map((w) => (
+              {shown?.map((w) => (
                 <TableRow key={w.id}>
                   <TableCell className="max-w-96 truncate font-medium">
                     <Link href={`/w/${w.id}`} className="hover:underline">
@@ -159,6 +163,16 @@ function LoadedWorkspaces() {
               ))}
             </TableBody>
           </Table>
+          {data.length > RECENT && (
+            <div className="flex items-center justify-between border-t px-3 py-2 text-xs text-muted-foreground">
+              <span>
+                {showAll ? `All ${data.length} workspaces` : `The ${RECENT} newest of ${data.length} workspaces`}
+              </span>
+              <Button variant="ghost" size="xs" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+                {showAll ? "Show fewer" : `Show all ${data.length}`}
+              </Button>
+            </div>
+          )}
         </div>
       )}
       <DeleteWorkspaceDialog workspace={deleting} onClose={() => setDeleting(null)} />
@@ -290,7 +304,7 @@ function CaseLibrary() {
                 <TableHead>Exercise</TableHead>
                 <TableHead>Scenario</TableHead>
                 <TableHead>Sample</TableHead>
-                <TableHead>Offline modes</TableHead>
+                <TableHead>Offline extraction · investigation</TableHead>
                 <TableHead className="w-0" />
               </TableRow>
             </TableHeader>
@@ -314,6 +328,9 @@ function CaseLibrary() {
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {c.extraction_modes.filter((m) => m !== "live").join(", ")}
+                      {c.source === "investigation" && (
+                        <span className="block text-xs">A rules · B, C recorded run</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Button

@@ -34,6 +34,8 @@
     "check:db": "uv --directory backend run pytest -W error -m postgres",
     "api:types": "uv --directory backend run python -I -m ledgerlens.api.export_openapi ../frontend/src/lib/api/openapi.json && pnpm --dir frontend exec openapi-typescript src/lib/api/openapi.json -o src/lib/api/schema.d.ts",
     "api:check": "node scripts/api-check.mjs",
+    "demo:seed": "uv --directory backend run python -I -m ledgerlens.demo.seed",
+    "smoke": "node scripts/smoke/smoke.mjs",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run api:check && pnpm run build"
   }
 }

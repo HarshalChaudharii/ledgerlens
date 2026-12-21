@@ -11,13 +11,12 @@ flowchart LR
     user(["AP user<br/>browser"])
 
     subgraph FE["frontend/ - Next.js 16"]
-        page["Demo UI (M7.1-M7.4): Cases, Workspace,<br/>Extraction playground (pdf.js),<br/>Invoice history, three-way comparison,<br/>Investigation: A/B/C, evidence, trace,<br/>human review panel, review queue<br/>openapi-fetch + TanStack Query"]
-        futureUI["Demo UI (M7.5):<br/>about, polish"]
+        page["Demo UI (M7.1-M7.5): Cases, Workspace,<br/>Extraction playground (pdf.js),<br/>Invoice history, three-way comparison,<br/>Investigation: A/B/C, evidence, trace,<br/>human review panel, review queue, About<br/>openapi-fetch + TanStack Query"]
     end
 
     subgraph BE["backend/ - FastAPI modular monolith"]
         health["GET /api/health"]
-        demoapi["Demo API (M7.1-M7.4, ADR-0012)<br/>/meta, /demo-cases, /workspaces,<br/>/documents, /extractions, /validate, /jobs,<br/>/invoices (history, detail, comparison),<br/>/investigations (rules, recorded, gated live)<br/>/recommendations/{id}/reviews, /workspaces/{id}/review-queue<br/>RFC 9457 problems, decimal strings"]
+        demoapi["Demo API (M7.1-M7.5, ADR-0012)<br/>/meta, /demo-cases, /workspaces,<br/>/documents, /extractions, /validate, /jobs,<br/>/invoices (history, detail, comparison),<br/>/investigations (rules, recorded, gated live)<br/>/recommendations/{id}/reviews, /workspaces/{id}/review-queue<br/>RFC 9457 problems, decimal strings"]
         features["Feature packages:<br/>extraction, matching, retrieval,<br/>investigation, review"]
     end
 
@@ -32,7 +31,8 @@ flowchart LR
     user --> page
     page -- "fetch JSON" --> health
     page -- "typed fetch, job polling" --> demoapi
-    futureUI -.-> demoapi
+    seed["pnpm run demo:seed<br/>(public API, offline modes only)"] --> demoapi
+    smoke["pnpm run smoke<br/>(headless Chrome over CDP)"] --> page
     demoapi --> features
     demoapi --> pg
     demoapi --> files
@@ -48,10 +48,11 @@ flowchart LR
     class page,health,demoapi done
     class pg,files done
     class llm deferred
-    class futureUI,features,emb planned
+    class seed,smoke done
+    class features,emb planned
 ```
 
-M7.1 to M7.4 are implemented end to end: the API (workspaces, documents, background extraction jobs, validation, acceptance, invoice history, the three-way comparison, investigations with configurations A, B and C, and append-only human reviews with a review queue) and its screens. Recorded B and C replay the frozen 2026-12-19 run through today's tools and validator, verified against its request hashes and trace. The UI never sends a live request. Dashed boxes and arrows are planned for the rest of M7. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
+M7 (M7.1 to M7.5) is implemented end to end: the API (workspaces, documents, background extraction jobs, validation, acceptance, invoice history, the three-way comparison, investigations with configurations A, B and C, and append-only human reviews with a review queue) and its screens. Recorded B and C replay the frozen 2026-12-19 run through today's tools and validator, verified against its request hashes and trace. The UI never sends a live request. `pnpm run demo:seed` loads the offline demo through the same API, and `pnpm run smoke` checks every screen in a headless browser. Dashed boxes are planned. AI components always sit behind deterministic backend code (see AGENTS.md, *Financial and AI safety rules*). The detailed processing pipeline is in [PRODUCT-SPEC.md §3](PRODUCT-SPEC.md#3-pipeline).
 
 ## 2. Local development environment
 
@@ -127,8 +128,8 @@ flowchart TB
     cors["CORSMiddleware"]
     router["api/router.py<br/>APIRouter prefix /api"]
     health["api/health.py<br/>GET /health -> HealthResponse"]
-    demoapi["api/ demo routers (M7.1-M7.4)<br/>meta, demo, documents, extractions, jobs,<br/>invoices (read-only views of stored outcomes),<br/>investigations (runs, recommendations, evidence),<br/>reviews (append-only, no side effects; queue)<br/>schemas.py (decimal strings), problems.py (RFC 9457)<br/>export_openapi.py (pnpm run api:types)"]
-    demo["demo/ (M7.1-M7.3, ADR-0012)<br/>catalogue (dev datasets, hash-checked)<br/>storage (PDF checks, content-addressed)<br/>extraction modes: rules / recorded (verified) / live (gated)<br/>jobs (one active per target, budget reservations)<br/>workspaces (load case, contracts, accept + match)<br/>investigations (rebuild the case, run A/B/C)<br/>recorded (verified replay of the frozen run)"]
+    demoapi["api/ demo routers (M7.1-M7.5)<br/>meta, demo, documents, extractions, jobs,<br/>invoices (read-only views of stored outcomes),<br/>investigations (runs, recommendations, evidence),<br/>reviews (append-only, no side effects; queue)<br/>schemas.py (decimal strings), problems.py (RFC 9457)<br/>export_openapi.py (pnpm run api:types)"]
+    demo["demo/ (M7.1-M7.3, ADR-0012)<br/>catalogue (dev datasets, hash-checked)<br/>storage (PDF checks, content-addressed)<br/>extraction modes: rules / recorded (verified) / live (gated)<br/>jobs (one active per target, budget reservations)<br/>workspaces (load case, contracts, accept + match)<br/>investigations (rebuild the case, run A/B/C)<br/>recorded (verified replay of the frozen run)<br/>seed (pnpm run demo:seed, over HTTP)"]
     extr["extraction/schema.py + validation.py + amounts.py<br/>strict Invoice schema (Decimal)<br/>arithmetic: valid / rounding_warning / invalid<br/>printed-amount normaliser (Pipeline B)<br/>rules_baseline.py (v1) + rules_v2.py + ocr.py"]
     tess["Tesseract 5 CLI (system install, ADR-0005)<br/>subprocess, no shell, timeout<br/>5.5.3 installed; mocked + real-engine tests"]
     synth["synthetic/<br/>generator + templates T1–T4<br/>seeded scans (pypdfium2 + Pillow)<br/>tuning / dev dataset builders<br/>embedded fonts for new datasets (ADR-0007)<br/>scenarios: frozen matching specs (M3)"]

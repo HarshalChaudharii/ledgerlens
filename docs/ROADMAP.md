@@ -67,7 +67,7 @@ Plan: [M7-PLAN.md](M7-PLAN.md) ([ADR-0012](decisions/0012-demo-application.md)).
 - **M7.2:** invoice history, matching and discrepancies;
 - **M7.3:** AI investigation, retrieval and evidence;
 - **M7.4:** human review and overrides;
-- **M7.5:** integration testing and visual polish.
+- **M7.5:** integration testing and visual polish (implemented 2026-12-21).
 
 It runs offline by default: live AI only when the server is armed and the user confirms the run.
 
