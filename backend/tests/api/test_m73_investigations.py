@@ -23,10 +23,12 @@ from sqlalchemy.orm import Session
 
 from ledgerlens.db import models
 from ledgerlens.demo.catalogue import EVALUATIONS_DIR, INVESTIGATION, Catalogue
+from ledgerlens.demo.investigations import run_investigation, start_investigation
 from ledgerlens.demo.jobs import interrupt_active_jobs
 from ledgerlens.demo.services import MemoEmbedder, exact_cost
-from ledgerlens.evaluation.providers import Usage
-from ledgerlens.investigation.providers import MockAgentProvider
+from ledgerlens.evaluation.providers import ProviderError, Usage
+from ledgerlens.investigation.prompts import AgentRequest
+from ledgerlens.investigation.providers import MockAgentProvider, ModelTurn, ScriptedProvider
 from ledgerlens.retrieval.embeddings import (
     Embedder,
     FastEmbedEmbedder,
@@ -310,8 +312,21 @@ def test_a_replay_that_differs_from_its_recording_fails(make_api: MakeApi) -> No
     edited = _case_invoice("inv-002")
     edited["notes"] = "Edited by the reviewer"  # what the model would be shown changes
     other = _accept(api, "dev-investigation-v1/inv-002", edited)
-    run = _run(api, other, "B", "recorded")
-    assert run["error"]["code"] == "recording_mismatch"
+    url = f"/api/invoices/{other}/investigations"
+    for config in ("B", "C"):
+        _problem(
+            api.client.post(url, json={"config": config, "mode": "recorded"}),
+            409,
+            "recording_unavailable",
+        )
+    overview = api.json("GET", url, 200)
+    assert overview["runs"] == []
+    assert all(
+        not m["available"]
+        for o in overview["options"]
+        for m in o["modes"]
+        if m["mode"] == "recorded"
+    )
 
 
 def test_live_runs_are_armed_confirmed_budgeted_and_charged(make_api: MakeApi) -> None:
@@ -359,3 +374,127 @@ def test_live_runs_are_armed_confirmed_budgeted_and_charged(make_api: MakeApi) -
     _problem(api.client.post(url, json=body), 409, "live_result_exists")
     meta = api.json("GET", "/api/meta", 200)
     assert Decimal(meta["live_ai"]["spent_usd"]) == cost
+
+
+def test_recorded_c_checks_values_even_when_identifiers_match(
+    make_api: MakeApi, bge: Embedder
+) -> None:
+    api = make_api(embedder=bge)
+    edited = _case_invoice("inv-001")
+    edited["invoice_number"] = "REVIEWER-CHANGED"
+    invoice = _accept(api, "dev-investigation-v1/inv-001", edited)
+    url = f"/api/invoices/{invoice}/investigations"
+    _problem(
+        api.client.post(url, json={"config": "C", "mode": "recorded"}), 409, "recording_unavailable"
+    )
+    assert _run(api, invoice, "A", "rules")["status"] == "succeeded"
+
+    # A change between queueing and execution must also be caught by the worker.
+    invoice = _accept_case(api, "inv-001")
+    with Session(api.engine) as s, s.begin():
+        run, _ = start_investigation(s, api.services, invoice, "C", "recorded")
+        run_id = run.id
+        s.get_one(models.Invoice, invoice).notes = "New note on the same document"
+    run_investigation(api.services, run_id)
+    failed = api.json("GET", f"{RUN}/{run_id}", 200)
+    assert failed["error"]["code"] == "recording_mismatch" and failed["recommendations"] == []
+
+    # The same contract/version/clause ids do not imply the same contract text.
+    invoice = _accept_case(api, "inv-001")
+    with Session(api.engine) as s, s.begin():
+        workspace = s.get_one(models.Invoice, invoice).workspace_id
+        chunks = s.scalars(
+            select(models.ContractChunk)
+            .join(models.ContractVersion)
+            .where(models.ContractVersion.workspace_id == workspace)
+        ).all()
+        assert chunks
+        for chunk in chunks:
+            chunk.text += " Extra terms."
+    failed = _run(api, invoice, "C", "recorded")
+    assert failed["error"]["code"] == "recording_mismatch" and failed["recommendations"] == []
+
+
+def test_same_exception_different_amount_is_stale(api: Api) -> None:
+    invoice = _accept_case(api, "inv-001")
+    with Session(api.engine) as s, s.begin():
+        po_id = s.get_one(models.MatchOutcome, invoice).purchase_order_id
+        assert po_id is not None
+        s.get_one(models.PurchaseOrder, po_id).lines[0].unit_price = Decimal("297.00")
+    url = f"/api/invoices/{invoice}/investigations"
+    assert not api.json("GET", url, 200)["investigable"]
+    _problem(api.client.post(url, json={"config": "A", "mode": "rules"}), 409, "not_investigable")
+
+
+def test_pre_0008_investigation_workspace_needs_reloading(api: Api) -> None:
+    invoice = _accept_case(api, "inv-001")
+    with Session(api.engine) as s, s.begin():
+        workspace = s.get_one(models.Invoice, invoice).workspace_id
+        s.get_one(models.Workspace, workspace).source_ids = None
+        for contract in s.scalars(select(models.ContractVersion)):
+            s.delete(contract)
+    overview = api.json("GET", f"/api/invoices/{invoice}/investigations", 200)
+    assert not overview["investigable"] and "Load the case again" in overview["reason"]
+
+
+def test_live_run_blocks_delete_until_settled(make_api: MakeApi) -> None:
+    api = make_api(live_ai="armed", live_budget_usd="0.25")
+    invoice = _accept_case(api, "inv-001")
+    with Session(api.engine) as s, s.begin():
+        run, _ = start_investigation(s, api.services, invoice, "C", "live", confirm_live=True)
+        url = f"/api/workspaces/{run.workspace_id}"
+        run_id = run.id
+    _problem(api.client.delete(url), 409, "job_in_progress")
+
+    def check_running(request: AgentRequest) -> ModelTurn:
+        _problem(api.client.delete(url), 409, "job_in_progress")
+        return ModelTurn("final", Usage(100, 50), text="{}")
+
+    provider = ScriptedProvider([check_running])
+    api.services.live_agent_provider = lambda: provider
+    run_investigation(api.services, run_id)
+    assert provider.seen and api.json("GET", f"{RUN}/{run_id}", 200)["status"] == "succeeded"
+    assert api.client.delete(url).status_code == 204
+    with Session(api.engine) as s:
+        row = s.scalars(select(models.LiveCharge)).one()
+        assert row.basis == "usage" and row.amount_usd > 0 and row.settled_at is not None
+
+
+def test_live_attempts_keep_partial_usage_and_uncertainty(make_api: MakeApi) -> None:
+    api = make_api(live_ai="armed", live_budget_usd="0.25")
+    first: tuple[str, Any] = ("tool", ("get_exception", {"exception_id": "EX-inv-001-price"}))
+
+    def broken(request: AgentRequest) -> ModelTurn:
+        raise ValueError("malformed provider response")
+
+    def timeout(request: AgentRequest) -> ModelTurn:
+        raise ProviderError("timeout", billing="unknown")
+
+    def refused(request: AgentRequest) -> ModelTurn:
+        raise ProviderError("refused", billing="not_billed")
+
+    def billed(request: AgentRequest) -> ModelTurn:
+        raise ProviderError("billed", billing="billed", usage=Usage(75, 25))
+
+    for provider, usage, basis in (
+        (ScriptedProvider([refused]), Usage(), "not_billed"),
+        (ScriptedProvider([billed]), Usage(75, 25), "usage"),
+        (ScriptedProvider([timeout]), Usage(100, 50), "unknown"),
+        (ScriptedProvider([first, broken], reservation=(300, 150)), Usage(400, 200), "unknown"),
+    ):
+
+        def build(p: ScriptedProvider = provider) -> ScriptedProvider:
+            return p
+
+        api.services.live_agent_provider = build
+        run = _run(api, _accept_case(api, "inv-001"), "C", "live", confirm_live=True)
+        with Session(api.engine) as s:
+            row = s.scalars(
+                select(models.LiveCharge).where(models.LiveCharge.run_id == run["id"])
+            ).one()
+            assert row.basis == basis and row.settled_at is not None
+            assert (
+                row.amount_usd
+                == Decimal(run["cost_usd"])
+                == exact_cost(usage, api.services.live_price())
+            )

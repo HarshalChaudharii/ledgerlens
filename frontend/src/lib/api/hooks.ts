@@ -301,7 +301,7 @@ export function useInvestigation(runId: number | null) {
         api.GET("/api/investigations/{run_id}", { params: { path: { run_id: runId ?? 0 } } }),
       ),
     enabled: runId !== null,
-    refetchInterval: (query) => (query.state.data && !runActive(query.state.data) ? false : 1000),
+    refetchInterval: (query) => (query.state.status === "error" || (query.state.data && !runActive(query.state.data)) ? false : 1000),
   });
 }
 

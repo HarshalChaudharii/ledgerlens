@@ -69,6 +69,7 @@ export function InvestigationView({
   if (invoice.data.workspace_id !== workspaceId) return <InvalidRoute what="invoice in this workspace" />;
   return (
     <Investigation
+      key={invoiceId}
       invoice={invoice.data}
       overview={overview.data}
       workspaceTitle={workspace.data?.title}
@@ -103,24 +104,26 @@ function Investigation({
     exceptions.find((e) => e.id === initialException)?.id ?? exceptions[0]?.id ?? null,
   );
   const latest = latestRuns(overview.runs);
-  const details = {
-    A: useInvestigation(latest.A?.id ?? null).data,
-    B: useInvestigation(latest.B?.id ?? null).data,
-    C: useInvestigation(latest.C?.id ?? null).data,
-  } satisfies Record<ConfigName, RunDetail | undefined>;
+  const queries = {
+    A: useInvestigation(latest.A?.id ?? null),
+    B: useInvestigation(latest.B?.id ?? null),
+    C: useInvestigation(latest.C?.id ?? null),
+  };
+  const details = { A: queries.A.data, B: queries.B.data, C: queries.C.data };
+  const selectedException = exceptions.find((e) => e.id === selected);
   const [chosen, setChosen] = useState<ConfigName | null>(null);
   const focusConfig: ConfigName =
     chosen ?? (["C", "B", "A"] as const).find((c) => details[c]?.status === "succeeded") ?? "A";
-  const [focus, setFocus] = useState<Focus | null>(null);
+  const [citation, setCitation] = useState<{ runId: number; focus: Focus } | null>(null);
 
   function selectException(id: number) {
     setSelected(id);
-    setFocus(null);
+    setCitation(null);
     router.replace(`${pathname}?exception=${id}`, { scroll: false });
   }
   function selectConfig(config: ConfigName) {
     setChosen(config);
-    setFocus(null);
+    setCitation(null);
   }
 
   return (
@@ -176,16 +179,25 @@ function Investigation({
           </EmptyState>
         ) : (
           <>
-            <RunControls invoiceId={invoice.id} overview={overview} latest={latest} />
+            <RunControls invoiceId={invoice.id} overview={overview} latest={latest} onSelect={selectConfig} />
             <ExceptionTabs
               overview={overview}
               latest={latest}
               selected={selected}
               onSelect={selectException}
             />
-            {selected !== null && (
+            {ORDER.map((c) => queries[c].isError && (
+              <ProblemAlert
+                key={c}
+                title={`Could not load the result for ${c}`}
+                error={queries[c].error}
+                onRetry={() => void queries[c].refetch()}
+              />
+            ))}
+            {selected !== null && selectedException && (
               <>
                 <Comparison
+                  scenario={selectedException.scenario}
                   details={details}
                   latest={latest}
                   exceptionId={selected}
@@ -197,8 +209,14 @@ function Investigation({
                   summary={latest[focusConfig]}
                   detail={details[focusConfig]}
                   exceptionId={selected}
-                  focus={focus}
-                  onFocus={setFocus}
+                  focus={citation && citation.runId === latest[focusConfig]?.id ? citation.focus : null}
+                  onFocus={(focus) => {
+                    const run = latest[focusConfig];
+                    if (!run) return;
+                    // A slower run completing must not switch the record under the reader.
+                    setChosen(focusConfig);
+                    setCitation({ runId: run.id, focus });
+                  }}
                 />
               </>
             )}
@@ -248,10 +266,12 @@ function Principle({ icon: Icon, title, children, ai }: { icon: typeof Cog; titl
 
 /** One card per configuration: what it does, the modes it can run in here, and its latest run. */
 function RunControls({
+  onSelect,
   invoiceId,
   overview,
   latest,
 }: {
+  onSelect: (config: ConfigName) => void;
   invoiceId: number;
   overview: InvestigationOverview;
   latest: Partial<Record<ConfigName, RunSummary>>;
@@ -345,10 +365,15 @@ function RunControls({
                   variant={run?.status === "succeeded" ? "outline" : "default"}
                   className="ml-auto"
                   disabled={!mode || busy(config) || start.isPending}
-                  onClick={() => startRun(config)}
+                  onClick={() => {
+                    if (run?.status === "succeeded" && run.mode === mode?.mode) {
+                      onSelect(config);
+                      document.getElementById("compare-heading")?.scrollIntoView({ block: "start" });
+                    } else startRun(config);
+                  }}
                 >
                   {busy(config) ? <Loader2 className="animate-spin" aria-hidden /> : <Play aria-hidden />}
-                  {run ? "Run again" : "Run"}
+                  {run?.status === "succeeded" && run.mode === mode?.mode ? "View result" : run ? "Run again" : "Run"}
                 </Button>
               </footer>
               {run?.error && (
@@ -427,12 +452,14 @@ function recOf(detail: RunDetail | undefined, exceptionId: number): Recommendati
 
 /** A, B and C side by side on one exception: outcome, evidence quality and cost. */
 function Comparison({
+  scenario,
   details,
   latest,
   exceptionId,
   focusConfig,
   onFocusConfig,
 }: {
+  scenario: InvestigationOverview["exceptions"][number]["scenario"];
   details: Record<ConfigName, RunDetail | undefined>;
   latest: Partial<Record<ConfigName, RunSummary>>;
   exceptionId: number;
@@ -507,7 +534,7 @@ function Comparison({
       hint: "Recorded: what it cost then",
       cell: (rec, config) => {
         const run = details[config];
-        if (run?.mode === "live") return <span className="num">${run.cost_usd} charged</span>;
+        if (run?.mode === "live") return <span className="num">${run.cost_usd} for the whole run</span>;
         if (rec.recorded)
           return (
             <span className="num text-xs">
@@ -527,7 +554,7 @@ function Comparison({
     <section aria-labelledby="compare-heading" className="rounded-md border bg-surface">
       <header className="flex flex-wrap items-baseline gap-2 border-b px-4 py-2.5">
         <h2 id="compare-heading" className="text-sm font-semibold">
-          Compare A, B and C on {SCENARIO_LABELS[(recs.A ?? recs.B ?? recs.C)?.scenario ?? "price_discrepancy"].toLowerCase()}
+          Compare A, B and C on {SCENARIO_LABELS[scenario].toLowerCase()}
         </h2>
         <span className="text-xs text-muted-foreground">Select a column to open its recommendation, evidence and trace.</span>
       </header>

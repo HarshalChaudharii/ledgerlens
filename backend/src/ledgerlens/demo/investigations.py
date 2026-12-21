@@ -30,6 +30,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from ledgerlens.db import models
+from ledgerlens.demo.catalogue import INVESTIGATION
 from ledgerlens.demo.errors import DemoError
 from ledgerlens.demo.extraction import LIVE_MODEL
 from ledgerlens.demo.jobs import LIVE_BUDGET_LOCK, live_budget
@@ -53,6 +54,7 @@ from ledgerlens.investigation.tools import CaseContext
 from ledgerlens.investigation.versions import ContractMeta
 from ledgerlens.matching.match import detect, route
 from ledgerlens.matching.repository import invoice_content, load_world
+from ledgerlens.retrieval.chunking import chunk_contract
 from ledgerlens.retrieval.store import Config, Retriever
 
 logger = logging.getLogger(__name__)
@@ -121,6 +123,9 @@ def load_subject(session: Session, invoice_id: int) -> Subject:
             else "an invoice that needs manual review is never investigated (PRODUCT-SPEC §10)"
         )
     ids = workspace.source_ids or {}
+    investigation_case = workspace.demo_case_id.startswith(f"{INVESTIGATION.name}/")
+    if investigation_case and not ids:
+        raise _not_investigable("this workspace predates contract loading. Load the case again")
     subject_case = workspace.demo_case_id.rsplit("/", 1)[-1]
     is_case_subject = bool(ids) and row.ingest_seq == workspace.subject_ingest_seq
     document_id = subject_case if is_case_subject else row.source_document_id
@@ -134,6 +139,10 @@ def load_subject(session: Session, invoice_id: int) -> Subject:
     }
     stored = load_world(
         session, workspace_id=workspace.id, as_of=workspace.as_of, exclude_invoice_id=row.id
+    )
+    # Keep exactly the history available at acceptance, before remapping database ids.
+    stored = replace(
+        stored, invoices=tuple(p for p in stored.invoices if p.ingest_seq < row.ingest_seq)
     )
     world = replace(
         stored,
@@ -163,7 +172,6 @@ def load_subject(session: Session, invoice_id: int) -> Subject:
                 invoice=_rates(p.invoice),
             )
             for p in stored.invoices
-            if p.ingest_seq < row.ingest_seq
         ),
     )
     contracts = tuple(
@@ -180,7 +188,12 @@ def load_subject(session: Session, invoice_id: int) -> Subject:
             .order_by(models.ContractVersion.id)
         )
     )
-    content = _rates(invoice_content(row))
+    if investigation_case and not contracts:
+        raise _not_investigable(
+            "this workspace has no investigation contracts. Load the case again"
+        )
+    accepted = invoice_content(row)
+    content = _rates(accepted)
     match = detect(content, document_id=document_id, ingest_seq=row.ingest_seq, world=world)
     found = session.scalars(
         select(models.ExceptionRecord)
@@ -188,12 +201,25 @@ def load_subject(session: Session, invoice_id: int) -> Subject:
         .order_by(models.ExceptionRecord.id)
     ).all()
     by_scenario = {e.scenario: e for e in found}
-    if route(match).route != outcome.route or sorted(f.scenario for f in match.findings) != sorted(
-        e.scenario for e in found
+    # The exception type alone cannot detect a changed amount or quantity. Compare
+    # with the persisted match in its own id space, then expose the case ids to tools.
+    check = detect(accepted, document_id=str(row.id), ingest_seq=row.ingest_seq, world=stored)
+    routing = route(check)
+    if (
+        routing.route != outcome.route
+        or list(routing.reasons) != outcome.reasons
+        or check.status != outcome.status
+        or list(check.unmatched_items) != outcome.unmatched_items
+        or check.supplier_id != str(row.supplier_id)
+        or check.purchase_order_id != str(outcome.purchase_order_id)
+        or [(f.scenario, dict(f.evidence)) for f in check.findings]
+        != [(e.scenario, e.evidence) for e in found]
+        or route(match).route != outcome.route
+        or [f.scenario for f in match.findings] != [e.scenario for e in found]
     ):
         raise _not_investigable("the workspace no longer reproduces this invoice's matching")
     case = CaseContext(document_id, row.ingest_seq, content, world, contracts, match)
-    recorded_case = subject_case if is_case_subject else None
+    recorded_case = subject_case if is_case_subject and investigation_case else None
     return Subject(workspace, row, case, by_scenario, recorded_case)
 
 
@@ -215,6 +241,12 @@ def options(services: Services, subject: Subject) -> dict[ConfigName, list[ModeO
         if subject.dataset_case is None or not recordings.available(subject.dataset_case, config):
             recorded = ModeOption(
                 "recorded", False, "a recording exists only for the investigation dev cases"
+            )
+        elif subject.case.invoice != services.catalogue.investigation_invoice(subject.dataset_case):
+            recorded = ModeOption(
+                "recorded",
+                False,
+                "this invoice differs from the recorded input. Load the original case to replay it",
             )
         elif services.embedder().name != recordings.embedder:
             recorded = ModeOption(
@@ -409,6 +441,53 @@ def _search(session: Session, services: Services, workspace_id: int) -> Contract
     return RetrieverSearch(Retriever(session, embedder, workspace_id=workspace_id))
 
 
+def _verify_replay_inputs(session: Session, services: Services, subject: Subject) -> None:
+    """C's first request contains identifiers. Its later trace stores ids, not values.
+    Verify the actual inputs before using any recorded turn, including after enqueueing.
+    Only the verified development runtime files are consulted.
+    """
+    case = subject.case
+    catalogue = services.catalogue
+    demo = catalogue.get(subject.workspace.demo_case_id or "")
+    if demo is None or demo.source != "investigation" or demo.case != case.document_id:
+        raise RecordingMismatch("the investigation case differs")
+    original = catalogue.load(demo)
+    if (
+        case.invoice != catalogue.investigation_invoice(demo.case)
+        or case.ingest_seq != original.ingest_seq
+        or case.world != original.world
+    ):
+        raise RecordingMismatch("the invoice or its matching records differ")
+    contracts = catalogue.contracts(demo, original.world)
+    expected_meta = tuple(
+        ContractMeta(
+            c.record.contract_id,
+            c.supplier_id,
+            c.record.version,
+            c.record.effective_from,
+            c.record.signed_date,
+        )
+        for c in contracts
+    )
+    expected = {
+        (c.record.contract_id, c.record.version, chunk.clause): chunk.text
+        for c in contracts
+        for chunk in chunk_contract(c.record.text)
+    }
+    version, part = models.ContractVersion, models.ContractChunk
+    actual = {
+        (contract, revision, clause): text
+        for contract, revision, clause, text in session.execute(
+            select(version.contract_id, version.version, part.clause, part.text)
+            .select_from(part)
+            .join(version)
+            .where(version.workspace_id == subject.workspace.id)
+        )
+    }
+    if case.contracts != expected_meta or actual != expected:
+        raise RecordingMismatch("the contract versions or clause text differ")
+
+
 @dataclass
 class _Metered:
     """A live provider that counts what it is charged as it goes, so a crash later in the run
@@ -416,7 +495,7 @@ class _Metered:
 
     inner: AgentProvider
     usage: Usage = field(default_factory=Usage)
-    called: bool = False
+    basis: str = "not_billed"
 
     @property
     def name(self) -> str:
@@ -434,7 +513,6 @@ class _Metered:
         return self.inner.reserve(request)
 
     def respond(self, request: AgentRequest) -> ModelTurn:
-        self.called = True
         reserved = self.inner.reserve(request)
         try:
             turn = self.inner.respond(request)
@@ -443,11 +521,20 @@ class _Metered:
                 self._add(error.usage)
             elif error.billing == "unknown":
                 self._add(reserved)
+                self.basis = "unknown"
+            raise
+        except Exception:
+            # E.g. decoding an invalid response after sending. Keep previous charges
+            # and reserve this attempt, without treating it as reported usage.
+            self._add(reserved)
+            self.basis = "unknown"
             raise
         self._add(turn.usage)
         return turn
 
     def _add(self, usage: Usage) -> None:
+        if self.basis != "unknown":
+            self.basis = "usage"
         self.usage = Usage(
             self.usage.input_tokens + usage.input_tokens,
             self.usage.output_tokens + usage.output_tokens,
@@ -541,9 +628,9 @@ def run_investigation(services: Services, run_id: int) -> None:
     metered: _Metered | None = None
 
     def charge() -> tuple[Decimal, str]:
-        if metered is None or not metered.called:
+        if metered is None or metered.basis == "not_billed":
             return Decimal("0"), "not_billed"
-        return exact_cost(metered.usage, services.live_price()), "usage"
+        return exact_cost(metered.usage, price), metered.basis
 
     try:
         with factory() as session, session.begin():
@@ -554,11 +641,13 @@ def run_investigation(services: Services, run_id: int) -> None:
             if mode == "recorded":
                 if subject.dataset_case is None:
                     raise DemoError("recording_unavailable", "this invoice has no recording")
+                _verify_replay_inputs(session, services, subject)
                 rows = services.investigations.rows(subject.dataset_case, config)
                 recorded = {r.exception_id: r for r in rows}
                 provider = RecordedProvider(config, recorded)
             elif mode == "live":
                 try:
+                    price = services.live_price()
                     metered = _Metered(services.live_agent_provider())
                 except Exception:  # a missing API key: never echo the cause
                     raise DemoError(
@@ -575,6 +664,8 @@ def run_investigation(services: Services, run_id: int) -> None:
                 protocol=PROTOCOL,
                 observe=seen.append,
             )
+            if mode == "recorded" and {rec.exception_id for rec in recs} != set(recorded):
+                raise RecordingMismatch("the set of exceptions differs from the recording")
             done = {i.exception.exception_id: i for i in seen}
             results = []
             for rec in recs:

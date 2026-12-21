@@ -104,11 +104,15 @@ class Catalogue:
     def extraction_dataset_sha256(self) -> str:
         return load_dataset(self.root / EXTRACTION).sha256
 
-    def _rendered(self, case: str) -> bytes | None:
+    def investigation_invoice(self, case: str) -> Invoice:
+        """The original runtime input, including fields absent from C's first request."""
         path = self.root / INVESTIGATION / "world" / f"{case}.json"
         data = json.loads(read_verified(path, self._investigation[case][1]))
+        return Invoice.model_validate(data["invoice"])
+
+    def _rendered(self, case: str) -> bytes | None:
         try:
-            return render_pdf(Invoice.model_validate(data["invoice"]), RENDER_TEMPLATE)
+            return render_pdf(self.investigation_invoice(case), RENDER_TEMPLATE)
         except LayoutError:
             return None
 

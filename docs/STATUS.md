@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied, the M7.1 frontend is implemented with GPT's review corrections, and M7.1 is accepted; M7.2 (invoice history, matching and discrepancies) is implemented with GPT's review corrections, and M7.2 is accepted (2026-12-20); M7.3 (investigation, retrieval and evidence) is implemented (2026-12-20) and awaits GPT's independent review.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied, the M7.1 frontend is implemented with GPT's review corrections, and M7.1 is accepted; M7.2 (invoice history, matching and discrepancies) is implemented with GPT's review corrections, and M7.2 is accepted (2026-12-20); M7.3 (investigation, retrieval and evidence) is implemented with GPT's review corrections, and M7.3 is accepted (2026-12-21); M7.4 (human review and overrides) is in progress.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -126,6 +126,13 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-21 M7.3: GPT's review corrections (Claude Code)
+
+- GPT's independent Linux review of `6e24a8e`: its patch applied unchanged (`git apply --check` clean). See [M7-PLAN.md](M7-PLAN.md) "M7.3 review corrections".
+- **What changed:** recorded mode is offered only when the invoice equals the recorded input, and the worker re-verifies the invoice, matching records, contract metadata, clause text and exception set before replaying (an edited invoice is `409 recording_unavailable`); the match is reproduced in database ids against the stored outcome and exception evidence (a changed amount is no longer investigable); pre-0008 investigation workspaces must be reloaded; deleting a workspace waits for its active investigations (`409 job_in_progress`); an undecodable provider response is charged as uncertain (`basis = unknown`), earlier usage kept; the evidence panel highlights only the cited item's price; a citation stays with its run; a saved offline result opens without a new job.
+- **Verification:** `pnpm run check` (963 backend, 22 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 124 passed. The first `check:db` attempt failed with connection errors because the Docker engine stopped mid-run; after restarting Docker Desktop and `db:up`, the same tree passed.
+- **M7.3 accepted** (the user's instruction: accepted once these checks pass). **Next:** M7.4.
 
 ### 2026-12-20 M7.3: investigation, retrieval and evidence (Claude Code)
 

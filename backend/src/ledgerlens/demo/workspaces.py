@@ -146,6 +146,18 @@ def delete_workspace(session: Session, services: Services, workspace_id: int) ->
             raise DemoError(
                 "job_in_progress", "a job in this workspace is still running", job_id=active
             )
+        # start_investigation takes FOR SHARE on this workspace before enqueueing.
+        # Its foreign key cascades on delete, but the background task could still be billing.
+        busy = session.scalar(
+            select(models.InvestigationRun.id)
+            .where(
+                models.InvestigationRun.workspace_id == workspace_id,
+                models.InvestigationRun.status.in_(models.ACTIVE_JOB_STATUSES),
+            )
+            .limit(1)
+        )
+        if busy is not None:
+            raise DemoError("job_in_progress", "an investigation in this workspace is still active")
         session.delete(workspace)
     for sha256 in sorted(hashes):
         remove_unused_file(session, services, sha256)

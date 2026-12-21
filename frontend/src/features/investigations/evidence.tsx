@@ -8,7 +8,7 @@ import { cn } from "cn";
 import { CLAIM_FIELDS, EVIDENCE_KINDS, TOOLS } from "@/components/domain/labels";
 import type { RecommendationOut } from "@/lib/api/hooks";
 
-import { splitOn } from "./text";
+import { splitItemPrice } from "./text";
 
 type Claim = RecommendationOut["claims"][number];
 type Evidence = RecommendationOut["evidence"][number];
@@ -107,7 +107,7 @@ export function EvidencePanel({ rec, focus }: { rec: RecommendationOut; focus: F
           )}
           <Fields record={record} highlight={field ?? null} />
           {record.text !== null && (
-            <ContractText record={record} value={field === null && claim ? claim.value : null} />
+            <ContractText record={record} claim={field === null ? claim : null} />
           )}
         </div>
       )}
@@ -181,9 +181,9 @@ function Fields({ record, highlight }: { record: Evidence; highlight: string | n
   );
 }
 
-function ContractText({ record, value }: { record: Evidence; value: string | null }) {
+function ContractText({ record, claim }: { record: Evidence; claim: Claim | null }) {
   const text = record.text ?? "";
-  const parts = value ? splitOn(text, value) : [text];
+  const parts = claim ? splitItemPrice(text, claim.value, claim.item_code) : [text];
   return (
     <figure className="space-y-1">
       <figcaption className="text-xs text-muted-foreground">

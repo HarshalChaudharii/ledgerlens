@@ -26,7 +26,7 @@ Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (963 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 119 `postgres` tests run by `pnpm run check:db`) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (963 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 124 `postgres` tests run by `pnpm run check:db`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
 | Scenario specs | PyYAML (MIT; `safe_load` only), main dependency since M7.1 (was group `eval`), with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder, M7.1 demo case loader) |
@@ -49,7 +49,7 @@ Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker De
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
 | ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0008`; `pnpm run check:db` on throwaway databases) |
 | API contract | `openapi-typescript` (MIT, frontend dev dependency) generates `frontend/src/lib/api/schema.d.ts` from the committed, server-less OpenAPI export; `pnpm run api:types` / `api:check`, [ADR-0012](decisions/0012-demo-application.md) | 7.13.0 | Implemented · Verified (M7.1) |
-| Frontend unit tests | Node's built-in test runner (`node --test`, `--experimental-strip-types`): pure helpers only (money, rate and date formatting, decimal comparison, the editable draft, URL parsing, evidence highlighting and validator failure text); no new dependency | Node 22.13.1 | Implemented · Verified (20 tests, part of `pnpm run test`; not yet in the dormant CI workflow) |
+| Frontend unit tests | Node's built-in test runner (`node --test`, `--experimental-strip-types`): pure helpers only (money, rate and date formatting, decimal comparison, the editable draft, URL parsing, evidence highlighting and validator failure text); no new dependency | Node 22.13.1 | Implemented · Verified (22 tests, part of `pnpm run test`; not yet in the dormant CI workflow) |
 | Frontend API client | `openapi-fetch` (typed by the generated `paths`) | 0.17.0 | Implemented · Verified (M7.1 frontend) |
 | Frontend server state | `@tanstack/react-query` (queries, job polling, invalidation) | 5.108.9 | Implemented · Verified (M7.1 frontend) |
 | UI primitives | shadcn/ui (CLI 4.24.1, copied into `src/components/ui/`) on `radix-ui` 1.9.1, `class-variance-authority` 0.7.1, `cn` 0.5.2, `tw-animate-css` 1.5.0 (dev) | see left | Implemented · Verified (M7.1 frontend) |

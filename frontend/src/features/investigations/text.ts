@@ -40,3 +40,24 @@ export function splitOn(text: string, value: string): string[] {
   );
   return text.split(pattern);
 }
+
+/** Mirror the validator's item spans. A date, the digits in an item code,
+ * or another item's price cannot support the selected claim. */
+export function splitItemPrice(text: string, value: string, item: string | null): string[] {
+  if (!item) return [text];
+  const parts: string[] = [];
+  let current: string | null = null;
+  let start = 0;
+  const entry = /\b[A-Z]{2,5}-\d{2,3}\b|(?:INR|Rs\.?|₹)\s*(\d[\d,]*(?:\.\d+)?)/g;
+  for (const token of text.matchAll(entry)) {
+    const amount = token[1];
+    if (!amount) {
+      current = token[0];
+    } else if (current === item && splitOn(amount, value)[1] === amount) {
+      const end = token.index + token[0].length;
+      parts.push(text.slice(start, end - amount.length), amount);
+      start = end;
+    }
+  }
+  return [...parts, text.slice(start)];
+}
