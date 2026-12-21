@@ -285,6 +285,7 @@ function runActive(run: RunSummary): boolean {
 export function useInvestigations(invoiceId: number) {
   return useQuery({
     queryKey: keys.investigations(invoiceId),
+    staleTime: 0,
     queryFn: () =>
       unwrap(
         api.GET("/api/invoices/{invoice_id}/investigations", {
@@ -337,6 +338,8 @@ export type RecordReview = Schemas["RecordReview"];
 export function useReviews(recommendationId: number | null) {
   return useQuery({
     queryKey: keys.reviews(recommendationId ?? 0),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     queryFn: () =>
       unwrap(
         api.GET("/api/recommendations/{recommendation_id}/reviews", {
@@ -370,6 +373,9 @@ export function useRecordReview(recommendationId: number, runId: number) {
 export function useReviewQueue(workspaceId: number, state: ReviewState) {
   return useQuery({
     queryKey: keys.reviewQueue(workspaceId, state),
+    // Background investigations can finish while the queue is closed.
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     queryFn: () =>
       unwrap(
         api.GET("/api/workspaces/{workspace_id}/review-queue", {

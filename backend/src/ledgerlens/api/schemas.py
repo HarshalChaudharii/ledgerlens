@@ -842,9 +842,12 @@ OverrideLabel = Literal[  # the closed set without abstain: a reviewer decides
 ]
 ReviewState = Literal["pending", "reviewed", "all"]
 ReviewerName = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=r"^[^\x00]*$"),
 ]
-ReviewReason = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+ReviewReason = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=2000, pattern=r"^[^\x00]*$")
+]
 
 
 class RecordReview(_Request):

@@ -51,7 +51,7 @@ def test_upgrade_enables_pgvector_and_downgrade_keeps_it(empty_engine: Engine) -
         migrate(connection)
     assert "vector" in _extensions(empty_engine)
     with empty_engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0009"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0010"
     assert _tables(empty_engine) == DOMAIN_TABLES | {"alembic_version"}
     with empty_engine.begin() as connection:
         command.downgrade(alembic_config(connection), "base")
@@ -184,3 +184,25 @@ def test_0005_on_an_empty_database_creates_no_workspace(empty_engine: Engine) ->
     with empty_engine.begin() as connection:
         migrate(connection)
         assert connection.execute(text("SELECT count(*) FROM workspace")).scalar() == 0
+
+
+def test_0010_round_trip_preserves_review_history(empty_engine: Engine) -> None:
+    from sqlalchemy.orm import Session
+
+    from tests.db.test_investigation_models import _graph
+    from tests.db.test_review_models import _review
+
+    with empty_engine.begin() as connection:
+        migrate(connection, "0009")
+    with Session(empty_engine) as session, session.begin():
+        _, rec, _ = _graph(session)
+        session.add(_review(rec))
+    with empty_engine.begin() as connection:
+        data = text("SELECT * FROM review")
+        old = connection.execute(data).one()
+        migrate(connection)
+        assert connection.execute(data).one() == old
+        command.downgrade(alembic_config(connection), "0009")
+        assert connection.execute(data).one() == old
+        migrate(connection)
+        assert connection.execute(data).one() == old

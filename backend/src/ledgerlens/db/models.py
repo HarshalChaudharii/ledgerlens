@@ -9,7 +9,7 @@ Contract tables arrive with M4; ``po_line.contract_id`` is a plain nullable stri
 one ``workspace``; child rows (lines, authorizations, outcomes, exceptions) belong to their
 parent's. Uniques are per workspace, and references between workspace rows are composite
 foreign keys on ``(id, workspace_id)``, so the database itself refuses a row that points into
-another workspace. Contract versions are not workspace-scoped yet (M7.3).
+another workspace. Demo contract versions are workspace-scoped (M7.3).
 """
 
 from datetime import date, datetime
@@ -708,6 +708,7 @@ class Recommendation(Base):
         CheckConstraint("position >= 1", name="position_positive"),
         UniqueConstraint("run_id", "exception_id"),
         UniqueConstraint("run_id", "position"),
+        UniqueConstraint("id", "final_label"),  # review snapshots reference this pair
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -741,10 +742,16 @@ class Review(Base):
     it with another label and a reason, with a free-text reviewer name and the time. Reviews are
     append-only and the latest is current; ``reviewed_label`` keeps the label it reviewed. A
     trigger (migration 0009) refuses any UPDATE of a review or a recommendation, so a review
-    can never rewrite what it reviewed. A review has no other effect."""
+    can never rewrite what it reviewed. Migration 0010 binds the label and protects history
+    until workspace deletion. A review has no other effect."""
 
     __tablename__ = "review"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["recommendation_id", "reviewed_label"],
+            ["recommendation.id", "recommendation.final_label"],
+            ondelete="CASCADE",
+        ),
         CheckConstraint(_one_of("decision", REVIEW_DECISIONS), name="decision_known"),
         CheckConstraint(_one_of("reviewed_label", LABELS), name="reviewed_label_known"),
         CheckConstraint(_one_of("override_label", OVERRIDE_LABELS), name="override_label_known"),
@@ -762,9 +769,7 @@ class Review(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    recommendation_id: Mapped[int] = mapped_column(
-        ForeignKey("recommendation.id", ondelete="CASCADE"), index=True
-    )
+    recommendation_id: Mapped[int] = mapped_column(Integer, index=True)
     reviewed_label: Mapped[str] = mapped_column(String(40))
     decision: Mapped[str] = mapped_column(String(16))
     override_label: Mapped[str | None] = mapped_column(String(40))

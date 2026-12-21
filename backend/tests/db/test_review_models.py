@@ -12,7 +12,7 @@ from sqlalchemy import Engine, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ledgerlens.db.models import Recommendation, Review, Workspace
+from ledgerlens.db.models import ExceptionRecord, Recommendation, Review, Workspace
 from tests.db.test_investigation_models import _graph
 
 pytestmark = pytest.mark.postgres
@@ -95,3 +95,61 @@ def test_deleting_the_workspace_removes_its_reviews(migrated_engine: Engine) -> 
         session.flush()
         assert session.scalar(select(func.count()).select_from(Review)) == 0
         assert session.scalar(select(func.count()).select_from(Recommendation)) == 0
+
+
+def test_snapshot_must_be_the_actual_reviewable_label(migrated_engine: Engine) -> None:
+    with Session(migrated_engine) as session, session.begin():
+        _, recommendation, _ = _graph(session)
+        # Use a separate exception to keep the run/exception pair unique.
+        extra = ExceptionRecord(
+            invoice_id=recommendation.run.invoice_id, scenario="quantity_discrepancy", evidence={}
+        )
+        session.add(extra)
+        session.flush()
+        hidden = Recommendation(
+            run_id=recommendation.run_id,
+            exception_id=extra.id,
+            position=2,
+            exception_key="superseded",
+            superseded=True,
+            final_label=None,
+            record={},
+            evidence=[],
+        )
+        session.add(hidden)
+        session.flush()
+        for invalid in (
+            _review(recommendation, reviewed_label="reject_duplicate"),
+            _review(hidden),
+        ):
+            with (
+                pytest.raises(IntegrityError, match="fk_review_recommendation_id_recommendation"),
+                session.begin_nested(),
+            ):
+                session.add(invalid)
+                session.flush()
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "DELETE FROM review",
+        "DELETE FROM recommendation",
+        "DELETE FROM investigation_run",
+        "DELETE FROM exception",
+        "TRUNCATE review",
+        "TRUNCATE recommendation CASCADE",
+    ],
+)
+def test_history_survives_individual_deletes(migrated_engine: Engine, sql: str) -> None:
+    with Session(migrated_engine) as session, session.begin():
+        _, rec, _ = _graph(session)
+        session.add(_review(rec))
+        session.flush()
+        with (
+            pytest.raises(IntegrityError, match="retained until workspace deletion"),
+            session.begin_nested(),
+        ):
+            session.execute(text(sql))
+        assert session.scalar(select(func.count()).select_from(Review)) == 1
+        assert session.scalar(select(func.count()).select_from(Recommendation)) == 1

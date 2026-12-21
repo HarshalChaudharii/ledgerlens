@@ -65,7 +65,7 @@ export function ReviewQueueView({ workspaceId }: { workspaceId: number }) {
           </>
         }
         title="Review queue"
-        description="Recommendations from each configuration's latest run, awaiting a human decision. Reviews are simulated: they are recorded with provenance and change nothing."
+        description="Recommendations from each configuration's latest successful run, awaiting a human decision. Reviews are simulated: they are recorded with provenance and change nothing."
       />
       <div className="space-y-3 p-6">
         <div className="flex flex-wrap items-center gap-3">
@@ -175,7 +175,7 @@ function QueueTable({ items, workspaceId }: { items: QueueItem[]; workspaceId: n
               <TableCell className="text-right align-top">
                 <Button asChild size="xs" variant={item.review ? "outline" : "default"}>
                   <Link
-                    href={`/w/${workspaceId}/invoices/${item.invoice_id}/investigation?exception=${item.exception_id}&config=${item.config}`}
+                    href={`/w/${workspaceId}/invoices/${item.invoice_id}/investigation?exception=${item.exception_id}&config=${item.config}&run=${item.run_id}`}
                   >
                     {item.review ? "Open" : "Review"} <ArrowRight aria-hidden />
                   </Link>

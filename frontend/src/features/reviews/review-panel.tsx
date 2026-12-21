@@ -29,7 +29,13 @@ function useReviewerName(): [string, (name: string) => void] {
       window.addEventListener("storage", notify);
       return () => window.removeEventListener("storage", notify);
     },
-    () => window.localStorage.getItem(REVIEWER_KEY) ?? "",
+    () => {
+      try {
+        return window.localStorage.getItem(REVIEWER_KEY) ?? "";
+      } catch {
+        return "";
+      }
+    },
     () => "",
   );
   const [typed, setTyped] = useState<string | null>(null);
@@ -37,7 +43,11 @@ function useReviewerName(): [string, (name: string) => void] {
     typed ?? stored,
     (name) => {
       setTyped(name);
-      window.localStorage.setItem(REVIEWER_KEY, name.trim());
+      try {
+        window.localStorage.setItem(REVIEWER_KEY, name.trim());
+      } catch {
+        // Storage is optional. The current form retains the typed name.
+      }
     },
   ];
 }
@@ -46,11 +56,13 @@ function useReviewerName(): [string, (name: string) => void] {
 export function ReviewState({ review, compact = false }: { review: ReviewOut | null; compact?: boolean }) {
   if (!review) return <StatusPill tone="neutral" icon={Clock} label="Pending review" />;
   const who = compact ? "" : ` · ${review.reviewer_name}`;
+  const wrap = "max-w-full whitespace-normal [overflow-wrap:anywhere]";
   return review.decision === "accept" ? (
-    <StatusPill tone="success" icon={CheckCircle2} label={`Accepted${who}`} />
+    <StatusPill tone="success" icon={CheckCircle2} className={wrap} label={`Accepted${who}`} />
   ) : (
     <StatusPill
       tone="warning"
+      className={wrap}
       icon={PenLine}
       label={`Overridden to ${review.override_label ? LABELS[review.override_label] : "—"}${who}`}
     />
@@ -74,7 +86,11 @@ export function ReviewPanel({ rec, runId }: { rec: RecommendationOut; runId: num
   const allowed = history.data?.allowed_overrides ?? [];
   const reviews = history.data?.reviews ?? [];
   const override = decision === "override";
-  const complete = reviewer.trim() !== "" && (!override || (label !== "" && reason.trim() !== ""));
+  const ready =
+    history.isSuccess && !history.isFetching && history.data.reviewable &&
+    history.data.recommendation_id === rec.id && history.data.final_label === rec.final_label;
+  const complete = ready && reviewer.trim() !== "" &&
+    (!override || (label !== "" && allowed.includes(label) && reason.trim() !== ""));
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -102,12 +118,12 @@ export function ReviewPanel({ rec, runId }: { rec: RecommendationOut; runId: num
         <h3 id="review-heading" className="text-sm font-semibold">
           Human review
         </h3>
-        <ReviewState review={rec.review} />
+        <ReviewState review={history.isSuccess ? reviews[0] ?? null : rec.review} />
         <span className="ml-auto text-xs text-muted-foreground">
           Simulated: recorded beside the recommendation, never applied to the invoice
         </span>
       </header>
-      <div className="grid gap-px bg-border md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid min-w-0 grid-cols-1 gap-px bg-border md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <form onSubmit={submit} className="space-y-3 bg-surface px-4 py-3" aria-describedby="review-note">
           <div role="radiogroup" aria-label="Decision" className="inline-flex rounded-md border bg-surface p-0.5">
             {(
@@ -180,7 +196,7 @@ export function ReviewPanel({ rec, runId }: { rec: RecommendationOut; runId: num
                 className="h-8 w-56 text-[13px]"
               />
             </label>
-            <Button type="submit" size="sm" disabled={!complete || record.isPending || history.isPending}>
+            <Button type="submit" size="sm" disabled={!complete || record.isPending}>
               {record.isPending && <Loader2 className="animate-spin" aria-hidden />}
               Record review
             </Button>
@@ -230,8 +246,9 @@ function ReviewEntry({ review, current }: { review: ReviewOut; current: boolean 
         </p>
       )}
       {review.reason && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{review.reason}</p>}
-      <p className="flex items-center gap-1 text-xs text-muted-foreground">
-        <UserRound className="size-3.5" aria-hidden /> {review.reviewer_name}
+      <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+        <UserRound className="size-3.5 shrink-0" aria-hidden />
+        <span className="min-w-0 [overflow-wrap:anywhere]">{review.reviewer_name}</span>
       </p>
     </li>
   );

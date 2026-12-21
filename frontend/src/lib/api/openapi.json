@@ -3861,6 +3861,7 @@
             "anyOf": [
               {
                 "maxLength": 2000,
+                "pattern": "^[^\\x00]*$",
                 "type": "string"
               },
               {
@@ -3874,6 +3875,7 @@
             "description": "Free text: there is no login (ADR-0004)",
             "maxLength": 200,
             "minLength": 1,
+            "pattern": "^[^\\x00]*$",
             "title": "Reviewer Name",
             "type": "string"
           }

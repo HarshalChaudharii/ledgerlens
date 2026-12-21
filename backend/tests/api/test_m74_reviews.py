@@ -119,6 +119,8 @@ def test_a_review_must_be_complete_and_choose_from_the_closed_set(api: Api) -> N
         {**ACCEPT, "reviewer_name": "  "},
         {**ACCEPT, "reviewer_name": "x" * 201},
         {**OVERRIDE, "reason": "x" * 2001},
+        {**ACCEPT, "reviewer_name": "A\x00B"},
+        {**OVERRIDE, "reason": "PO\x00revision"},
         {**ACCEPT, "final_label": "approve"},  # no other field is accepted
     ):
         _problem(api.client.post(url, json=body), 422, "validation_failed")
@@ -139,6 +141,7 @@ def test_a_superseded_exception_cannot_be_reviewed(api: Api) -> None:
     body = _problem(api.client.post(_reviews(superseded["id"]), json=ACCEPT), 409, "not_reviewable")
     assert "§6.2" in body["detail"]
     history = api.json("GET", _reviews(superseded["id"]), 200)
+    assert history["allowed_overrides"] == []
     assert not history["reviewable"] and history["reason"]
     queue = api.json("GET", f"/api/workspaces/{run['workspace_id']}/review-queue", 200)
     assert [i["recommendation_id"] for i in queue["items"]] == [

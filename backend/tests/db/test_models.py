@@ -333,6 +333,7 @@ FK_TARGETS = {
     # composite foreign keys binding an extraction and its job to each other
     "uq_job_id_workspace_id_target_id_mode",
     "uq_extraction_id_job_id",
+    "uq_recommendation_id_final_label",  # target of the review snapshot FK (0010)
 }
 
 
@@ -350,7 +351,7 @@ def test_the_bad_rows_cover_every_check_and_unique_constraint() -> None:
         | REVIEW_TESTED
         | FK_TARGETS
     )
-    assert len(CHECKS_AND_UNIQUES) == 84  # 62 CHECK (25 M3-M4, 37 M7) + 22 UNIQUE
+    assert len(CHECKS_AND_UNIQUES) == 85  # 62 CHECK (25 M3-M4, 37 M7) + 23 UNIQUE
     assert tested == CHECKS_AND_UNIQUES
 
 

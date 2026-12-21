@@ -603,3 +603,10 @@ Human review and overrides, on the API of §3 and the review screens of §2, wit
 7. **No side effects:** a review never changes the invoice, its route or disposition, the match outcome, exceptions, runs, recommendations or the live-charge ledger (tested by comparing all of them before and after). `review` has no `workspace_id`; its scope comes through the recommendation's run.
 
 **Checks:** constraint tests for every new CHECK, the immutability trigger on four raw UPDATEs, cascade on workspace delete, migration 0009 round trip, API tests (provenance and no side effects; 404, 409 and 422 cases; the latest-run, pending-first queue with live C runs from a mock provider), a test that no two `Literal`s list the same members in a different order (the M7.3 enum-order bug), and headless Chrome (override, then accept; the queue's counts and filters; no console errors).
+
+### M7.4 review corrections
+
+- Queue links include the run ID alongside the invoice, configuration and exception. Opening a saved link keeps that exact successful run selected even after a retry. A mismatched link has no review form. Selecting a different result returns to the usual investigation view.
+- A reviewer can type a name even when browser storage is unavailable. The form waits for the history of that recommendation to load successfully before it can submit. A NUL in the reviewer name or reason returns 422.
+- Migration `0010` binds the reviewed label to the recommendation through a composite foreign key. A superseded recommendation has no final label and cannot receive a review. The migration validates existing rows without rewriting them.
+- The database blocks individual deletions and truncation of populated audit tables, including attempts to erase the history via a run. Deleting the entire workspace still removes its history. The review remains a simulation with a self-reported name.

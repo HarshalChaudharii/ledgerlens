@@ -91,3 +91,9 @@ Three facts shape it:
 - **Append-only audit:** a database trigger (migration 0009) refuses every `UPDATE` of `recommendation` and `review`, so a human decision can never rewrite the recommendation, evidence or validator outcome it judged. Corrections are new reviews; the latest is current.
 - **Separately auditable:** each review row records the decision, the label it judged (`reviewed_label`), the override label and reason, the reviewer's free-text name and the time.
 - **No side effects:** reviews change nothing else (invoice, route, outcome, exceptions, runs, charges); there are no approvals or users (ADR-0004).
+
+### M7.4 review follow-up
+
+A queue link identifies the exact successful run the reviewer selected. A later attempt can fail or produce a different recommendation. Opening that link must preserve the original review target.
+
+Migration `0010` supplements the update guards with deletion guards and a foreign key from the review's recommendation ID and judged label to the corresponding recommendation. This preserves the review history for the lifetime of the workspace. Workspace deletion remains the intentional reset.

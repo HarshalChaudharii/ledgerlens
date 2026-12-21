@@ -35,6 +35,7 @@ import { formatDateTime } from "@/lib/format";
 
 import { EvidencePanel, type Focus } from "./evidence";
 import { ClaimList, claimPasses, DecisionPath, ImpactPanel, ModeTag, Rationale, RawOutput } from "./recommendation";
+import { reviewTarget } from "../reviews/review-target";
 import { ReviewPanel, ReviewState } from "../reviews/review-panel";
 import { TraceTimeline } from "./trace";
 
@@ -45,11 +46,13 @@ export function InvestigationView({
   invoiceId,
   exceptionId,
   config = null,
+  runId = null,
 }: {
   workspaceId: number;
   invoiceId: number;
   exceptionId: number | null;
   config?: ConfigName | null;
+  runId?: number | null;
 }) {
   const invoice = useInvoice(invoiceId);
   const overview = useInvestigations(invoiceId);
@@ -70,9 +73,12 @@ export function InvestigationView({
   }
   if (!invoice.data || !overview.data) return <PageSkeleton />;
   if (invoice.data.workspace_id !== workspaceId) return <InvalidRoute what="invoice in this workspace" />;
+  const pinned = runId === null ? undefined : reviewTarget(overview.data.runs, runId, config, exceptionId);
+  if (runId !== null && !pinned) return <InvalidRoute what="review item on this invoice" />;
   return (
     <Investigation
-      key={invoiceId}
+      key={`${invoiceId}-${runId ?? "latest"}`}
+      pinned={pinned}
       invoice={invoice.data}
       overview={overview.data}
       workspaceTitle={workspace.data?.title}
@@ -95,7 +101,9 @@ function Investigation({
   workspaceTitle,
   initialException,
   initialConfig,
+  pinned,
 }: {
+  pinned?: RunSummary;
   invoice: InvoiceDetail;
   overview: InvestigationOverview;
   workspaceTitle?: string;
@@ -109,7 +117,10 @@ function Investigation({
   const [selected, setSelected] = useState<number | null>(
     exceptions.find((e) => e.id === initialException)?.id ?? exceptions[0]?.id ?? null,
   );
+  // Review links refer to an immutable run, even if another attempt finished later.
   const latest = latestRuns(overview.runs);
+  const newer = pinned && latest[pinned.config]?.id !== pinned.id;
+  if (pinned) latest[pinned.config] = pinned;
   const queries = {
     A: useInvestigation(latest.A?.id ?? null),
     B: useInvestigation(latest.B?.id ?? null),
@@ -126,6 +137,8 @@ function Investigation({
     const query = new URLSearchParams();
     if (exception !== null) query.set("exception", String(exception));
     if (config !== null) query.set("config", config);
+    if (pinned && config === pinned.config && exception === initialException)
+      query.set("run", String(pinned.id));
     router.replace(`${pathname}?${query}`, { scroll: false });
   }
   function selectException(id: number) {
@@ -192,7 +205,20 @@ function Investigation({
           </EmptyState>
         ) : (
           <>
-            <RunControls invoiceId={invoice.id} overview={overview} latest={latest} onSelect={selectConfig} />
+            {pinned ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-md border bg-surface px-4 py-3 text-sm">
+                <span>
+                  Reviewing {pinned.config} · run #{pinned.id}
+                  {newer && " · A newer attempt exists. This review stays with the selected run."}
+                </span>
+                <Link className="text-primary hover:underline" href={`${pathname}?exception=${initialException}&config=${pinned.config}`}>
+                  View latest attempts
+                </Link>
+                <Link className="ml-auto text-primary hover:underline" href={`/w/${ws}/review`}>Back to review queue</Link>
+              </div>
+            ) : (
+              <RunControls invoiceId={invoice.id} overview={overview} latest={latest} onSelect={selectConfig} />
+            )}
             <ExceptionTabs
               overview={overview}
               latest={latest}

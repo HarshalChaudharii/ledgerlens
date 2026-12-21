@@ -54,7 +54,12 @@ def record(
             .where(models.Recommendation.id == recommendation_id)
             .with_for_update(read=True, of=models.Workspace)
         )
-        rec = session.get(models.Recommendation, recommendation_id) if workspace_id else None
+        # Serialize appends to the same recommendation before allocating review ids.
+        rec = (
+            session.get(models.Recommendation, recommendation_id, with_for_update=True)
+            if workspace_id
+            else None
+        )
         if rec is None:
             raise ApiProblem("not_found", f"recommendation {recommendation_id} does not exist")
         why = _not_reviewable(rec)
@@ -99,7 +104,7 @@ def history(recommendation_id: RowId, session: SessionDep) -> schemas.ReviewHist
         final_label=cast(schemas.Label | None, rec.final_label),
         reviewable=why is None,
         reason=why,
-        allowed_overrides=[label for label in OVERRIDES if label != rec.final_label],
+        allowed_overrides=[] if why else [label for label in OVERRIDES if label != rec.final_label],
         reviews=[review_out(r) for r in reversed(rec.reviews)],
     )
 
