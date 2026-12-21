@@ -11,7 +11,8 @@ from typing import Any
 
 import pytest
 
-from ledgerlens.demo.seed import Request, seed
+from ledgerlens.demo import seed as cli
+from ledgerlens.demo.seed import DEFAULT_CASES, Request, seed
 from ledgerlens.retrieval.embeddings import Embedder
 from tests.api.conftest import Api, MakeApi
 from tests.api.test_m73_investigations import bge  # noqa: F401 (fixture)
@@ -99,10 +100,38 @@ def test_recorded_b_and_c_are_seeded_with_the_recordings_embedder(
     bge: Embedder,  # noqa: F811
 ) -> None:
     api = make_api(embedder=bge)
-    (seeded,) = seed(_request(api), ["dev-investigation-v1/inv-001"], poll=0, report=print)
-    assert seeded.runs == {
-        "A": "rules succeeded",
-        "B": "recorded succeeded",
-        "C": "recorded succeeded",
-    }
+    seeded = seed(_request(api), poll=0)
+    assert len(seeded) == len(DEFAULT_CASES) == 8
+    assert CASES[0] in DEFAULT_CASES
+    for case in seeded:
+        if case.case.startswith("dev-investigation-v1/"):
+            assert case.runs == {
+                "A": "rules succeeded",
+                "B": "recorded succeeded",
+                "C": "recorded succeeded",
+            }, case.case
+        elif case.case == "dev-matching-v2/doc-0007":
+            assert case.route == "clear" and not case.runs
+        else:
+            assert case.runs["A"] == "rules succeeded"
     assert api.live.calls == []
+
+
+@pytest.mark.parametrize("status", ["failed", "interrupted"])
+def test_seed_cli_fails_for_unsuccessful_investigations(
+    api: Api, status: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    request = _request(api)
+
+    def broken(method: str, path: str, body: Any = None) -> tuple[int, Any]:
+        code, data = request(method, path, body)
+        if method == "GET" and path.startswith("/api/investigations/"):
+            data.update(status=status, error=None, recommendations=[])
+        return code, data
+
+    monkeypatch.setattr(cli, "http", lambda _: broken)
+    assert cli.main(["--case", CASES[0]]) == 1
+    captured = capsys.readouterr()
+    assert CASES[0] in captured.err and status in captured.err
+    assert "Done." not in captured.out
+    assert not api.live.calls

@@ -329,7 +329,7 @@ function CaseLibrary() {
                     <TableCell className="text-muted-foreground">
                       {c.extraction_modes.filter((m) => m !== "live").join(", ")}
                       {c.source === "investigation" && (
-                        <span className="block text-xs">A rules · B, C recorded run</span>
+                        <span className="block text-xs">A rules · B/C replay if input and model match</span>
                       )}
                     </TableCell>
                     <TableCell>

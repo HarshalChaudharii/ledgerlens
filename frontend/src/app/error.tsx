@@ -17,7 +17,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
         <OctagonX className="size-6 text-danger" aria-hidden />
         <p className="text-base font-medium">This screen failed to render</p>
         <p className="text-sm text-muted-foreground">
-          Nothing was changed. Try again, or go back to the case library.
+          Check the latest state before repeating an action, or go back to the case library.
         </p>
         <div className="mt-2 flex gap-2">
           <Button size="sm" onClick={() => retry()}>

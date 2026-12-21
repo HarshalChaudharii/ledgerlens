@@ -35,7 +35,7 @@ const PIPELINE: { icon: typeof Bot; step: string; who: "code" | "ai" | "human"; 
     step: "Validate the recommendation",
     who: "code",
     detail:
-      "The model only proposes a label from a closed set, with cited claims. A deterministic validator checks every citation against the evidence the investigation was shown; an unsupported proposal is downgraded or abstains. Impact amounts are computed by code.",
+      "The model only proposes a label from a closed set, with cited claims. Code checks citations against the evidence the investigation received. A recommendation can still be wrong even when every citation is accurate. Impact amounts are computed by code.",
   },
   {
     icon: UserCheck,
@@ -171,7 +171,7 @@ export function AboutView() {
           </div>
           <p className="text-sm text-foreground/85">
             <strong className="font-medium">Decision: no configuration qualified.</strong> B and C miss the wrong-accepted
-            and abstention-recall gates; C&apos;s gain over B (+0.054, 95% interval 0.000 to +0.124) is not established. On five
+            and abstention-recall gates; the estimated difference in successful investigations (C minus B) was +5.4 percentage points. Its 95% interval included zero (0.0 to +12.4 points). On five
             prompt-injection pairs there were no inductions and no forbidden tool calls (with five pairs, that only bounds the induction rate below about 45%). These are results on a small,
             synthetic set; they say nothing about production accuracy or savings.
           </p>
@@ -184,7 +184,7 @@ export function AboutView() {
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[160px_minmax(0,1fr)]">
             {[
               ["Backend", "Python 3.13, FastAPI modular monolith, SQLAlchemy 2, Alembic"],
-              ["Database", "PostgreSQL 18 with pgvector; every demo row is scoped to a workspace by composite keys"],
+              ["Database", "PostgreSQL 18 with pgvector. Each workspace isolates its case data. The live budget ledger spans workspaces."],
               ["Retrieval", "Hybrid BM25 + dense embeddings (bge-small, local) fused with RRF, scoped by supplier"],
               ["Contract", "OpenAPI from FastAPI; typed client generated with openapi-typescript; pnpm run check fails on drift"],
               ["Frontend", "Next.js 16 App Router, TanStack Query, shadcn/ui primitives, pdf.js"],

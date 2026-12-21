@@ -2,7 +2,7 @@
 // Uses Node's built-in fetch and WebSocket and a locally installed Chrome or Edge, so the repo
 // needs no browser-automation dependency (Playwright would download its own browsers).
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -24,20 +24,28 @@ export function findChrome() {
   return found;
 }
 
-export async function launch({ port = 9335 } = {}) {
+export async function launch() {
+  const executable = findChrome();
   const profile = mkdtempSync(join(tmpdir(), "ledgerlens-smoke-"));
-  const chrome = spawn(findChrome(), [
+  const chrome = spawn(executable, [
     "--headless=new",
-    `--remote-debugging-port=${port}`,
+    "--remote-debugging-port=0",
     `--user-data-dir=${profile}`,
     "--no-first-run",
     "--no-default-browser-check",
     "about:blank",
   ]);
+  // Only connect to the browser we launched. A fixed port can belong to another session.
+  let startError;
+  chrome.once("error", (error) => { startError = error; });
   let url;
-  for (let i = 0; i < 75 && !url; i++) {
+  for (let i = 0; i < 75 && !url && !startError && chrome.exitCode === null; i++) {
     try {
-      const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      const port = Number(readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]);
+      if (!port) throw new Error("Waiting for DevTools");
+      const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`, {
+        signal: AbortSignal.timeout(1000),
+      })).json();
       url = targets.find((t) => t.type === "page")?.webSocketDebuggerUrl;
     } catch {
       // not listening yet
@@ -46,7 +54,8 @@ export async function launch({ port = 9335 } = {}) {
   }
   if (!url) {
     chrome.kill();
-    throw new Error("Chrome did not start");
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    throw startError ?? new Error("Chrome did not start");
   }
   const ws = new WebSocket(url);
   await new Promise((resolve, reject) => {
@@ -63,6 +72,12 @@ export async function launch({ port = 9335 } = {}) {
       pending.delete(msg.id);
       if (msg.error) reject(new Error(msg.error.message));
       else resolve(msg.result);
+    } else if (msg.method === "Network.responseReceived") {
+      // React Query can display a partial page after an HTTP error without throwing in JS.
+      const { type, response } = msg.params;
+      if (response.status >= 400 && ["Document", "Fetch", "XHR"].includes(type)) {
+        problems.push(`HTTP ${response.status}: ${new URL(response.url).pathname}`);
+      }
     } else if (msg.method === "Runtime.exceptionThrown") {
       const d = msg.params.exceptionDetails;
       problems.push(`exception: ${d.exception?.description ?? d.text}`);
@@ -75,6 +90,7 @@ export async function launch({ port = 9335 } = {}) {
     ws.send(JSON.stringify({ id, method, params }));
     return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
   };
+  await send("Network.enable");
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Emulation.setFocusEmulationEnabled", { enabled: true }); // focus events in headless mode
@@ -89,7 +105,12 @@ export async function launch({ port = 9335 } = {}) {
   const waitFor = async (expression, label, timeout = 30000) => {
     const start = Date.now();
     while (Date.now() - start < timeout) {
-      if (await evaluate(`Boolean(${expression})`)) return;
+      const state = await evaluate(`({
+        problem: document.querySelector('main [role="alert"]')?.innerText,
+        ready: Boolean(${expression})
+      })`);
+      if (state.problem) throw new Error(`${label}: ${state.problem}`);
+      if (state.ready) return;
       await sleep(200);
     }
     throw new Error(`timed out waiting for: ${label}`);
@@ -104,7 +125,8 @@ export async function launch({ port = 9335 } = {}) {
     /** Case-insensitive: `innerText` applies CSS text-transform. */
     hasText: (s) => `document.body.innerText.toLowerCase().includes(${JSON.stringify(s.toLowerCase())})`,
     goto: async (href) => {
-      await send("Page.navigate", { url: href });
+      const { errorText } = await send("Page.navigate", { url: href });
+      if (errorText) throw new Error(`${href}: ${errorText}`);
       await sleep(300);
       await waitFor("document.readyState === 'complete'", `load ${href}`);
     },

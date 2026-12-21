@@ -155,7 +155,12 @@ def seed_case(
             what=f"{case}: {config}",
         )
         run = _wait(request, f"/api/investigations/{run['id']}", f"{case}: {config}", timeout, poll)
-        out.runs[config] = f"{mode} {run['status']}"
+        if run["status"] != "succeeded":
+            raise SeedError(
+                f"{case}: workspace {out.workspace_id}, {config} {mode} run {run['id']} "
+                f"{run['status']}: {run.get('error') or 'no error detail'}"
+            )
+        out.runs[config] = f"{mode} succeeded"
     return out
 
 
@@ -197,7 +202,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     try:
         seed(request, args.case or DEFAULT_CASES)
-    except SeedError as error:
+    except (SeedError, OSError) as error:
         print(f"seed failed: {error}", file=sys.stderr)
         return 1
     print(f"Done. Open http://localhost:3000/cases (API {args.api}).")

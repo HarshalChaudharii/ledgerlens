@@ -11,7 +11,7 @@ An applied-AI project on accounts payable. It extracts invoices from PDFs, valid
 | | |
 |---|---|
 | ![Extraction playground](docs/screenshots/playground.png) | ![Three-way comparison](docs/screenshots/invoice-detail.png) |
-| **Extraction playground.** The PDF next to the extracted fields; every field can be located on the page, edited and re-validated. | **Three-way match.** Invoice, PO and receipts per line; code flags the price difference against its tolerance. |
+| **Extraction playground.** The PDF next to the extracted fields; edit and revalidate before accepting. Highlights use exact text matches and are unavailable on scans. | **Three-way match.** Invoice, PO and receipts per line; code flags the price difference against its tolerance. |
 | ![Evidence for a cited claim](docs/screenshots/evidence.png) | ![Review queue](docs/screenshots/review-queue.png) |
 | **Cited evidence.** Each claim opens the exact record the validator checked, with the cited value highlighted in the contract clause. | **Human review.** Accept or override with a reason. Reviews are append-only and change nothing else. |
 
@@ -27,26 +27,29 @@ pnpm run db:up        # PostgreSQL 18 + pgvector on 127.0.0.1:5434
 pnpm run db:migrate   # apply the Alembic migrations
 cp backend/.env.example backend/.env            # optional: the defaults match the Docker database
 cp frontend/.env.example frontend/.env.local    # optional
-
-# two terminals
-pnpm run dev:backend  # http://localhost:8000 (API docs at /docs)
-pnpm run dev:frontend # http://localhost:3000
 ```
 
-Recorded B and C replay a frozen model run, and they need the run's embedding model (bge-small, pinned and checked by SHA-256). Fetch it once from Hugging Face; without it the demo falls back to a hashing embedder and offers configuration A only:
+For recorded B and C, fetch the pinned bge-small embedding model from Hugging Face once **before starting the backend**. The download is checked by SHA-256. Without the model, the demo uses a hashing embedder and offers configuration A only. If you download the model while the backend is running, restart the backend before seeding so it picks up the model.
 
 ```bash
 uv --directory backend run python -c "from ledgerlens.retrieval.embeddings import FastEmbedEmbedder; FastEmbedEmbedder(allow_download=True)"
 ```
 
+Start the apps in two terminals.
+
+```bash
+pnpm run dev:backend  # http://localhost:8000 (API docs at /docs)
+pnpm run dev:frontend # http://localhost:3000
+```
+
 ## Demo journey (offline, no API key, no cost)
 
-1. **Seed the demo** while the backend runs: `pnpm run demo:seed`. It loads eight development cases through the public API (sample PDF, rules extraction, acceptance, investigations A and recorded B and C) and prints what it created, in about four minutes on a laptop CPU. Each run adds a fresh set; older workspaces can be deleted on the Cases screen.
+1. **Seed the demo** while the backend runs: `pnpm run demo:seed`. It loads eight development cases through the public API (sample PDF, rules extraction, acceptance, investigations A and recorded B and C) and prints what it created, in about four minutes on a laptop CPU. Each run creates new workspaces. A failed or interrupted investigation stops the seed with a nonzero exit code and leaves the workspaces available for inspection. Unavailable modes are listed and skipped.
 2. **Cases** (`http://localhost:3000/cases`): open *inv-001: Hard hat superseded*.
 3. **Workspace → Open playground:** select a field to see where it is printed in the PDF. The seeded extraction is accepted, so it is read-only; to edit fields and watch the validation change, load another case, add its sample PDF and extract it.
 4. **Invoice history → HH/26/0412:** the Matching tab shows the unit price 315.00 against the PO's 298.00, beyond the 1% tolerance.
-5. **Investigate:** compare A (rules), B (fixed retrieval + one model call) and C (agent). Open C: the decision path, the cited claims, the financial impact computed by code, and the tool trace. Click `contract:C-77/A2#chunk:2` to see the clause and the highlighted price.
-6. **Human review:** accept, or override with another label and a reason. The review appears in the history and in the **Review** queue; the recommendation itself never changes.
+5. **Investigate:** with the pinned model installed, compare A (rules), B (fixed retrieval + one model call) and C (agent). Open C: the decision path, the cited claims, the financial impact computed by code, and the tool trace. Click `contract:C-77/A2#chunk:2` to see the clause and the highlighted price.
+6. **Human review:** enter your name and accept, or override with another label and a reason. The review appears in the history and in the **Review** queue; the recommendation itself never changes.
 7. Other seeded cases: *inv-003* (conflicting evidence, abstention), *inv-011* (a duplicate supersedes a quantity exception), *inv-014* (a prompt injection planted in a contract chunk), *doc-0007* (a clean invoice routed clear).
 
 Live AI is off by default. It needs an armed server, a budget and a confirmation per request, and the UI never sends one.
