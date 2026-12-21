@@ -17,13 +17,15 @@ type Item = { label: string; icon: LucideIcon } & (
 );
 
 const INVOICES = /^\/w\/\d+\/invoices(\/|$)/;
+const REVIEW = /^\/w\/\d+\/review(\/|$)/;
 
 const ITEMS: Item[] = [
   {
     label: "Cases",
     icon: LibraryBig,
     href: "/cases",
-    match: (path) => path === "/cases" || (path.startsWith("/w/") && !INVOICES.test(path)),
+    match: (path) =>
+      path === "/cases" || (path.startsWith("/w/") && !INVOICES.test(path) && !REVIEW.test(path)),
   },
   {
     label: "Invoices",
@@ -32,7 +34,13 @@ const ITEMS: Item[] = [
     match: (path) => INVOICES.test(path),
     none: "Open a workspace to see its invoices",
   },
-  { label: "Review", icon: ListChecks, later: "The review queue arrives in M7.4" },
+  {
+    label: "Review",
+    icon: ListChecks,
+    workspace: (id) => `/w/${id}/review`,
+    match: (path) => REVIEW.test(path),
+    none: "Open a workspace to see its review queue",
+  },
   { label: "About", icon: Info, later: "How it works arrives in M7.5" },
 ];
 

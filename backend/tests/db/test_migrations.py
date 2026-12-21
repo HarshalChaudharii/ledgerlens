@@ -30,6 +30,7 @@ DOMAIN_TABLES = {
     "live_charge",  # M7.1 review (0007)
     "investigation_run",  # M7.3 (0008)
     "recommendation",
+    "review",  # M7.4 (0009)
 }
 
 
@@ -50,7 +51,7 @@ def test_upgrade_enables_pgvector_and_downgrade_keeps_it(empty_engine: Engine) -
         migrate(connection)
     assert "vector" in _extensions(empty_engine)
     with empty_engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0008"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0009"
     assert _tables(empty_engine) == DOMAIN_TABLES | {"alembic_version"}
     with empty_engine.begin() as connection:
         command.downgrade(alembic_config(connection), "base")

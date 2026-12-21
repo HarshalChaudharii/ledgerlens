@@ -29,6 +29,7 @@ from ledgerlens.db.models import (
 )
 from tests.db.test_demo_models import DEMO_TESTED
 from tests.db.test_investigation_models import INVESTIGATION_TESTED
+from tests.db.test_review_models import REVIEW_TESTED
 
 pytestmark = pytest.mark.postgres
 
@@ -346,9 +347,10 @@ def test_the_bad_rows_cover_every_check_and_unique_constraint() -> None:
         }  # these four: test_unique_business_keys
         | DEMO_TESTED
         | INVESTIGATION_TESTED
+        | REVIEW_TESTED
         | FK_TARGETS
     )
-    assert len(CHECKS_AND_UNIQUES) == 77  # 55 CHECK (25 M3-M4, 30 M7) + 22 UNIQUE
+    assert len(CHECKS_AND_UNIQUES) == 84  # 62 CHECK (25 M3-M4, 37 M7) + 22 UNIQUE
     assert tested == CHECKS_AND_UNIQUES
 
 

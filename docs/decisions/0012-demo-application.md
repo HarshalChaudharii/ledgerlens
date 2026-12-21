@@ -1,6 +1,6 @@
 # ADR-0012: Demo application: workspaces, jobs, offline-first AI and generated API contracts
 
-- Status: Accepted (M7 plan, 2026-12-20). M7.1 backend implemented (2026-12-20): workspaces, documents, jobs, the three extraction modes, problem details and the generated contract. Contract scoping, investigations and reviews follow in M7.3 and M7.4.
+- Status: Accepted (M7 plan, 2026-12-20). M7.1 backend implemented (2026-12-20): workspaces, documents, jobs, the three extraction modes, problem details and the generated contract. Contract scoping, investigations and reviews followed in M7.3 and M7.4 (2026-12-21).
 - Date: 2026-12-20
 
 ## Context
@@ -85,3 +85,9 @@ Three facts shape it:
 - **Workspace contracts (migration 0008):** an investigation case's contract versions are copied into its workspace and retrieval is scoped to it; the global evaluation corpus is unchanged.
 - **Recorded is verified, not trusted:** recorded B and C replay the frozen 2026-12-19 dev-v4 run through today's tools and validator; request hashes (B all, C the first) and C's trace must match the recording, or the run fails with `recording_mismatch`. Recorded mode needs the recording's embedder (bge).
 - **Live investigation:** gated like live extraction (armed, confirmed, budgeted, charged to `live_charge`), tested with a mock provider only; the UI never starts one.
+
+## Implementation notes (M7.4, 2026-12-21)
+
+- **Append-only audit:** a database trigger (migration 0009) refuses every `UPDATE` of `recommendation` and `review`, so a human decision can never rewrite the recommendation, evidence or validator outcome it judged. Corrections are new reviews; the latest is current.
+- **Separately auditable:** each review row records the decision, the label it judged (`reviewed_label`), the override label and reason, the reviewer's free-text name and the time.
+- **No side effects:** reviews change nothing else (invoice, route, outcome, exceptions, runs, charges); there are no approvals or users (ADR-0004).

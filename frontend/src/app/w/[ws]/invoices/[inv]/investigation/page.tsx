@@ -17,10 +17,11 @@ export default function InvestigationPage({
         const workspaceId = routeId(ws);
         const invoiceId = routeId(inv);
         const exception = typeof search.exception === "string" ? routeId(search.exception) : null;
+        const config = search.config === "A" || search.config === "B" || search.config === "C" ? search.config : null;
         return workspaceId === null || invoiceId === null ? (
           <InvalidRoute what="invoice" />
         ) : (
-          <InvestigationView workspaceId={workspaceId} invoiceId={invoiceId} exceptionId={exception} />
+          <InvestigationView workspaceId={workspaceId} invoiceId={invoiceId} exceptionId={exception} config={config} />
         );
       })}
     </Suspense>

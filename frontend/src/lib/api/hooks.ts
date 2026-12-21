@@ -39,6 +39,9 @@ export const keys = {
   comparison: (id: number) => ["comparison", id] as const,
   investigations: (invoiceId: number) => ["investigations", invoiceId] as const,
   investigation: (runId: number) => ["investigation", runId] as const,
+  reviews: (recommendationId: number) => ["reviews", recommendationId] as const,
+  reviewQueues: ["review-queue"] as const,
+  reviewQueue: (workspaceId: number, state: string) => ["review-queue", workspaceId, state] as const,
 };
 
 const TERMINAL: ReadonlySet<Job["status"]> = new Set(["succeeded", "failed", "interrupted"]);
@@ -317,5 +320,61 @@ export function useStartInvestigation(invoiceId: number) {
         }),
       ),
     onSettled: () => client.invalidateQueries({ queryKey: keys.investigations(invoiceId) }),
+  });
+}
+
+// --- reviews (M7.4) --------------------------------------------------------------------------
+
+export type ReviewOut = Schemas["ReviewOut"];
+export type ReviewHistory = Schemas["ReviewHistory"];
+export type ReviewQueue = Schemas["ReviewQueue"];
+export type QueueItem = Schemas["QueueItem"];
+export type OverrideLabel = Schemas["ReviewHistory"]["allowed_overrides"][number];
+export type ReviewState = ReviewQueue["state"];
+export type RecordReview = Schemas["RecordReview"];
+
+/** A recommendation's reviews, newest first, and what a review may choose. */
+export function useReviews(recommendationId: number | null) {
+  return useQuery({
+    queryKey: keys.reviews(recommendationId ?? 0),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/recommendations/{recommendation_id}/reviews", {
+          params: { path: { recommendation_id: recommendationId ?? 0 } },
+        }),
+      ),
+    enabled: recommendationId !== null,
+  });
+}
+
+/** Appends a review. It changes nothing else: the recommendation and the invoice stay as they are. */
+export function useRecordReview(recommendationId: number, runId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RecordReview) =>
+      unwrap(
+        api.POST("/api/recommendations/{recommendation_id}/reviews", {
+          params: { path: { recommendation_id: recommendationId } },
+          body,
+        }),
+      ),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.reviews(recommendationId) }),
+        client.invalidateQueries({ queryKey: keys.investigation(runId) }),
+        client.invalidateQueries({ queryKey: keys.reviewQueues }),
+      ]),
+  });
+}
+
+export function useReviewQueue(workspaceId: number, state: ReviewState) {
+  return useQuery({
+    queryKey: keys.reviewQueue(workspaceId, state),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/workspaces/{workspace_id}/review-queue", {
+          params: { path: { workspace_id: workspaceId }, query: { state } },
+        }),
+      ),
   });
 }

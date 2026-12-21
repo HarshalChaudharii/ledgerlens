@@ -724,3 +724,52 @@ class Recommendation(Base):
     recorded: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # the frozen run's answer
 
     run: Mapped[InvestigationRun] = relationship(back_populates="recommendations")
+    reviews: Mapped[list["Review"]] = relationship(
+        back_populates="recommendation",
+        cascade="all, delete-orphan",
+        passive_deletes=True,  # the database cascades: rows are never updated (0009)
+        order_by="Review.id",
+    )
+
+
+REVIEW_DECISIONS = ("accept", "override")
+OVERRIDE_LABELS = tuple(label for label in LABELS if label != "abstain")  # a reviewer decides
+
+
+class Review(Base):
+    """A simulated human review of one recommendation (PRODUCT-SPEC §9): accept it, or override
+    it with another label and a reason, with a free-text reviewer name and the time. Reviews are
+    append-only and the latest is current; ``reviewed_label`` keeps the label it reviewed. A
+    trigger (migration 0009) refuses any UPDATE of a review or a recommendation, so a review
+    can never rewrite what it reviewed. A review has no other effect."""
+
+    __tablename__ = "review"
+    __table_args__ = (
+        CheckConstraint(_one_of("decision", REVIEW_DECISIONS), name="decision_known"),
+        CheckConstraint(_one_of("reviewed_label", LABELS), name="reviewed_label_known"),
+        CheckConstraint(_one_of("override_label", OVERRIDE_LABELS), name="override_label_known"),
+        CheckConstraint(
+            "(decision = 'override') = (override_label IS NOT NULL)", name="label_iff_override"
+        ),
+        CheckConstraint(
+            "decision <> 'override' OR btrim(coalesce(reason, '')) <> ''",
+            name="override_has_reason",
+        ),
+        CheckConstraint(
+            "override_label IS DISTINCT FROM reviewed_label", name="override_changes_label"
+        ),
+        CheckConstraint("btrim(reviewer_name) <> ''", name="reviewer_named"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recommendation_id: Mapped[int] = mapped_column(
+        ForeignKey("recommendation.id", ondelete="CASCADE"), index=True
+    )
+    reviewed_label: Mapped[str] = mapped_column(String(40))
+    decision: Mapped[str] = mapped_column(String(16))
+    override_label: Mapped[str | None] = mapped_column(String(40))
+    reason: Mapped[str | None] = mapped_column(Text)
+    reviewer_name: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    recommendation: Mapped[Recommendation] = relationship(back_populates="reviews")

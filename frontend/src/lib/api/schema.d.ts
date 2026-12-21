@@ -262,6 +262,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recommendations/{recommendation_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["getReviews"];
+        put?: never;
+        /**
+         * Record
+         * @description Append a review. It is a record of a human decision for the demo: it pays, posts or
+         *     rejects nothing, and the recommendation it reviews is never changed.
+         */
+        post: operations["recordReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/validate": {
         parameters: {
             query?: never;
@@ -380,6 +402,28 @@ export interface paths {
          *     accepted invoices.
          */
         get: operations["listInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/review-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Queue
+         * @description The recommendations of the latest successful run of each configuration on each invoice
+         *     (superseded exceptions have none), pending ones first. Reviews of earlier runs stay in
+         *     those recommendations' history.
+         */
+        get: operations["getReviewQueue"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1680,6 +1724,53 @@ export interface components {
             /** This Invoice Qty */
             this_invoice_qty: number;
         };
+        /** QueueItem */
+        QueueItem: {
+            /** Abstained */
+            abstained: boolean;
+            /**
+             * Config
+             * @enum {string}
+             */
+            config: "A" | "B" | "C";
+            /** Exception Id */
+            exception_id: number;
+            /**
+             * Final Label
+             * @enum {string}
+             */
+            final_label: "approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain";
+            /** Finished At */
+            finished_at: string | null;
+            /** Invoice Id */
+            invoice_id: number;
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "recorded" | "live";
+            /** Model */
+            model: string | null;
+            /** Raw Label */
+            raw_label: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain") | null;
+            /** Recommendation Id */
+            recommendation_id: number;
+            /** @description The latest review; null while pending */
+            review: components["schemas"]["ReviewOut"] | null;
+            /** Review Count */
+            review_count: number;
+            /** Run Id */
+            run_id: number;
+            /**
+             * Scenario
+             * @enum {string}
+             */
+            scenario: "price_discrepancy" | "quantity_discrepancy" | "potential_duplicate" | "missing_authorization";
+            /** Supplier Name */
+            supplier_name: string;
+        };
         /** ReceiptLine */
         ReceiptLine: {
             /**
@@ -1775,6 +1866,10 @@ export interface components {
             raw_output: string | null;
             /** @description The frozen run's answer, for comparison */
             recorded: components["schemas"]["RecordedAnswer"] | null;
+            /** @description The latest human review: simulated, no effect */
+            review: components["schemas"]["ReviewOut"] | null;
+            /** Review Count */
+            review_count: number;
             /** @description Diagnostic only: never decides the label */
             rule_check: components["schemas"]["RuleCheck"] | null;
             /**
@@ -1851,6 +1946,29 @@ export interface components {
              */
             line_tax: string;
         };
+        /** RecordReview */
+        RecordReview: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "override";
+            /**
+             * Override Label
+             * @description Required with override, and must differ from the label
+             */
+            override_label?: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "escalate_missing_authorization" | "request_po_amendment") | null;
+            /**
+             * Reason
+             * @description Required with override
+             */
+            reason?: string | null;
+            /**
+             * Reviewer Name
+             * @description Free text: there is no login (ADR-0004)
+             */
+            reviewer_name: string;
+        };
         /** RecordedAnswer */
         RecordedAnswer: {
             /** Cause */
@@ -1895,6 +2013,75 @@ export interface components {
              * @description The frozen run, repo-relative
              */
             source: string;
+        };
+        /** ReviewHistory */
+        ReviewHistory: {
+            /** Allowed Overrides */
+            allowed_overrides: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "escalate_missing_authorization" | "request_po_amendment")[];
+            /** Final Label */
+            final_label: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain") | null;
+            /**
+             * Reason
+             * @description Why not, when it cannot be reviewed
+             */
+            reason: string | null;
+            /** Recommendation Id */
+            recommendation_id: number;
+            /** Reviewable */
+            reviewable: boolean;
+            /**
+             * Reviews
+             * @description Newest first: the first is the current one
+             */
+            reviews: components["schemas"]["ReviewOut"][];
+        };
+        /** ReviewOut */
+        ReviewOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "override";
+            /** Id */
+            id: number;
+            /** Override Label */
+            override_label: ("approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "escalate_missing_authorization" | "request_po_amendment") | null;
+            /** Reason */
+            reason: string | null;
+            /** Recommendation Id */
+            recommendation_id: number;
+            /**
+             * Reviewed Label
+             * @description The recommendation's final label when reviewed
+             * @enum {string}
+             */
+            reviewed_label: "approve" | "hold_for_credit_note" | "hold_pending_receipt" | "reject_duplicate" | "request_po_amendment" | "escalate_missing_authorization" | "abstain";
+            /** Reviewer Name */
+            reviewer_name: string;
+        };
+        /** ReviewQueue */
+        ReviewQueue: {
+            /**
+             * Items
+             * @description Pending first, then the latest reviewed first
+             */
+            items: components["schemas"]["QueueItem"][];
+            /** Pending */
+            pending: number;
+            /** Reviewed */
+            reviewed: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "reviewed" | "all";
+            /** Workspace Id */
+            workspace_id: number;
         };
         /** RuleCheck */
         RuleCheck: {
@@ -2392,7 +2579,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2628,7 +2815,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2804,7 +2991,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2942,7 +3129,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3045,6 +3232,117 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MetaOut"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recommendation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewHistory"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    recordReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recommendation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
@@ -3274,7 +3572,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3354,7 +3652,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3439,7 +3737,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable */
+            /** @description sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3492,6 +3790,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvoicePage"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed, too_many_pages, mode_unavailable, nothing_to_accept */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description stored_file_damaged, internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getReviewQueue: {
+        parameters: {
+            query?: {
+                state?: "pending" | "reviewed" | "all";
+            };
+            header?: never;
+            path: {
+                workspace_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueue"];
                 };
             };
             /** @description not_found */

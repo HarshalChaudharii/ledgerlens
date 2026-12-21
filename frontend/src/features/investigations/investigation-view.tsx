@@ -35,6 +35,7 @@ import { formatDateTime } from "@/lib/format";
 
 import { EvidencePanel, type Focus } from "./evidence";
 import { ClaimList, claimPasses, DecisionPath, ImpactPanel, ModeTag, Rationale, RawOutput } from "./recommendation";
+import { ReviewPanel, ReviewState } from "../reviews/review-panel";
 import { TraceTimeline } from "./trace";
 
 const ORDER: ConfigName[] = ["A", "B", "C"];
@@ -43,10 +44,12 @@ export function InvestigationView({
   workspaceId,
   invoiceId,
   exceptionId,
+  config = null,
 }: {
   workspaceId: number;
   invoiceId: number;
   exceptionId: number | null;
+  config?: ConfigName | null;
 }) {
   const invoice = useInvoice(invoiceId);
   const overview = useInvestigations(invoiceId);
@@ -74,6 +77,7 @@ export function InvestigationView({
       overview={overview.data}
       workspaceTitle={workspace.data?.title}
       initialException={exceptionId}
+      initialConfig={config}
     />
   );
 }
@@ -90,11 +94,13 @@ function Investigation({
   overview,
   workspaceTitle,
   initialException,
+  initialConfig,
 }: {
   invoice: InvoiceDetail;
   overview: InvestigationOverview;
   workspaceTitle?: string;
   initialException: number | null;
+  initialConfig: ConfigName | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -111,19 +117,26 @@ function Investigation({
   };
   const details = { A: queries.A.data, B: queries.B.data, C: queries.C.data };
   const selectedException = exceptions.find((e) => e.id === selected);
-  const [chosen, setChosen] = useState<ConfigName | null>(null);
+  const [chosen, setChosen] = useState<ConfigName | null>(initialConfig);
   const focusConfig: ConfigName =
     chosen ?? (["C", "B", "A"] as const).find((c) => details[c]?.status === "succeeded") ?? "A";
   const [citation, setCitation] = useState<{ runId: number; focus: Focus } | null>(null);
 
+  function address(exception: number | null, config: ConfigName | null) {
+    const query = new URLSearchParams();
+    if (exception !== null) query.set("exception", String(exception));
+    if (config !== null) query.set("config", config);
+    router.replace(`${pathname}?${query}`, { scroll: false });
+  }
   function selectException(id: number) {
     setSelected(id);
     setCitation(null);
-    router.replace(`${pathname}?exception=${id}`, { scroll: false });
+    address(id, chosen);
   }
   function selectConfig(config: ConfigName) {
     setChosen(config);
     setCitation(null);
+    address(selected, config);
   }
 
   return (
@@ -545,6 +558,11 @@ function Comparison({
       },
     },
     {
+      label: "Human review",
+      hint: "Simulated, no side effects",
+      cell: (rec) => <ReviewState review={rec.review} compact />,
+    },
+    {
       label: "Latency",
       hint: "This run",
       cell: (rec) => <span className="num">{rec.usage.latency_s.toFixed(2)} s</span>,
@@ -701,6 +719,7 @@ function Result({
       ) : (
         <>
           <DecisionPath rec={rec} config={config} mode={detail.mode} />
+          <ReviewPanel key={rec.id} rec={rec} runId={detail.id} />
           <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <div className="space-y-3">
               <ImpactPanel rec={rec} />

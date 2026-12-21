@@ -15,7 +15,15 @@
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    StrictBool,
+    StringConstraints,
+    model_validator,
+)
 
 from ledgerlens.extraction.schema import (
     MAX_LINES,
@@ -821,6 +829,91 @@ class RecordedAnswer(BaseModel):
     cost_usd: UsdText = Field(description="What the recorded calls cost then")
 
 
+# --- reviews (M7.4) ------------------------------------------------------------------------
+
+ReviewDecision = Literal["accept", "override"]
+OverrideLabel = Literal[  # the closed set without abstain: a reviewer decides
+    "approve",
+    "hold_for_credit_note",
+    "hold_pending_receipt",
+    "reject_duplicate",
+    "escalate_missing_authorization",
+    "request_po_amendment",
+]
+ReviewState = Literal["pending", "reviewed", "all"]
+ReviewerName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+]
+ReviewReason = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+
+
+class RecordReview(_Request):
+    decision: ReviewDecision
+    override_label: OverrideLabel | None = Field(
+        default=None, description="Required with override, and must differ from the label"
+    )
+    reason: ReviewReason | None = Field(default=None, description="Required with override")
+    reviewer_name: ReviewerName = Field(description="Free text: there is no login (ADR-0004)")
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "RecordReview":
+        if self.reason == "":
+            self.reason = None
+        if self.decision == "override":
+            if self.override_label is None or self.reason is None:
+                raise ValueError("an override needs a label and a reason")
+        elif self.override_label is not None:
+            raise ValueError("accepting keeps the recommended label: send no override_label")
+        return self
+
+
+class ReviewOut(BaseModel):
+    id: int
+    recommendation_id: int
+    reviewed_label: Label = Field(description="The recommendation's final label when reviewed")
+    decision: ReviewDecision
+    override_label: OverrideLabel | None
+    reason: str | None
+    reviewer_name: str
+    created_at: datetime
+
+
+class ReviewHistory(BaseModel):
+    recommendation_id: int
+    final_label: Label | None
+    reviewable: bool
+    reason: str | None = Field(description="Why not, when it cannot be reviewed")
+    allowed_overrides: list[OverrideLabel]
+    reviews: list[ReviewOut] = Field(description="Newest first: the first is the current one")
+
+
+class QueueItem(BaseModel):
+    recommendation_id: int
+    run_id: int
+    config: Config
+    mode: InvestigationMode
+    model: str | None
+    invoice_id: int
+    invoice_number: str
+    supplier_name: str
+    exception_id: int
+    scenario: Scenario
+    final_label: Label
+    raw_label: Label | None
+    abstained: bool
+    finished_at: datetime | None
+    review: ReviewOut | None = Field(description="The latest review; null while pending")
+    review_count: int
+
+
+class ReviewQueue(BaseModel):
+    workspace_id: int
+    state: ReviewState
+    pending: int
+    reviewed: int
+    items: list[QueueItem] = Field(description="Pending first, then the latest reviewed first")
+
+
 class RecommendationOut(BaseModel):
     id: int
     exception_id: int
@@ -848,6 +941,8 @@ class RecommendationOut(BaseModel):
     usage: RecommendationUsage
     raw_output: str | None = Field(description="The model's final output, verbatim (untrusted)")
     recorded: RecordedAnswer | None = Field(description="The frozen run's answer, for comparison")
+    review: ReviewOut | None = Field(description="The latest human review: simulated, no effect")
+    review_count: int
 
 
 class RunDetail(RunSummary):

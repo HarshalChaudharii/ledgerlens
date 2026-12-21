@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied, the M7.1 frontend is implemented with GPT's review corrections, and M7.1 is accepted; M7.2 (invoice history, matching and discrepancies) is implemented with GPT's review corrections, and M7.2 is accepted (2026-12-20); M7.3 (investigation, retrieval and evidence) is implemented with GPT's review corrections, and M7.3 is accepted (2026-12-21); M7.4 (human review and overrides) is in progress.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied, the M7.1 frontend is implemented with GPT's review corrections, and M7.1 is accepted; M7.2 (invoice history, matching and discrepancies) is implemented with GPT's review corrections, and M7.2 is accepted (2026-12-20); M7.3 (investigation, retrieval and evidence) is implemented with GPT's review corrections, and M7.3 is accepted (2026-12-21); M7.4 (human review and overrides) is implemented and awaiting GPT's review (2026-12-21).** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -77,7 +77,7 @@
     - **Done:** the held-out series (`evaluations/results/2026-12-20-m6-investigation-heldout-luna/`), 3 of 3 repetitions, $0.3389659, no configuration qualified (see the log).
     - **next:** the user's private human review of 80 explanations (60 held-out in `review-sample.json`, plus 20 preliminary), then the final consolidated report and GPT's review. GPT verified the automatic results and resolved ho-035 (the abstention label is correct). No further paid calls are authorised.
   - **Deferred:** Track 2 (extraction held-out, T7–T8, FATURA) until Track 1 is complete. Terra, hosted embeddings and reranking are skipped for now.
-- **Development database:** migrated to `0008` with `pnpm run db:migrate` (2026-12-20). It holds demo workspaces created while checking the M7.1 to M7.3 screens (dev-matching and dev-investigation cases, with offline investigation runs); deleting them from the Cases screen is safe. Tests still use throwaway databases only.
+- **Development database:** migrated to `0009` with `pnpm run db:migrate` (2026-12-21). It holds demo workspaces created while checking the M7.1 to M7.4 screens (and two demo reviews) (dev-matching and dev-investigation cases, with offline investigation runs); deleting them from the Cases screen is safe. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
@@ -126,6 +126,15 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-21 M7.4: human review and overrides (Claude Code)
+
+- **Backend:** migration 0009 adds `review` (decision, the judged `reviewed_label`, override label, reason, reviewer name, time; CHECKs for the closed set and override rules) and a trigger that refuses every `UPDATE` of `recommendation` and `review`, so the original recommendation, evidence and validator outcome cannot change. `POST`/`GET /recommendations/{id}/reviews` (append-only; the latest is current; superseded exceptions `409 not_reviewable`) and `GET /workspaces/{id}/review-queue` (latest successful run per invoice and configuration, pending first). No side effects, tested. Details and deviations: [M7-PLAN.md](M7-PLAN.md) "M7.4: implemented".
+- **Frontend:** a review panel on the investigation screen (accept or override with label and reason, reviewer name remembered in the browser, history) and the Review queue page with Pending, Reviewed and All filters; same design system.
+- **Also:** a test that no two `Literal`s list the same members in a different order (the M7.3 enum-order bug). Recommendation constraint tests now insert bad rows, since updates are refused.
+- **Verification:** `pnpm run check` (964 backend, 22 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 135 passed; headless Chrome journey (override then accept, queue counts) with no console errors.
+- **Not done:** no paid call, no merge, no M7.5 work; frozen datasets and results unchanged. The M6 human review stays pending (80).
+- **Next:** GPT's independent review of the M7.3 corrections and M7.4.
 
 ### 2026-12-21 M7.3: GPT's review corrections (Claude Code)
 

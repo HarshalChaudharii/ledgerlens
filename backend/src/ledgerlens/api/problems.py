@@ -49,6 +49,7 @@ CODES: dict[str, tuple[int, str]] = {
     "not_investigable": (409, "This invoice cannot be investigated"),
     "mode_unavailable": (422, "This configuration does not run in that mode"),
     "investigation_unavailable": (409, "The investigation cannot run in this workspace"),
+    "not_reviewable": (409, "This recommendation cannot be reviewed"),
     "nothing_to_accept": (422, "There is no valid invoice to accept"),
     "stored_file_damaged": (500, "A stored file no longer matches its hash"),
     "internal_error": (500, "Internal error"),

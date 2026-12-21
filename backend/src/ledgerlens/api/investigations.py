@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session, selectinload
 from ledgerlens.api import schemas
 from ledgerlens.api.invoices import RowId, _snapshot
 from ledgerlens.api.problems import ApiProblem, responses
+from ledgerlens.api.reviews import current_review
 from ledgerlens.api.views import ServicesDep, SessionDep, usd
 from ledgerlens.db import models
 from ledgerlens.demo.errors import DemoError
@@ -165,7 +166,11 @@ def _run(session: Session, run_id: int) -> models.InvestigationRun:
     run = session.scalars(
         select(models.InvestigationRun)
         .where(models.InvestigationRun.id == run_id)
-        .options(selectinload(models.InvestigationRun.recommendations))
+        .options(
+            selectinload(models.InvestigationRun.recommendations).selectinload(
+                models.Recommendation.reviews
+            )
+        )
     ).one_or_none()
     if run is None:
         raise ApiProblem("not_found", f"investigation {run_id} does not exist")
@@ -251,4 +256,6 @@ def _recommendation(
         ),
         raw_output=record["raw_output"],
         recorded=schemas.RecordedAnswer.model_validate(row.recorded) if row.recorded else None,
+        review=current_review(row),
+        review_count=len(row.reviews),
     )

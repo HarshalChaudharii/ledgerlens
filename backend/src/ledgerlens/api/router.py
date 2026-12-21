@@ -11,6 +11,7 @@ from ledgerlens.api import (
     invoices,
     jobs,
     meta,
+    reviews,
 )
 
 api_router = APIRouter(prefix="/api")
@@ -22,3 +23,4 @@ api_router.include_router(extractions.router)
 api_router.include_router(jobs.router)
 api_router.include_router(invoices.router)
 api_router.include_router(investigations.router)
+api_router.include_router(reviews.router)

@@ -1,11 +1,12 @@
 """Offline unit tests of the M7.1 demo services and API contract (no database, no network)."""
 
+import ast
 import io
 import json
 import shutil
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, get_args
+from typing import Any, cast, get_args
 
 import pypdfium2 as pdfium
 import pytest
@@ -313,6 +314,20 @@ def test_the_label_set_has_one_definition() -> None:
     # order made the exported enum order depend on which module was imported first.
     assert schemas.Label is scenarios.Label
     assert set(get_args(scenarios.Label)) == set(LABELS)
+
+
+def test_no_two_literals_list_the_same_members_in_another_order() -> None:
+    """typing caches Literal[...] by its members, so a second definition in another order would
+    make the contract's enum order depend on import order (found in M7.3)."""
+    orders: dict[frozenset[object], set[tuple[object, ...]]] = {}
+    for path in (BACKEND / "src" / "ledgerlens").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Subscript) and getattr(node.value, "id", None) == "Literal":
+                items = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+                if len(items) > 1 and all(isinstance(i, ast.Constant) for i in items):
+                    values = tuple(cast(ast.Constant, i).value for i in items)
+                    orders.setdefault(frozenset(values), set()).add(values)
+    assert orders and all(len(found) == 1 for found in orders.values())
 
 
 def test_no_amount_in_the_contract_is_a_json_number() -> None:

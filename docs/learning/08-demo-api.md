@@ -173,3 +173,33 @@ Every path takes locks in one order (workspace, then its documents or extraction
 - Why is a final-label match not enough?
 
 **Self-check:** why can't C's later request hashes be rebuilt, and what checks them instead? (They contain provider call ids the recording did not store; the trace is compared step by step.)
+
+## 6. Append-only audit records enforced by the database: immutability triggers
+
+**Status:** Implemented (M7.4).
+
+**What:** a human review must never rewrite what it judged. The `recommendation` and `review` tables are append-only: a PostgreSQL trigger refuses every `UPDATE`, whoever sends it. A changed mind is a new review row; the latest row is the current state, and the whole history stays.
+
+**Why:** an audit trail that application code merely promises not to edit is only as strong as every future code path, migration script and console session. A trigger makes the rule hold for all of them, and the tests can prove it with raw SQL.
+
+**How:**
+- Migration 0009 defines `ledgerlens_refuse_update()`, which raises `restrict_violation` ("… rows are immutable once written"), and `BEFORE UPDATE … FOR EACH ROW` triggers on both tables. `DELETE` is still allowed, so deleting a workspace cascades.
+- The ORM relationships use `passive_deletes=True`: otherwise SQLAlchemy may try to null a child's foreign key (an `UPDATE`) before deleting it, which the trigger refuses.
+- Each review stores `reviewed_label`, a snapshot of the label it judged, so the row is meaningful on its own. CHECKs keep it consistent: an override has a label from the closed set (not `abstain`), differs from `reviewed_label`, and has a non-blank reason.
+- Tests: four raw `UPDATE`s fail; constraint tests that used to `UPDATE` a recommendation into a bad state now `INSERT` a bad one instead.
+
+**Example:** C recommends `hold_for_credit_note`; Asha overrides it to `request_po_amendment` with a reason, then later accepts. Two rows exist; the screen shows "Accepted" with a history of both, and the recommendation row is byte-for-byte what the investigation stored.
+
+**Node analogy:** an event-sourced log (append events, derive state) with the database, not the service, refusing edits; similar to a Postgres rule set up via a Knex or Prisma raw migration.
+
+**Alternatives:** an `updated_at` and a separate history table written by the app (easy to bypass); revoking `UPDATE` with database roles (stronger, but the demo has a single role); soft-delete flags (still mutable).
+
+**Limitations:** the table owner can still drop the trigger, and `DELETE` is allowed for workspace cleanup; this is tamper-resistance for a demo, not a signed ledger.
+
+**Code:** `backend/migrations/versions/0009_reviews.py`, `backend/src/ledgerlens/api/reviews.py`, `tests/db/test_review_models.py`, `tests/api/test_m74_reviews.py`.
+
+**Interview questions:**
+- Where would you enforce "audit records are never edited", and why there?
+- How do you model "the current decision" when records are append-only?
+
+**Self-check:** why does the ORM need `passive_deletes=True` once the trigger exists? (Without it, SQLAlchemy may `UPDATE` children's foreign keys before deleting them, and the trigger refuses that.)

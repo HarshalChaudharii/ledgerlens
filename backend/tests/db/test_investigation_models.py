@@ -138,7 +138,25 @@ def _second_recommendation(*, same_exception: bool) -> Callable[[Graph], None]:
     return mutate
 
 
-RUN, REC = 0, 1
+def _bad_recommendation(**fields: object) -> Callable[[Graph], None]:
+    """A new recommendation, for another exception of the run, with a bad field. Existing
+    recommendations cannot be updated at all (migration 0009: test_review_models)."""
+
+    def mutate(graph: Graph) -> None:
+        run = graph[0]
+        session = Session.object_session(run)
+        assert session is not None
+        other = ExceptionRecord(
+            invoice_id=run.invoice_id, scenario="quantity_discrepancy", evidence={}
+        )
+        session.add(other)
+        session.flush()
+        session.add(_recommendation(run, other, **{"position": 2, **fields}))
+
+    return mutate
+
+
+RUN = 0
 BAD_ROWS: list[tuple[str, Callable[[Graph], None]]] = [
     ("ck_investigation_run_config_known", _set_many(RUN, config="D", mode="live")),
     ("ck_investigation_run_mode_known", _set_many(RUN, config="B", mode="auto")),
@@ -150,10 +168,10 @@ BAD_ROWS: list[tuple[str, Callable[[Graph], None]]] = [
     ("ck_investigation_run_usd_non_negative", _set(RUN, "reserved_usd", Decimal("-1"))),
     ("ck_investigation_run_error_iff_unsuccessful", _set(RUN, "status", "failed")),
     ("ck_investigation_run_error_iff_unsuccessful", _set(RUN, "error_code", "x")),
-    ("ck_recommendation_final_label_known", _set(REC, "final_label", "pay")),
-    ("ck_recommendation_label_unless_superseded", _set(REC, "superseded", True)),
-    ("ck_recommendation_label_unless_superseded", _set(REC, "final_label", None)),
-    ("ck_recommendation_position_positive", _set(REC, "position", 0)),
+    ("ck_recommendation_final_label_known", _bad_recommendation(final_label="pay")),
+    ("ck_recommendation_label_unless_superseded", _bad_recommendation(superseded=True)),
+    ("ck_recommendation_label_unless_superseded", _bad_recommendation(final_label=None)),
+    ("ck_recommendation_position_positive", _bad_recommendation(position=0)),
     ("uq_recommendation_run_id_exception_id", _second_recommendation(same_exception=True)),
     ("uq_recommendation_run_id_position", _second_recommendation(same_exception=False)),
 ]
