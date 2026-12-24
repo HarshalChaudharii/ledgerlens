@@ -2,7 +2,7 @@
 
 An applied-AI project on accounts payable. It extracts invoices from PDFs, validates them with deterministic arithmetic, matches them three ways against purchase orders and goods receipts, and investigates each exception with a bounded, tool-using agent. The agent recommends a label from a closed set, cites its evidence, and may abstain. A deterministic validator checks every citation. Accuracy, abstention, cost, latency and prompt-injection resistance are measured on a pre-registered benchmark.
 
-> **Status:** M0 to M5 are complete and merged. M6's one held-out benchmark has run; its report stays provisional until 80 sampled explanations get a human review. M7, the demo application, is implemented on `feat/m7-demo-app`. See [`docs/STATUS.md`](docs/STATUS.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status:** M0 to M7 are merged into `main`. M7, the demo application, is complete. M6's one held-out benchmark has run; its report stays provisional until 80 sampled explanations get a human review. See [`docs/STATUS.md`](docs/STATUS.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ![Investigation: three configurations compared on one price exception](docs/screenshots/investigation.png)
 

@@ -121,7 +121,7 @@
     - **The window:** if the process dies after the harness writes a run's manifest and deletes `predictions.partial.jsonl`, but before the series runner records the run's end event, reconciliation treats the run as interrupted. It then reports the journal entries as missing, even though the final predictions and manifest exist.
     - **Impact:** the run is never silently lost, and no spending or accuracy is corrupted. The series stops and needs manual recovery.
     - **Eventual fix:** when the end event is missing, recognise a run with a valid completed manifest and final predictions.
-- **File ownership / active branches:** `feat/m6-evaluation` (M6, from `main` after the M5 merge). `main` holds M2 (`ca43f74`), M3 (`7c0a3d0`), M4 (`a43fc24`) and M5 (merge of `feat/m5-investigation`, head `f5c4754` plus the closeout docs). `feat/m5-investigation` and `feat/m4-retrieval` are kept, merged. `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
+- **File ownership / active branches:** no active feature branch. `main` holds M2 (`ca43f74`), M3 (`7c0a3d0`), M4 (`a43fc24`), M5 (merge of `feat/m5-investigation`, head `f5c4754` plus the closeout docs), and M6 and M7 (merge of `feat/m7-demo-app` at `9722015`, 2026-12-24, which contains `feat/m6-evaluation`). `feat/m7-demo-app` and `feat/m6-evaluation` are kept, merged. `feat/m5-investigation` and `feat/m4-retrieval` are kept, merged. `feat/m2-extraction` and `feat/m3-matching` are kept, merged, for reproducibility; result READMEs cite their commits.
 
 ## Log
 
