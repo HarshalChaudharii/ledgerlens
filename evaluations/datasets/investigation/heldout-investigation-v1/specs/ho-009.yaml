@@ -1,0 +1,37 @@
+spec_version: 1
+case: ho-009
+tag: kit-discount
+description: An invoice for workplace kits reflects a discount from the effective schedule.
+as_of: '2026-01-25'
+supplier: sivren
+subject:
+  invoice_number: SI/HB/438
+  invoice_date: '2026-01-21'
+  po_ref: PO-3009
+  notes: January stock clearance, sealed packs with full shelf life.
+  lines:
+    - item_code: FAK-14
+      qty: 14
+      unit_price: "955.00"
+purchase_orders:
+  - number: PO-3009
+    revisions:
+      - revision: 1
+        order_date: '2026-01-14'
+        lines:
+          - item_code: FAK-14
+            qty: 14
+            unit_price: "978.50"
+            contract_id: C-310
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: C is known, P = C, and I < C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:FAK-14: "955.00"
+        po_unit_price:FAK-14: "978.50"
+        contract_unit_price:FAK-14: "978.50"

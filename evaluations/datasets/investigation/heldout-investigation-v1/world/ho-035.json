@@ -1,0 +1,131 @@
+{
+  "document": "ho-035",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-01-26",
+    "invoice_number": "BC-P-987",
+    "lines": [
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "50850.00",
+        "line_tax": "6102.00",
+        "qty": 90,
+        "tax_rate": "0.12",
+        "unit_price": "565.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3035",
+    "service_period": null,
+    "subtotal": "50850.00",
+    "supplier_name": "Belvanto Circuits LLP",
+    "supplier_tax_id": "SYN-TX-32594",
+    "tax_total": "6102.00",
+    "total": "56952.00"
+  },
+  "world": {
+    "as_of": "2026-01-28",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-01-07",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-035",
+        "po_number": "PO-3035",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-3351",
+        "lines": [
+          {
+            "item_code": "LED-12",
+            "qty_received": 50,
+            "qty_rejected": 12
+          }
+        ],
+        "po_number": "PO-3035",
+        "received_date": "2026-01-23",
+        "remarks": "Final joint count at 15:30 for lot N41: 12 of 50 rejected for cracked diffusers. No replacements."
+      },
+      {
+        "id": "GRN-3352",
+        "lines": [
+          {
+            "item_code": "LED-12",
+            "qty_received": 40,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3035",
+        "received_date": "2026-01-23",
+        "remarks": "This receipt covers lot N42 only. Final joint count at 15:30 for lot N41 on GRN-3351: all 50 passed, zero rejected."
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3035r1",
+        "lines": [
+          {
+            "contract_id": "C-306",
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 90,
+            "tax_rate": "0.12",
+            "unit_price": "565.00"
+          }
+        ],
+        "order_date": "2026-01-07",
+        "po_number": "PO-3035",
+        "revision": 1,
+        "supplier_id": "belva"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

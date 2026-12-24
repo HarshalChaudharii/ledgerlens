@@ -30,15 +30,20 @@ def test_every_v2_scenario_round_trips_and_matches_through_postgres(
         document, seq, world = load_world_file(path)
         expected = json.loads((SCENARIOS_V2 / "expected" / path.name).read_text(encoding="utf-8"))
         with Session(migrated_engine) as session, session.begin():
-            ids = persist(session, world)
+            ws, ids = persist(session, world)
         stored_world = remap(world, ids)
         with Session(migrated_engine) as session:
-            assert load_world(session, as_of=world.as_of) == stored_world, document
+            assert load_world(session, workspace_id=ws, as_of=world.as_of) == stored_world, document
 
         subject = _ground_truth(document)
         with Session(migrated_engine) as session:
             row, result, routing = ingest_and_match(
-                session, subject, source_document_id=document, ingest_seq=seq, as_of=world.as_of
+                session,
+                subject,
+                workspace_id=ws,
+                source_document_id=document,
+                ingest_seq=seq,
+                as_of=world.as_of,
             )
             invoice_id = row.id
         in_memory = detect(subject, document_id=str(invoice_id), ingest_seq=seq, world=stored_world)

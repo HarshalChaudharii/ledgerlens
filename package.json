@@ -26,10 +26,16 @@
     "typecheck": "pnpm run typecheck:backend && pnpm run typecheck:frontend",
     "typecheck:backend": "uv --directory backend run mypy",
     "typecheck:frontend": "pnpm --dir frontend typecheck",
-    "test": "uv --directory backend run pytest",
+    "test": "pnpm run test:backend && pnpm run test:frontend",
+    "test:backend": "uv --directory backend run pytest",
+    "test:frontend": "pnpm --dir frontend test",
     "build": "pnpm --dir frontend build",
     "check:reference": "uv --directory backend run pytest -W error -m reference_env",
     "check:db": "uv --directory backend run pytest -W error -m postgres",
-    "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
+    "api:types": "uv --directory backend run python -I -m ledgerlens.api.export_openapi ../frontend/src/lib/api/openapi.json && pnpm --dir frontend exec openapi-typescript src/lib/api/openapi.json -o src/lib/api/schema.d.ts",
+    "api:check": "node scripts/api-check.mjs",
+    "demo:seed": "uv --directory backend run python -I -m ledgerlens.demo.seed",
+    "smoke": "node scripts/smoke/smoke.mjs",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run api:check && pnpm run build"
   }
 }

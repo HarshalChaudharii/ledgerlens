@@ -2,7 +2,7 @@
 
 Every significant technology in the repository: what it is, why we use it, where it lives, how to check it, and its closest Node.js/TypeScript equivalent. **This file is the single source for versions.** The lockfiles (`backend/uv.lock`, `frontend/pnpm-lock.yaml`) are authoritative, and this file mirrors them. Design rationale lives in [ARCHITECTURE.md](ARCHITECTURE.md) and [decisions/](decisions/). Diagrams are in [VISUAL-GUIDE.md](VISUAL-GUIDE.md).
 
-Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker Desktop on WSL 2).
+Last verified: **2026-12-20**, on the primary dev machine (Windows 11, Docker Desktop on WSL 2).
 
 ## Status legend
 
@@ -26,11 +26,12 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Config | pydantic-settings | 2.16.4 | Implemented · Verified |
 | Lint/format | Ruff | 0.17.7 | Verified |
 | Type check | mypy (strict) | 2.4.1 | Verified |
-| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (790 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 41 `postgres` tests run by `pnpm run check:db`) |
+| Tests | pytest (+ FastAPI `TestClient` / httpx2 2.18.1) | 9.2.0 | Verified (964 tests by default, including the real-Tesseract test; plus 2 `reference_env` tests run by `pnpm run check:reference` and 147 `postgres` tests run by `pnpm run check:db`) |
 | PDF text layer | pypdfium2 (PDFium; BSD-3 / Apache-2.0) | 5.15.2 | Implemented · Verified (M2 rule baseline) |
 | LLM provider SDK | openai (Apache-2.0; uses httpx2) | 3.68.0 | Implemented · Verified with mocked HTTP; two user-approved live prototype runs (2026-12-14) |
-| Scenario specs | PyYAML (MIT; `safe_load` only), uv group `eval`, with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder) |
-| Synthetic PDFs | fpdf2 (LGPL-3.0; pulls fonttools), uv group `eval` | 2.9.0 | Implemented · Verified (M2 generator) |
+| Scenario specs | PyYAML (MIT; `safe_load` only), main dependency since M7.1 (was group `eval`), with `types-pyyaml` in `dev` | 6.0.4 | Implemented · Verified (M3 scenario builder, M7.1 demo case loader) |
+| Synthetic PDFs | fpdf2 (LGPL-3.0; pulls fonttools), main dependency since M7.1 (was group `eval`) | 2.9.0 | Implemented · Verified (M2 generator, M7.1 rendered sample PDFs) |
+| File uploads | python-multipart (Apache-2.0), the parser FastAPI needs for `UploadFile`, [ADR-0012](decisions/0012-demo-application.md) | 0.0.37 | Implemented · Verified (M7.1 upload endpoint tests) |
 | Embedded dataset fonts | Liberation Sans 2.1.5 Regular/Bold/Italic (SIL OFL 1.1), vendored and hash-pinned in `synthetic/fonts/`, [ADR-0007](decisions/0007-self-contained-dataset-rendering.md) | 2.1.5 (official upstream release) | Implemented · Verified on Windows and on Linux; the direct Windows-to-Linux hash comparison of the final files matched (GPT, 2026-12-15) |
 | Images | Pillow (MIT-CMU), main dependency | 13.0.0 | Implemented · Verified (seeded scans, OCR page images) |
 | OCR engine | Tesseract (Apache-2.0), system install via the command line, [ADR-0005](decisions/0005-tesseract-ocr-baseline.md) | 5.5.3 (UB Mannheim build 20260724) | Implemented · Verified (mocked tests + real-engine integration test on the 8 tuning scans) |
@@ -46,9 +47,18 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 | Containers | Docker Engine / Compose | 29.10.1 / v5.8.1 | Verified (database only) |
 | CI | GitHub Actions | `ci.yml` | Configured · **Deferred** (no run observed) |
 | Agents | Claude Code / Codex CLI / Codex plugin | 2.1.346 / 0.177.3 / 1.0.6 | Verified |
-| ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0004`; `pnpm run check:db` on throwaway databases) |
-| Frontend data and UI | TanStack Query, shadcn/ui, OpenAPI-generated types | none | **Planned** (when the first real endpoints exist) |
-| Embeddings | fastembed (Apache-2.0) on onnxruntime (MIT), BAAI/bge-small-en-v1.5 (MIT) pinned to Hugging Face commit `aa8f8b06`, [ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md) | 0.10.0 / 1.32.0 | Implemented · Verified (M4; tests use a hashing stand-in) |
+| ORM, migrations, driver | SQLAlchemy 2 (MIT), Alembic (MIT), psycopg 3 binary (LGPL-3.0), [ADR-0008](decisions/0008-persistence-and-database-tests.md) | 2.1.10 / 1.20.1 / 3.3.10 | Implemented · Verified (migrations `0001`–`0010`; `pnpm run check:db` on throwaway databases) |
+| API contract | `openapi-typescript` (MIT, frontend dev dependency) generates `frontend/src/lib/api/schema.d.ts` from the committed, server-less OpenAPI export; `pnpm run api:types` / `api:check`, [ADR-0012](decisions/0012-demo-application.md) | 7.13.0 | Implemented · Verified (M7.1) |
+| Frontend unit tests | Node's built-in test runner (`node --test`, `--experimental-strip-types`): pure helpers only (money, rate and date formatting, decimal comparison, the editable draft, URL parsing, evidence highlighting, validator failure text, the review target and the PDF fit zoom); no new dependency | Node 22.13.1 | Implemented · Verified (27 tests, part of `pnpm run test`; not yet in the dormant CI workflow) |
+| Frontend API client | `openapi-fetch` (typed by the generated `paths`) | 0.17.0 | Implemented · Verified (M7.1 frontend) |
+| Browser smoke test | `scripts/smoke/` (`pnpm run smoke`): a ~150-line driver over the Chrome DevTools Protocol, using Node's built-in `fetch` and `WebSocket` and a locally installed Chrome or Edge (`CHROME_PATH`). Playwright was not added: it would download its own browsers for eight read-only page checks. Not part of `pnpm run check` (needs running servers and the seed) | Node 22.13.1 | Implemented · Verified (M7.5: 16 screen checks, desktop and phone) |
+| Demo seed | `ledgerlens.demo.seed` (`pnpm run demo:seed`): loads eight development cases through the public HTTP API with `urllib` (offline modes only); the same code is tested end to end through FastAPI's test client in `check:db` | stdlib | Implemented · Verified (M7.5) |
+| Frontend server state | `@tanstack/react-query` (queries, job polling, invalidation) | 5.108.9 | Implemented · Verified (M7.1 frontend) |
+| UI primitives | shadcn/ui (CLI 4.24.1, copied into `src/components/ui/`) on `radix-ui` 1.9.1, `class-variance-authority` 0.7.1, `cn` 0.5.2, `tw-animate-css` 1.5.0 (dev) | see left | Implemented · Verified (M7.1 frontend) |
+| Icons | `lucide-react` | 1.94.0 | Implemented · Verified (M7.1 frontend) |
+| PDF rendering | `pdfjs-dist` (client-only, module worker) | 6.5.438 | Implemented · Verified (M7.1 frontend) |
+| Fonts | Inter and JetBrains Mono through `next/font/google` (self-hosted at build time) | Next 16.5.1 | Implemented · Verified (M7.1 frontend) |
+| Embeddings | fastembed (Apache-2.0) on onnxruntime (MIT), BAAI/bge-small-en-v1.5 (MIT) pinned to Hugging Face commit `aa8f8b06`, [ADR-0009](decisions/0009-hybrid-retrieval-local-embeddings.md) | 0.10.0 / 1.32.0 | Implemented · Verified (M4; tests use a hashing stand-in; the M7.3 demo uses it through a per-text memo, and recorded investigations require it) |
 | Lexical search, fusion | BM25 and RRF, written in Python (`ledgerlens/retrieval/`) | n/a | Implemented · Verified (M4) |
 | Agent loop | Bounded investigation in Python (`ledgerlens/investigation/`), OpenAI Responses function tools through the existing `openai` SDK, [ADR-0010](decisions/0010-bounded-investigation.md) | n/a (no new dependency) | Implemented · Verified offline (M5; mock provider and mocked HTTP only, no live run) |
 | AI stack (remaining) | reranker | none | **Planned** (an optional M6 experiment) |
@@ -79,8 +89,14 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Where:** `backend/src/ledgerlens/main.py` (the `create_app()` factory, CORS, docs toggle) and `api/router.py` (`/api` prefix) / `api/health.py`.
 - **Verify:** `pnpm run dev:backend`, then open http://localhost:8000/api/health and http://localhost:8000/docs.
 - **Node analogy:** **NestJS without the DI container.** `APIRouter` ≈ a controller, a route function ≈ a controller method, Pydantic models ≈ DTOs with `class-validator`, `Depends()` ≈ providers. The built-in Swagger is like `@nestjs/swagger`. Starlette, the layer underneath, ≈ Express/Fastify.
-- **Status:** Implemented (health endpoint only) · Verified.
-- **Note:** we install plain `fastapi`, not `fastapi[standard]`, whose extras (fastapi-cli, Jinja2, OpenTelemetry, …) we don't use. Add individual extras only when a feature needs them (for example `python-multipart` for invoice file uploads).
+- **Status:** Implemented (health, and the M7.1 demo API: `api/{meta,demo,documents,extractions,jobs}.py`, errors as RFC 9457 problem details in `api/problems.py`) · Verified.
+- **Note:** we install plain `fastapi`, not `fastapi[standard]`, whose extras (fastapi-cli, Jinja2, OpenTelemetry, …) we don't use. Individual extras are added only when a feature needs them: `python-multipart` for invoice uploads (M7.1).
+
+### python-multipart
+- **What:** the `multipart/form-data` parser that FastAPI's `UploadFile` and `File()` require.
+- **Where:** `backend/src/ledgerlens/api/documents.py` (`POST /api/workspaces/{id}/documents`). The bytes are then checked by `demo/storage.py` (PDF signature, pdfium, 10 MB, 10 pages) before anything is stored.
+- **Node analogy:** `multer` behind `@UseInterceptors(FileInterceptor())`.
+- **Status:** Implemented · Verified (upload tests in `tests/api/`).
 
 ### Uvicorn
 - **What:** the ASGI server that actually listens on a port and runs the FastAPI app.
@@ -108,15 +124,15 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 - **Node analogy:** a minimal `pino`.
 - **Status:** Implemented · Verified (regression test `tests/test_logging.py`).
 
-### fpdf2 (uv dependency group `eval`)
+### fpdf2
 - **What:** a pure-Python PDF writer. It renders the synthetic invoices as digital PDFs with a real text layer, and wraps the synthetic scans' JPEGs (embedded verbatim) in image-only PDFs. It pulls in fonttools.
-- **Where:** `backend/src/ledgerlens/synthetic/render.py`. It lives in the `eval` dependency group (installed by default through `[tool.uv] default-groups`), so the API never depends on it.
+- **Where:** `backend/src/ledgerlens/synthetic/render.py`. A main dependency since M7.1: the demo API renders the investigation cases' sample PDFs with it (until then it lived in the `eval` group).
 - **Why this one:** small and pure Python, with type hints, and output that is byte-reproducible with a fixed creation date. LGPL-3.0 is fine for an unmodified library dependency.
 - **Status:** Implemented · Verified (`tests/synthetic/`).
 
-### PyYAML (uv dependency group `eval`)
+### PyYAML
 - **What:** the standard YAML parser. It reads the hand-written matching scenario specs and the supplier master.
-- **Where:** `backend/src/ledgerlens/synthetic/scenarios.py`. Specs are parsed with `yaml.safe_load` only, which builds plain data and never Python objects, and then validated by Pydantic models with `extra="forbid"`.
+- **Where:** `backend/src/ledgerlens/synthetic/scenarios.py` (a main dependency since M7.1, because the demo API loads case worlds through this module). Specs are parsed with `yaml.safe_load` only, which builds plain data and never Python objects, and then validated by Pydantic models with `extra="forbid"`.
 - **Why:** YAML is easier than JSON to read and review as hand-written specs. PyYAML was already installed through `uvicorn[standard]`, so it adds no new package; it is now declared directly because our code imports it.
 - **Node analogy:** `js-yaml` with its safe schema, followed by a zod `.strict()` schema.
 - **Status:** Implemented · Verified (`tests/synthetic/test_scenarios.py`).
@@ -181,14 +197,15 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 
 ### Next.js 16 (App Router, Turbopack)
 - **What:** the React framework: routing, server and client components, bundling (Turbopack) and production builds.
-- **Where:** `frontend/src/app/` (`layout.tsx`, `page.tsx`) and `frontend/next.config.ts` (`cacheComponents`, `partialPrefetching`, the Tailwind Turbopack loader).
-- **Verify:** `pnpm run dev:frontend` serves http://localhost:3000, and `pnpm run build` produces a statically prerendered `/`.
+- **Where:** `frontend/src/app/` (`layout.tsx`, `providers.tsx`, `/cases`, `/w/[ws]`, `/w/[ws]/documents/[doc]`) and `frontend/next.config.ts` (`cacheComponents`, `partialPrefetching`, the Tailwind Turbopack loader).
+- **Verify:** `pnpm run dev:frontend` serves http://localhost:3000, and `pnpm run build` prerenders `/` and `/cases` statically and the workspace and playground routes as partial prerenders.
+- **Cache Components:** dynamic route pages read `params` inside `<Suspense>` (`params.then(...)`), and client components that call `usePathname` or `useParams` sit inside a Suspense boundary, or the build fails.
 - **Important:** Next 16 APIs differ from older docs. Read `frontend/AGENTS.md` and the version-matched docs in `frontend/node_modules/next/dist/docs/`.
-- **Status:** Implemented (landing page only) · Verified.
+- **Status:** Implemented (M7.1 demo screens: Cases, Workspace, Extraction playground; M7.2: Invoice history, Invoice detail with the three-way comparison) · Verified.
 
 ### React 19
-- **Where:** `frontend/src/components/backend-status.tsx`, a client component (`"use client"`) that calls `GET /api/health` from the browser and validates the response shape.
-- **Status:** Implemented · Verified (the browser-side fetch itself has not been exercised by automation).
+- **Where:** the interactive panels under `frontend/src/features/` and `frontend/src/components/` are client components (`"use client"`); page shells stay server components.
+- **Status:** Implemented · Verified (the M7.1 journey was driven end to end in headless Chrome against the dev servers; no browser test is committed yet, see M7.5).
 
 ### TypeScript (strict)
 - **Where:** `frontend/tsconfig.json` (`strict: true`, the `@/*` → `src/*` alias). The `typecheck` script runs `next typegen && tsc --noEmit`, because `typegen` generates the route types (for example `LayoutProps`).
@@ -197,8 +214,22 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 
 ### Tailwind CSS 4
 - **What:** utility-first CSS. v4 is configured from CSS (`@import "tailwindcss"` in `src/app/globals.css`), so there is no `tailwind.config.js`.
-- **Where:** `globals.css`, plus the `@tailwindcss/turbopack` loader in `next.config.ts`. There is no PostCSS config.
+- **Where:** `globals.css`, plus the `@tailwindcss/turbopack` loader in `next.config.ts`. There is no PostCSS config. `globals.css` holds the M7 design tokens (M7-PLAN §10) in the shadcn variable format, mapped with `@theme inline`.
 - **Status:** Implemented · Verified (via the build).
+
+### Data and UI libraries (M7.1 frontend)
+- **openapi-fetch:** one client, `frontend/src/lib/api/client.ts`, typed by the generated `paths`. Errors become an `ApiError` carrying the RFC 9457 problem `code`. Node equivalent: a typed fetch wrapper.
+- **TanStack Query:** `frontend/src/lib/api/hooks.ts`. Thin `useXxx` hooks; `useJob` polls every second until a terminal status; mutations never retry, and a 4xx is never retried.
+- **shadcn/ui:** components copied by the CLI into `frontend/src/components/ui/` (configured by `frontend/components.json`), built on Radix (`radix-ui`), `class-variance-authority` and `cn` (shadcn's class-merging package, replacing `clsx` and `tailwind-merge`). We own and edit the copies.
+- **lucide-react:** icons. Status is never shown by colour alone: always an icon plus text.
+- **pdfjs-dist:** `frontend/src/features/playground/pdf-viewer.tsx` loads it by dynamic import in the browser only, with its module worker, and draws highlight boxes from the API's field locations over the canvas.
+- **Status:** Implemented · Verified (lint, typecheck, build, and the manual headless journey).
+
+### Frontend unit tests (Node test runner)
+- **What:** `node --test` with type stripping runs `src/**/*.test.ts` directly, with no bundler or test framework. Only pure modules are tested (they use type-only imports, which stripping erases); `tsconfig.json` sets `allowImportingTsExtensions` so the tests can import `./format.ts` as Node requires.
+- **Verify:** `pnpm run test:frontend`
+- **Node analogy:** exactly this; Vitest or Jest would add a dependency for no gain at this size. Component and browser tests are an M7.5 decision.
+- **Status:** Implemented · Verified.
 
 ### ESLint 10
 - **Where:** `frontend/eslint.config.mjs` (flat config: `core-web-vitals` plus TypeScript rules from `eslint-config-next`).
@@ -241,7 +272,7 @@ Last verified: **2026-12-12**, on the primary dev machine (Windows 11, Docker De
 
 ### Root task runner (`package.json` scripts)
 - **What:** the root `package.json` has **no dependencies**. Its scripts delegate to `uv --directory backend …` and `pnpm --dir frontend …`.
-- **Commands:** `setup`, `dev:*`, `db:*`, `lint`, `format`, `typecheck`, `test`, `build`, `check`, `doctor`.
+- **Commands:** `setup`, `dev:*`, `db:*`, `lint`, `format`, `typecheck`, `test` (since M7.1 `test:backend` then `test:frontend`), `build`, `check`, `doctor`, and since M7.1 `api:types` (export the OpenAPI schema, generate the TypeScript types) and `api:check` (`scripts/api-check.mjs`: fails if either committed file is stale; part of `check`).
 - **Node analogy:** exactly what it looks like: npm scripts as a cross-platform Makefile ([ADR-0001](decisions/0001-monorepo-modular-monolith.md)).
 - **Status:** Verified (`pnpm run check` exits 0).
 

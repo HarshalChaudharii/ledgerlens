@@ -1,0 +1,20 @@
+{
+  "case": "ho-045",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "invoice_number": "HF/MK/2257",
+        "total@invoice:IV-3451": "15222.00",
+        "total@invoice:ho-045": "16744.20"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "The same normalised number but a different total or PO (possibly a supplier numbering error)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "f44aa9d7dae706ea63ade3498f94d3870582ce5fe956f1eea93ef4a9414ff73f"
+}

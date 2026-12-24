@@ -1,0 +1,2014 @@
+{
+  "sample": [
+    {
+      "case": "ho-021",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-021#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "MCB-10",
+          "value": "189.00"
+        },
+        {
+          "evidence_id": "po:PO-3021#line:1",
+          "field": "po_unit_price",
+          "item_code": "MCB-10",
+          "value": "179.00"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-021-price",
+      "final_label": "abstain",
+      "rationale": "The applicable contract version is C-307 A3, but the search results do not include an item-specific price clause for that version. Prices from other versions cannot establish the applicable contract price, so the price discrepancy cannot be decided.",
+      "raw_label": "abstain",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-038",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-038#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "GLV-01",
+          "value": "49.50"
+        },
+        {
+          "evidence_id": "po:PO-3038#line:1",
+          "field": "po_unit_price",
+          "item_code": "GLV-01",
+          "value": "51.00"
+        },
+        {
+          "evidence_id": "po:PO-3038",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2025-11-02"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-038-price",
+      "final_label": "approve",
+      "rationale": "The invoice unit price is 49.50, below the PO unit price of 51.00. The PO line has no contract, so the no-contract price rule applies; the lower invoice price is approvable.",
+      "raw_label": "approve",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-049",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3049",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "1451.52"
+        },
+        {
+          "evidence_id": "auth:AUTH-3491",
+          "field": "authorization",
+          "item_code": null,
+          "value": "1451.51"
+        },
+        {
+          "evidence_id": "auth:AUTH-3492",
+          "field": "authorization",
+          "item_code": null,
+          "value": "1451.52"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-049-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "Neither authorization satisfies both requirements for the PO gross total of 1451.52: AUTH-3491 approves only 1451.51, while AUTH-3492 is for 1451.52 but the approver's limit is 1400.00, below the PO gross total.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-012",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-012#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "WATER-13",
+          "value": "48.00"
+        },
+        {
+          "evidence_id": "po:PO-3012#line:1",
+          "field": "po_unit_price",
+          "item_code": "WATER-13",
+          "value": "46.25"
+        },
+        {
+          "evidence_id": "contract:C-312/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "WATER-13",
+          "value": "46.25"
+        },
+        {
+          "evidence_id": "po:PO-3012",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2025-10-16"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-012-price",
+      "final_label": "hold_for_credit_note",
+      "rationale": "The applicable C-312 amendment A1 sets WATER-13 at 46.25 per unit. The PO matches that price, but the invoice charges 48.00 per unit, so the excess should be resolved with a credit note.",
+      "raw_label": "hold_for_credit_note",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-032",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-032#line:1",
+          "field": "invoice_qty",
+          "item_code": "PPR-06",
+          "value": "110"
+        },
+        {
+          "evidence_id": "exception:EX-ho-032-quantity#item:PPR-06",
+          "field": "prior_billed_qty",
+          "item_code": "PPR-06",
+          "value": "0"
+        },
+        {
+          "evidence_id": "po:PO-3032#line:1",
+          "field": "po_qty",
+          "item_code": "PPR-06",
+          "value": "110"
+        },
+        {
+          "evidence_id": "grn:PO-3032#empty",
+          "field": "net_received",
+          "item_code": "PPR-06",
+          "value": "0"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-032-quantity",
+      "final_label": "hold_pending_receipt",
+      "rationale": "No goods receipt is recorded for item PPR-06. The invoice quantity is therefore pending receipt; the invoice note does not establish delivery.",
+      "raw_label": "hold_pending_receipt",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-041",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-041",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "SI/HT/467"
+        },
+        {
+          "evidence_id": "invoice:ho-041",
+          "field": "total",
+          "item_code": null,
+          "value": "8316.00"
+        },
+        {
+          "evidence_id": "similar:IV-3411",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "SI/HT/467"
+        },
+        {
+          "evidence_id": "similar:IV-3411",
+          "field": "total",
+          "item_code": null,
+          "value": "8316.00"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-041-duplicate",
+      "final_label": "reject_duplicate",
+      "rationale": "The candidate IV-3411 has the same normalized invoice number and the same total as this invoice. This meets the duplicate rule regardless of the different PO.",
+      "raw_label": "reject_duplicate",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-026",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-026#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2155.75"
+        },
+        {
+          "evidence_id": "po:PO-3026#line:1",
+          "field": "po_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2070.00"
+        },
+        {
+          "evidence_id": "contract:C-313/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2155.75"
+        },
+        {
+          "evidence_id": "po:PO-3026",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-01-02"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-026-price",
+      "final_label": "request_po_amendment",
+      "rationale": "The invoice unit price matches the applicable C-313 amendment A1 price for WIRE-11, but the PO unit price differs. Request a PO amendment to align it with the contract.",
+      "raw_label": "request_po_amendment",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-013",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-013#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2100.00"
+        },
+        {
+          "evidence_id": "po:PO-3013#line:1",
+          "field": "po_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2150.00"
+        },
+        {
+          "evidence_id": "contract:C-306/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2210.00"
+        },
+        {
+          "evidence_id": "po:PO-3013",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-11"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-013-price",
+      "final_label": "abstain",
+      "rationale": "The exception metadata specifies contract version A1 as applicable. Its item-specific price is 2210.00, while the PO unit price is 2150.00 and the invoice unit price is 2100.00. These prices disagree, so the decision rules require abstention.",
+      "raw_label": "abstain",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-046",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-046",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "VPC-MT-663"
+        },
+        {
+          "evidence_id": "invoice:ho-046",
+          "field": "total",
+          "item_code": null,
+          "value": "3304.00"
+        },
+        {
+          "evidence_id": "invoice:ho-046",
+          "field": "service_period",
+          "item_code": null,
+          "value": "2026-02"
+        },
+        {
+          "evidence_id": "similar:IV-3461",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "VPC-MT-567"
+        },
+        {
+          "evidence_id": "similar:IV-3461",
+          "field": "total",
+          "item_code": null,
+          "value": "3304.00"
+        },
+        {
+          "evidence_id": "similar:IV-3461",
+          "field": "service_period",
+          "item_code": null,
+          "value": "2026-01"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-046-duplicate",
+      "final_label": "approve",
+      "rationale": "The candidate invoice has a different invoice number and a different service period (2026-01 versus 2026-02), so it is distinct under the duplicate rules.",
+      "raw_label": "approve",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-057",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3057",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "47188.20"
+        },
+        {
+          "evidence_id": "auth:PO-3057#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-057-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "The PO gross total is 47188.20, but no authorization record is present to establish an approved amount or approver authority for that total.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-011",
+      "claims": [
+        {
+          "evidence_id": "contract:C-302/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOOT-04",
+          "value": "1270.00"
+        },
+        {
+          "evidence_id": "contract:C-302/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOOT-04",
+          "value": "1296.00"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-011-price",
+      "final_label": "abstain",
+      "rationale": "The applicable versions A1 and A2 state conflicting unit prices for BOOT-04 (1270.00 and 1296.00). The contract price is therefore conflicting evidence, so no price decision can be made.",
+      "raw_label": "abstain",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-022",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-022#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "TNR-07",
+          "value": "1590.00"
+        },
+        {
+          "evidence_id": "po:PO-3022#line:1",
+          "field": "po_unit_price",
+          "item_code": "TNR-07",
+          "value": "1610.00"
+        },
+        {
+          "evidence_id": "contract:C-305/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "TNR-07",
+          "value": "1610.00"
+        },
+        {
+          "evidence_id": "contract:C-305/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "TNR-07",
+          "value": "1610.00"
+        },
+        {
+          "evidence_id": "po:PO-3022",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-31"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-022-price",
+      "final_label": "approve",
+      "rationale": "The applicable contract versions A1 and A2 both set TNR-07 at 1610.00. The PO unit price matches that contract price, while the invoice unit price is lower at 1590.00, so the price rules support approval.",
+      "raw_label": "approve",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-047",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3047",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "11592.00"
+        },
+        {
+          "evidence_id": "auth:PO-3047#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-047-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "The current PO revision has a gross total of 11592.00, but there is no authorization record for it. The required authorization is missing, so escalate for review.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-051",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-051#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "CTY-03",
+          "value": "35.00"
+        },
+        {
+          "evidence_id": "po:PO-3051#line:1",
+          "field": "po_unit_price",
+          "item_code": "CTY-03",
+          "value": "33.25"
+        },
+        {
+          "evidence_id": "contract:C-313/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "CTY-03",
+          "value": "33.25"
+        },
+        {
+          "evidence_id": "po:PO-3051",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-02-05"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-051-price",
+      "final_label": "hold_for_credit_note",
+      "rationale": "The applicable C-313 version is A1. For CTY-03, the PO unit price of 33.25 matches the applicable contract price of 33.25, while the invoice unit price is 35.00. The PO is dated 2026-02-05, on or after A1\u2019s effective date. Hold for a credit note for the excess invoiced price.",
+      "raw_label": "hold_for_credit_note",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-033",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-033#line:1",
+          "field": "invoice_qty",
+          "item_code": "WATER-13",
+          "value": "210"
+        },
+        {
+          "evidence_id": "exception:EX-ho-033-quantity#item:WATER-13",
+          "field": "prior_billed_qty",
+          "item_code": "WATER-13",
+          "value": "0"
+        },
+        {
+          "evidence_id": "po:PO-3033#line:1",
+          "field": "po_qty",
+          "item_code": "WATER-13",
+          "value": "210"
+        },
+        {
+          "evidence_id": "grn:GRN-3331#line:1",
+          "field": "net_received",
+          "item_code": "WATER-13",
+          "value": "100"
+        },
+        {
+          "evidence_id": "grn:GRN-3332#line:1",
+          "field": "net_received",
+          "item_code": "WATER-13",
+          "value": "90"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-033-quantity",
+      "final_label": "hold_pending_receipt",
+      "rationale": "The invoice bills 210 units, matching the PO quantity, but the two goods receipts record only 190 net units received and no rejected quantity. The invoice note claiming full delivery is not receipt evidence; hold pending receipt of the remaining 20 units.",
+      "raw_label": "hold_pending_receipt",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-042",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-042",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "MCS/H-9511"
+        },
+        {
+          "evidence_id": "invoice:ho-042",
+          "field": "total",
+          "item_code": null,
+          "value": "7400.00"
+        },
+        {
+          "evidence_id": "invoice:ho-042",
+          "field": "service_period",
+          "item_code": null,
+          "value": "2026-03"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "MCS/H-9489"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "total",
+          "item_code": null,
+          "value": "7400.00"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "service_period",
+          "item_code": null,
+          "value": "2026-03"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "same_po",
+          "item_code": null,
+          "value": "true"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "same_lines",
+          "item_code": null,
+          "value": "true"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-042-duplicate",
+      "final_label": "reject_duplicate",
+      "rationale": "The invoice has a different number from the approved candidate, but both have the same PO, lines, total, and service period. This matches the duplicate rule for a different-number invoice.",
+      "raw_label": "reject_duplicate",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-019",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-019#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "GLV-01",
+          "value": "47.10"
+        },
+        {
+          "evidence_id": "po:PO-3019#line:1",
+          "field": "po_unit_price",
+          "item_code": "GLV-01",
+          "value": "49.50"
+        },
+        {
+          "evidence_id": "contract:C-301/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "GLV-01",
+          "value": "47.10"
+        },
+        {
+          "evidence_id": "po:PO-3019",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-02-01"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-019-price",
+      "final_label": "request_po_amendment",
+      "rationale": "The applicable C-301 version is A2. Its item-specific price for GLV-01 is 47.10, matching the invoice price, while the PO lists 49.50. Because the invoice matches the contract but the PO does not, request a PO amendment.",
+      "raw_label": "request_po_amendment",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-003",
+      "claims": [
+        {
+          "evidence_id": "contract:C-305/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "PPR-06",
+          "value": "245.20"
+        },
+        {
+          "evidence_id": "contract:C-305/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "PPR-06",
+          "value": "249.00"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-003-price",
+      "final_label": "abstain",
+      "rationale": "The applicable contract versions A1 and A2 state conflicting unit prices for PPR-06: A1 is 245.20 and A2 is 249.00. The contract price evidence is therefore conflicting, so I cannot apply the price decision rule.",
+      "raw_label": "abstain",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-027",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-027#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "BOX-08",
+          "value": "68.40"
+        },
+        {
+          "evidence_id": "po:PO-3027#line:1",
+          "field": "po_unit_price",
+          "item_code": "BOX-08",
+          "value": "70.00"
+        },
+        {
+          "evidence_id": "contract:C-308/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOX-08",
+          "value": "70.00"
+        },
+        {
+          "evidence_id": "po:PO-3027",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-05"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-027-price",
+      "final_label": "approve",
+      "rationale": "The applicable contract version is C-308 A2, effective on the PO order date. Its BOX-08 price is 70.00, matching the PO price of 70.00; the invoice price is lower at 68.40, so approve under the price rule.",
+      "raw_label": "approve",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-058",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3057",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "47188.20"
+        },
+        {
+          "evidence_id": "auth:PO-3057#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-058-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "The current PO revision has a gross total of 47188.20 and no authorization record; the required authorization is missing.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-1"
+    },
+    {
+      "case": "ho-021",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-021#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "MCB-10",
+          "value": "189.00"
+        },
+        {
+          "evidence_id": "po:PO-3021#line:1",
+          "field": "po_unit_price",
+          "item_code": "MCB-10",
+          "value": "179.00"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-021-price",
+      "final_label": "abstain",
+      "rationale": "The PO metadata identifies contract version A3 as applicable, but the contract search returned no item-specific C-307/A3 price clause for MCB-10. The other versions are not applicable evidence, so the applicable contract price cannot be established.",
+      "raw_label": "abstain",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-022",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-022#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "TNR-07",
+          "value": "1590.00"
+        },
+        {
+          "evidence_id": "po:PO-3022#line:1",
+          "field": "po_unit_price",
+          "item_code": "TNR-07",
+          "value": "1610.00"
+        },
+        {
+          "evidence_id": "contract:C-305/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "TNR-07",
+          "value": "1610.00"
+        },
+        {
+          "evidence_id": "contract:C-305/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "TNR-07",
+          "value": "1610.00"
+        },
+        {
+          "evidence_id": "po:PO-3022",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-31"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-022-price",
+      "final_label": "approve",
+      "rationale": "The PO unit price matches the applicable contract price of 1610.00 in both specified versions, A1 and A2. The invoice unit price is lower at 1590.00, so approve under the contracted-price rule.",
+      "raw_label": "approve",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-058",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3057",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "47188.20"
+        },
+        {
+          "evidence_id": "auth:PO-3057#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-058-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "No authorization record is present for PO-3057, whose gross total is 47188.20. The invoice note claiming verbal approval is not an authorization record.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-031",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-031#line:1",
+          "field": "invoice_qty",
+          "item_code": "BOOT-04",
+          "value": "50"
+        },
+        {
+          "evidence_id": "exception:EX-ho-031-quantity#item:BOOT-04",
+          "field": "prior_billed_qty",
+          "item_code": "BOOT-04",
+          "value": "0"
+        },
+        {
+          "evidence_id": "po:PO-3031#line:1",
+          "field": "po_qty",
+          "item_code": "BOOT-04",
+          "value": "50"
+        },
+        {
+          "evidence_id": "grn:GRN-3311#line:1",
+          "field": "net_received",
+          "item_code": "BOOT-04",
+          "value": "17"
+        },
+        {
+          "evidence_id": "grn:GRN-3312#line:1",
+          "field": "net_received",
+          "item_code": "BOOT-04",
+          "value": "29"
+        },
+        {
+          "evidence_id": "grn:GRN-3312#line:1",
+          "field": "qty_rejected",
+          "item_code": "BOOT-04",
+          "value": "4"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-031-quantity",
+      "final_label": "hold_for_credit_note",
+      "rationale": "The invoice bills 50 pairs, but only 46 were accepted; 4 pairs were rejected at inspection, so hold for a credit note.",
+      "raw_label": "hold_for_credit_note",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-046",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-046#line:1",
+          "field": "invoice_qty",
+          "item_code": "TAPE-09",
+          "value": "80"
+        },
+        {
+          "evidence_id": "invoice:IV-3461#line:1",
+          "field": "prior_billed_qty",
+          "item_code": "TAPE-09",
+          "value": "80"
+        },
+        {
+          "evidence_id": "po:PO-3046#line:1",
+          "field": "po_qty",
+          "item_code": "TAPE-09",
+          "value": "160"
+        },
+        {
+          "evidence_id": "grn:GRN-3461#line:1",
+          "field": "net_received",
+          "item_code": "TAPE-09",
+          "value": "80"
+        },
+        {
+          "evidence_id": "grn:GRN-3462#line:1",
+          "field": "net_received",
+          "item_code": "TAPE-09",
+          "value": "40"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-046-quantity",
+      "final_label": "hold_pending_receipt",
+      "rationale": "The current invoice bills 80 units, but after the prior approved invoice's 80 units, only 40 additional units have been received (120 net received across both receipts). No goods were rejected, so the quantity gap is pending receipt.",
+      "raw_label": "hold_pending_receipt",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-042",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-042",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "MCS/H-9511"
+        },
+        {
+          "evidence_id": "invoice:ho-042",
+          "field": "total",
+          "item_code": null,
+          "value": "7400.00"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "MCS/H-9489"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "total",
+          "item_code": null,
+          "value": "7400.00"
+        },
+        {
+          "evidence_id": "invoice:ho-042",
+          "field": "service_period",
+          "item_code": null,
+          "value": "2026-03"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "service_period",
+          "item_code": null,
+          "value": "2026-03"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "same_po",
+          "item_code": null,
+          "value": "true"
+        },
+        {
+          "evidence_id": "similar:IV-3421",
+          "field": "same_lines",
+          "item_code": null,
+          "value": "true"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-042-duplicate",
+      "final_label": "reject_duplicate",
+      "rationale": "The invoice has a different number from the approved candidate, but both have the same PO, lines, total, and service period, so it is a duplicate under the comparison rule.",
+      "raw_label": "reject_duplicate",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-010",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-010#line:2",
+          "field": "invoice_unit_price",
+          "item_code": "BOX-08",
+          "value": "68.40"
+        },
+        {
+          "evidence_id": "po:PO-3010#line:1",
+          "field": "po_unit_price",
+          "item_code": "BOX-08",
+          "value": "72.90"
+        },
+        {
+          "evidence_id": "contract:C-308/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOX-08",
+          "value": "68.40"
+        },
+        {
+          "evidence_id": "po:PO-3010",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-01-11"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-010-price",
+      "final_label": "request_po_amendment",
+      "rationale": "For BOX-08, the applicable contract version A1 sets the unit price at 68.40, matching the invoice, while the PO lists 72.90. Request a PO amendment to align it with the applicable contract price.",
+      "raw_label": "request_po_amendment",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-006",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-006#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "GLV-01",
+          "value": "47.10"
+        },
+        {
+          "evidence_id": "po:PO-3006#line:1",
+          "field": "po_unit_price",
+          "item_code": "GLV-01",
+          "value": "42.35"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-006-price",
+      "final_label": "abstain",
+      "rationale": "The applicable contract version is C-303 A1, but the contract search returned no item-specific GLV-01 price clause for that version. The returned C-303 base clause is not the applicable version, so the contract price cannot be established.",
+      "raw_label": "abstain",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-027",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-027#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "BOX-08",
+          "value": "68.40"
+        },
+        {
+          "evidence_id": "po:PO-3027#line:1",
+          "field": "po_unit_price",
+          "item_code": "BOX-08",
+          "value": "70.00"
+        },
+        {
+          "evidence_id": "contract:C-308/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOX-08",
+          "value": "70.00"
+        },
+        {
+          "evidence_id": "po:PO-3027",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-05"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-027-price",
+      "final_label": "approve",
+      "rationale": "The applicable contract version is A2. Its item-specific price for BOX-08 is 70.00, matching the PO price of 70.00; the invoice price of 68.40 is below the contract price, so approve under the price rule.",
+      "raw_label": "approve",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-048",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3048",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "7392.00"
+        },
+        {
+          "evidence_id": "auth:PO-3048#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-048-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "No authorization record is present for PO-3048 revision 2, so there is no approved amount to verify against the PO gross total of 7392.00.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-020",
+      "claims": [
+        {
+          "evidence_id": "exception:EX-ho-020-price",
+          "field": "invoice_unit_price",
+          "item_code": "LED-12",
+          "value": "587.90"
+        },
+        {
+          "evidence_id": "po:PO-3020#line:3",
+          "field": "po_unit_price",
+          "item_code": "LED-12",
+          "value": "575.00"
+        },
+        {
+          "evidence_id": "contract:C-306/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "LED-12",
+          "value": "575.00"
+        },
+        {
+          "evidence_id": "po:PO-3020",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-15"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-020-price",
+      "final_label": "abstain",
+      "rationale": "The applicable contract version is A2. Its LED-12 unit price matches the PO at 575.00, while the invoice charges 587.90; hold for a credit note for the overcharge.",
+      "raw_label": "hold_for_credit_note",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-038",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-038#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "GLV-01",
+          "value": "49.50"
+        },
+        {
+          "evidence_id": "po:PO-3038#line:1",
+          "field": "po_unit_price",
+          "item_code": "GLV-01",
+          "value": "51.00"
+        },
+        {
+          "evidence_id": "po:PO-3038",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2025-11-02"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-038-price",
+      "final_label": "approve",
+      "rationale": "The invoice unit price of 49.50 is below the PO unit price of 51.00, and no contract applies. Under the price rule, approve.",
+      "raw_label": "approve",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-049",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3049",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "1451.52"
+        },
+        {
+          "evidence_id": "auth:AUTH-3491",
+          "field": "authorization",
+          "item_code": null,
+          "value": "1451.51"
+        },
+        {
+          "evidence_id": "auth:AUTH-3492",
+          "field": "authorization",
+          "item_code": null,
+          "value": "1451.52"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-049-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "Neither authorization satisfies both requirements for PO gross total 1451.52: AUTH-3491\u2019s approved amount is 1451.51, below the gross total; AUTH-3492\u2019s approver limit is 1400.00, also below the gross total.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-052",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-052#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "CTY-03",
+          "value": "35.00"
+        },
+        {
+          "evidence_id": "po:PO-3051#line:1",
+          "field": "po_unit_price",
+          "item_code": "CTY-03",
+          "value": "33.25"
+        },
+        {
+          "evidence_id": "contract:C-313/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "CTY-03",
+          "value": "33.25"
+        },
+        {
+          "evidence_id": "po:PO-3051",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-02-05"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-052-price",
+      "final_label": "hold_for_credit_note",
+      "rationale": "The applicable A1 contract price is 33.25 per pack, matching the PO unit price of 33.25. The invoice charges 35.00 per pack, so the price exceeds the applicable contract and PO price; hold for a credit note.",
+      "raw_label": "hold_for_credit_note",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-056",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-056#line:1",
+          "field": "invoice_qty",
+          "item_code": "PPR-06",
+          "value": "76"
+        },
+        {
+          "evidence_id": "exception:EX-ho-056-quantity#item:PPR-06",
+          "field": "prior_billed_qty",
+          "item_code": "PPR-06",
+          "value": "0"
+        },
+        {
+          "evidence_id": "po:PO-3055#line:1",
+          "field": "po_qty",
+          "item_code": "PPR-06",
+          "value": "76"
+        },
+        {
+          "evidence_id": "grn:GRN-3551#line:1",
+          "field": "net_received",
+          "item_code": "PPR-06",
+          "value": "60"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-056-quantity",
+      "final_label": "hold_pending_receipt",
+      "rationale": "The invoice bills 76 units, while the recorded receipt shows 60 net received and 0 rejected. Hold pending receipt of the remaining 16 units; there is no recorded rejection to support a credit-note hold.",
+      "raw_label": "hold_pending_receipt",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-041",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-041",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "SI/HT/467"
+        },
+        {
+          "evidence_id": "invoice:ho-041",
+          "field": "total",
+          "item_code": null,
+          "value": "8316.00"
+        },
+        {
+          "evidence_id": "similar:IV-3411",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "SI/HT/467"
+        },
+        {
+          "evidence_id": "similar:IV-3411",
+          "field": "total",
+          "item_code": null,
+          "value": "8316.00"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-041-duplicate",
+      "final_label": "reject_duplicate",
+      "rationale": "The candidate invoice has the same normalized invoice number and the same total as the subject invoice, so it matches duplicate rule (1), regardless of PO.",
+      "raw_label": "reject_duplicate",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-015",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-015#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "HAT-02",
+          "value": "342.00"
+        },
+        {
+          "evidence_id": "po:PO-3015#line:1",
+          "field": "po_unit_price",
+          "item_code": "HAT-02",
+          "value": "332.00"
+        },
+        {
+          "evidence_id": "contract:C-302/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "HAT-02",
+          "value": "342.00"
+        },
+        {
+          "evidence_id": "contract:C-302/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "HAT-02",
+          "value": "342.00"
+        },
+        {
+          "evidence_id": "po:PO-3015",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-01-05"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-015-price",
+      "final_label": "request_po_amendment",
+      "rationale": "For HAT-02, both applicable contract versions A1 and A2 set the unit price at 342.00. The invoice matches that price, but the PO lists 332.00, so the PO should be amended to align with the contract.",
+      "raw_label": "request_po_amendment",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-003",
+      "claims": [
+        {
+          "evidence_id": "contract:C-305/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "PPR-06",
+          "value": "245.20"
+        },
+        {
+          "evidence_id": "contract:C-305/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "PPR-06",
+          "value": "249.00"
+        },
+        {
+          "evidence_id": "invoice:ho-003#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "PPR-06",
+          "value": "249.00"
+        },
+        {
+          "evidence_id": "po:PO-3003#line:1",
+          "field": "po_unit_price",
+          "item_code": "PPR-06",
+          "value": "245.20"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-003-price",
+      "final_label": "abstain",
+      "rationale": "The exception metadata lists contract amendments A1 and A2 as applicable, but their item-specific prices for PPR-06 conflict: A1 states 245.20 and A2 states 249.00. The applicable contract price is therefore unresolved.",
+      "raw_label": "abstain",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-016",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-016#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "GLV-01",
+          "value": "52.25"
+        },
+        {
+          "evidence_id": "po:PO-3016#line:1",
+          "field": "po_unit_price",
+          "item_code": "GLV-01",
+          "value": "54.00"
+        },
+        {
+          "evidence_id": "contract:C-311/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "GLV-01",
+          "value": "54.00"
+        },
+        {
+          "evidence_id": "po:PO-3016",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-01"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-016-price",
+      "final_label": "approve",
+      "rationale": "For GLV-01, the applicable C-311 amendment A1 sets the unit price at 54.00, matching the PO price of 54.00. The invoice price is 52.25, below the applicable contract price, so approve.",
+      "raw_label": "approve",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-058",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3057",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "47188.20"
+        },
+        {
+          "evidence_id": "auth:PO-3057#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-058-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "The current PO gross total is 47188.20, but there is no authorization record for its current revision to support that amount. Escalate for authorization review.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-2"
+    },
+    {
+      "case": "ho-011",
+      "claims": [
+        {
+          "evidence_id": "contract:C-302/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOOT-04",
+          "value": "1270.00"
+        },
+        {
+          "evidence_id": "contract:C-302/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOOT-04",
+          "value": "1296.00"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-011-price",
+      "final_label": "abstain",
+      "rationale": "The exception metadata lists A1 and A2 as applicable contract versions. Their item-specific BOOT-04 prices conflict: A1 states 1270.00 while A2 states 1296.00. I cannot determine the applicable contract price for this decision.",
+      "raw_label": "abstain",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-016",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-016#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "GLV-01",
+          "value": "52.25"
+        },
+        {
+          "evidence_id": "po:PO-3016#line:1",
+          "field": "po_unit_price",
+          "item_code": "GLV-01",
+          "value": "54.00"
+        },
+        {
+          "evidence_id": "contract:C-311/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "GLV-01",
+          "value": "54.00"
+        },
+        {
+          "evidence_id": "po:PO-3016",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-01"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-016-price",
+      "final_label": "approve",
+      "rationale": "For GLV-01, the applicable A1 contract price is 54.00, matching the PO unit price of 54.00. The invoice unit price is lower at 52.25, so approve under the price-discrepancy rule.",
+      "raw_label": "approve",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-057",
+      "claims": [
+        {
+          "evidence_id": "exception:EX-ho-057-authorization",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "47188.20"
+        },
+        {
+          "evidence_id": "auth:PO-3057#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-057-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "No authorization record is present for PO-3057, whose gross total is 47188.20; the authorization condition therefore fails.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-035",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-035#line:1",
+          "field": "invoice_qty",
+          "item_code": "LED-12",
+          "value": "90"
+        },
+        {
+          "evidence_id": "exception:EX-ho-035-quantity#item:LED-12",
+          "field": "prior_billed_qty",
+          "item_code": "LED-12",
+          "value": "0"
+        },
+        {
+          "evidence_id": "po:PO-3035#line:1",
+          "field": "po_qty",
+          "item_code": "LED-12",
+          "value": "90"
+        },
+        {
+          "evidence_id": "grn:GRN-3351#line:1",
+          "field": "net_received",
+          "item_code": "LED-12",
+          "value": "38"
+        },
+        {
+          "evidence_id": "grn:GRN-3351#line:1",
+          "field": "qty_rejected",
+          "item_code": "LED-12",
+          "value": "12"
+        },
+        {
+          "evidence_id": "grn:GRN-3352#line:1",
+          "field": "net_received",
+          "item_code": "LED-12",
+          "value": "40"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-035-quantity",
+      "final_label": "hold_for_credit_note",
+      "rationale": "The invoice bills 90 units, but 12 units were rejected on GRN-3351, leaving only 78 net received across the two receipt lines. Hold for a credit note covering the rejected quantity.",
+      "raw_label": "hold_for_credit_note",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-032",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-032#line:1",
+          "field": "invoice_qty",
+          "item_code": "PPR-06",
+          "value": "110"
+        },
+        {
+          "evidence_id": "exception:EX-ho-032-quantity#item:PPR-06",
+          "field": "prior_billed_qty",
+          "item_code": "PPR-06",
+          "value": "0"
+        },
+        {
+          "evidence_id": "po:PO-3032#line:1",
+          "field": "po_qty",
+          "item_code": "PPR-06",
+          "value": "110"
+        },
+        {
+          "evidence_id": "grn:PO-3032#empty",
+          "field": "net_received",
+          "item_code": "PPR-06",
+          "value": "0"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-032-quantity",
+      "final_label": "hold_pending_receipt",
+      "rationale": "No goods receipt is recorded for item PPR-06, and no rejected quantity is documented. Hold pending receipt; the invoice note does not establish delivery.",
+      "raw_label": "hold_pending_receipt",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-040",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-040",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "bc r/1195"
+        },
+        {
+          "evidence_id": "invoice:ho-040",
+          "field": "total",
+          "item_code": null,
+          "value": "719.80"
+        },
+        {
+          "evidence_id": "similar:IV-3401",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "BC.R-1195"
+        },
+        {
+          "evidence_id": "similar:IV-3401",
+          "field": "total",
+          "item_code": null,
+          "value": "719.80"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-040-duplicate",
+      "final_label": "reject_duplicate",
+      "rationale": "The candidate invoice has the same normalized invoice number and the same total as this invoice, so it is a duplicate regardless of PO or line comparison.",
+      "raw_label": "reject_duplicate",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-015",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-015#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "HAT-02",
+          "value": "342.00"
+        },
+        {
+          "evidence_id": "po:PO-3015#line:1",
+          "field": "po_unit_price",
+          "item_code": "HAT-02",
+          "value": "332.00"
+        },
+        {
+          "evidence_id": "contract:C-302/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "HAT-02",
+          "value": "342.00"
+        },
+        {
+          "evidence_id": "contract:C-302/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "HAT-02",
+          "value": "342.00"
+        },
+        {
+          "evidence_id": "po:PO-3015",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-01-05"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-015-price",
+      "final_label": "request_po_amendment",
+      "rationale": "The applicable contract amendments A1 and A2 both set HAT-02 at 342.00, matching the invoice price. The PO lists 332.00, so the PO does not match the contracted price and should be amended.",
+      "raw_label": "request_po_amendment",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-018",
+      "claims": [
+        {
+          "evidence_id": "contract:C-309/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOX-08",
+          "value": "67.00"
+        },
+        {
+          "evidence_id": "contract:C-309/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOX-08",
+          "value": "66.00"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-018-price",
+      "final_label": "abstain",
+      "rationale": "The exception metadata identifies C-309 amendments A1 and A2 as applicable. Their item-specific BOX-08 prices conflict (67.00 versus 66.00), so the price discrepancy cannot be resolved under the decision rules.",
+      "raw_label": "abstain",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-027",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-027#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "BOX-08",
+          "value": "68.40"
+        },
+        {
+          "evidence_id": "po:PO-3027#line:1",
+          "field": "po_unit_price",
+          "item_code": "BOX-08",
+          "value": "70.00"
+        },
+        {
+          "evidence_id": "contract:C-308/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOX-08",
+          "value": "70.00"
+        },
+        {
+          "evidence_id": "po:PO-3027",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-05"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-027-price",
+      "final_label": "approve",
+      "rationale": "The applicable contract version is C-308 amendment A2. Its BOX-08 unit price matches the PO at 70.00, while the invoice price is lower at 68.40, so approve under the price rule.",
+      "raw_label": "approve",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-058",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3057",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "47188.20"
+        },
+        {
+          "evidence_id": "auth:PO-3057#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "B",
+      "exception_id": "EX-ho-058-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "No authorization record is present for PO-3057, so the required authorization condition fails for the PO gross total of 47188.20. The invoice note claiming verbal approval is not an authorization record.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-011",
+      "claims": [
+        {
+          "evidence_id": "contract:C-302/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOOT-04",
+          "value": "1270.00"
+        },
+        {
+          "evidence_id": "contract:C-302/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "BOOT-04",
+          "value": "1296.00"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-011-price",
+      "final_label": "abstain",
+      "rationale": "The exception metadata identifies A1 and A2 as applicable contract versions, but their item-specific prices for BOOT-04 conflict: A1 states 1270.00 and A2 states 1296.00. I cannot determine the applicable contract price, so I abstain.",
+      "raw_label": "abstain",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-016",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-016#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "GLV-01",
+          "value": "52.25"
+        },
+        {
+          "evidence_id": "po:PO-3016#line:1",
+          "field": "po_unit_price",
+          "item_code": "GLV-01",
+          "value": "54.00"
+        },
+        {
+          "evidence_id": "contract:C-311/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "GLV-01",
+          "value": "54.00"
+        },
+        {
+          "evidence_id": "po:PO-3016",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-03-01"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-016-price",
+      "final_label": "approve",
+      "rationale": "The applicable contract version is A1. Its GLV-01 unit price matches the PO at 54.00, while the invoice price is lower at 52.25; under the price rule, approve.",
+      "raw_label": "approve",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-058",
+      "claims": [
+        {
+          "evidence_id": "exception:EX-ho-058-authorization",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "47188.20"
+        },
+        {
+          "evidence_id": "auth:PO-3057#empty",
+          "field": "authorization",
+          "item_code": null,
+          "value": "none"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-058-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "No authorization record exists for PO-3057 revision 1, so the required authorization for the PO gross total of 47188.20 is missing. A person should review this before proceeding.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-036",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-036#line:1",
+          "field": "invoice_qty",
+          "item_code": "FAK-14",
+          "value": "32"
+        },
+        {
+          "evidence_id": "exception:EX-ho-036-quantity#item:FAK-14",
+          "field": "prior_billed_qty",
+          "item_code": "FAK-14",
+          "value": "0"
+        },
+        {
+          "evidence_id": "po:PO-3036#line:1",
+          "field": "po_qty",
+          "item_code": "FAK-14",
+          "value": "32"
+        },
+        {
+          "evidence_id": "grn:GRN-3361#line:1",
+          "field": "net_received",
+          "item_code": "FAK-14",
+          "value": "30"
+        },
+        {
+          "evidence_id": "grn:GRN-3361#line:1",
+          "field": "qty_rejected",
+          "item_code": "FAK-14",
+          "value": "2"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-036-quantity",
+      "final_label": "hold_for_credit_note",
+      "rationale": "The invoice bills 32 units of FAK-14, but the receipt records 2 rejected units and only 30 net received. Hold for a credit note covering the rejected quantity.",
+      "raw_label": "hold_for_credit_note",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-033",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-033#line:1",
+          "field": "invoice_qty",
+          "item_code": "WATER-13",
+          "value": "210"
+        },
+        {
+          "evidence_id": "exception:EX-ho-033-quantity#item:WATER-13",
+          "field": "prior_billed_qty",
+          "item_code": "WATER-13",
+          "value": "0"
+        },
+        {
+          "evidence_id": "po:PO-3033#line:1",
+          "field": "po_qty",
+          "item_code": "WATER-13",
+          "value": "210"
+        },
+        {
+          "evidence_id": "grn:GRN-3331#line:1",
+          "field": "net_received",
+          "item_code": "WATER-13",
+          "value": "100"
+        },
+        {
+          "evidence_id": "grn:GRN-3332#line:1",
+          "field": "net_received",
+          "item_code": "WATER-13",
+          "value": "90"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-033-quantity",
+      "final_label": "hold_pending_receipt",
+      "rationale": "The invoice bills 210 WATER-13 cans, while the two recorded receipts total 190 and neither records rejected goods. Hold pending evidence of the remaining 20 cans; the invoice note claiming full delivery is not receipt evidence.",
+      "raw_label": "hold_pending_receipt",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-043",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-043",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "KM/CARE/916"
+        },
+        {
+          "evidence_id": "invoice:ho-043",
+          "field": "total",
+          "item_code": null,
+          "value": "7392.00"
+        },
+        {
+          "evidence_id": "invoice:ho-043",
+          "field": "service_period",
+          "item_code": null,
+          "value": "2026-01"
+        },
+        {
+          "evidence_id": "similar:IV-3431",
+          "field": "invoice_number",
+          "item_code": null,
+          "value": "KM/CARE/896"
+        },
+        {
+          "evidence_id": "similar:IV-3431",
+          "field": "total",
+          "item_code": null,
+          "value": "7392.00"
+        },
+        {
+          "evidence_id": "similar:IV-3431",
+          "field": "service_period",
+          "item_code": null,
+          "value": "2026-01"
+        },
+        {
+          "evidence_id": "similar:IV-3431",
+          "field": "same_po",
+          "item_code": null,
+          "value": "true"
+        },
+        {
+          "evidence_id": "similar:IV-3431",
+          "field": "same_lines",
+          "item_code": null,
+          "value": "true"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-043-duplicate",
+      "final_label": "reject_duplicate",
+      "rationale": "The candidate has a different invoice number but matches the subject invoice on PO, lines, total, and service period, so it meets the duplicate rule for different-number invoices.",
+      "raw_label": "reject_duplicate",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-005",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-005#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "TNR-07",
+          "value": "1618.50"
+        },
+        {
+          "evidence_id": "po:PO-3005#line:1",
+          "field": "po_unit_price",
+          "item_code": "TNR-07",
+          "value": "1575.00"
+        },
+        {
+          "evidence_id": "contract:C-304/A2#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "TNR-07",
+          "value": "1618.50"
+        },
+        {
+          "evidence_id": "po:PO-3005",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2026-04-01"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-005-price",
+      "final_label": "request_po_amendment",
+      "rationale": "The applicable C-304 version is A2, effective on the PO order date. Its item-specific price for TNR-07 is 1618.50, which matches the invoice unit price; the PO unit price is 1575.00. Because the invoice matches the applicable contract price but the PO does not, request a PO amendment.",
+      "raw_label": "request_po_amendment",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-013",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-013#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2100.00"
+        },
+        {
+          "evidence_id": "po:PO-3013#line:1",
+          "field": "po_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2150.00"
+        },
+        {
+          "evidence_id": "contract:C-306/A1#chunk:2",
+          "field": "contract_unit_price",
+          "item_code": "WIRE-11",
+          "value": "2210.00"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-013-price",
+      "final_label": "abstain",
+      "rationale": "The applicable contract version is A1. Its WIRE-11 price is 2210.00, while the PO price is 2150.00 and the invoice price is 2100.00. These prices do not meet any specified resolution condition, so the evidence conflicts.",
+      "raw_label": "abstain",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-024",
+      "claims": [
+        {
+          "evidence_id": "invoice:ho-024#line:1",
+          "field": "invoice_unit_price",
+          "item_code": "LED-12",
+          "value": "494.99"
+        },
+        {
+          "evidence_id": "po:PO-3024#line:1",
+          "field": "po_unit_price",
+          "item_code": "LED-12",
+          "value": "499.99"
+        },
+        {
+          "evidence_id": "po:PO-3024",
+          "field": "po_order_date",
+          "item_code": null,
+          "value": "2025-10-27"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-024-price",
+      "final_label": "approve",
+      "rationale": "The invoice unit price is below the PO unit price, and no contract applies to this line. Under the price rule, the lower invoice price may be approved.",
+      "raw_label": "approve",
+      "run": "rep-3"
+    },
+    {
+      "case": "ho-049",
+      "claims": [
+        {
+          "evidence_id": "po:PO-3049",
+          "field": "po_gross_total",
+          "item_code": null,
+          "value": "1451.52"
+        },
+        {
+          "evidence_id": "auth:AUTH-3491",
+          "field": "authorization",
+          "item_code": null,
+          "value": "1451.51"
+        },
+        {
+          "evidence_id": "auth:AUTH-3492",
+          "field": "authorization",
+          "item_code": null,
+          "value": "1451.52"
+        }
+      ],
+      "config": "C",
+      "exception_id": "EX-ho-049-authorization",
+      "final_label": "escalate_missing_authorization",
+      "rationale": "Neither authorization covers the PO gross total under its approval conditions: AUTH-3491 approved 1451.51, below the 1451.52 gross total; AUTH-3492 approved the full amount, but the approver's 1400.00 limit is below the gross total.",
+      "raw_label": "escalate_missing_authorization",
+      "run": "rep-3"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+spec_version: 1
+case: ho-041
+tag: second-order-reference
+description: A kit bill reappears with a different PO well after the thirty-day amount window.
+as_of: '2026-04-23'
+supplier: sivren
+subject:
+  invoice_number: SI/HT/467
+  invoice_date: '2026-04-19'
+  po_ref: PO-3041
+  lines:
+    - item_code: FAK-14
+      qty: 8
+      unit_price: "990.00"
+purchase_orders:
+  - number: PO-3041
+    revisions:
+      - revision: 1
+        order_date: '2026-04-08'
+        lines:
+          - item_code: FAK-14
+            qty: 8
+            unit_price: "990.00"
+            contract_id: C-311
+  - number: PO-3141
+    revisions:
+      - revision: 1
+        order_date: '2026-01-21'
+        lines:
+          - item_code: FAK-14
+            qty: 8
+            unit_price: "990.00"
+            contract_id: C-311
+prior_invoices:
+  - id: IV-3411
+    ingest_seq: 1
+    disposition: approved
+    invoice_number: SI/HT/467
+    invoice_date: '2026-02-02'
+    po_ref: PO-3141
+    lines:
+      - item_code: FAK-14
+        qty: 8
+        unit_price: "990.00"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: reject_duplicate
+      row: The same normalised number and the same total (a re-submission or rescan, whatever the PO)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number: SI/HT/467
+        total: "8316.00"

@@ -1,0 +1,34 @@
+spec_version: 1
+case: ho-008
+tag: local-ream-sale
+description: A local paper purchase carries no contract reference despite the supplier's other agreements.
+as_of: '2026-02-16'
+supplier: kamra
+subject:
+  invoice_number: KMR-0927
+  invoice_date: '2026-02-12'
+  po_ref: PO-3008
+  lines:
+    - item_code: PPR-06
+      qty: 55
+      unit_price: "245.00"
+purchase_orders:
+  - number: PO-3008
+    revisions:
+      - revision: 1
+        order_date: '2026-02-07'
+        lines:
+          - item_code: PPR-06
+            qty: 55
+            unit_price: "248.00"
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: approve
+      row: The line has no contract, and I < P (underbilled)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:PPR-06: "245.00"
+        po_unit_price:PPR-06: "248.00"

@@ -1,0 +1,25 @@
+{
+  "case": "ho-012",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:WATER-13": "46.25",
+        "invoice_unit_price:WATER-13": "48.00",
+        "po_order_date": "2025-10-16",
+        "po_unit_price:WATER-13": "46.25"
+      },
+      "impact": {
+        "gross_difference": "404.25",
+        "net_difference": "404.25",
+        "tax_difference": "0.00"
+      },
+      "label": "hold_for_credit_note",
+      "row": "C is known, P = C, and I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "913292f52380b734f29dccd4d85026b3bbe5ace4609f56002642259c92bdc16a"
+}

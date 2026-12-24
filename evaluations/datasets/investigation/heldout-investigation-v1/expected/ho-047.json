@@ -1,0 +1,19 @@
+{
+  "case": "ho-047",
+  "exceptions": {
+    "missing_authorization": {
+      "abstain_kind": null,
+      "claims": {
+        "authorization": "none",
+        "po_gross_total": "11592.00"
+      },
+      "impact": null,
+      "label": "escalate_missing_authorization",
+      "row": "An exception unless at least one authorization record exists for the PO's current revision that satisfies all three conditions",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "b709bcfee7407da54a58e5dc8461313cf2511f9aa82e5d58893c208d5588d20b"
+}

@@ -1,0 +1,22 @@
+{
+  "case": "ho-003",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:PPR-06@contract:C-305/A1": "245.20",
+        "contract_unit_price:PPR-06@contract:C-305/A2": "249.00",
+        "invoice_unit_price:PPR-06": "249.00",
+        "po_order_date": "2025-12-15",
+        "po_unit_price:PPR-06": "245.20"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "aa9a255390dd56e53afe6fde761750ee4cb6ca6f6be7eac1a78d0fbe58b31a56"
+}

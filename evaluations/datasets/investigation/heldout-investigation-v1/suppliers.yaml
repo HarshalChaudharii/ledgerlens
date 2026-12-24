@@ -1,0 +1,9 @@
+suppliers:
+  - {key: veiro, name: Veiro Shieldworks LLP, tax_id: SYN-TX-34071}
+  - {key: kamra, name: Kamrali Office Mills Pvt Ltd, tax_id: SYN-TX-31952}
+  - {key: belva, name: Belvanto Circuits LLP, tax_id: SYN-TX-32594}
+  - {key: vallun, name: Vallun Packcraft Industries, tax_id: SYN-TX-37325}
+  - {key: sivren, name: Sivren Industrial Stores, tax_id: SYN-TX-35194}
+  - {key: mulren, name: Mulren Can Supply Co, tax_id: SYN-TX-36371}
+  - {key: kethra, name: Kethra Rigging LLP, tax_id: SYN-TX-39062}
+  - {key: havri, name: Havrika Footforms Pvt Ltd, tax_id: SYN-TX-33509}

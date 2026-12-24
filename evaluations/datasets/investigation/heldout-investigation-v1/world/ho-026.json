@@ -1,0 +1,118 @@
+{
+  "document": "ho-026",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-01-14",
+    "invoice_number": "KRG.782/W",
+    "lines": [
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "36647.75",
+        "line_tax": "6596.60",
+        "qty": 17,
+        "tax_rate": "0.18",
+        "unit_price": "2155.75"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3026",
+    "service_period": null,
+    "subtotal": "36647.75",
+    "supplier_name": "Kethra Rigging LLP",
+    "supplier_tax_id": "SYN-TX-39062",
+    "tax_total": "6596.60",
+    "total": "43244.35"
+  },
+  "world": {
+    "as_of": "2026-01-19",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-01-02",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-026",
+        "po_number": "PO-3026",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-026",
+        "lines": [
+          {
+            "item_code": "WIRE-11",
+            "qty_received": 17,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3026",
+        "received_date": "2026-01-07",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3026r1",
+        "lines": [
+          {
+            "contract_id": "C-313",
+            "description": "Copper wire, 1.5 sq mm (90 m coil)",
+            "item_code": "WIRE-11",
+            "qty": 17,
+            "tax_rate": "0.18",
+            "unit_price": "2070.00"
+          }
+        ],
+        "order_date": "2026-01-02",
+        "po_number": "PO-3026",
+        "revision": 1,
+        "supplier_id": "kethra"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

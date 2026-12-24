@@ -1,0 +1,19 @@
+{
+  "case": "ho-041",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number": "SI/HT/467",
+        "total": "8316.00"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "The same normalised number and the same total (a re-submission or rescan, whatever the PO)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "8a8bae462000cb6e46447b6067761b2af55d8aa5112674549dcf76a7494c6987"
+}

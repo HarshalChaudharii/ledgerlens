@@ -1,0 +1,21 @@
+{
+  "case": "ho-019",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:GLV-01": "47.10",
+        "invoice_unit_price:GLV-01": "47.10",
+        "po_order_date": "2026-02-01",
+        "po_unit_price:GLV-01": "49.50"
+      },
+      "impact": null,
+      "label": "request_po_amendment",
+      "row": "C is known, I = C, and P ≠ C (the PO is out of date)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "3c9638c6abd2357075d26f4b15492a6322ec34c6080b7e17f22b01041b41e1ce"
+}

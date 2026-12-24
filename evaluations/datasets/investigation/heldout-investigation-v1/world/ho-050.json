@@ -1,0 +1,118 @@
+{
+  "document": "ho-050",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-05-20",
+    "invoice_number": "VPC/SH/993",
+    "lines": [
+      {
+        "description": "Packing tape, 48 mm",
+        "item_code": "TAPE-09",
+        "line_net": "1228.50",
+        "line_tax": "221.13",
+        "qty": 27,
+        "tax_rate": "0.18",
+        "unit_price": "45.50"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3050",
+    "service_period": null,
+    "subtotal": "1228.50",
+    "supplier_name": "Vallun Packcraft Industries",
+    "supplier_tax_id": "SYN-TX-37325",
+    "tax_total": "221.13",
+    "total": "1449.63"
+  },
+  "world": {
+    "as_of": "2026-05-21",
+    "authorizations": [
+      {
+        "approved_amount": "1449.63",
+        "approved_at": "2026-05-22",
+        "approver_limit": "7500.00",
+        "approver_name": "P. Kirval",
+        "id": "AUTH-3501",
+        "po_number": "PO-3050",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-050",
+        "lines": [
+          {
+            "item_code": "TAPE-09",
+            "qty_received": 27,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3050",
+        "received_date": "2026-05-11",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3050r1",
+        "lines": [
+          {
+            "contract_id": "C-308",
+            "description": "Packing tape, 48 mm",
+            "item_code": "TAPE-09",
+            "qty": 27,
+            "tax_rate": "0.18",
+            "unit_price": "45.50"
+          }
+        ],
+        "order_date": "2026-05-06",
+        "po_number": "PO-3050",
+        "revision": 1,
+        "supplier_id": "vallun"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

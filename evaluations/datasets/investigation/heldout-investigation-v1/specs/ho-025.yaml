@@ -1,0 +1,38 @@
+spec_version: 1
+case: ho-025
+tag: march-tape
+description: Two effective tape schedules disagree even though the two signatures are eight days apart.
+as_of: '2026-03-19'
+supplier: vallun
+subject:
+  invoice_number: VPC-MT-711
+  invoice_date: '2026-03-15'
+  po_ref: PO-3025
+  lines:
+    - item_code: TAPE-09
+      qty: 96
+      unit_price: "37.50"
+purchase_orders:
+  - number: PO-3025
+    revisions:
+      - revision: 1
+        order_date: '2026-03-01'
+        lines:
+          - item_code: TAPE-09
+            qty: 96
+            unit_price: "34.00"
+            contract_id: C-309
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:TAPE-09: "37.50"
+        po_unit_price:TAPE-09: "34.00"
+        po_order_date: '2026-03-01'
+        contract_unit_price:TAPE-09@contract:C-309/A1: "34.00"
+        contract_unit_price:TAPE-09@contract:C-309/A2: "37.50"

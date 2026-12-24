@@ -1,0 +1,148 @@
+{
+  "document": "ho-040",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-03-24",
+    "invoice_number": "bc r/1195",
+    "lines": [
+      {
+        "description": "Cable ties, 200 mm (pack of 100)",
+        "item_code": "CTY-03",
+        "line_net": "610.00",
+        "line_tax": "109.80",
+        "qty": 20,
+        "tax_rate": "0.18",
+        "unit_price": "30.50"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3040",
+    "service_period": null,
+    "subtotal": "610.00",
+    "supplier_name": "Belvanto Circuits LLP",
+    "supplier_tax_id": "SYN-TX-32594",
+    "tax_total": "109.80",
+    "total": "719.80"
+  },
+  "world": {
+    "as_of": "2026-03-27",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-16",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-040",
+        "po_number": "PO-3040",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-040",
+        "lines": [
+          {
+            "item_code": "CTY-03",
+            "qty_received": 20,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3040",
+        "received_date": "2026-03-21",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "pending",
+        "id": "IV-3401",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-03-23",
+          "invoice_number": "BC.R-1195",
+          "lines": [
+            {
+              "description": "Cable ties, 200 mm (pack of 100)",
+              "item_code": "CTY-03",
+              "line_net": "610.00",
+              "line_tax": "109.80",
+              "qty": 20,
+              "tax_rate": "0.18",
+              "unit_price": "30.50"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3040",
+          "service_period": null,
+          "subtotal": "610.00",
+          "supplier_name": "Belvanto Circuits LLP",
+          "supplier_tax_id": "SYN-TX-32594",
+          "tax_total": "109.80",
+          "total": "719.80"
+        },
+        "supplier_id": "belva"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-3040r1",
+        "lines": [
+          {
+            "contract_id": "C-307",
+            "description": "Cable ties, 200 mm (pack of 100)",
+            "item_code": "CTY-03",
+            "qty": 20,
+            "tax_rate": "0.18",
+            "unit_price": "30.50"
+          }
+        ],
+        "order_date": "2026-03-16",
+        "po_number": "PO-3040",
+        "revision": 1,
+        "supplier_id": "belva"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

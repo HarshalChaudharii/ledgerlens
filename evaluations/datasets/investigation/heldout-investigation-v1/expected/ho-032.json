@@ -1,0 +1,21 @@
+{
+  "case": "ho-032",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:PPR-06": "110",
+        "net_received:PPR-06": "0",
+        "po_qty:PPR-06": "110",
+        "prior_billed_qty:PPR-06": "0"
+      },
+      "impact": null,
+      "label": "hold_pending_receipt",
+      "row": "No rejection is recorded and the balance simply hasn't been received yet (including no GRN at all)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "77da33e238deba21d423646ef52e5392f20bd7b65ce2721cddd9c794a2a76b3c"
+}

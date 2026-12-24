@@ -1,0 +1,20 @@
+{
+  "case": "ho-022",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:TNR-07": "1610.00",
+        "invoice_unit_price:TNR-07": "1590.00",
+        "po_unit_price:TNR-07": "1610.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "C is known, P = C, and I < C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "a12c8dea5bca21b987b4b06d126314a45592d1ecb8a4ac2ff2c8ae26979c3abd"
+}

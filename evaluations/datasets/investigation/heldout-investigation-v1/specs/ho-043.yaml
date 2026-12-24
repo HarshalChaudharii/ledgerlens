@@ -1,0 +1,52 @@
+spec_version: 1
+case: ho-043
+tag: ream-reissue
+description: A second paper bill has a fresh number but repeats the pending January allocation.
+as_of: '2026-02-11'
+supplier: kamra
+subject:
+  invoice_number: KM/CARE/916
+  invoice_date: '2026-02-05'
+  po_ref: PO-3043
+  service_period: 2026-01
+  lines:
+    - item_code: PPR-06
+      qty: 25
+      unit_price: "264.00"
+purchase_orders:
+  - number: PO-3043
+    revisions:
+      - revision: 1
+        order_date: '2026-01-10'
+        lines:
+          - item_code: PPR-06
+            qty: 25
+            unit_price: "264.00"
+            contract_id: C-304
+prior_invoices:
+  - id: IV-3431
+    ingest_seq: 1
+    disposition: pending
+    invoice_number: KM/CARE/896
+    invoice_date: '2026-01-31'
+    po_ref: PO-3043
+    service_period: 2026-01
+    lines:
+      - item_code: PPR-06
+        qty: 25
+        unit_price: "264.00"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: reject_duplicate
+      row: A different number, but the same PO, lines, total and service period
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number@invoice:ho-043: KM/CARE/916
+        invoice_number@invoice:IV-3431: KM/CARE/896
+        total: "7392.00"
+        service_period: 2026-01
+        invoice_qty:PPR-06: "25"
+        invoice_unit_price:PPR-06: "264.00"

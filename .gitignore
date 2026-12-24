@@ -30,6 +30,8 @@ out/
 npm-debug.log*
 
 # --- Local databases ---------------------------------------------------------
+# Demo application document storage (M7, ADR-0012): uploaded and sample PDFs.
+backend/var/
 *.db
 *.sqlite
 *.sqlite3

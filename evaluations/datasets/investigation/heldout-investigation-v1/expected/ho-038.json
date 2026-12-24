@@ -1,0 +1,33 @@
+{
+  "case": "ho-038",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_unit_price:GLV-01": "49.50",
+        "po_unit_price:GLV-01": "51.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "The line has no contract, and I < P (underbilled)",
+      "superseded": false
+    },
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:GLV-01": "150",
+        "net_received:GLV-01": "147",
+        "po_qty:GLV-01": "150",
+        "prior_billed_qty:GLV-01": "0",
+        "qty_rejected:GLV-01": "3"
+      },
+      "impact": null,
+      "label": "hold_for_credit_note",
+      "row": "A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating a short shipment)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "f40535584a94ff95c8df6d7bc2498e866da49d7486c7a4db8d992833f25e6048"
+}

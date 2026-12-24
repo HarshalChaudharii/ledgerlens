@@ -1,0 +1,36 @@
+spec_version: 1
+case: ho-014
+tag: centre-cartridges
+description: The training centre orders cartridges after the paper-only amendment takes effect.
+as_of: '2026-04-18'
+supplier: kamra
+subject:
+  invoice_number: KM-ET-076
+  invoice_date: '2026-04-14'
+  po_ref: PO-3014
+  lines:
+    - item_code: TNR-07
+      qty: 6
+      unit_price: "1690.00"
+purchase_orders:
+  - number: PO-3014
+    revisions:
+      - revision: 1
+        order_date: '2026-04-02'
+        lines:
+          - item_code: TNR-07
+            qty: 6
+            unit_price: "1610.00"
+            contract_id: C-305
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: missing_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:TNR-07: "1690.00"
+        po_unit_price:TNR-07: "1610.00"
+        po_order_date: '2026-04-02'

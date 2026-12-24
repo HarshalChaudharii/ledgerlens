@@ -1,0 +1,21 @@
+{
+  "case": "ho-023",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:VEST-05": "220.00",
+        "invoice_unit_price:VEST-05": "216.00",
+        "po_order_date": "2026-01-12",
+        "po_unit_price:VEST-05": "224.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C is known, but I ≠ C and P ≠ C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "b2d9edf02b558b3b4f96bacc45ac11f43044d06f59c7c483d5a1500d740d4402"
+}

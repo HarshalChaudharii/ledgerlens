@@ -1,0 +1,58 @@
+spec_version: 1
+case: ho-036
+tag: mixed-safety-delivery
+description: A vest and kit shipment has a single failed line at receiving inspection.
+as_of: '2026-03-18'
+supplier: sivren
+subject:
+  invoice_number: SI/HB/609
+  invoice_date: '2026-03-15'
+  po_ref: PO-3036
+  lines:
+    - item_code: FAK-14
+      qty: 32
+      unit_price: "978.50"
+    - item_code: VEST-05
+      qty: 88
+      unit_price: "191.00"
+purchase_orders:
+  - number: PO-3036
+    revisions:
+      - revision: 1
+        order_date: '2026-03-09'
+        lines:
+          - item_code: FAK-14
+            qty: 32
+            unit_price: "978.50"
+            contract_id: C-310
+          - item_code: VEST-05
+            qty: 88
+            unit_price: "191.00"
+            contract_id: C-310
+goods_receipts:
+  - id: GRN-3361
+    po_number: PO-3036
+    received_date: '2026-03-14'
+    lines:
+      FAK-14:
+        - 32
+        - 2
+      VEST-05:
+        - 88
+        - 0
+    remarks: Two kits failed the tamper seal check and were turned back.
+expected:
+  route: exceptions
+  exceptions:
+    quantity_discrepancy:
+      label: hold_for_credit_note
+      row: A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating
+        a short shipment)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_qty:FAK-14: "32"
+        prior_billed_qty:FAK-14: "0"
+        po_qty:FAK-14: "32"
+        net_received:FAK-14: "30"
+        qty_rejected:FAK-14: "2"

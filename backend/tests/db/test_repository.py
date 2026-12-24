@@ -19,7 +19,13 @@ from ledgerlens.extraction.schema import Invoice
 from ledgerlens.matching import repository
 from ledgerlens.matching.match import detect, route
 from ledgerlens.matching.records import World
-from ledgerlens.matching.repository import ingest, ingest_and_match, load_world, match_and_save
+from ledgerlens.matching.repository import (
+    ingest,
+    ingest_and_match,
+    load_world,
+    match_and_save,
+    persist_world,
+)
 from tests.matching.builders import invoice, item, prior, relined
 from tests.matching.test_match import (
     GLV_INVOICE,
@@ -33,70 +39,12 @@ from tests.matching.test_match import (
 pytestmark = pytest.mark.postgres
 
 
-def persist(session: Session, world: World) -> dict[str, str]:
-    """Write ``world``; return each record id mapped to its database id (as a string)."""
-    ids: dict[str, str] = {}
-    orders: dict[tuple[str, int], models.PurchaseOrder] = {}
-
-    def add(record_id: str, row: Any) -> Any:
-        session.add(row)
-        session.flush()
-        ids[record_id] = str(row.id)
-        return row
-
-    for s in world.suppliers:
-        add(s.id, models.Supplier(name=s.name, tax_id=s.tax_id))
-    for po in world.purchase_orders:
-        lines = [
-            models.PoLine(
-                item_code=ln.item_code,
-                description=ln.description,
-                qty=ln.qty,
-                unit_price=ln.unit_price,
-                tax_rate=ln.tax_rate,
-                contract_id=ln.contract_id,
-            )
-            for ln in po.lines
-        ]
-        row = models.PurchaseOrder(
-            po_number=po.po_number,
-            revision=po.revision,
-            supplier_id=int(ids[po.supplier_id]),
-            order_date=po.order_date,
-            lines=lines,
-        )
-        orders[(po.po_number, po.revision)] = add(po.id, row)
-    for a in world.authorizations:
-        approval = models.PoAuthorization(
-            purchase_order_id=orders[(a.po_number, a.po_revision)].id,
-            approver_name=a.approver_name,
-            approver_limit=a.approver_limit,
-            approved_amount=a.approved_amount,
-            approved_at=a.approved_at,
-        )
-        add(a.id, approval)
-    for g in world.goods_receipts:
-        lines_g = [
-            models.GrnLine(
-                item_code=ln.item_code, qty_received=ln.qty_received, qty_rejected=ln.qty_rejected
-            )
-            for ln in g.lines
-        ]
-        receipt = models.GoodsReceipt(
-            grn_number=g.id,
-            po_number=g.po_number,
-            received_date=g.received_date,
-            remarks=g.remarks,
-            lines=lines_g,
-        )
-        add(g.id, receipt)
-    for p in world.invoices:  # priors: resolved, with their disposition; no match outcome
-        stored = ingest(session, p.invoice, source_document_id=p.id, ingest_seq=p.ingest_seq)
-        stored.supplier_id = int(ids[p.supplier_id])
-        stored.disposition = p.disposition
-        session.flush()
-        ids[p.id] = str(stored.id)
-    return ids
+def persist(session: Session, world: World) -> tuple[int, dict[str, str]]:
+    """Write ``world`` into a new workspace: (workspace id, record id -> database id)."""
+    workspace = models.Workspace(title="test", as_of=world.as_of)
+    session.add(workspace)
+    session.flush()
+    return workspace.id, persist_world(session, world, workspace_id=workspace.id)
 
 
 def remap(value: Any, ids: dict[str, str]) -> Any:
@@ -227,14 +175,19 @@ def test_persisted_matching_equals_in_memory_matching(migrated_engine: Engine, n
     build, status, expected_route, flags = CASES[name]
     this, world = build()
     with Session(migrated_engine) as session, session.begin():
-        ids = persist(session, world)
+        ws, ids = persist(session, world)
     expected_world = remap(world, ids)
     with Session(migrated_engine) as session:
-        assert load_world(session, as_of=world.as_of) == expected_world
+        assert load_world(session, workspace_id=ws, as_of=world.as_of) == expected_world
 
     with Session(migrated_engine) as session:
         row, result, routing = ingest_and_match(
-            session, this, source_document_id="doc-this", ingest_seq=100, as_of=world.as_of
+            session,
+            this,
+            workspace_id=ws,
+            source_document_id="doc-this",
+            ingest_seq=100,
+            as_of=world.as_of,
         )
         invoice_id = row.id
     assert result == detect(this, document_id=str(invoice_id), ingest_seq=100, world=expected_world)
@@ -278,10 +231,15 @@ def test_persisted_matching_equals_in_memory_matching(migrated_engine: Engine, n
 def test_authoritative_and_printed_totals_survive_persistence(migrated_engine: Engine) -> None:
     this, world = _case_rounding_warning_duplicate()
     with Session(migrated_engine) as session, session.begin():
-        persist(session, world)
+        ws, _ = persist(session, world)
     with Session(migrated_engine) as session:
         row, _, _ = ingest_and_match(
-            session, this, source_document_id="doc-this", ingest_seq=100, as_of=world.as_of
+            session,
+            this,
+            workspace_id=ws,
+            source_document_id="doc-this",
+            ingest_seq=100,
+            as_of=world.as_of,
         )
         invoice_id = row.id
     with Session(migrated_engine) as session:
@@ -300,7 +258,7 @@ def test_ingest_outcome_and_exceptions_are_atomic(
 ) -> None:
     this, world = _all_four_world()
     with Session(migrated_engine) as session, session.begin():
-        persist(session, world)
+        ws, _ = persist(session, world)
 
     def fail(*_: object) -> None:
         raise RuntimeError("routing failed")
@@ -308,7 +266,12 @@ def test_ingest_outcome_and_exceptions_are_atomic(
     monkeypatch.setattr(repository, "route", fail)
     with Session(migrated_engine) as session, pytest.raises(RuntimeError, match="routing failed"):
         ingest_and_match(
-            session, this, source_document_id="doc-this", ingest_seq=100, as_of=world.as_of
+            session,
+            this,
+            workspace_id=ws,
+            source_document_id="doc-this",
+            ingest_seq=100,
+            as_of=world.as_of,
         )
     with Session(migrated_engine) as session:
         assert (
@@ -324,18 +287,23 @@ def test_ingest_outcome_and_exceptions_are_atomic(
 def test_an_invoice_is_matched_only_once(migrated_engine: Engine) -> None:
     this, world = _all_four_world()
     with Session(migrated_engine) as session, session.begin():
-        persist(session, world)
+        ws, _ = persist(session, world)
     with Session(migrated_engine) as session:
         row, _, _ = ingest_and_match(
-            session, this, source_document_id="doc-this", ingest_seq=100, as_of=world.as_of
+            session,
+            this,
+            workspace_id=ws,
+            source_document_id="doc-this",
+            ingest_seq=100,
+            as_of=world.as_of,
         )
         with session.begin(), pytest.raises(ValueError, match="already has a match outcome"):
             match_and_save(session, row.id, as_of=world.as_of)
 
 
-def _ingest_committed(engine: Engine, content: Invoice, doc: str, seq: int) -> int:
+def _ingest_committed(engine: Engine, ws: int, content: Invoice, doc: str, seq: int) -> int:
     with Session(engine) as session, session.begin():
-        return ingest(session, content, source_document_id=doc, ingest_seq=seq).id
+        return ingest(session, content, workspace_id=ws, source_document_id=doc, ingest_seq=seq).id
 
 
 def _duplicate_candidates(result: Any) -> list[str]:
@@ -350,8 +318,8 @@ def test_ingest_and_match_in_separate_sessions_then_detect_the_duplicate(
     invoice becomes history and an identical second one is flagged."""
     this, world = _case_clear()
     with Session(migrated_engine) as session, session.begin():
-        persist(session, world)
-    first = _ingest_committed(migrated_engine, this, "doc-first", 100)  # session A, closed
+        ws, _ = persist(session, world)
+    first = _ingest_committed(migrated_engine, ws, this, "doc-first", 100)  # session A, closed
     with Session(migrated_engine) as session, session.begin():  # session B
         result, routing = match_and_save(session, first, as_of=world.as_of)
     assert (result.status, routing.route) == ("matched", "clear")
@@ -363,7 +331,12 @@ def test_ingest_and_match_in_separate_sessions_then_detect_the_duplicate(
         session.commit()
     with Session(migrated_engine) as session:  # session C
         _, second, second_routing = ingest_and_match(
-            session, this, source_document_id="doc-second", ingest_seq=101, as_of=world.as_of
+            session,
+            this,
+            workspace_id=ws,
+            source_document_id="doc-second",
+            ingest_seq=101,
+            as_of=world.as_of,
         )
     assert second.flags == {"potential_duplicate"}
     assert _duplicate_candidates(second) == [str(first)]
@@ -374,8 +347,8 @@ def test_ingest_and_match_in_separate_sessions_then_detect_the_duplicate(
 def test_only_pending_invoices_are_matched(migrated_engine: Engine, disposition: str) -> None:
     this, world = _case_clear()
     with Session(migrated_engine) as session, session.begin():
-        persist(session, world)
-    invoice_id = _ingest_committed(migrated_engine, this, "doc-old", 100)
+        ws, _ = persist(session, world)
+    invoice_id = _ingest_committed(migrated_engine, ws, this, "doc-old", 100)
     with Session(migrated_engine) as session, session.begin():
         stored = session.get_one(models.Invoice, invoice_id)
         stored.supplier_id = int(next(iter(session.scalars(select(models.Supplier.id)))))
@@ -389,8 +362,8 @@ def test_only_pending_invoices_are_matched(migrated_engine: Engine, disposition:
 def test_an_unresolved_outcome_keeps_no_stale_supplier(migrated_engine: Engine) -> None:
     this, world = _case_supplier_conflict()
     with Session(migrated_engine) as session, session.begin():
-        persist(session, world)
-    invoice_id = _ingest_committed(migrated_engine, this, "doc-this", 100)
+        ws, _ = persist(session, world)
+    invoice_id = _ingest_committed(migrated_engine, ws, this, "doc-this", 100)
     with Session(migrated_engine) as session, session.begin():  # a stale association
         acme = session.scalars(select(models.Supplier.id).order_by(models.Supplier.id)).first()
         session.get_one(models.Invoice, invoice_id).supplier_id = acme
@@ -404,19 +377,31 @@ def test_an_unresolved_outcome_keeps_no_stale_supplier(migrated_engine: Engine) 
 def test_an_invalid_invoice_stays_out_of_matching_history(migrated_engine: Engine) -> None:
     this, world = _case_clear()
     with Session(migrated_engine) as session, session.begin():
-        persist(session, world)
+        ws, _ = persist(session, world)
     broken = _with(this, total=this.total + Decimal("0.01"))
     with Session(migrated_engine) as session:
         row, result, routing = ingest_and_match(
-            session, broken, source_document_id="doc-bad", ingest_seq=100, as_of=world.as_of
+            session,
+            broken,
+            workspace_id=ws,
+            source_document_id="doc-bad",
+            ingest_seq=100,
+            as_of=world.as_of,
         )
         bad_id = row.id
     assert (result.status, routing.reasons) == ("invalid_arithmetic", ("invalid_arithmetic",))
     with Session(migrated_engine) as session:
         assert session.get_one(models.Invoice, bad_id).supplier_id is None
-        assert bad_id not in {int(p.id) for p in load_world(session, as_of=world.as_of).invoices}
+        assert bad_id not in {
+            int(p.id) for p in load_world(session, workspace_id=ws, as_of=world.as_of).invoices
+        }
     with Session(migrated_engine) as session:
         _, valid, valid_routing = ingest_and_match(
-            session, this, source_document_id="doc-good", ingest_seq=101, as_of=world.as_of
+            session,
+            this,
+            workspace_id=ws,
+            source_document_id="doc-good",
+            ingest_seq=101,
+            as_of=world.as_of,
         )
     assert (valid.flags, valid_routing.route) == (frozenset(), "clear")  # not its duplicate

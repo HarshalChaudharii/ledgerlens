@@ -1,0 +1,20 @@
+{
+  "case": "ho-029",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "missing_evidence",
+      "claims": {
+        "invoice_unit_price:FAK-14": "990.00",
+        "po_order_date": "2026-05-07",
+        "po_unit_price:FAK-14": "978.50"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C cannot be determined (conflicting versions, or no price found)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "6292798825fcf04e4233064c63d5130f159e72e30eae590325c54b349ceaab24"
+}

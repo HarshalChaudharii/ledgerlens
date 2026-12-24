@@ -1,0 +1,38 @@
+spec_version: 1
+case: ho-018
+tag: dispatch-cartons
+description: The dispatch store has two March amendments with different carton prices.
+as_of: '2026-04-25'
+supplier: vallun
+subject:
+  invoice_number: VPC-MT-863
+  invoice_date: '2026-04-19'
+  po_ref: PO-3018
+  lines:
+    - item_code: BOX-08
+      qty: 520
+      unit_price: "66.00"
+purchase_orders:
+  - number: PO-3018
+    revisions:
+      - revision: 1
+        order_date: '2026-04-06'
+        lines:
+          - item_code: BOX-08
+            qty: 520
+            unit_price: "67.00"
+            contract_id: C-309
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C cannot be determined (conflicting versions, or no price found)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:BOX-08: "66.00"
+        po_unit_price:BOX-08: "67.00"
+        po_order_date: '2026-04-06'
+        contract_unit_price:BOX-08@contract:C-309/A1: "67.00"
+        contract_unit_price:BOX-08@contract:C-309/A2: "66.00"

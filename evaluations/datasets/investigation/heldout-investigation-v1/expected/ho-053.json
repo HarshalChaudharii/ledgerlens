@@ -1,0 +1,25 @@
+{
+  "case": "ho-053",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:GLV-01": "47.10",
+        "invoice_unit_price:GLV-01": "49.50",
+        "po_order_date": "2026-04-08",
+        "po_unit_price:GLV-01": "47.10"
+      },
+      "impact": {
+        "gross_difference": "470.40",
+        "net_difference": "420.00",
+        "tax_difference": "50.40"
+      },
+      "label": "hold_for_credit_note",
+      "row": "C is known, P = C, and I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "89098ecbb3be0cda78aa9eca5827ab9bd3ba8bb9b784977ba49c5d156c412766"
+}

@@ -1,0 +1,31 @@
+{
+  "case": "ho-042",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:IV-3421": "MCS/H-9489",
+        "invoice_number@invoice:ho-042": "MCS/H-9511",
+        "invoice_qty:WATER-13": "160",
+        "invoice_unit_price:WATER-13": "46.25",
+        "service_period": "2026-03",
+        "total": "7400.00"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "A different number, but the same PO, lines, total and service period",
+      "superseded": false
+    },
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {},
+      "impact": null,
+      "label": null,
+      "row": "If its final label is reject_duplicate, the quantity exception is closed as superseded.",
+      "superseded": true
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "322c5a2ec124cb3a8c9659cf050305e6374b9775669cbe5d6e032efd157bb7c8"
+}

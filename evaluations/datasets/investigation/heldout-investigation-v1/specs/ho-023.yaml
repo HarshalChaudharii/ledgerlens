@@ -1,0 +1,37 @@
+spec_version: 1
+case: ho-023
+tag: vest-rate-change
+description: A signed vest amendment is still three days from taking effect when the order is placed.
+as_of: '2026-02-11'
+supplier: havri
+subject:
+  invoice_number: HF-MK-2143
+  invoice_date: '2026-02-04'
+  po_ref: PO-3023
+  lines:
+    - item_code: VEST-05
+      qty: 31
+      unit_price: "216.00"
+purchase_orders:
+  - number: PO-3023
+    revisions:
+      - revision: 1
+        order_date: '2026-01-12'
+        lines:
+          - item_code: VEST-05
+            qty: 31
+            unit_price: "224.00"
+            contract_id: C-314
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C is known, but I ≠ C and P ≠ C
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:VEST-05: "216.00"
+        po_unit_price:VEST-05: "224.00"
+        contract_unit_price:VEST-05: "220.00"
+        po_order_date: '2026-01-12'

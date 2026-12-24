@@ -1,0 +1,25 @@
+{
+  "case": "ho-020",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:LED-12": "575.00",
+        "invoice_unit_price:LED-12": "587.90",
+        "po_order_date": "2026-03-15",
+        "po_unit_price:LED-12": "575.00"
+      },
+      "impact": {
+        "gross_difference": "274.51",
+        "net_difference": "245.10",
+        "tax_difference": "29.41"
+      },
+      "label": "hold_for_credit_note",
+      "row": "C is known, P = C, and I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "48db31885ebbce9a1a4f39c7916733afc04f109ed23f3feae05a939ab049526c"
+}

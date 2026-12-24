@@ -7,6 +7,10 @@
 - **Scope (M5).** Every search takes an optional ``scope``: the (contract id, version) pairs the
   caller may see. Out-of-scope chunks are removed **before ranking**: BM25 indexes only the
   in-scope chunks, and the dense query filters in SQL. ``scope=None`` is the M4 behaviour.
+- **Workspaces (M7.3).** A ``Retriever`` reads one corpus: the evaluation corpus
+  (``workspace_id`` NULL, the default) or one demo workspace's contracts, never a mix. A
+  workspace's dense search is exact (a sequential scan): the HNSW index filters *after* its
+  approximate scan, so with many workspaces in the table it could drop in-scope chunks.
 
 Retrieved text is untrusted data (PRODUCT-SPEC §4): it is returned, never interpreted.
 """
@@ -52,13 +56,26 @@ class Hit:
 
 
 def index_contracts(
-    session: Session, contracts: Sequence[ContractRecord], embedder: Embedder
+    session: Session,
+    contracts: Sequence[ContractRecord],
+    embedder: Embedder,
+    *,
+    workspace_id: int | None = None,
+    supplier_ids: Sequence[int] | None = None,
 ) -> int:
-    """Store every version and its embedded chunks. Returns the number of chunks."""
+    """Store every version and its embedded chunks. Returns the number of chunks. A demo
+    workspace's contracts name their owner: ``supplier_ids`` holds one supplier per contract."""
+    if (workspace_id is None) != (supplier_ids is None):
+        raise ValueError("a workspace's contracts need their suppliers, and only they do")
+    owners = list(supplier_ids) if supplier_ids is not None else [None] * len(contracts)
+    if len(owners) != len(contracts):
+        raise ValueError("one supplier per contract")
     rows = []
     texts = []
-    for record in contracts:
+    for record, owner in zip(contracts, owners, strict=True):
         version = ContractVersion(
+            workspace_id=workspace_id,
+            supplier_id=owner,
             contract_id=record.contract_id,
             supplier_name=record.supplier_name,
             version=record.version,
@@ -83,9 +100,17 @@ def index_contracts(
 class Retriever:
     """Search over the chunks stored in ``session``, for one embedder."""
 
-    def __init__(self, session: Session, embedder: Embedder) -> None:
+    def __init__(
+        self, session: Session, embedder: Embedder, *, workspace_id: int | None = None
+    ) -> None:
         self.session = session
         self.embedder = embedder
+        self.workspace_id = workspace_id
+        self._corpus = (
+            ContractVersion.workspace_id.is_(None)
+            if workspace_id is None
+            else ContractVersion.workspace_id == workspace_id
+        )
         rows = session.execute(
             select(
                 ContractChunk.id,
@@ -95,7 +120,7 @@ class Retriever:
                 ContractVersion.version,
             )
             .join(ContractVersion)
-            .where(ContractChunk.embedding_model == embedder.name)
+            .where(ContractChunk.embedding_model == embedder.name, self._corpus)
             .order_by(ContractChunk.id)
         ).all()
         if not rows:
@@ -130,14 +155,18 @@ class Retriever:
         (vector,) = self.embedder.embed_queries([query])
         self.session.execute(text(f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}"))
         distance = ContractChunk.embedding.cosine_distance(vector)
-        statement = select(ContractChunk.id, distance.label("distance")).where(
-            ContractChunk.embedding_model == self.embedder.name
+        statement = (
+            select(ContractChunk.id, distance.label("distance"))
+            .join(ContractVersion)
+            .where(ContractChunk.embedding_model == self.embedder.name, self._corpus)
         )
         if scope is not None:
-            statement = statement.join(ContractVersion).where(
+            statement = statement.where(
                 tuple_(ContractVersion.contract_id, ContractVersion.version).in_(sorted(scope))
             )
-        rows = self.session.execute(statement.order_by(distance, ContractChunk.id).limit(k)).all()
+        # "+ 0" is not an indexed expression: a workspace's ranking is exact (see the module)
+        order = distance if self.workspace_id is None else distance + 0
+        rows = self.session.execute(statement.order_by(order, ContractChunk.id).limit(k)).all()
         return self._hits([(r.id, 1.0 - float(r.distance)) for r in rows], k)
 
     def hybrid(self, query: str, k: int, scope: Scope = None) -> list[Hit]:

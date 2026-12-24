@@ -1,24 +1,111 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+/*
+ * LedgerLens design tokens (docs/M7-PLAN.md §10): an information-dense finance tool.
+ * Borders rather than shadows, no gradients, motion only for state changes. Light theme for
+ * M7; every colour is a token, so a dark theme can be added later without touching components.
+ * The shadcn/ui token names are kept (primary, muted, border, ring, ...) so the copied
+ * primitives use the palette directly.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 6px;
+
+  --background: #f7f8fa; /* page */
+  --surface: #ffffff; /* panels */
+  --foreground: #111827;
+  --muted-foreground: #6b7280;
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #1d4ed8;
+
+  --primary: #1d4ed8; /* actions, focus, links */
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #111827;
+  --muted: #f3f4f6;
+  --accent: #eff6ff;
+  --accent-foreground: #1e3a8a;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --destructive: #b91c1c;
+
+  /* Domain states: always shown with an icon and text too, never by colour alone. */
+  --discrepancy: #b45309;
+  --discrepancy-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --success: #047857;
+  --success-bg: #d1fae5;
+  --ai: #6d28d9; /* marks AI-generated content, sparingly */
+  --ai-bg: #ede9fe;
+  --highlight: rgba(29, 78, 216, 0.18); /* PDF and evidence highlight */
+  --highlight-outline: #1d4ed8;
 }
 
 @theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+
+  --color-discrepancy: var(--discrepancy);
+  --color-discrepancy-bg: var(--discrepancy-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-ai: var(--ai);
+  --color-ai-bg: var(--ai-bg);
+  --color-highlight: var(--highlight);
+  --color-highlight-outline: var(--highlight-outline);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-size: 14px; /* the base size of the type scale: 12, 13, 14, 16, 20, 24 */
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  /* Amounts, quantities and identifiers: monospaced, tabular, right-aligned in tables. */
+  .num {
+    @apply font-mono tabular-nums;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,0 +1,37 @@
+spec_version: 1
+case: ho-015
+tag: yard-headgear
+description: Both New Year schedules list one rate for hard hats while the yard order still quotes the base price.
+as_of: '2026-01-30'
+supplier: veiro
+subject:
+  invoice_number: VS-ST-612
+  invoice_date: '2026-01-24'
+  po_ref: PO-3015
+  lines:
+    - item_code: HAT-02
+      qty: 27
+      unit_price: "342.00"
+purchase_orders:
+  - number: PO-3015
+    revisions:
+      - revision: 1
+        order_date: '2026-01-05'
+        lines:
+          - item_code: HAT-02
+            qty: 27
+            unit_price: "332.00"
+            contract_id: C-302
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: request_po_amendment
+      row: C is known, I = C, and P ≠ C (the PO is out of date)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:HAT-02: "342.00"
+        po_unit_price:HAT-02: "332.00"
+        contract_unit_price:HAT-02: "342.00"
+        po_order_date: '2026-01-05'

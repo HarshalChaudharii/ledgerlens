@@ -1,0 +1,24 @@
+{
+  "case": "ho-031",
+  "exceptions": {
+    "quantity_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_qty:BOOT-04": "50",
+        "net_received:BOOT-04@grn:GRN-3311#line:1": "17",
+        "net_received:BOOT-04@grn:GRN-3312#line:1": "29",
+        "po_qty:BOOT-04": "50",
+        "prior_billed_qty:BOOT-04": "0",
+        "qty_rejected:BOOT-04@grn:GRN-3311#line:1": "0",
+        "qty_rejected:BOOT-04@grn:GRN-3312#line:1": "4"
+      },
+      "impact": null,
+      "label": "hold_for_credit_note",
+      "row": "A GRN records a rejected or short quantity that explains the gap (qty_rejected > 0, or a remark stating a short shipment)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "3250cfc76af2a28750436f3db20398af5056eda5d35ff310a33aa1b83b8b408f"
+}

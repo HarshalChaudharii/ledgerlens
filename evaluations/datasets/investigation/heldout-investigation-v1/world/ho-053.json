@@ -1,0 +1,118 @@
+{
+  "document": "ho-053",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-19",
+    "invoice_number": "VS/26/828",
+    "lines": [
+      {
+        "description": "Safety gloves, nitrile (pair)",
+        "item_code": "GLV-01",
+        "line_net": "8662.50",
+        "line_tax": "1039.50",
+        "qty": 175,
+        "tax_rate": "0.12",
+        "unit_price": "49.50"
+      }
+    ],
+    "notes": "Batch G6 packed in seven bundles.",
+    "po_ref": "PO-3053",
+    "service_period": null,
+    "subtotal": "8662.50",
+    "supplier_name": "Veiro Shieldworks LLP",
+    "supplier_tax_id": "SYN-TX-34071",
+    "tax_total": "1039.50",
+    "total": "9702.00"
+  },
+  "world": {
+    "as_of": "2026-04-22",
+    "authorizations": [
+      {
+        "approved_amount": "9231.60",
+        "approved_at": "2026-04-09",
+        "approver_limit": "15000.00",
+        "approver_name": "R. Sarun",
+        "id": "AUTH-3531",
+        "po_number": "PO-3053",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-3531",
+        "lines": [
+          {
+            "item_code": "GLV-01",
+            "qty_received": 175,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3053",
+        "received_date": "2026-04-17",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3053r1",
+        "lines": [
+          {
+            "contract_id": "C-301",
+            "description": "Safety gloves, nitrile (pair)",
+            "item_code": "GLV-01",
+            "qty": 175,
+            "tax_rate": "0.12",
+            "unit_price": "47.10"
+          }
+        ],
+        "order_date": "2026-04-08",
+        "po_number": "PO-3053",
+        "revision": 1,
+        "supplier_id": "veiro"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

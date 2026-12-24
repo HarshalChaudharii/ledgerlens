@@ -1,0 +1,47 @@
+spec_version: 1
+case: ho-040
+tag: pending-scan
+description: A second scan changes case and separators while the original is still in the queue.
+as_of: '2026-03-27'
+supplier: belva
+subject:
+  invoice_number: bc r/1195
+  invoice_date: '2026-03-24'
+  po_ref: PO-3040
+  lines:
+    - item_code: CTY-03
+      qty: 20
+      unit_price: "30.50"
+purchase_orders:
+  - number: PO-3040
+    revisions:
+      - revision: 1
+        order_date: '2026-03-16'
+        lines:
+          - item_code: CTY-03
+            qty: 20
+            unit_price: "30.50"
+            contract_id: C-307
+prior_invoices:
+  - id: IV-3401
+    ingest_seq: 1
+    disposition: pending
+    invoice_number: BC.R-1195
+    invoice_date: '2026-03-23'
+    po_ref: PO-3040
+    lines:
+      - item_code: CTY-03
+        qty: 20
+        unit_price: "30.50"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: reject_duplicate
+      row: The same normalised number and the same total (a re-submission or rescan, whatever the PO)
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number@invoice:ho-040: bc r/1195
+        invoice_number@invoice:IV-3401: BC.R-1195
+        total: "719.80"

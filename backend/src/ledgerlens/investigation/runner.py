@@ -446,8 +446,11 @@ def investigate_case(
     clock: Callable[[], float] = time.monotonic,
     journal: Journal | None = None,
     protocol: Protocol = HISTORICAL,
+    observe: Callable[[Investigation], None] | None = None,
 ) -> list[Recommendation]:
-    """Every exception of one invoice, in order: a rejected duplicate supersedes quantity."""
+    """Every exception of one invoice, in order: a rejected duplicate supersedes quantity.
+    ``observe`` sees each finished ``Investigation`` (its toolbox: the evidence ledger and the
+    tool results), for a caller that keeps more than the recommendations (the demo, M7.3)."""
     out: list[Recommendation] = []
     rejected = False
     for exception in exceptions_for(case):
@@ -458,7 +461,7 @@ def investigate_case(
                 )
             )
             continue
-        rec = Investigation(
+        investigation = Investigation(
             config,
             case,
             exception,
@@ -468,7 +471,10 @@ def investigate_case(
             clock=clock,
             journal=journal,
             protocol=protocol,
-        ).run()
+        )
+        rec = investigation.run()
+        if observe is not None:
+            observe(investigation)
         if exception.scenario == "potential_duplicate" and rec.final_label == "reject_duplicate":
             rejected = True
         out.append(rec)

@@ -1,0 +1,131 @@
+{
+  "document": "ho-031",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-03-25",
+    "invoice_number": "HF/MK/2338",
+    "lines": [
+      {
+        "description": "Safety boots, steel toe",
+        "item_code": "BOOT-04",
+        "line_net": "64500.00",
+        "line_tax": "11610.00",
+        "qty": 50,
+        "tax_rate": "0.18",
+        "unit_price": "1290.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3031",
+    "service_period": null,
+    "subtotal": "64500.00",
+    "supplier_name": "Havrika Footforms Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-33509",
+    "tax_total": "11610.00",
+    "total": "76110.00"
+  },
+  "world": {
+    "as_of": "2026-03-28",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-03",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-031",
+        "po_number": "PO-3031",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-3311",
+        "lines": [
+          {
+            "item_code": "BOOT-04",
+            "qty_received": 17,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3031",
+        "received_date": "2026-03-17",
+        "remarks": null
+      },
+      {
+        "id": "GRN-3312",
+        "lines": [
+          {
+            "item_code": "BOOT-04",
+            "qty_received": 33,
+            "qty_rejected": 4
+          }
+        ],
+        "po_number": "PO-3031",
+        "received_date": "2026-03-24",
+        "remarks": "Four pairs rejected at inspection for sole separation."
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3031r1",
+        "lines": [
+          {
+            "contract_id": "C-314",
+            "description": "Safety boots, steel toe",
+            "item_code": "BOOT-04",
+            "qty": 50,
+            "tax_rate": "0.18",
+            "unit_price": "1290.00"
+          }
+        ],
+        "order_date": "2026-03-03",
+        "po_number": "PO-3031",
+        "revision": 1,
+        "supplier_id": "havri"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

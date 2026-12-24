@@ -1,0 +1,21 @@
+{
+  "case": "ho-013",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": "conflicting_evidence",
+      "claims": {
+        "contract_unit_price:WIRE-11": "2210.00",
+        "invoice_unit_price:WIRE-11": "2100.00",
+        "po_order_date": "2026-03-11",
+        "po_unit_price:WIRE-11": "2150.00"
+      },
+      "impact": null,
+      "label": "abstain",
+      "row": "C is known, but I ≠ C and P ≠ C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "e095aa85a62ed7ef14c50276f130b802e00d6aa312438fc657e71d8d4d5ed5af"
+}

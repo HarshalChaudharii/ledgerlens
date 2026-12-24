@@ -1,0 +1,66 @@
+spec_version: 1
+case: ho-044
+tag: thirty-day-cycle
+description: Two depot replenishments for different months are invoiced exactly thirty days apart.
+as_of: '2026-02-16'
+supplier: mulren
+subject:
+  invoice_number: MCS-H-9273
+  invoice_date: '2026-02-14'
+  po_ref: PO-3044
+  service_period: 2026-02
+  lines:
+    - item_code: WATER-13
+      qty: 200
+      unit_price: "46.25"
+purchase_orders:
+  - number: PO-3044
+    revisions:
+      - revision: 1
+        order_date: '2026-01-02'
+        lines:
+          - item_code: WATER-13
+            qty: 400
+            unit_price: "46.25"
+            contract_id: C-312
+goods_receipts:
+  - id: GRN-3441
+    po_number: PO-3044
+    received_date: '2026-01-12'
+    lines:
+      WATER-13:
+        - 200
+        - 0
+  - id: GRN-3442
+    po_number: PO-3044
+    received_date: '2026-02-11'
+    lines:
+      WATER-13:
+        - 200
+        - 0
+prior_invoices:
+  - id: IV-3441
+    ingest_seq: 1
+    disposition: approved
+    invoice_number: MCS-H-9105
+    invoice_date: '2026-01-15'
+    po_ref: PO-3044
+    service_period: 2026-01
+    lines:
+      - item_code: WATER-13
+        qty: 200
+        unit_price: "46.25"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: approve
+      row: A different number and a different service_period, or different lines/PO.
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_number@invoice:ho-044: MCS-H-9273
+        invoice_number@invoice:IV-3441: MCS-H-9105
+        total: "9250.00"
+        service_period@invoice:ho-044: 2026-02
+        service_period@invoice:IV-3441: 2026-01

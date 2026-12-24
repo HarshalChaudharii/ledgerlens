@@ -1,0 +1,37 @@
+spec_version: 1
+case: ho-013
+tag: wire-transition
+description: A wire order predates the second amendment by one day and uses the base schedule.
+as_of: '2026-04-01'
+supplier: belva
+subject:
+  invoice_number: BC/P-1167
+  invoice_date: '2026-03-28'
+  po_ref: PO-3013
+  lines:
+    - item_code: WIRE-11
+      qty: 12
+      unit_price: "2100.00"
+purchase_orders:
+  - number: PO-3013
+    revisions:
+      - revision: 1
+        order_date: '2026-03-11'
+        lines:
+          - item_code: WIRE-11
+            qty: 12
+            unit_price: "2150.00"
+            contract_id: C-306
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: abstain
+      row: C is known, but I ≠ C and P ≠ C
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_unit_price:WIRE-11: "2100.00"
+        po_unit_price:WIRE-11: "2150.00"
+        contract_unit_price:WIRE-11: "2210.00"
+        po_order_date: '2026-03-11'

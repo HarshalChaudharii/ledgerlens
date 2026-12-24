@@ -1,0 +1,20 @@
+{
+  "case": "ho-016",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:GLV-01": "54.00",
+        "invoice_unit_price:GLV-01": "52.25",
+        "po_unit_price:GLV-01": "54.00"
+      },
+      "impact": null,
+      "label": "approve",
+      "row": "C is known, P = C, and I < C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "673610d38c8005895ef740c4e8b722a17dd521e436f843721bbaed5c5248d6de"
+}

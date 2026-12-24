@@ -1,0 +1,118 @@
+{
+  "document": "ho-023",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-02-04",
+    "invoice_number": "HF-MK-2143",
+    "lines": [
+      {
+        "description": "High-visibility vest",
+        "item_code": "VEST-05",
+        "line_net": "6696.00",
+        "line_tax": "803.52",
+        "qty": 31,
+        "tax_rate": "0.12",
+        "unit_price": "216.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3023",
+    "service_period": null,
+    "subtotal": "6696.00",
+    "supplier_name": "Havrika Footforms Pvt Ltd",
+    "supplier_tax_id": "SYN-TX-33509",
+    "tax_total": "803.52",
+    "total": "7499.52"
+  },
+  "world": {
+    "as_of": "2026-02-11",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-01-12",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-023",
+        "po_number": "PO-3023",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-023",
+        "lines": [
+          {
+            "item_code": "VEST-05",
+            "qty_received": 31,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3023",
+        "received_date": "2026-01-17",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3023r1",
+        "lines": [
+          {
+            "contract_id": "C-314",
+            "description": "High-visibility vest",
+            "item_code": "VEST-05",
+            "qty": 31,
+            "tax_rate": "0.12",
+            "unit_price": "224.00"
+          }
+        ],
+        "order_date": "2026-01-12",
+        "po_number": "PO-3023",
+        "revision": 1,
+        "supplier_id": "havri"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

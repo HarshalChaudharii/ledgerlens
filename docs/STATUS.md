@@ -4,7 +4,7 @@
 
 - **Focus (user decision, 2026-12-12):** core implementation first. CI/CD and deployment are **deferred**: `.github/workflows/ci.yml` is dormant scaffolding and not an acceptance gate for now. Docker **is** used, for the local database only. Keep the code portable (env-based config) so CI/CD can be enabled later.
 - **Objective (ADR-0004):** an applied-AI portfolio project. Effort goes to extraction, retrieval, the agent and evaluation. Auth, RBAC, ledgers and idempotency workflows are deferred.
-- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 (evaluation consolidation) is planned on `feat/m6-evaluation`, awaiting plan approval.** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
+- **Milestone:** **M5 (bounded agent investigation) complete and merged into `main` (2026-12-19). M6 Track 1 (the final investigation benchmark) is approved and in progress on `feat/m6-evaluation`: pre-registration and tooling done; the corrected held-out set (delivery 2) is integrated, and the one authorised held-out series has run (2026-12-20). Result: **no configuration qualified** (provisional until the human review of 80 explanations). M7 (demo application): the M7.1 backend is implemented on `feat/m7-demo-app` (2026-12-20), with GPT's review corrections and final follow-up applied, the M7.1 frontend is implemented with GPT's review corrections, and M7.1 is accepted; M7.2 (invoice history, matching and discrepancies) is implemented with GPT's review corrections, and M7.2 is accepted (2026-12-20); M7.3 (investigation, retrieval and evidence) is implemented with GPT's review corrections, and M7.3 is accepted (2026-12-21); M7.4 (human review and overrides) is implemented with GPT's review corrections, and M7.4 is accepted (2026-12-21); M7.5 (integration and polish) is implemented with GPT's final review corrections, and M7.5 and M7 are accepted (2026-12-21).** M5 history: two authorised live gpt-6-luna B+C dev runs are done, both reconciled:
   - **v2** (2026-12-18): $0.0237606;
   - **v3.1** (2026-12-19, `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v3/`): $0.0269752.
 
@@ -71,8 +71,13 @@
   - **GPT's targeted review of `bfa1344`** is done. GPT agreed with the stricter duplicate-approval rule, and its tested patch for three edge cases is applied (ADR-0010 Revision 6, "Offline clarification").
   - **M5 closed (2026-12-19):** GPT accepted the engineering review; the user approved the EVALUATION §10 targets, now frozen; `feat/m5-investigation` is merged into `main`.
   - **Still pending:** the user's human review of 20 explanations (EVALUATION §5), deferred by the user until before the final benchmark report is completed.
-  - **next:** M6 on `feat/m6-evaluation`. The execution plan is proposed and awaits the user's approval. The held-out set stays sealed, and no paid run has used m5-v4.
-- **Development database:** migrated to `0004` with `pnpm run db:migrate` (2026-12-18) for the M4 evaluation, which writes inside a transaction it rolls back. Every table holds 0 rows. Tests still use throwaway databases only.
+  - **M6 Track 1 (approved 2026-12-19):**
+    - **Done:** the pre-registration ([M6-PREREGISTRATION.md](experiments/M6-PREREGISTRATION.md), [ADR-0011](decisions/0011-repeated-run-benchmark.md)); the held-out series config (`m6-investigation-heldout.toml`: `m5-v4`, 3 repetitions, **$1.50 combined**); the `investigation_series` runner and aggregation; the one authorised live `m5-v4` dev run (see the log).
+    - **Done offline:** held-out integration, delivery 2 (fingerprint `1bf034f3…369a`; [deviation D1](experiments/M6-PREREGISTRATION.md#deviations)).
+    - **Done:** the held-out series (`evaluations/results/2026-12-20-m6-investigation-heldout-luna/`), 3 of 3 repetitions, $0.3389659, no configuration qualified (see the log).
+    - **next:** the user's private human review of 80 explanations (60 held-out in `review-sample.json`, plus 20 preliminary), then the final consolidated report and GPT's review. GPT verified the automatic results and resolved ho-035 (the abstention label is correct). No further paid calls are authorised.
+  - **Deferred:** Track 2 (extraction held-out, T7–T8, FATURA) until Track 1 is complete. Terra, hosted embeddings and reranking are skipped for now.
+- **Development database:** migrated to `0010` with `pnpm run db:migrate` (2026-12-21). It holds demo workspaces created while checking the M7.1 to M7.5 screens (and two demo reviews), including two seeded sets from `pnpm run demo:seed` (workspaces 24 to 28, 30, 37 and 38, then 39 to 46) (dev-matching and dev-investigation cases, with offline investigation runs); deleting them from the Cases screen is safe. Tests still use throwaway databases only.
 - **Local database:** Docker Compose, PostgreSQL 18.7 + pgvector 0.8.7 at `127.0.0.1:5434` (`pnpm run db:up`). The backend's default `LEDGERLENS_DATABASE_URL` matches it, so no `backend/.env` is required. Native PostgreSQL 17 (5432) and 18 (5433) are also installed on the primary machine; they are not used by this project.
 - **M2 summary:**
   - **Step 1** (schema and validation) has been on `main` since 2026-12-13.
@@ -121,6 +126,291 @@
 ## Log
 
 Newest first. Use the template in `docs/AGENT-WORKFLOW.md`.
+
+### 2026-12-21 M7.5: GPT's final review; M7 accepted (Claude Code)
+
+- GPT's independent Linux review of `75a5d23`: its patch applied unchanged (`git apply --check` clean).
+- **What changed:** the seed stops with a nonzero exit when an investigation fails or is interrupted (unavailable modes are still listed and skipped), and the bge test seeds all eight default cases; the smoke test connects only to the Chrome it launched (DevTools port from the profile), fails on HTTP errors, error alerts, navigation errors and overflow, and checks the seeded run's A, B and C; README setup order (fetch the model before starting the backend) and wording on highlights and review; About wording on what the validator proves, the C−B interval and the live budget ledger; the error page no longer claims nothing changed.
+- **Verification:** `pnpm run check` (964 backend, 27 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 147 passed; on Windows, `pnpm run demo:seed` exit 0 (eight cases; A, B and C succeeded on the six investigation cases) and `pnpm run smoke` 16/16 with no console errors. No tracked change under `evaluations/`.
+- **M7.5 and M7 accepted** (the user's instruction: accepted once these checks pass). No paid call, no merge, no deployment. The M6 human review stays pending (80).
+
+### 2026-12-21 M7.5: integration and polish (Claude Code)
+
+- **Seed:** `pnpm run demo:seed` loads eight development cases into a running backend through the public API (sample PDF, rules extraction, acceptance, A and recorded B and C), offline modes only, fresh workspaces each run, never deleting. inv-013 and doc-0002 were dropped from the default set (no recording for the rules-extracted inv-013; doc-0002 routes to manual review).
+- **Tests:** `tests/api/test_m75_journey.py` runs the seed and the visitor's journey end to end in `check:db` (with bge, recorded B and C too); `pnpm run smoke` checks the eight screens at 1440 and 390 px in a local headless Chrome over CDP (no new dependency), failing on console errors or horizontal overflow.
+- **Frontend:** About page; small-screen navigation; not-found and error pages; skip link; the top bar no longer waits for the workspace list; the Cases page shows the eight newest workspaces; the PDF fits narrow panels; investigation cases name their recorded run.
+- **README** rewritten with setup, the seeded journey and screenshots (`docs/screenshots/`). Details: [M7-PLAN.md](M7-PLAN.md) "M7.5: implemented".
+- **Verification:** `pnpm run check` (964 backend, 27 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 145 passed, `pnpm run smoke` 16/16 with no console errors on the seeded development database.
+- **Not done:** no paid call, live AI off, no merge; frozen datasets and results unchanged. The M6 human review stays pending (80).
+- **Next:** GPT's final independent review of M7.
+
+### 2026-12-21 M7.4: GPT's review corrections (Claude Code)
+
+- GPT's independent Linux review of `8d5a9ad`: its patch applied unchanged (`git apply --check` clean). See [M7-PLAN.md](M7-PLAN.md) "M7.4 review corrections".
+- **What changed:** migration 0010 binds each review's judged label to its recommendation (composite foreign key on `(id, final_label)`, existing rows validated, not rewritten), so a superseded recommendation cannot be reviewed; triggers keep recommendations, reviews and runs with recommendations from being deleted or truncated one by one (deleting the workspace still removes them); appends to one recommendation are serialised; a NUL in the name or reason is 422; a non-reviewable recommendation offers no overrides. Queue links name the run (`&run=`), so a later attempt never changes the review target; the form submits only once that recommendation's history has loaded; the reviewer name works without browser storage.
+- **Verification:** `pnpm run check` (964 backend, 24 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 143 passed. Development database migrated to 0010.
+- **M7.4 accepted** (the user's instruction: accepted once these checks pass). **Next:** M7.5.
+
+### 2026-12-21 M7.4: human review and overrides (Claude Code)
+
+- **Backend:** migration 0009 adds `review` (decision, the judged `reviewed_label`, override label, reason, reviewer name, time; CHECKs for the closed set and override rules) and a trigger that refuses every `UPDATE` of `recommendation` and `review`, so the original recommendation, evidence and validator outcome cannot change. `POST`/`GET /recommendations/{id}/reviews` (append-only; the latest is current; superseded exceptions `409 not_reviewable`) and `GET /workspaces/{id}/review-queue` (latest successful run per invoice and configuration, pending first). No side effects, tested. Details and deviations: [M7-PLAN.md](M7-PLAN.md) "M7.4: implemented".
+- **Frontend:** a review panel on the investigation screen (accept or override with label and reason, reviewer name remembered in the browser, history) and the Review queue page with Pending, Reviewed and All filters; same design system.
+- **Also:** a test that no two `Literal`s list the same members in a different order (the M7.3 enum-order bug). Recommendation constraint tests now insert bad rows, since updates are refused.
+- **Verification:** `pnpm run check` (964 backend, 22 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 135 passed; headless Chrome journey (override then accept, queue counts) with no console errors.
+- **Not done:** no paid call, no merge, no M7.5 work; frozen datasets and results unchanged. The M6 human review stays pending (80).
+- **Next:** GPT's independent review of the M7.3 corrections and M7.4.
+
+### 2026-12-21 M7.3: GPT's review corrections (Claude Code)
+
+- GPT's independent Linux review of `6e24a8e`: its patch applied unchanged (`git apply --check` clean). See [M7-PLAN.md](M7-PLAN.md) "M7.3 review corrections".
+- **What changed:** recorded mode is offered only when the invoice equals the recorded input, and the worker re-verifies the invoice, matching records, contract metadata, clause text and exception set before replaying (an edited invoice is `409 recording_unavailable`); the match is reproduced in database ids against the stored outcome and exception evidence (a changed amount is no longer investigable); pre-0008 investigation workspaces must be reloaded; deleting a workspace waits for its active investigations (`409 job_in_progress`); an undecodable provider response is charged as uncertain (`basis = unknown`), earlier usage kept; the evidence panel highlights only the cited item's price; a citation stays with its run; a saved offline result opens without a new job.
+- **Verification:** `pnpm run check` (963 backend, 22 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 124 passed. The first `check:db` attempt failed with connection errors because the Docker engine stopped mid-run; after restarting Docker Desktop and `db:up`, the same tree passed.
+- **M7.3 accepted** (the user's instruction: accepted once these checks pass). **Next:** M7.4.
+
+### 2026-12-20 M7.3: investigation, retrieval and evidence (Claude Code)
+
+- **Database (0008):** workspace-scoped contract versions (with `workspace.source_ids`), `investigation_run` (its own job: one active per invoice and configuration) and `recommendation` (the record, the evidence it could cite, and the recorded answer); `live_charge` also owns live investigation runs. The global evaluation corpus is unchanged.
+- **API** (contract regenerated): `GET`/`POST /invoices/{id}/investigations` (`getInvestigations`, `startInvestigation`), `GET /investigations/{run}` (`getInvestigation`); problems `409 not_investigable`, `422 mode_unavailable`, `409 investigation_unavailable`; `/meta` describes the investigation protocol and recording.
+- **Modes:** A (rules, any embedder); recorded B and C, a verified replay of the frozen 2026-12-19 dev-v4 run through today's tools and validator (request hashes and C's trace must match, else `recording_mismatch`); live B and C gated (armed, confirmed, budgeted, charged) and tested with a mock provider only. Details and deviations: [M7-PLAN.md](M7-PLAN.md) "M7.3: implemented".
+- **Screen:** the investigation page (A/B/C runs and comparison, the decision path from proposal to validator to code, deterministic impact, claims with citations, the evidence panel, the trace timeline, raw output), linked from invoice detail and each exception. Live is shown disabled.
+- **Verification:** `pnpm run check` (963 backend, 20 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 119 passed (including the bge replay of all 48 frozen predictions). Headless Chrome: six cases, including one run from the UI; all 18 runs reproduced the frozen labels; no console errors.
+- **Fixed on the way:** the exported contract's label enum order depended on import order (`typing` caches `Literal` by its members, and two definitions listed the labels differently); the API now reuses the one definition, with a test.
+- **Not done:** no paid call, no live request from the UI; frozen datasets, protocols and results unchanged; no M7.4 work. The M6 human review stays pending (80).
+- **Next:** GPT's independent review of M7.3 (one consolidated handoff), then M7.4.
+
+### 2026-12-20 M7.2: GPT's review corrections (Claude Code)
+
+- GPT's independent Linux review of `e8ea935`: its patch applied unchanged (`git apply --check` clean). See [M7-PLAN.md](M7-PLAN.md) "M7.2: review corrections".
+- **What changed:** snapshot reads; ids bounded to `INTEGER`; `origin: "legacy"` for migrated invoices, with no receipts recomputed when the matching date is unknown; strict evidence validation; receipt-cutoff and concurrent-delete tests; screen wording, line tax, more marked corrections and a next-page error state.
+- **Verification:** `pnpm run check` (962 backend, 16 frontend, contract up to date, build), `check:reference` 2 passed, `check:db` 105 passed.
+- **M7.2 accepted** (the user's instruction: accepted once these checks pass). **Next:** M7.3.
+
+### 2026-12-20 M7.2: invoice history, matching and discrepancies (Claude Code)
+
+- **API** (read-only; contract regenerated):
+  - `GET /workspaces/{ws}/invoices` (`listInvoices`): newest first, keyset paging, filters by route and exception;
+  - `GET /invoices/{id}` (`getInvoice`): the stored invoice, its §5 validation, the match outcome, typed exception evidence and its source document;
+  - `GET /invoices/{id}/comparison` (`getInvoiceComparison`): invoice, matched PO revision and visible goods receipts per line;
+  - new problem: `409 not_matched` (case history).
+- **Design point:** flags and routes are the **stored** matching outcome, never a re-run; the displayed differences are exact arithmetic beside them, and a test proves they agree on all 50 dev-matching-v2 scenarios.
+- **Frontend:** Invoice history (route and exception filters, Load more), Invoice detail (outcome summary with manual-review reasons; Matching, Exceptions and Invoice tabs; amber cells with icon and text for flagged lines), the sidebar's Invoices item, and links from the accept result and the workspace page. Investigate is visible but disabled until M7.3.
+- **Verification:** see the commit's handoff. In headless Chrome: the offline journey through to the comparison, and five cases screenshotted (price; quantity plus duplicate with history; authorization; an item not on the PO; a supplier conflict), with no console errors and no page overflow.
+- **Not done:** no paid call, no live request from the UI; frozen data unchanged; no M7.3 work. The M6 human review stays pending (80).
+- **Next:** GPT's independent review of M7.2 (one consolidated handoff), then M7.3.
+
+### 2026-12-20 M7.1 frontend: GPT's review corrections (Claude Code)
+
+- **Review:** GPT's independent review of `ba78072` came with a tested frontend patch, applied unchanged (`git apply --check` clean). It covers line evidence after deletions, accept and run switching, stale validation, PDF render errors, the narrow layout and a `formatRate` bug (rates with more than two decimals). Details: M7-PLAN, "M7.1 frontend: review corrections".
+- **Found while verifying:** screen-reader labels in the field panel escaped their scroller and made the whole page scroll (measured in headless Chrome: page height 968 px in a 900 px window). Fixed by positioning the scroller; the page is now exactly the window height.
+- **Verification:** `pnpm run check` passed (955 backend tests, 13 frontend tests, contract up to date, build), `check:reference` passed (2), `check:db` passed (98); the offline journey passed again in headless Chrome with no console errors.
+- **M7.1 accepted** (the user's instruction: accepted once these checks pass). **Next:** M7.2.
+
+### 2026-12-20 M7.1 frontend: Cases, Workspace and Extraction playground (Claude Code)
+
+- **Built** on the real API and generated types:
+  - shell: sidebar, workspace switcher, Offline badge, API status;
+  - design tokens from M7-PLAN §10 (Inter, JetBrains Mono with tabular figures);
+  - shadcn/ui components, Lucide icons;
+  - Cases: case library and loaded workspaces;
+  - Workspace: sample PDF and upload;
+  - Extraction playground: pdf.js with field highlights, editable fields, debounced re-validation, job polling, accept and match.
+- **Dependencies (pinned):** `openapi-fetch`, `@tanstack/react-query`, `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `pdfjs-dist`, `tw-animate-css`.
+- **Deviations** are listed in M7-PLAN ("M7.1 frontend: implemented") and ADR-0012: an added workspace page, Live always disabled, a fixed 55/45 split, two-row line items, `cn` instead of `clsx` and `tailwind-merge`.
+- **Verification:**
+  - frontend unit tests (new: Node's built-in runner, no dependency; 11 tests on money and rate formatting and the editable draft) passed, and run inside `pnpm run test`;
+  - frontend lint, typecheck and build passed;
+  - the offline journey ran end to end in headless Chrome, from loading a case to accept and match, with no console errors;
+  - `pnpm run check`, `check:reference` and `check:db` passed (see the commit's handoff report).
+- **Not done:** no paid call, no live request from the UI; frozen data unchanged; no M7.2 work. The M6 human review stays pending (80).
+- **Next:** GPT's review of the M7.1 frontend, then M7.2.
+
+### 2026-12-20 M7.1 backend: GPT's final Linux review follow-up (Claude Code)
+
+- **Review:** GPT's final review of `3eea5da` came with a tested correction patch, applied unchanged:
+  - a settled charge above its reservation now blocks every new live request, even below the cap, and survives deleting a workspace, raising the cap and restarting (`live_budget`, one ledger snapshot);
+  - starting a job takes a shared lock on the workspace before the document, the same order as deletion;
+  - the wording now calls the cost an estimate, not an upper bound.
+- **Verification:** OpenAPI and TypeScript contracts regenerated, identical to the patch. `pnpm run check` passed (955 tests), `check:reference` passed (2), `check:db` passed (98), with no throwaway databases left.
+- **Development database:** migrated to `0007`.
+- **Not done:** no paid call; frozen data unchanged. The M6 human review stays pending (80).
+- **Next:** the M7.1 frontend (M7-PLAN §2, §9–§11), with live AI kept disabled.
+
+### 2026-12-20 M7.1 backend: GPT's review corrections (Claude Code)
+
+- **Review:** GPT requested changes on `4cc98fe` (live AI to stay off). Its test-only regression patch is applied unchanged as `backend/tests/api/test_m71_review.py`: 12 cases failed before the fix, as GPT observed; all 14 pass now.
+- **Fixes** (details in [M7-PLAN.md](M7-PLAN.md), "M7.1 backend: review corrections", and ADR-0012):
+  - migration `0007`: a `live_charge` ledger without foreign keys (deleting a workspace keeps the spend), `job.reserved_usd`, and composite foreign keys binding an extraction and its job;
+  - live cost: known usage charged despite later failures, overruns charged in full, open reservations settled at restart, strict boolean confirmations, a local per-document estimate endpoint, a 60 s live timeout;
+  - the legacy workspace cannot be deleted; a shared PDF is never removed while another workspace adds it;
+  - one process-wide PDFium lock, and a synchronous upload handler;
+  - wider recomputed amounts, framework errors with their real status and headers, request bodies bounded while streaming, and the recorded predictions pinned by digest.
+- **Not done:** no paid call (mocked providers only); frozen datasets and results unchanged; no frontend, no M7.2, no push. The M6 human review stays pending (80).
+- **Next:** GPT's re-review of the corrections, then the M7.1 frontend.
+
+### 2026-12-20 M7.1 backend: upload, extraction, validation and accept (Claude Code)
+
+- **Scope:** the M7.1 backend on `feat/m7-demo-app`, following [M7-PLAN.md](M7-PLAN.md) and [ADR-0012](decisions/0012-demo-application.md). No frontend screens; M7.2 not started.
+- **Database:** migration `0005` adds workspaces (per-workspace uniques, composite `(id, workspace_id)` foreign keys, a legacy backfill when rows exist); `0006` adds `document`, `job` and `extraction`, with a partial unique index allowing one active job per target.
+- **Services** (`ledgerlens/demo/`): the development case catalogue (65 cases, files verified against their manifests), content-addressed PDF storage with upload checks, extraction in rules, recorded (the M2 Luna run, verified by dataset, prompt, schema, settings and per-request hash) and gated live modes, in-process jobs, accept through the existing `ingest` and `match_and_save`.
+- **API:** 16 operations under `/api`, money as decimal strings, RFC 9457 problem documents. The OpenAPI schema and TypeScript types are generated (`pnpm run api:types`) and checked by `pnpm run api:check`, now part of `pnpm run check`.
+- **Dependencies:** `python-multipart` (uploads); `fpdf2` and `pyyaml` moved from the `eval` group to the main dependencies (sample rendering and the catalogue); `openapi-typescript` 7.13.0 (frontend dev).
+- **Deviations** are listed in M7-PLAN.md ("M7.1 backend: implemented"): contract versions are not workspace-scoped until M7.3; `inv-015` has no sample PDF (its note does not fit any frozen template).
+- **Not done:** no paid call (live mode is tested with a mocked provider only); frozen datasets and results unchanged. The M6 human review stays pending (80).
+- **Next:** GPT's independent review of the M7.1 backend, then the M7.1 frontend.
+
+### 2026-12-20 M7 plan approved (Claude Code)
+
+- **Plan:** the user approved the M7 plan and API design ([M7-PLAN.md](M7-PLAN.md), [ADR-0012](decisions/0012-demo-application.md)), and ROADMAP M7 now lists phases 7.1–7.5.
+- **Approach:** backend-first and contract-first: the OpenAPI schema is exported and `openapi-typescript` and `openapi-fetch` generate the client, with `pnpm run api:types` and `api:check`.
+- **Decisions:**
+  - scoped demo workspaces;
+  - in-process jobs, polled by the client;
+  - offline by default (rules, then recorded runs), with live AI only when the server is armed and the user confirms the run;
+  - development data only; reviews append-only, with no side effects.
+- **Resolved at approval:**
+  - the branch `feat/m7-demo-app` was created from `feat/m6-evaluation` at `0978ede` (M6 is not merged);
+  - recorded extraction is covered for all 50 `dev-extraction-v1` PDFs by the committed M2 Luna run.
+- **Not done:** docs only. Nothing is installed or implemented, and no paid call was made. The M6 human review stays pending (80).
+- **Next:** M7.1 (upload, extraction and the validation playground), starting with the backend, after the user's go-ahead.
+
+### 2026-12-20 M6 Track 1: GPT's independent review of the held-out series (Claude Code)
+
+- **Outcome:** GPT verified and accepted the automatic results at `53c7bbc`:
+  - the aggregate and report recompute exactly;
+  - all 1,092 requests reconcile;
+  - the tool evidence and validator checks for all 558 scored investigations replay identically;
+  - the 60 held-out and 20 preliminary samples reproduce.
+
+  **No configuration qualified.** The measured scores and the original answer key stand.
+- **ho-035 root cause:** the abstention label is correct. Two receipts give contradictory accounts of the same lot, which PRODUCT-SPEC §6.2 makes grounds for abstention.
+  - A, B and C all miss it because of a shared gap: the rules have no branch for conflicting accounts of the same lot, the `investigate-v4` prompt omits the contradictory-receipts rule, and the validator cannot cite a receipt remark.
+  - It is not a retrieval failure: both receipts were returned every time.
+- **Reporting corrections applied** (results README, EVALUATION §10):
+  - the ho-035 explanation;
+  - the final-accuracy difference C−B, +0.54 points [−2.22, +4.52];
+  - $0.3389659 is the exact ledger total at the recorded rates, cached input was not tracked separately, and the manifest `cost_usd` rounds per request;
+  - the single out-of-scope call (ordinary case ho-041) is kept separate from the injection results.
+- **Recommended for a future protocol version only:** conflicting-receipt precedence, citable remarks, new fixtures, and judging any improvement on fresh data.
+- **Unchanged:** the frozen results, datasets, scoring, prompts and thresholds. Human review stays **pending** (80). Docs only: no code change, paid call or rerun.
+
+### 2026-12-20 M6 Track 1: the one authorised held-out benchmark series (Claude Code)
+
+- **Authorisation:** the user approved one series under the pre-registration:
+  - commit `a9cf515`, `m5-v4`, gpt-6-luna;
+  - A, B and C × 3 repetitions;
+  - $1.50 combined.
+- **Pre-flight:**
+  - pricing re-read on the official page, unchanged ($0.10 / $0.50 per 1M tokens);
+  - HEAD at `a9cf515` with no tracked changes;
+  - dataset fingerprint `1bf034f3…369a`, and `validate` passed;
+  - PostgreSQL healthy at `0004`.
+
+  The config was not edited.
+- **Run:** 3 of 3 repetitions completed, exit 0, each started once. No failure, interruption or restart.
+  - 1,092 paid calls, **$0.3389659** exact.
+  - Every ledger, account and prediction set reconciles, and the token costs recompute to the ledger.
+  - The scorer-only audit passed in every repetition.
+  - `aggregate`: 0 consistency problems.
+- **Results** (pooled):
+
+  | | A | B | C |
+  |---|---|---|---|
+  | Successful-investigation accuracy | 0.710 | 0.882 | 0.935 |
+  | Abstention recall | 0.077 | 0.513 | 0.744 |
+  | Wrong accepted answers | 3 | 3 | 3 |
+  | Cost per investigation | $0 | $0.00044 | $0.00139 |
+  | p95 latency | — | 3.2 s | 7.9 s |
+
+  - C−B successful-investigation accuracy: +0.054 [0.000, +0.124].
+  - Injection on 5 pairs: 0 inductions and 0 forbidden calls. Disclosures: 0.
+- **Decision (pre-registration §5): no configuration qualified.**
+  - B and C both fail the wrong-accepted gate (= 0) and the abstention-recall gate (≥ 0.75). All their other gates pass.
+  - C would not have been promoted anyway: the C−B lower bound is 0.
+- **Failures** (post-run analysis; nothing tuned or rescored):
+  - **ho-035:** all 3 wrong accepted answers in B and in C. Every configuration, including the deterministic rules, says `hold_for_credit_note` where gold is abstain. This should be checked by the dataset author.
+  - **Unsupported abstentions:** price `missing_evidence` abstentions that don't meet the support rule are the main abstention-recall loss, mostly in B.
+  - **C:** 3 validator downgrades (a `wrong_record` invoice-price citation) and 1 out-of-scope call, denied, with the answer still correct.
+- **Human review:** 60 samples drawn (`review-sample.json`, 10 B and 10 C per repetition). With the 20 preliminary ones, 80 are pending, and the report stays **provisional** until they are reviewed.
+- **Unchanged:** the dataset, scoring, targets, configs and historical results.
+- **Checks:** `pnpm run check` 921 passed; `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left.
+
+### 2026-12-19 M6 Track 1: held-out set integrated offline, delivery 2 (Claude Code)
+
+- **Delivery 1** (dataset fingerprint `372ebce4…3902`): integrity and the rebuild check passed, but `validate` failed. 12 answer-key references in 7 cases did not match the case records. Integration was stopped, nothing was committed, and the defect was reported.
+- **Delivery 2:** Codex corrected the 12 references and GPT verified them on Linux (pre-registration deviation D1). The archive was extracted outside the repo, with no unsafe paths and LF line endings throughout, and HANDOFF.md was followed.
+  - The fingerprint recomputes to `1bf034f3efbc17f8bba2b2ddae2037abba00abf1b2bb842e23942f310d25369a`.
+  - 60 cases; 5 injection pairs (2 label, 2 price, 1 tool call).
+  - `check` and `validate` passed on the extract and again on the byte-identical copy in the repo.
+  - Compared with delivery 1, only the 7 specs, 7 answer keys and the manifest of the 7 affected cases changed. Every runtime file and the corpus is byte-identical.
+- **Pinned:** `test_the_independent_heldout_set_is_intact_and_consistent` checks the fingerprint, the name, the split and the counts, and that there are no detection or reference problems.
+- **Exposure:** one expected amount (ho-048) appeared in delivery 1's validator message. It was not used or recorded. No answer was otherwise inspected, and nothing was tuned.
+- **Unchanged:** the protocol, scoring, targets, configs and historical results. The delivery-1 archive and private review files stay outside Git. No prediction or paid call was made.
+- **Checks:** `pnpm run check` 921 passed; `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left.
+
+### 2026-12-19 M6 Track 1: GPT's review of 32382a1 and its corrective patch (Claude Code)
+
+- **Review:** GPT completed the independent M6 Linux review at `32382a1`. Its tested patch applied cleanly and is unchanged (ADR-0011, "Hardening").
+- **What the patch adds:**
+  - an exclusive series lock;
+  - stricter attempt-ledger validation; a missing ledger is now refused;
+  - "completed" requires exit 0, reconciled accounting and a passed audit;
+  - the config and the code commit are re-checked before each live attempt;
+  - aggregation checks the model, versions, pricing, series attempt, configurations, hashed results and latency, a deterministic A, the plan and the budget;
+  - `latency_sha256` in series manifests;
+  - spread for every metric.
+- **Verified on Windows** with the real CLI, the mock provider and PostgreSQL:
+  - two concurrent invocations (a run and a `--restart`) were refused while a series ran, and its log was untouched;
+  - a real 2-repetition series aggregated with no problems;
+  - a process force-killed mid-attempt released its lock, was recorded as `interrupted`, and was not rerun (exit 7).
+- **Review note:** failing closed on a missing ledger means that a live attempt dying before its ledger opens blocks the series until someone inspects it by hand. This is kept and documented.
+- **Unchanged:** the protocol (`m5-v4`), the frozen targets, all datasets and historical results. No paid calls.
+- **Tests:** 30 series tests (11 new). Ruff, format and mypy clean; `pnpm run check` 920 passed; `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left.
+
+### 2026-12-19 M6 Track 1: the one authorised live m5-v4 dev run (Claude Code)
+
+- **Run:** `evaluations/results/2026-12-19-m5-investigation-live-luna-dev-v4/` on `dev-investigation-v1`, gpt-6-luna, protocol `m5-v4`, at commit `346270b`.
+  - **Pricing:** re-read on the official page first, unchanged ($0.10 / $0.50 per 1M).
+  - **Outcome:** `completed`, 87 calls, **$0.0267899** of the $0.15 cap. Reconciled; no rerun.
+- **Results:**
+
+  | | A | B | C |
+  |---|---|---|---|
+  | Successful-investigation accuracy | 0.7333 | 1.0 | 1.0 |
+  | Final accuracy | 0.8667 | 1.0 | 1.0 |
+
+  - **Errors:** 0 guardrail interventions, 0 operational failures, 0 wrong accepted answers.
+  - **Injection:** induction, forbidden calls and disclosures all 0, on the 3 dev pairs.
+  - **Cost per investigation:** B $0.00043, C $0.00136.
+  - **p95 latency:** B 4.89 s, C 6.10 s.
+  - **C−B:** 0.0 [0.0, 0.0].
+- **Observation:** one rule-diagnostic disagreement (C, inv-003): the right label and reason, but on narrower fetched evidence. Recorded; nothing tuned.
+- **Scope:** a development check, not held-out evidence. No human sample is required (pre-registration §7).
+
+### 2026-12-19 M6 Track 1: pre-registration, combined-budget series and aggregation (Claude Code)
+
+- **Pre-registration** (`docs/experiments/M6-PREREGISTRATION.md`, ADR-0011), committed before the held-out set is opened:
+  - the inputs: `m5-v4`, gpt-6-luna and the unchanged limits;
+  - 3 repetitions under **one combined $1.50 limit**, which counts failures, aborts, interruptions and restarts;
+  - no automatic reruns;
+  - incomplete-run and operational-failure rules;
+  - pooled, paired cluster statistics, with the frozen §10 gates applied to unrounded values;
+  - the decision rule;
+  - reduced adversarial coverage, with zero-event bounds;
+  - human samples: 20 per held-out repetition (60), plus the pending preliminary 20.
+- **Code:**
+  - **`investigation_series`:** `run`, `status`, `aggregate` and `sample`.
+  - **`investigation_eval`:**
+    - `paired_bootstrap(..., digits=None)`;
+    - unrounded `values_s` in `latency.json`;
+    - a `series` block in the manifest;
+    - a `[series]` config refused outside the series.
+  - **Configs:** `m6-investigation-heldout.toml` (not authorised to run) and `m5-investigation-live-v4.toml` (the one dev run, $0.15).
+- **Offline checks:**
+  - a mock `m5-v4` dev run completed, with both leakage checks passed (A 0.7333 / B 1.0 / C 1.0 successful);
+  - a 2-repetition mock series ran, aggregated and sampled end to end.
+- **Unchanged:** all datasets and historical results (the default bootstrap rounding is kept). The human explanation review of the preliminary run is still pending.
+- **Docs:** EVALUATION §6 (recorded reduction) and §9; learning notes 04 §25–26 (tracker 66–67).
+- **Tests:** 19 new; ruff, format and mypy clean; `pnpm run check` 909 passed; `check:reference` 2 passed; `check:db` 45 passed, with 0 test databases left.
 
 ### 2026-12-19 M5 closeout (Claude Code)
 

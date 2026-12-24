@@ -1,0 +1,190 @@
+{
+  "document": "ho-034",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-27",
+    "invoice_number": "VPC-SH-902",
+    "lines": [
+      {
+        "description": "Corrugated carton, 5-ply",
+        "item_code": "BOX-08",
+        "line_net": "4690.00",
+        "line_tax": "234.50",
+        "qty": 67,
+        "tax_rate": "0.05",
+        "unit_price": "70.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3034",
+    "service_period": null,
+    "subtotal": "4690.00",
+    "supplier_name": "Vallun Packcraft Industries",
+    "supplier_tax_id": "SYN-TX-37325",
+    "tax_total": "234.50",
+    "total": "4924.50"
+  },
+  "world": {
+    "as_of": "2026-04-29",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-16",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-034",
+        "po_number": "PO-3034",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-3341",
+        "lines": [
+          {
+            "item_code": "BOX-08",
+            "qty_received": 130,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3034",
+        "received_date": "2026-03-27",
+        "remarks": null
+      },
+      {
+        "id": "GRN-3342",
+        "lines": [
+          {
+            "item_code": "BOX-08",
+            "qty_received": 72,
+            "qty_rejected": 14
+          }
+        ],
+        "po_number": "PO-3034",
+        "received_date": "2026-04-08",
+        "remarks": "Fourteen cartons crushed along the seam and returned."
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "IV-3341",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-03-29",
+          "invoice_number": "VPC-SH-779",
+          "lines": [
+            {
+              "description": "Corrugated carton, 5-ply",
+              "item_code": "BOX-08",
+              "line_net": "5600.00",
+              "line_tax": "280.00",
+              "qty": 80,
+              "tax_rate": "0.05",
+              "unit_price": "70.00"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3034",
+          "service_period": null,
+          "subtotal": "5600.00",
+          "supplier_name": "Vallun Packcraft Industries",
+          "supplier_tax_id": "SYN-TX-37325",
+          "tax_total": "280.00",
+          "total": "5880.00"
+        },
+        "supplier_id": "vallun"
+      },
+      {
+        "disposition": "approved",
+        "id": "IV-3342",
+        "ingest_seq": 2,
+        "invoice": {
+          "invoice_date": "2026-04-09",
+          "invoice_number": "VPC-SH-827",
+          "lines": [
+            {
+              "description": "Corrugated carton, 5-ply",
+              "item_code": "BOX-08",
+              "line_net": "3850.00",
+              "line_tax": "192.50",
+              "qty": 55,
+              "tax_rate": "0.05",
+              "unit_price": "70.00"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3034",
+          "service_period": null,
+          "subtotal": "3850.00",
+          "supplier_name": "Vallun Packcraft Industries",
+          "supplier_tax_id": "SYN-TX-37325",
+          "tax_total": "192.50",
+          "total": "4042.50"
+        },
+        "supplier_id": "vallun"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-3034r1",
+        "lines": [
+          {
+            "contract_id": "C-308",
+            "description": "Corrugated carton, 5-ply",
+            "item_code": "BOX-08",
+            "qty": 202,
+            "tax_rate": "0.05",
+            "unit_price": "70.00"
+          }
+        ],
+        "order_date": "2026-03-16",
+        "po_number": "PO-3034",
+        "revision": 1,
+        "supplier_id": "vallun"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

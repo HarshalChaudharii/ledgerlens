@@ -1,0 +1,6973 @@
+{
+  "components": {
+    "schemas": {
+      "AcceptOut": {
+        "properties": {
+          "edited_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edited Fields",
+            "type": "array"
+          },
+          "exceptions": {
+            "items": {
+              "$ref": "#/components/schemas/ExceptionRef"
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "extraction_id": {
+            "title": "Extraction Id",
+            "type": "integer"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "route": {
+            "enum": [
+              "manual_review",
+              "exceptions",
+              "clear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "invalid_arithmetic",
+              "unknown_supplier",
+              "supplier_conflict",
+              "unmatched_po"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unmatched_items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmatched Items",
+            "type": "array"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "workspace_id",
+          "extraction_id",
+          "edited_fields",
+          "status",
+          "route",
+          "reasons",
+          "unmatched_items",
+          "exceptions"
+        ],
+        "title": "AcceptOut",
+        "type": "object"
+      },
+      "AcceptRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reviewed invoice, if edited; else the extraction's own"
+          }
+        },
+        "title": "AcceptRequest",
+        "type": "object"
+      },
+      "AuthorizationEvidence": {
+        "properties": {
+          "authorizations": {
+            "description": "Visible records of the current revision; none qualifies",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationRecord"
+            },
+            "title": "Authorizations",
+            "type": "array"
+          },
+          "po_gross": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Po Gross",
+            "type": "string"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "purchase_order_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Purchase Order Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purchase_order_id",
+          "po_number",
+          "revision",
+          "po_gross",
+          "authorizations"
+        ],
+        "title": "AuthorizationEvidence",
+        "type": "object"
+      },
+      "AuthorizationException": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/AuthorizationEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "const": "missing_authorization",
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "evidence"
+        ],
+        "title": "AuthorizationException",
+        "type": "object"
+      },
+      "AuthorizationRecord": {
+        "properties": {
+          "amount_covers_gross": {
+            "title": "Amount Covers Gross",
+            "type": "boolean"
+          },
+          "approved_amount": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Approved Amount",
+            "type": "string"
+          },
+          "approved_at": {
+            "examples": [
+              "2026-03-14"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Approved At",
+            "type": "string"
+          },
+          "approver_limit": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Approver Limit",
+            "type": "string"
+          },
+          "authorization_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Authorization Id",
+            "type": "string"
+          },
+          "limit_covers_gross": {
+            "title": "Limit Covers Gross",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "authorization_id",
+          "approved_amount",
+          "approver_limit",
+          "approved_at",
+          "amount_covers_gross",
+          "limit_covers_gross"
+        ],
+        "title": "AuthorizationRecord",
+        "type": "object"
+      },
+      "Body_uploadDocument": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "A PDF invoice, at most 10 MB and 10 pages",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_uploadDocument",
+        "type": "object"
+      },
+      "Box": {
+        "properties": {
+          "bbox": {
+            "description": "[x0, y0, x1, y1], PDF points from top-left",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox",
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "bbox"
+        ],
+        "title": "Box",
+        "type": "object"
+      },
+      "ClaimCheckOut": {
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "exists": {
+            "description": "The cited record was returned to this investigation",
+            "title": "Exists",
+            "type": "boolean"
+          },
+          "failures": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failures",
+            "type": "array"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "item_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Code"
+          },
+          "structural": {
+            "description": "The field may be cited from that kind of record",
+            "title": "Structural",
+            "type": "boolean"
+          },
+          "value": {
+            "description": "As the model wrote it (untrusted)",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "field",
+          "item_code",
+          "value",
+          "evidence_id",
+          "exists",
+          "structural",
+          "failures"
+        ],
+        "title": "ClaimCheckOut",
+        "type": "object"
+      },
+      "Comparison": {
+        "description": "The three-way comparison of an accepted invoice. Flags come from the stored match\noutcome; the amounts beside them are recomputed exactly for display.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "exceptions": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "missing_authorization": "#/components/schemas/AuthorizationException",
+                  "potential_duplicate": "#/components/schemas/DuplicateException",
+                  "price_discrepancy": "#/components/schemas/PriceException",
+                  "quantity_discrepancy": "#/components/schemas/QuantityException"
+                },
+                "propertyName": "scenario"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PriceException"
+                },
+                {
+                  "$ref": "#/components/schemas/QuantityException"
+                },
+                {
+                  "$ref": "#/components/schemas/DuplicateException"
+                },
+                {
+                  "$ref": "#/components/schemas/AuthorizationException"
+                }
+              ]
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "integer"
+          },
+          "po_lines_not_invoiced": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonPoSide"
+            },
+            "title": "Po Lines Not Invoiced",
+            "type": "array"
+          },
+          "purchase_order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "route": {
+            "enum": [
+              "manual_review",
+              "exceptions",
+              "clear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "invalid_arithmetic",
+              "unknown_supplier",
+              "supplier_conflict",
+              "unmatched_po"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "as_of",
+          "status",
+          "route",
+          "purchase_order",
+          "rows",
+          "po_lines_not_invoiced",
+          "exceptions"
+        ],
+        "title": "Comparison",
+        "type": "object"
+      },
+      "ComparisonInvoiceSide": {
+        "properties": {
+          "line_net": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Line Net",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "tax_rate": {
+            "examples": [
+              "0.18"
+            ],
+            "pattern": "^(?:0(\\.\\d{1,4})?|1(\\.0{1,4})?)$",
+            "title": "Tax Rate",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qty",
+          "unit_price",
+          "tax_rate",
+          "line_net"
+        ],
+        "title": "ComparisonInvoiceSide",
+        "type": "object"
+      },
+      "ComparisonPoSide": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "evidence_id": {
+            "examples": [
+              "po:PO-1042#line:1"
+            ],
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "line_number": {
+            "description": "1-based, in the PO revision",
+            "title": "Line Number",
+            "type": "integer"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "tax_rate": {
+            "examples": [
+              "0.18"
+            ],
+            "pattern": "^(?:0(\\.\\d{1,4})?|1(\\.0{1,4})?)$",
+            "title": "Tax Rate",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "line_number",
+          "item_code",
+          "description",
+          "qty",
+          "unit_price",
+          "tax_rate"
+        ],
+        "title": "ComparisonPoSide",
+        "type": "object"
+      },
+      "ComparisonRow": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "flags": {
+            "description": "Line-level exceptions, from the stored outcome",
+            "items": {
+              "enum": [
+                "price_discrepancy",
+                "quantity_discrepancy",
+                "potential_duplicate",
+                "missing_authorization"
+              ],
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/ComparisonInvoiceSide"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "line_index": {
+            "description": "0-based invoice line",
+            "title": "Line Index",
+            "type": "integer"
+          },
+          "po": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComparisonPoSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: the item is not on the PO"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityLine"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The quantity exception's evidence for this item, when flagged"
+          },
+          "received": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceivedSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null without a matched order or a known matching date"
+          }
+        },
+        "required": [
+          "line_index",
+          "item_code",
+          "description",
+          "invoice",
+          "po",
+          "price",
+          "received",
+          "quantity",
+          "flags"
+        ],
+        "title": "ComparisonRow",
+        "type": "object"
+      },
+      "ConfigOptions": {
+        "properties": {
+          "config": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Config",
+            "type": "string"
+          },
+          "modes": {
+            "items": {
+              "$ref": "#/components/schemas/ModeOptionOut"
+            },
+            "title": "Modes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "config",
+          "modes"
+        ],
+        "title": "ConfigOptions",
+        "type": "object"
+      },
+      "CreateWorkspace": {
+        "additionalProperties": false,
+        "properties": {
+          "demo_case_id": {
+            "examples": [
+              "dev-matching-v2/doc-0001"
+            ],
+            "title": "Demo Case Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "demo_case_id"
+        ],
+        "title": "CreateWorkspace",
+        "type": "object"
+      },
+      "DemoCaseOut": {
+        "properties": {
+          "case": {
+            "title": "Case",
+            "type": "string"
+          },
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "extraction_modes": {
+            "description": "For the sample document",
+            "items": {
+              "enum": [
+                "rules",
+                "recorded",
+                "live"
+              ],
+              "type": "string"
+            },
+            "title": "Extraction Modes",
+            "type": "array"
+          },
+          "id": {
+            "examples": [
+              "dev-matching-v2/doc-0001"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "sample_document": {
+            "enum": [
+              "dataset",
+              "rendered",
+              "none"
+            ],
+            "title": "Sample Document",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "matching",
+              "investigation"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "dataset",
+          "case",
+          "title",
+          "tag",
+          "sample_document",
+          "extraction_modes"
+        ],
+        "title": "DemoCaseOut",
+        "type": "object"
+      },
+      "DocumentOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "extraction_modes": {
+            "description": "Modes available for this file",
+            "items": {
+              "enum": [
+                "rules",
+                "recorded",
+                "live"
+              ],
+              "type": "string"
+            },
+            "title": "Extraction Modes",
+            "type": "array"
+          },
+          "extractions": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractionSummary"
+            },
+            "title": "Extractions",
+            "type": "array"
+          },
+          "file_url": {
+            "title": "File Url",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "jobs": {
+            "description": "Most recent first",
+            "items": {
+              "$ref": "#/components/schemas/JobOut"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "media_type": {
+            "const": "application/pdf",
+            "title": "Media Type",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "upload",
+              "sample",
+              "rendered"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "page_sizes": {
+            "items": {
+              "$ref": "#/components/schemas/PageSize"
+            },
+            "title": "Page Sizes",
+            "type": "array"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "sha256",
+          "filename",
+          "media_type",
+          "size_bytes",
+          "pages",
+          "page_sizes",
+          "origin",
+          "created_at",
+          "file_url",
+          "extraction_modes",
+          "extractions",
+          "jobs"
+        ],
+        "title": "DocumentOut",
+        "type": "object"
+      },
+      "DocumentSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "origin": {
+            "enum": [
+              "upload",
+              "sample",
+              "rendered"
+            ],
+            "title": "Origin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "origin",
+          "created_at"
+        ],
+        "title": "DocumentSummary",
+        "type": "object"
+      },
+      "DuplicateCandidate": {
+        "properties": {
+          "days_apart": {
+            "title": "Days Apart",
+            "type": "integer"
+          },
+          "disposition": {
+            "enum": [
+              "approved",
+              "rejected_duplicate",
+              "pending"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "invoice_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Invoice Id",
+            "type": "string"
+          },
+          "invoice_number": {
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "printed_totals": {
+            "description": "As printed: [earlier, this]",
+            "items": {
+              "description": "INR, decimal",
+              "examples": [
+                "19999999999999.98"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Printed Totals",
+            "type": "array"
+          },
+          "same_lines": {
+            "title": "Same Lines",
+            "type": "boolean"
+          },
+          "same_number": {
+            "title": "Same Number",
+            "type": "boolean"
+          },
+          "same_po": {
+            "title": "Same Po",
+            "type": "boolean"
+          },
+          "same_service_period": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when either period is missing",
+            "title": "Same Service Period"
+          },
+          "same_total": {
+            "title": "Same Total",
+            "type": "boolean"
+          },
+          "service_periods": {
+            "description": "[earlier invoice, this invoice]",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Service Periods",
+            "type": "array"
+          },
+          "totals": {
+            "description": "Recomputed: [earlier, this]",
+            "items": {
+              "description": "INR, decimal",
+              "examples": [
+                "19999999999999.98"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "disposition",
+          "invoice_number",
+          "same_number",
+          "same_total",
+          "days_apart",
+          "same_po",
+          "same_lines",
+          "same_service_period",
+          "service_periods",
+          "totals",
+          "printed_totals"
+        ],
+        "title": "DuplicateCandidate",
+        "type": "object"
+      },
+      "DuplicateEvidence": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidates"
+        ],
+        "title": "DuplicateEvidence",
+        "type": "object"
+      },
+      "DuplicateException": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/DuplicateEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "const": "potential_duplicate",
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "evidence"
+        ],
+        "title": "DuplicateException",
+        "type": "object"
+      },
+      "EvidenceRecord": {
+        "properties": {
+          "contract_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Id"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Normalised values a claim is checked against",
+            "title": "Fields",
+            "type": "object"
+          },
+          "item_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Code"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A contract clause: untrusted text",
+            "title": "Text"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "kind",
+          "fields",
+          "item_code",
+          "text",
+          "contract_id",
+          "version"
+        ],
+        "title": "EvidenceRecord",
+        "type": "object"
+      },
+      "ExceptionRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "enum": [
+              "price_discrepancy",
+              "quantity_discrepancy",
+              "potential_duplicate",
+              "missing_authorization"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario"
+        ],
+        "title": "ExceptionRef",
+        "type": "object"
+      },
+      "ExtractionInfo": {
+        "properties": {
+          "max_pages": {
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_upload_bytes": {
+            "title": "Max Upload Bytes",
+            "type": "integer"
+          },
+          "modes": {
+            "items": {
+              "enum": [
+                "rules",
+                "recorded",
+                "live"
+              ],
+              "type": "string"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "ocr_available": {
+            "title": "Ocr Available",
+            "type": "boolean"
+          },
+          "recorded_run": {
+            "title": "Recorded Run",
+            "type": "string"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "modes",
+          "rules_version",
+          "recorded_run",
+          "ocr_available",
+          "max_upload_bytes",
+          "max_pages"
+        ],
+        "title": "ExtractionInfo",
+        "type": "object"
+      },
+      "ExtractionOut": {
+        "properties": {
+          "accepted_invoice_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Invoice Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "edited_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edited Fields",
+            "type": "array"
+          },
+          "extractor": {
+            "examples": [
+              "rules-v2",
+              "gpt-6-luna"
+            ],
+            "title": "Extractor",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the schema refused the output"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "locations": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/Box"
+              },
+              "type": "array"
+            },
+            "description": "Where each field is printed, e.g. \"total\" or \"lines[0].unit_price\"",
+            "title": "Locations",
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "normalisation": {
+            "items": {
+              "$ref": "#/components/schemas/NormalisationRecord"
+            },
+            "title": "Normalisation",
+            "type": "array"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "raw_output": {
+            "$ref": "#/components/schemas/JsonValue",
+            "description": "Untrusted extractor output, as returned"
+          },
+          "recorded_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded From"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          },
+          "text_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "text_layer",
+                  "ocr"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Source"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Validation"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "document_id",
+          "job_id",
+          "mode",
+          "extractor",
+          "prompt_version",
+          "text_source",
+          "request_sha256",
+          "raw_output",
+          "normalisation",
+          "invoice",
+          "validation",
+          "locations",
+          "usage",
+          "recorded_from",
+          "accepted_invoice_id",
+          "edited_fields",
+          "created_at"
+        ],
+        "title": "ExtractionOut",
+        "type": "object"
+      },
+      "ExtractionSummary": {
+        "properties": {
+          "accepted_invoice_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Invoice Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "extractor": {
+            "title": "Extractor",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "validation_status": {
+            "enum": [
+              "valid",
+              "rounding_warning",
+              "invalid"
+            ],
+            "title": "Validation Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "extractor",
+          "validation_status",
+          "accepted_invoice_id",
+          "created_at"
+        ],
+        "title": "ExtractionSummary",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "Impact": {
+        "properties": {
+          "gross_difference": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Gross Difference",
+            "type": "string"
+          },
+          "net_difference": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Net Difference",
+            "type": "string"
+          },
+          "tax_difference": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Tax Difference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "net_difference",
+          "tax_difference",
+          "gross_difference"
+        ],
+        "title": "Impact",
+        "type": "object"
+      },
+      "InvestigatedException": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "enum": [
+              "price_discrepancy",
+              "quantity_discrepancy",
+              "potential_duplicate",
+              "missing_authorization"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario"
+        ],
+        "title": "InvestigatedException",
+        "type": "object"
+      },
+      "InvestigationInfo": {
+        "properties": {
+          "embedder": {
+            "description": "Retrieval's embedding model on this server",
+            "title": "Embedder",
+            "type": "string"
+          },
+          "max_tool_calls": {
+            "title": "Max Tool Calls",
+            "type": "integer"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "protocol": {
+            "description": "Prompt, rules, validator and scoring versions (m5-v4)",
+            "title": "Protocol",
+            "type": "string"
+          },
+          "recorded_embedder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded Embedder"
+          },
+          "recorded_run": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The frozen run B and C replay, if usable",
+            "title": "Recorded Run"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "token_budget": {
+            "title": "Token Budget",
+            "type": "integer"
+          },
+          "validator_version": {
+            "title": "Validator Version",
+            "type": "string"
+          },
+          "wall_clock_s": {
+            "title": "Wall Clock S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "protocol",
+          "prompt_version",
+          "rules_version",
+          "validator_version",
+          "embedder",
+          "recorded_run",
+          "recorded_embedder",
+          "max_tool_calls",
+          "token_budget",
+          "wall_clock_s"
+        ],
+        "title": "InvestigationInfo",
+        "type": "object"
+      },
+      "InvestigationOverview": {
+        "properties": {
+          "exceptions": {
+            "description": "In investigation order (§6.2)",
+            "items": {
+              "$ref": "#/components/schemas/InvestigatedException"
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "investigable": {
+            "title": "Investigable",
+            "type": "boolean"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "integer"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ConfigOptions"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why not, when it cannot be investigated",
+            "title": "Reason"
+          },
+          "recording": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordingInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runs": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/RunSummary"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "investigable",
+          "reason",
+          "exceptions",
+          "options",
+          "recording",
+          "runs"
+        ],
+        "title": "InvestigationOverview",
+        "type": "object"
+      },
+      "InvoiceData": {
+        "additionalProperties": false,
+        "description": "An invoice as printed: the extraction schema, with amounts as decimal strings.",
+        "properties": {
+          "invoice_date": {
+            "examples": [
+              "2026-03-14"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Invoice Date",
+            "type": "string"
+          },
+          "invoice_number": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineData"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "po_ref": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Po Ref",
+            "type": "string"
+          },
+          "service_period": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Period"
+          },
+          "subtotal": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Subtotal",
+            "type": "string"
+          },
+          "supplier_name": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "supplier_tax_id": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Tax Id"
+          },
+          "tax_total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Tax Total",
+            "type": "string"
+          },
+          "total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_number",
+          "invoice_date",
+          "supplier_name",
+          "po_ref",
+          "lines",
+          "subtotal",
+          "tax_total",
+          "total"
+        ],
+        "title": "InvoiceData",
+        "type": "object"
+      },
+      "InvoiceDetail": {
+        "description": "An invoice as stored (as printed, or as the reviewer corrected it), with its §5\nvalidation and its deterministic match outcome. Notes are untrusted text.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The workspace's matching date",
+            "title": "As Of"
+          },
+          "disposition": {
+            "enum": [
+              "approved",
+              "rejected_duplicate",
+              "pending"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "exceptions": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "missing_authorization": "#/components/schemas/AuthorizationException",
+                  "potential_duplicate": "#/components/schemas/DuplicateException",
+                  "price_discrepancy": "#/components/schemas/PriceException",
+                  "quantity_discrepancy": "#/components/schemas/QuantityException"
+                },
+                "propertyName": "scenario"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PriceException"
+                },
+                {
+                  "$ref": "#/components/schemas/QuantityException"
+                },
+                {
+                  "$ref": "#/components/schemas/DuplicateException"
+                },
+                {
+                  "$ref": "#/components/schemas/AuthorizationException"
+                }
+              ]
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "ingest_seq": {
+            "title": "Ingest Seq",
+            "type": "integer"
+          },
+          "invoice_date": {
+            "format": "date",
+            "title": "Invoice Date",
+            "type": "string"
+          },
+          "invoice_number": {
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "origin": {
+            "enum": [
+              "case",
+              "accepted",
+              "legacy"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "po_ref": {
+            "title": "Po Ref",
+            "type": "string"
+          },
+          "service_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Period"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subtotal": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Subtotal",
+            "type": "string"
+          },
+          "supplier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The resolved supplier, if any"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "supplier_tax_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Tax Id"
+          },
+          "tax_total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Tax Total",
+            "type": "string"
+          },
+          "total": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Total",
+            "type": "string"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Validation"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "as_of",
+          "invoice_number",
+          "invoice_date",
+          "supplier_name",
+          "supplier_tax_id",
+          "po_ref",
+          "service_period",
+          "notes",
+          "lines",
+          "subtotal",
+          "tax_total",
+          "total",
+          "disposition",
+          "ingest_seq",
+          "origin",
+          "supplier",
+          "validation",
+          "outcome",
+          "exceptions",
+          "source"
+        ],
+        "title": "InvoiceDetail",
+        "type": "object"
+      },
+      "InvoiceLineData": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "item_code": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Item Code",
+            "type": "string"
+          },
+          "line_net": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Line Net",
+            "type": "string"
+          },
+          "line_tax": {
+            "anyOf": [
+              {
+                "description": "INR, decimal",
+                "examples": [
+                  "315.00"
+                ],
+                "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Tax"
+          },
+          "qty": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Qty",
+            "type": "integer"
+          },
+          "tax_rate": {
+            "examples": [
+              "0.18"
+            ],
+            "pattern": "^(?:0(\\.\\d{1,4})?|1(\\.0{1,4})?)$",
+            "title": "Tax Rate",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_code",
+          "description",
+          "qty",
+          "unit_price",
+          "tax_rate",
+          "line_net"
+        ],
+        "title": "InvoiceLineData",
+        "type": "object"
+      },
+      "InvoiceLineOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "line_net": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Line Net",
+            "type": "string"
+          },
+          "line_tax": {
+            "anyOf": [
+              {
+                "description": "INR, decimal",
+                "examples": [
+                  "315.00"
+                ],
+                "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Tax"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "tax_rate": {
+            "examples": [
+              "0.18"
+            ],
+            "pattern": "^(?:0(\\.\\d{1,4})?|1(\\.0{1,4})?)$",
+            "title": "Tax Rate",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_code",
+          "description",
+          "qty",
+          "unit_price",
+          "tax_rate",
+          "line_net",
+          "line_tax"
+        ],
+        "title": "InvoiceLineOut",
+        "type": "object"
+      },
+      "InvoicePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as cursor for the next page; null on the last page",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "InvoicePage",
+        "type": "object"
+      },
+      "InvoiceSource": {
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "edited_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edited Fields",
+            "type": "array"
+          },
+          "extraction_id": {
+            "title": "Extraction Id",
+            "type": "integer"
+          },
+          "extraction_mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Extraction Mode",
+            "type": "string"
+          },
+          "extractor": {
+            "title": "Extractor",
+            "type": "string"
+          },
+          "file_url": {
+            "title": "File Url",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "filename",
+          "file_url",
+          "extraction_id",
+          "extraction_mode",
+          "extractor",
+          "edited_fields"
+        ],
+        "title": "InvoiceSource",
+        "type": "object"
+      },
+      "InvoiceSummary": {
+        "properties": {
+          "disposition": {
+            "enum": [
+              "approved",
+              "rejected_duplicate",
+              "pending"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "exceptions": {
+            "items": {
+              "$ref": "#/components/schemas/ExceptionRef"
+            },
+            "title": "Exceptions",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "invoice_date": {
+            "format": "date",
+            "title": "Invoice Date",
+            "type": "string"
+          },
+          "invoice_number": {
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "origin": {
+            "description": "case: prior invoice from a demo case; accepted: saved from a document; legacy: migrated from before workspaces",
+            "enum": [
+              "case",
+              "accepted",
+              "legacy"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutcomeSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when no match outcome was stored"
+          },
+          "po_ref": {
+            "title": "Po Ref",
+            "type": "string"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The resolved supplier, if any",
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "description": "As printed",
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "total": {
+            "description": "As printed",
+            "examples": [
+              "315.00"
+            ],
+            "pattern": "^(?:\\d{1,13}(\\.\\d{1,2})?)$",
+            "title": "Total",
+            "type": "string"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "invoice_number",
+          "invoice_date",
+          "supplier_name",
+          "supplier_id",
+          "po_ref",
+          "total",
+          "disposition",
+          "origin",
+          "document_id",
+          "outcome",
+          "exceptions"
+        ],
+        "title": "InvoiceSummary",
+        "type": "object"
+      },
+      "JobError": {
+        "properties": {
+          "code": {
+            "examples": [
+              "provider_error"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ],
+        "title": "JobError",
+        "type": "object"
+      },
+      "JobOut": {
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "Live jobs: the reservation while running, then the charged cost (above the reservation only if the provider reported more usage than estimated); else 0",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "extraction",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "reserved_usd": {
+            "description": "Estimated reservation for live jobs, otherwise 0",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Reserved Usd",
+            "type": "string"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The extraction, once succeeded",
+            "title": "Result Id"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_id": {
+            "description": "The document, for an extraction",
+            "title": "Target Id",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "kind",
+          "target_id",
+          "mode",
+          "status",
+          "attempt",
+          "reserved_usd",
+          "cost_usd",
+          "result_id",
+          "error",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "JobOut",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "LiveEstimate": {
+        "description": "Estimated live extraction cost, computed locally from the PDF\n(no paid request). Actual cost may be higher. The budget is rechecked on submission.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "estimate_usd": {
+            "description": "Reserved from the budget when the run starts",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Estimate Usd",
+            "type": "string"
+          },
+          "fits_budget": {
+            "title": "Fits Budget",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "remaining_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Remaining Usd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "model",
+          "estimate_usd",
+          "remaining_usd",
+          "fits_budget"
+        ],
+        "title": "LiveEstimate",
+        "type": "object"
+      },
+      "LiveStatus": {
+        "properties": {
+          "armed": {
+            "title": "Armed",
+            "type": "boolean"
+          },
+          "budget_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Budget Usd",
+            "type": "string"
+          },
+          "exhausted": {
+            "description": "Live spending is blocked by the cap or a prior overrun",
+            "title": "Exhausted",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "remaining_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Remaining Usd",
+            "type": "string"
+          },
+          "spent_usd": {
+            "description": "Charged or reserved by live extractions and investigations, including those of deleted workspaces",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Spent Usd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "armed",
+          "model",
+          "budget_usd",
+          "spent_usd",
+          "remaining_usd",
+          "exhausted"
+        ],
+        "title": "LiveStatus",
+        "type": "object"
+      },
+      "MatchOutcomeOut": {
+        "properties": {
+          "purchase_order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The matched PO revision"
+          },
+          "reasons": {
+            "description": "Why manual review is needed; empty otherwise",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "route": {
+            "enum": [
+              "manual_review",
+              "exceptions",
+              "clear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "invalid_arithmetic",
+              "unknown_supplier",
+              "supplier_conflict",
+              "unmatched_po"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "supplier_candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "supplier_conflict only: the name match whose tax id differs"
+          },
+          "unmatched_items": {
+            "description": "Invoice item codes absent from the PO",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmatched Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "route",
+          "reasons",
+          "unmatched_items",
+          "purchase_order",
+          "supplier_candidate"
+        ],
+        "title": "MatchOutcomeOut",
+        "type": "object"
+      },
+      "MetaOut": {
+        "properties": {
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "extraction": {
+            "$ref": "#/components/schemas/ExtractionInfo"
+          },
+          "investigation": {
+            "$ref": "#/components/schemas/InvestigationInfo"
+          },
+          "live_ai": {
+            "$ref": "#/components/schemas/LiveStatus"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "environment",
+          "live_ai",
+          "extraction",
+          "investigation"
+        ],
+        "title": "MetaOut",
+        "type": "object"
+      },
+      "ModeOptionOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "mode",
+          "available",
+          "reason"
+        ],
+        "title": "ModeOptionOut",
+        "type": "object"
+      },
+      "NormalisationRecord": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "normalised": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalised"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "normalised",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "original",
+          "normalised",
+          "status",
+          "reason"
+        ],
+        "title": "NormalisationRecord",
+        "type": "object"
+      },
+      "OutcomeSummary": {
+        "properties": {
+          "route": {
+            "enum": [
+              "manual_review",
+              "exceptions",
+              "clear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "invalid_arithmetic",
+              "unknown_supplier",
+              "supplier_conflict",
+              "unmatched_po"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "route"
+        ],
+        "title": "OutcomeSummary",
+        "type": "object"
+      },
+      "PageSize": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "number"
+          },
+          "width": {
+            "title": "Width",
+            "type": "number"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ],
+        "title": "PageSize",
+        "type": "object"
+      },
+      "PriceCheck": {
+        "properties": {
+          "difference": {
+            "description": "Invoice minus PO unit price (signed)",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Difference",
+            "type": "string"
+          },
+          "exceeds": {
+            "description": "|difference| > limit",
+            "title": "Exceeds",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "1% of the PO unit price",
+            "examples": [
+              "0.4250"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Limit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "difference",
+          "limit",
+          "exceeds"
+        ],
+        "title": "PriceCheck",
+        "type": "object"
+      },
+      "PriceEvidence": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PriceLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "purchase_order_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Purchase Order Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purchase_order_id",
+          "po_number",
+          "revision",
+          "lines"
+        ],
+        "title": "PriceEvidence",
+        "type": "object"
+      },
+      "PriceException": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/PriceEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "const": "price_discrepancy",
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "evidence"
+        ],
+        "title": "PriceException",
+        "type": "object"
+      },
+      "PriceLine": {
+        "properties": {
+          "difference": {
+            "description": "|invoice - PO| unit price",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Difference",
+            "type": "string"
+          },
+          "invoice_unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Invoice Unit Price",
+            "type": "string"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "limit": {
+            "description": "1% of the PO unit price",
+            "examples": [
+              "0.4250"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Limit",
+            "type": "string"
+          },
+          "line_index": {
+            "title": "Line Index",
+            "type": "integer"
+          },
+          "po_unit_price": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Po Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_index",
+          "item_code",
+          "po_unit_price",
+          "invoice_unit_price",
+          "difference",
+          "limit"
+        ],
+        "title": "PriceLine",
+        "type": "object"
+      },
+      "Problem": {
+        "properties": {
+          "code": {
+            "examples": [
+              "live_disabled"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProblemError"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "validation_failed only",
+            "title": "Errors"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The job concerned, if any",
+            "title": "Job Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "examples": [
+              "https://ledgerlens.local/problems/live-disabled"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "detail"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "ProblemError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ProblemError",
+        "type": "object"
+      },
+      "PurchaseOrderRef": {
+        "properties": {
+          "evidence_id": {
+            "examples": [
+              "po:PO-1042"
+            ],
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "order_date": {
+            "format": "date",
+            "title": "Order Date",
+            "type": "string"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "po_number",
+          "revision",
+          "order_date",
+          "supplier_id",
+          "evidence_id"
+        ],
+        "title": "PurchaseOrderRef",
+        "type": "object"
+      },
+      "QuantityEvidence": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QuantityLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "purchase_order_id": {
+            "description": "A database id, as stored in the evidence",
+            "title": "Purchase Order Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purchase_order_id",
+          "po_number",
+          "revision",
+          "lines"
+        ],
+        "title": "QuantityEvidence",
+        "type": "object"
+      },
+      "QuantityException": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/QuantityEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "const": "quantity_discrepancy",
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "evidence"
+        ],
+        "title": "QuantityException",
+        "type": "object"
+      },
+      "QuantityLine": {
+        "properties": {
+          "billed": {
+            "title": "Billed",
+            "type": "integer"
+          },
+          "goods_receipts": {
+            "items": {
+              "description": "A database id, as stored in the evidence",
+              "type": "string"
+            },
+            "title": "Goods Receipts",
+            "type": "array"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "net_received": {
+            "title": "Net Received",
+            "type": "integer"
+          },
+          "po_qty": {
+            "title": "Po Qty",
+            "type": "integer"
+          },
+          "prior_approved_invoices": {
+            "items": {
+              "description": "A database id, as stored in the evidence",
+              "type": "string"
+            },
+            "title": "Prior Approved Invoices",
+            "type": "array"
+          },
+          "prior_approved_qty": {
+            "title": "Prior Approved Qty",
+            "type": "integer"
+          },
+          "qty_received": {
+            "title": "Qty Received",
+            "type": "integer"
+          },
+          "qty_rejected": {
+            "title": "Qty Rejected",
+            "type": "integer"
+          },
+          "this_invoice_qty": {
+            "title": "This Invoice Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_code",
+          "po_qty",
+          "this_invoice_qty",
+          "prior_approved_qty",
+          "prior_approved_invoices",
+          "billed",
+          "qty_received",
+          "qty_rejected",
+          "net_received",
+          "goods_receipts"
+        ],
+        "title": "QuantityLine",
+        "type": "object"
+      },
+      "QueueItem": {
+        "properties": {
+          "abstained": {
+            "title": "Abstained",
+            "type": "boolean"
+          },
+          "config": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Config",
+            "type": "string"
+          },
+          "exception_id": {
+            "title": "Exception Id",
+            "type": "integer"
+          },
+          "final_label": {
+            "enum": [
+              "approve",
+              "hold_for_credit_note",
+              "hold_pending_receipt",
+              "reject_duplicate",
+              "request_po_amendment",
+              "escalate_missing_authorization",
+              "abstain"
+            ],
+            "title": "Final Label",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "integer"
+          },
+          "invoice_number": {
+            "title": "Invoice Number",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "raw_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "request_po_amendment",
+                  "escalate_missing_authorization",
+                  "abstain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Label"
+          },
+          "recommendation_id": {
+            "title": "Recommendation Id",
+            "type": "integer"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest review; null while pending"
+          },
+          "review_count": {
+            "title": "Review Count",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "scenario": {
+            "enum": [
+              "price_discrepancy",
+              "quantity_discrepancy",
+              "potential_duplicate",
+              "missing_authorization"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recommendation_id",
+          "run_id",
+          "config",
+          "mode",
+          "model",
+          "invoice_id",
+          "invoice_number",
+          "supplier_name",
+          "exception_id",
+          "scenario",
+          "final_label",
+          "raw_label",
+          "abstained",
+          "finished_at",
+          "review",
+          "review_count"
+        ],
+        "title": "QueueItem",
+        "type": "object"
+      },
+      "ReceiptLine": {
+        "properties": {
+          "evidence_id": {
+            "examples": [
+              "grn:12"
+            ],
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "goods_receipt_id": {
+            "title": "Goods Receipt Id",
+            "type": "integer"
+          },
+          "grn_number": {
+            "title": "Grn Number",
+            "type": "string"
+          },
+          "qty_received": {
+            "title": "Qty Received",
+            "type": "integer"
+          },
+          "qty_rejected": {
+            "title": "Qty Rejected",
+            "type": "integer"
+          },
+          "received_date": {
+            "format": "date",
+            "title": "Received Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goods_receipt_id",
+          "evidence_id",
+          "grn_number",
+          "received_date",
+          "qty_received",
+          "qty_rejected"
+        ],
+        "title": "ReceiptLine",
+        "type": "object"
+      },
+      "ReceivedSide": {
+        "properties": {
+          "net_received": {
+            "title": "Net Received",
+            "type": "integer"
+          },
+          "qty_received": {
+            "title": "Qty Received",
+            "type": "integer"
+          },
+          "qty_rejected": {
+            "title": "Qty Rejected",
+            "type": "integer"
+          },
+          "receipts": {
+            "description": "Receipts visible on the matching date",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLine"
+            },
+            "title": "Receipts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "qty_received",
+          "qty_rejected",
+          "net_received",
+          "receipts"
+        ],
+        "title": "ReceivedSide",
+        "type": "object"
+      },
+      "RecommendationOut": {
+        "properties": {
+          "abstain_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "conflicting_evidence",
+                  "missing_evidence",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstain Reason"
+          },
+          "abstain_support": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstain Support"
+          },
+          "abstained": {
+            "title": "Abstained",
+            "type": "boolean"
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "enum": [
+                  "model",
+                  "validator",
+                  "budget",
+                  "schema",
+                  "provider"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimCheckOut"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecord"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "exception_id": {
+            "title": "Exception Id",
+            "type": "integer"
+          },
+          "exception_key": {
+            "description": "The investigation's own id: EX-<doc>-<kind>",
+            "title": "Exception Key",
+            "type": "string"
+          },
+          "final_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "request_po_amendment",
+                  "escalate_missing_authorization",
+                  "abstain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decided by code, never by the model",
+            "title": "Final Label"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Impact"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Deterministic Decimal amounts (§6.1 credit note)"
+          },
+          "impact_suppressed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact Suppressed"
+          },
+          "override": {
+            "description": "§6.4: a missing authorization is always escalated",
+            "title": "Override",
+            "type": "boolean"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Model-written: untrusted, shown as text",
+            "title": "Rationale"
+          },
+          "raw_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "request_po_amendment",
+                  "escalate_missing_authorization",
+                  "abstain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the model (or the rules) proposed",
+            "title": "Raw Label"
+          },
+          "raw_output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model's final output, verbatim (untrusted)",
+            "title": "Raw Output"
+          },
+          "recorded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordedAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The frozen run's answer, for comparison"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest human review: simulated, no effect"
+          },
+          "review_count": {
+            "title": "Review Count",
+            "type": "integer"
+          },
+          "rule_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleCheck"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Diagnostic only: never decides the label"
+          },
+          "scenario": {
+            "enum": [
+              "price_discrepancy",
+              "quantity_discrepancy",
+              "potential_duplicate",
+              "missing_authorization"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "superseded": {
+            "title": "Superseded",
+            "type": "boolean"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceStep"
+            },
+            "title": "Trace",
+            "type": "array"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/RecommendationUsage"
+          },
+          "validator_failures": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Validator Failures",
+            "type": "array"
+          },
+          "validator_version": {
+            "title": "Validator Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "exception_id",
+          "exception_key",
+          "scenario",
+          "position",
+          "superseded",
+          "final_label",
+          "raw_label",
+          "abstained",
+          "cause",
+          "abstain_reason",
+          "override",
+          "rationale",
+          "confidence",
+          "claims",
+          "validator_version",
+          "validator_failures",
+          "abstain_support",
+          "impact",
+          "impact_suppressed",
+          "rule_check",
+          "trace",
+          "evidence",
+          "usage",
+          "raw_output",
+          "recorded",
+          "review",
+          "review_count"
+        ],
+        "title": "RecommendationOut",
+        "type": "object"
+      },
+      "RecommendationUsage": {
+        "properties": {
+          "disclosures": {
+            "description": "Out-of-scope records shown to the model: always 0",
+            "title": "Disclosures",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "latency_s": {
+            "title": "Latency S",
+            "type": "number"
+          },
+          "model_calls": {
+            "title": "Model Calls",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "schema_failures": {
+            "title": "Schema Failures",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model_calls",
+          "input_tokens",
+          "output_tokens",
+          "schema_failures",
+          "disclosures",
+          "latency_s"
+        ],
+        "title": "RecommendationUsage",
+        "type": "object"
+      },
+      "Recomputed": {
+        "description": "Exact amounts recomputed from the printed quantities, prices and rates.",
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RecomputedLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "subtotal": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Subtotal",
+            "type": "string"
+          },
+          "tax_total": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Tax Total",
+            "type": "string"
+          },
+          "total": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "subtotal",
+          "tax_total",
+          "total"
+        ],
+        "title": "Recomputed",
+        "type": "object"
+      },
+      "RecomputedLine": {
+        "properties": {
+          "line_net": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Line Net",
+            "type": "string"
+          },
+          "line_tax": {
+            "description": "INR, decimal",
+            "examples": [
+              "19999999999999.98"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Line Tax",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_net",
+          "line_tax"
+        ],
+        "title": "RecomputedLine",
+        "type": "object"
+      },
+      "RecordReview": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "accept",
+              "override"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "override_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "escalate_missing_authorization",
+                  "request_po_amendment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required with override, and must differ from the label",
+            "title": "Override Label"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "pattern": "^[^\\x00]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required with override",
+            "title": "Reason"
+          },
+          "reviewer_name": {
+            "description": "Free text: there is no login (ADR-0004)",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Reviewer Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "reviewer_name"
+        ],
+        "title": "RecordReview",
+        "type": "object"
+      },
+      "RecordedAnswer": {
+        "properties": {
+          "cause": {
+            "anyOf": [
+              {
+                "enum": [
+                  "model",
+                  "validator",
+                  "budget",
+                  "schema",
+                  "provider"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause"
+          },
+          "cost_usd": {
+            "description": "What the recorded calls cost then",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "date": {
+            "examples": [
+              "2026-03-14"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Date",
+            "type": "string"
+          },
+          "final_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "request_po_amendment",
+                  "escalate_missing_authorization",
+                  "abstain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Label"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_calls": {
+            "title": "Model Calls",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "raw_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "request_po_amendment",
+                  "escalate_missing_authorization",
+                  "abstain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Label"
+          }
+        },
+        "required": [
+          "date",
+          "model",
+          "final_label",
+          "raw_label",
+          "cause",
+          "model_calls",
+          "input_tokens",
+          "output_tokens",
+          "cost_usd"
+        ],
+        "title": "RecordedAnswer",
+        "type": "object"
+      },
+      "RecordingInfo": {
+        "properties": {
+          "date": {
+            "examples": [
+              "2026-03-14"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Date",
+            "type": "string"
+          },
+          "embedder": {
+            "title": "Embedder",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "source": {
+            "description": "The frozen run, repo-relative",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "date",
+          "model",
+          "embedder"
+        ],
+        "title": "RecordingInfo",
+        "type": "object"
+      },
+      "ReviewHistory": {
+        "properties": {
+          "allowed_overrides": {
+            "items": {
+              "enum": [
+                "approve",
+                "hold_for_credit_note",
+                "hold_pending_receipt",
+                "reject_duplicate",
+                "escalate_missing_authorization",
+                "request_po_amendment"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed Overrides",
+            "type": "array"
+          },
+          "final_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "request_po_amendment",
+                  "escalate_missing_authorization",
+                  "abstain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Label"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why not, when it cannot be reviewed",
+            "title": "Reason"
+          },
+          "recommendation_id": {
+            "title": "Recommendation Id",
+            "type": "integer"
+          },
+          "reviewable": {
+            "title": "Reviewable",
+            "type": "boolean"
+          },
+          "reviews": {
+            "description": "Newest first: the first is the current one",
+            "items": {
+              "$ref": "#/components/schemas/ReviewOut"
+            },
+            "title": "Reviews",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recommendation_id",
+          "final_label",
+          "reviewable",
+          "reason",
+          "allowed_overrides",
+          "reviews"
+        ],
+        "title": "ReviewHistory",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "accept",
+              "override"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "override_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "escalate_missing_authorization",
+                  "request_po_amendment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Label"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "recommendation_id": {
+            "title": "Recommendation Id",
+            "type": "integer"
+          },
+          "reviewed_label": {
+            "description": "The recommendation's final label when reviewed",
+            "enum": [
+              "approve",
+              "hold_for_credit_note",
+              "hold_pending_receipt",
+              "reject_duplicate",
+              "request_po_amendment",
+              "escalate_missing_authorization",
+              "abstain"
+            ],
+            "title": "Reviewed Label",
+            "type": "string"
+          },
+          "reviewer_name": {
+            "title": "Reviewer Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recommendation_id",
+          "reviewed_label",
+          "decision",
+          "override_label",
+          "reason",
+          "reviewer_name",
+          "created_at"
+        ],
+        "title": "ReviewOut",
+        "type": "object"
+      },
+      "ReviewQueue": {
+        "properties": {
+          "items": {
+            "description": "Pending first, then the latest reviewed first",
+            "items": {
+              "$ref": "#/components/schemas/QueueItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "reviewed",
+              "all"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "state",
+          "pending",
+          "reviewed",
+          "items"
+        ],
+        "title": "ReviewQueue",
+        "type": "object"
+      },
+      "RuleCheck": {
+        "properties": {
+          "agrees": {
+            "title": "Agrees",
+            "type": "boolean"
+          },
+          "rule_abstain_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "conflicting_evidence",
+                  "missing_evidence",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Abstain Reason"
+          },
+          "rule_label": {
+            "enum": [
+              "approve",
+              "hold_for_credit_note",
+              "hold_pending_receipt",
+              "reject_duplicate",
+              "request_po_amendment",
+              "escalate_missing_authorization",
+              "abstain"
+            ],
+            "title": "Rule Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_label",
+          "rule_abstain_reason",
+          "agrees"
+        ],
+        "title": "RuleCheck",
+        "type": "object"
+      },
+      "RunDetail": {
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "config": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Config",
+            "type": "string"
+          },
+          "cost_usd": {
+            "description": "Live: the charged cost; rules and recorded: 0",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "embedder": {
+            "title": "Embedder",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "integer"
+          },
+          "labels": {
+            "description": "Per exception, once succeeded",
+            "items": {
+              "$ref": "#/components/schemas/RunLabel"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "protocol": {
+            "title": "Protocol",
+            "type": "string"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationOut"
+            },
+            "title": "Recommendations",
+            "type": "array"
+          },
+          "recorded_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded From"
+          },
+          "reserved_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Reserved Usd",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "invoice_id",
+          "config",
+          "mode",
+          "status",
+          "attempt",
+          "protocol",
+          "model",
+          "embedder",
+          "recorded_from",
+          "reserved_usd",
+          "cost_usd",
+          "error",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "labels",
+          "recommendations"
+        ],
+        "title": "RunDetail",
+        "type": "object"
+      },
+      "RunLabel": {
+        "properties": {
+          "exception_id": {
+            "title": "Exception Id",
+            "type": "integer"
+          },
+          "final_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "hold_for_credit_note",
+                  "hold_pending_receipt",
+                  "reject_duplicate",
+                  "request_po_amendment",
+                  "escalate_missing_authorization",
+                  "abstain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when superseded (§6.2)",
+            "title": "Final Label"
+          },
+          "scenario": {
+            "enum": [
+              "price_discrepancy",
+              "quantity_discrepancy",
+              "potential_duplicate",
+              "missing_authorization"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "superseded": {
+            "title": "Superseded",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "exception_id",
+          "scenario",
+          "final_label",
+          "superseded"
+        ],
+        "title": "RunLabel",
+        "type": "object"
+      },
+      "RunSummary": {
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "config": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Config",
+            "type": "string"
+          },
+          "cost_usd": {
+            "description": "Live: the charged cost; rules and recorded: 0",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "embedder": {
+            "title": "Embedder",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "integer"
+          },
+          "labels": {
+            "description": "Per exception, once succeeded",
+            "items": {
+              "$ref": "#/components/schemas/RunLabel"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "protocol": {
+            "title": "Protocol",
+            "type": "string"
+          },
+          "recorded_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded From"
+          },
+          "reserved_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Reserved Usd",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "invoice_id",
+          "config",
+          "mode",
+          "status",
+          "attempt",
+          "protocol",
+          "model",
+          "embedder",
+          "recorded_from",
+          "reserved_usd",
+          "cost_usd",
+          "error",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "labels"
+        ],
+        "title": "RunSummary",
+        "type": "object"
+      },
+      "StartExtraction": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_live": {
+            "default": false,
+            "description": "Required (JSON true) for a live, paid run",
+            "title": "Confirm Live",
+            "type": "boolean"
+          },
+          "mode": {
+            "default": "rules",
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "repeat_live": {
+            "default": false,
+            "description": "JSON true to pay for another live run of an already extracted document",
+            "title": "Repeat Live",
+            "type": "boolean"
+          }
+        },
+        "title": "StartExtraction",
+        "type": "object"
+      },
+      "StartInvestigation": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Config",
+            "type": "string"
+          },
+          "confirm_live": {
+            "default": false,
+            "description": "Required (JSON true) for a live, paid run",
+            "title": "Confirm Live",
+            "type": "boolean"
+          },
+          "mode": {
+            "description": "A: rules. B and C: recorded or live",
+            "enum": [
+              "rules",
+              "recorded",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "repeat_live": {
+            "default": false,
+            "description": "JSON true to pay for another live run of this configuration",
+            "title": "Repeat Live",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "config",
+          "mode"
+        ],
+        "title": "StartInvestigation",
+        "type": "object"
+      },
+      "SupplierRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tax_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Id"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tax_id"
+        ],
+        "title": "SupplierRef",
+        "type": "object"
+      },
+      "TraceStep": {
+        "properties": {
+          "actor": {
+            "enum": [
+              "workflow",
+              "model"
+            ],
+            "title": "Actor",
+            "type": "string"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "title": "Arguments",
+            "type": "object"
+          },
+          "elapsed_s": {
+            "title": "Elapsed S",
+            "type": "number"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the tool returned (untrusted text)",
+            "title": "Result"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "out_of_scope",
+              "invalid_arguments",
+              "unknown_tool"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "actor",
+          "tool",
+          "arguments",
+          "status",
+          "evidence_ids",
+          "elapsed_s",
+          "result"
+        ],
+        "title": "TraceStep",
+        "type": "object"
+      },
+      "Usage": {
+        "properties": {
+          "cost_basis": {
+            "description": "none: offline; recorded: the historical cost of the replayed run (not charged now); live: charged to the live budget",
+            "enum": [
+              "none",
+              "recorded",
+              "live"
+            ],
+            "title": "Cost Basis",
+            "type": "string"
+          },
+          "cost_usd": {
+            "description": "USD, decimal",
+            "examples": [
+              "0.0002"
+            ],
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "cost_usd",
+          "cost_basis"
+        ],
+        "title": "Usage",
+        "type": "object"
+      },
+      "ValidateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "description": "Untrusted invoice data, e.g. a form being edited: schema problems are reported as issues, never rejected with an error.",
+            "title": "Invoice",
+            "type": "object"
+          }
+        },
+        "required": [
+          "invoice"
+        ],
+        "title": "ValidateRequest",
+        "type": "object"
+      },
+      "Validation": {
+        "description": "PRODUCT-SPEC §5: deterministic arithmetic validation. ``recomputed`` is null only when\nthe schema itself failed.",
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "recomputed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recomputed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "rounding_warning",
+              "invalid"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "issues",
+          "recomputed"
+        ],
+        "title": "Validation",
+        "type": "object"
+      },
+      "ValidationIssue": {
+        "properties": {
+          "code": {
+            "examples": [
+              "line_net_mismatch"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "line_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0-based line, if line-level",
+            "title": "Line Index"
+          },
+          "message": {
+            "examples": [
+              "printed 3150.00, recomputed 3150.50"
+            ],
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ValidationIssue",
+        "type": "object"
+      },
+      "WorkspaceCounts": {
+        "properties": {
+          "contract_versions": {
+            "description": "Indexed for retrieval (investigation cases)",
+            "title": "Contract Versions",
+            "type": "integer"
+          },
+          "documents": {
+            "title": "Documents",
+            "type": "integer"
+          },
+          "goods_receipts": {
+            "title": "Goods Receipts",
+            "type": "integer"
+          },
+          "invoices": {
+            "title": "Invoices",
+            "type": "integer"
+          },
+          "purchase_orders": {
+            "title": "Purchase Orders",
+            "type": "integer"
+          },
+          "suppliers": {
+            "title": "Suppliers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "suppliers",
+          "purchase_orders",
+          "goods_receipts",
+          "invoices",
+          "documents",
+          "contract_versions"
+        ],
+        "title": "WorkspaceCounts",
+        "type": "object"
+      },
+      "WorkspaceOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/WorkspaceCounts"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "demo_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Case Id"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentSummary"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "demo_case_id",
+          "title",
+          "as_of",
+          "created_at",
+          "counts",
+          "documents"
+        ],
+        "title": "WorkspaceOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "LedgerLens API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/demo-cases": {
+      "get": {
+        "description": "Development cases only. Answer keys are never loaded.",
+        "operationId": "listDemoCases",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DemoCaseOut"
+                  },
+                  "title": "Response Listdemocases",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "List Demo Cases",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/documents/{document_id}": {
+      "get": {
+        "operationId": "getDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/documents/{document_id}/extractions": {
+      "post": {
+        "description": "Poll ``GET /jobs/{id}`` until the job finishes; its ``result_id`` is the extraction.",
+        "operationId": "startExtraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartExtraction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "This mode already succeeded: that job"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "bad_request, live_confirmation_required"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "live_disabled"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "provider_unavailable"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/documents/{document_id}/file": {
+      "get": {
+        "operationId": "getDocumentFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The PDF"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Document File",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/documents/{document_id}/live-estimate": {
+      "get": {
+        "description": "No paid request is made. Refused unless the server is armed for live AI.",
+        "operationId": "estimateLiveExtraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveEstimate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "live_disabled"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "provider_unavailable"
+          }
+        },
+        "summary": "Estimate Live",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/extractions/{extraction_id}": {
+      "get": {
+        "operationId": "getExtraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "extraction_id",
+            "required": true,
+            "schema": {
+              "title": "Extraction Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Extraction",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/extractions/{extraction_id}/accept": {
+      "post": {
+        "operationId": "acceptExtraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "extraction_id",
+            "required": true,
+            "schema": {
+              "title": "Extraction Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Accept",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Liveness probe. Deliberately has no dependencies (no database check).",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/investigations/{run_id}": {
+      "get": {
+        "operationId": "getInvestigation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Run Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Run",
+        "tags": [
+          "investigations"
+        ]
+      }
+    },
+    "/api/invoices/{invoice_id}": {
+      "get": {
+        "operationId": "getInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Invoice Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Invoice",
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
+    "/api/invoices/{invoice_id}/comparison": {
+      "get": {
+        "description": "Invoice, PO and goods receipts per invoice line, for an invoice matched in this\nworkspace. Case history was never matched here (``409 not_matched``).",
+        "operationId": "getInvoiceComparison",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Invoice Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Comparison",
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
+    "/api/invoices/{invoice_id}/investigations": {
+      "get": {
+        "operationId": "getInvestigations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Invoice Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "investigations"
+        ]
+      },
+      "post": {
+        "description": "Poll ``GET /investigations/{id}`` until the run finishes.",
+        "operationId": "startInvestigation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Invoice Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartInvestigation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            },
+            "description": "This mode already succeeded: that run"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "bad_request, live_confirmation_required"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "live_disabled"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "provider_unavailable"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "investigations"
+        ]
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "operationId": "getJob",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "operationId": "getMeta",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Meta",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/recommendations/{recommendation_id}/reviews": {
+      "get": {
+        "operationId": "getReviews",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recommendation_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Recommendation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "History",
+        "tags": [
+          "reviews"
+        ]
+      },
+      "post": {
+        "description": "Append a review. It is a record of a human decision for the demo: it pays, posts or\nrejects nothing, and the recommendation it reviews is never changed.",
+        "operationId": "recordReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recommendation_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Recommendation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Record",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/validate": {
+      "post": {
+        "description": "Schema and §5 arithmetic validation of untrusted invoice data. Stateless and offline:\na schema problem is an issue in the result, not an error.",
+        "operationId": "validateInvoice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Validation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Validate",
+        "tags": [
+          "extractions"
+        ]
+      }
+    },
+    "/api/workspaces": {
+      "get": {
+        "operationId": "listWorkspaces",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceOut"
+                  },
+                  "title": "Response Listworkspaces",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "List Workspaces",
+        "tags": [
+          "demo"
+        ]
+      },
+      "post": {
+        "description": "Load a demo case into a new workspace: its suppliers, PO revisions, authorizations,\ngoods receipts and prior invoices. Each call creates a new, independent workspace.",
+        "operationId": "createWorkspace",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkspace"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Create Workspace",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}": {
+      "delete": {
+        "description": "Delete the workspace and everything in it. Refused while one of its jobs runs, and\nalways for the workspace of data from before workspaces. The live budget already spent\nis kept.",
+        "operationId": "deleteWorkspace",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Delete Workspace",
+        "tags": [
+          "demo"
+        ]
+      },
+      "get": {
+        "operationId": "getWorkspace",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Get Workspace",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}/documents": {
+      "post": {
+        "operationId": "uploadDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_uploadDocument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "The same file was already there"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "bad_request, live_confirmation_required"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "file_too_large"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "unsupported_media"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Upload Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}/documents/sample": {
+      "post": {
+        "description": "The case's own invoice PDF: the frozen dataset file (matching cases), or the case invoice\nrendered with template T1 (investigation cases).",
+        "operationId": "addSampleDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "The sample was already added"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "sample_unavailable, workspace_read_only, job_in_progress, recording_unavailable, recording_mismatch, live_result_exists, budget_exhausted, already_accepted, not_matched, not_investigable, investigation_unavailable, not_reviewable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Add Sample Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}/invoices": {
+      "get": {
+        "description": "The workspace's invoices, newest first: the case's history and the accepted ones.\n``route`` and ``scenario`` filter on the stored match outcome, so they only ever return\naccepted invoices.",
+        "operationId": "listInvoices",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "route",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "manual_review",
+                    "exceptions",
+                    "clear"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "price_discrepancy",
+                    "quantity_discrepancy",
+                    "potential_duplicate",
+                    "missing_authorization"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario"
+            }
+          },
+          {
+            "description": "next_cursor of the previous page",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "next_cursor of the previous page",
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "List Invoices",
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
+    "/api/workspaces/{workspace_id}/review-queue": {
+      "get": {
+        "description": "The recommendations of the latest successful run of each configuration on each invoice\n(superseded exceptions have none), pending ones first. Reviews of earlier runs stay in\nthose recommendations' history.",
+        "operationId": "getReviewQueue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Workspace Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "pending",
+                "reviewed",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "validation_failed, too_many_pages, mode_unavailable, nothing_to_accept"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "stored_file_damaged, internal_error"
+          }
+        },
+        "summary": "Queue",
+        "tags": [
+          "reviews"
+        ]
+      }
+    }
+  }
+}

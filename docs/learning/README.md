@@ -78,6 +78,14 @@ Personal revision notes for becoming an Applied AI Engineer through LedgerLens. 
 | 63 | Budget reservations vs forecasts; exact accounting and reconciliation | M5 | **High** | Implemented; used in the live dev run | [07 §7](07-agents-and-guardrails.md#7-budget-reservations-versus-forecasts) | [ ] |
 | 64 | Guardrail false rejections: raw vs final accuracy, the output-format contract | M5 | **High** | Measured on the dev set | [07 §8](07-agents-and-guardrails.md#8-guardrail-false-rejections-the-output-format-contract) | [ ] |
 | 65 | Paired cluster bootstrap confidence intervals | M5 | **High** | Implemented; used on the v3.1 dev run | [03 §8](03-evaluation-metrics.md#8-paired-cluster-bootstrap-confidence-intervals) | [ ] |
+| 66 | Pre-registration and a decision rule fixed in advance | M6 | **High** | Applied (pre-registered; not run yet) | [04 §25](04-controlled-experiments.md#25-pre-registration-and-a-decision-rule-fixed-in-advance) | [ ] |
+| 67 | Repeated runs, clustered resampling, zero-event upper bounds | M6 | **High** | Implemented; mock runs only | [04 §26](04-controlled-experiments.md#26-repeated-runs-clustered-resampling-and-what-zero-events-can-show) | [ ] |
+| 68 | Contract-first APIs with generated types | M7.1 | Medium | Implemented | [08 §1](08-demo-api.md#1-contract-first-apis-with-generated-types) | [ ] |
+| 69 | Background jobs, polling and duplicate-work protection; a budget ledger that outlives deletion | M7.1 | **High** | Implemented | [08 §2](08-demo-api.md#2-background-jobs-polling-and-duplicate-work-protection) | [ ] |
+| 70 | Multi-tenant isolation enforced by the database; shared files, digest locks and lock order | M7.1 | **High** | Implemented | [08 §3](08-demo-api.md#3-multi-tenant-isolation-enforced-by-the-database) | [ ] |
+| 71 | Showing a stored decision beside recomputed evidence (read model), tested for agreement | M7.2 | Medium | Implemented | [08 §4](08-demo-api.md#4-showing-a-stored-decision-beside-recomputed-evidence) | [ ] |
+| 72 | Replaying recorded model output through today's code, verified by request hashes and trace | M7.3 | **High** | Implemented | [08 §5](08-demo-api.md#5-replaying-recorded-model-output-verified-against-the-recording) | [ ] |
+| 73 | Append-only audit records enforced by the database: immutability triggers | M7.4 | Medium | Implemented | [08 §6](08-demo-api.md#6-append-only-audit-records-enforced-by-the-database-immutability-triggers) | [ ] |
 
 **Priority:**
 - **High:** core applied-AI or evaluation knowledge that interviewers probe.

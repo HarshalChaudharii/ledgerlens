@@ -1,0 +1,41 @@
+spec_version: 1
+case: ho-002
+tag: next-day-reset
+description: The new hard-hat rate took effect between order and dispatch.
+as_of: '2026-02-16'
+supplier: veiro
+subject:
+  invoice_number: VS/26/637
+  invoice_date: '2026-02-10'
+  po_ref: PO-3002
+  lines:
+    - item_code: HAT-02
+      qty: 16
+      unit_price: "365.25"
+purchase_orders:
+  - number: PO-3002
+    revisions:
+      - revision: 1
+        order_date: '2026-01-31'
+        lines:
+          - item_code: HAT-02
+            qty: 16
+            unit_price: "349.00"
+            contract_id: C-301
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:HAT-02: "365.25"
+        po_unit_price:HAT-02: "349.00"
+        contract_unit_price:HAT-02: "349.00"
+        po_order_date: '2026-01-31'
+      impact:
+        net_difference: "260.00"
+        tax_difference: "46.80"
+        gross_difference: "306.80"

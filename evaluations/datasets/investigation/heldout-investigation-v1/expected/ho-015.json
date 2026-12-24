@@ -1,0 +1,21 @@
+{
+  "case": "ho-015",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:HAT-02": "342.00",
+        "invoice_unit_price:HAT-02": "342.00",
+        "po_order_date": "2026-01-05",
+        "po_unit_price:HAT-02": "332.00"
+      },
+      "impact": null,
+      "label": "request_po_amendment",
+      "row": "C is known, I = C, and P ≠ C (the PO is out of date)",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "610ae1bb8d9353ba953f24ded5911780c0566f0648b508bcdc5db2598571155e"
+}

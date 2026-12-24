@@ -1,0 +1,58 @@
+spec_version: 1
+case: ho-053
+tag: ambad-gloves
+description: The glove delivery for Ambad falls in the interval between two amendments.
+as_of: '2026-04-22'
+supplier: veiro
+subject:
+  invoice_number: VS/26/828
+  invoice_date: '2026-04-19'
+  po_ref: PO-3053
+  notes: Batch G6 packed in seven bundles.
+  lines:
+    - item_code: GLV-01
+      qty: 175
+      unit_price: "49.50"
+purchase_orders:
+  - number: PO-3053
+    revisions:
+      - revision: 1
+        order_date: '2026-04-08'
+        lines:
+          - item_code: GLV-01
+            qty: 175
+            unit_price: "47.10"
+            contract_id: C-301
+goods_receipts:
+  - id: GRN-3531
+    po_number: PO-3053
+    received_date: '2026-04-17'
+    lines:
+      GLV-01:
+        - 175
+        - 0
+authorizations:
+  - id: AUTH-3531
+    po_number: PO-3053
+    revision: 1
+    amount: "9231.60"
+    limit: "15000.00"
+    approved_at: '2026-04-09'
+    approver: R. Sarun
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:GLV-01: "49.50"
+        po_unit_price:GLV-01: "47.10"
+        contract_unit_price:GLV-01: "47.10"
+        po_order_date: '2026-04-08'
+      impact:
+        net_difference: "420.00"
+        tax_difference: "50.40"
+        gross_difference: "470.40"

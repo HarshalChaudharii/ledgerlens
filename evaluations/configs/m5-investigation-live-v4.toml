@@ -1,0 +1,25 @@
+# The first live run of protocol m5-v4 (investigate-v4, rules-v2, validator-v4, scoring-v2), on the
+# dev split only, before the M6 held-out benchmark (docs/experiments/M6-PREREGISTRATION.md).
+# Authorised by the user on 2026-12-19 for exactly ONE live gpt-6-luna B+C run, no automatic
+# rerun; it needs --allow-live (exit 5 without). Prices re-read on the official OpenAI page on
+# 2026-12-19: $0.10 input / $0.50 output per 1M tokens (short context, <= 272K input tokens).
+# Cap: $0.15 combined for B and C (one run, one account). The conservative ceiling is above it
+# (32 LLM investigations x 60,000 tokens at $0.50/Mtok = $0.96), so the cap binds: the
+# reservations refuse any request that would cross it (aborted_budget, exit 3).
+# Limits are unchanged from the dev and preliminary runs.
+experiment = "m5-investigation-live-dev-v4"
+dataset = "datasets/investigation/dev-investigation-v1"
+provider = "openai"
+model = "gpt-6-luna"
+embedder = "bge"
+pricing = "configs/pricing.toml"
+protocol = "m5-v4"
+budget_usd = "0.15"
+configs = ["A", "B", "C"]
+
+[limits]
+max_tool_calls = 12
+token_budget = 60000
+wall_clock_s = 120.0
+max_output_tokens = 2000
+schema_retries = 1

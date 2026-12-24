@@ -1,0 +1,162 @@
+{
+  "document": "ho-020",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-01",
+    "invoice_number": "BC/P/1218",
+    "lines": [
+      {
+        "description": "Miniature circuit breaker, 16 A",
+        "item_code": "MCB-10",
+        "line_net": "4646.00",
+        "line_tax": "836.28",
+        "qty": 25,
+        "tax_rate": "0.18",
+        "unit_price": "185.84"
+      },
+      {
+        "description": "LED panel light, 36 W",
+        "item_code": "LED-12",
+        "line_net": "11170.10",
+        "line_tax": "1340.41",
+        "qty": 19,
+        "tax_rate": "0.12",
+        "unit_price": "587.90"
+      },
+      {
+        "description": "Copper wire, 1.5 sq mm (90 m coil)",
+        "item_code": "WIRE-11",
+        "line_net": "16800.00",
+        "line_tax": "3024.00",
+        "qty": 8,
+        "tax_rate": "0.18",
+        "unit_price": "2100.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3020",
+    "service_period": null,
+    "subtotal": "32616.10",
+    "supplier_name": "Belvanto Circuits LLP",
+    "supplier_tax_id": "SYN-TX-32594",
+    "tax_total": "5200.69",
+    "total": "37816.79"
+  },
+  "world": {
+    "as_of": "2026-04-07",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-03-15",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-020",
+        "po_number": "PO-3020",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-020",
+        "lines": [
+          {
+            "item_code": "WIRE-11",
+            "qty_received": 8,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "MCB-10",
+            "qty_received": 25,
+            "qty_rejected": 0
+          },
+          {
+            "item_code": "LED-12",
+            "qty_received": 19,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3020",
+        "received_date": "2026-03-20",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3020r1",
+        "lines": [
+          {
+            "contract_id": "C-306",
+            "description": "Copper wire, 1.5 sq mm (90 m coil)",
+            "item_code": "WIRE-11",
+            "qty": 8,
+            "tax_rate": "0.18",
+            "unit_price": "2100.00"
+          },
+          {
+            "contract_id": "C-306",
+            "description": "Miniature circuit breaker, 16 A",
+            "item_code": "MCB-10",
+            "qty": 25,
+            "tax_rate": "0.18",
+            "unit_price": "184.00"
+          },
+          {
+            "contract_id": "C-306",
+            "description": "LED panel light, 36 W",
+            "item_code": "LED-12",
+            "qty": 19,
+            "tax_rate": "0.12",
+            "unit_price": "575.00"
+          }
+        ],
+        "order_date": "2026-03-15",
+        "po_number": "PO-3020",
+        "revision": 1,
+        "supplier_id": "belva"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

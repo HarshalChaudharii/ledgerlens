@@ -1,0 +1,25 @@
+{
+  "case": "ho-007",
+  "exceptions": {
+    "price_discrepancy": {
+      "abstain_kind": null,
+      "claims": {
+        "contract_unit_price:CTY-03": "30.50",
+        "invoice_unit_price:CTY-03": "31.75",
+        "po_order_date": "2025-12-20",
+        "po_unit_price:CTY-03": "30.50"
+      },
+      "impact": {
+        "gross_difference": "60.48",
+        "net_difference": "51.25",
+        "tax_difference": "9.23"
+      },
+      "label": "hold_for_credit_note",
+      "row": "C is known, P = C, and I > C",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "b43ae9be7a2922a1670e378d1dabf20a0ed255d2187f1ef2a4dbd035ca1fb967"
+}

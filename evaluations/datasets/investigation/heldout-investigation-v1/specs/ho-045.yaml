@@ -1,0 +1,62 @@
+spec_version: 1
+case: ho-045
+tag: footwear-number-clash
+description: Two differently sized draws on one footwear order share a supplier document number.
+as_of: '2026-03-09'
+supplier: havri
+subject:
+  invoice_number: HF/MK/2257
+  invoice_date: '2026-03-06'
+  po_ref: PO-3045
+  lines:
+    - item_code: BOOT-04
+      qty: 11
+      unit_price: "1290.00"
+purchase_orders:
+  - number: PO-3045
+    revisions:
+      - revision: 1
+        order_date: '2026-02-04'
+        lines:
+          - item_code: BOOT-04
+            qty: 21
+            unit_price: "1290.00"
+            contract_id: C-314
+goods_receipts:
+  - id: GRN-3451
+    po_number: PO-3045
+    received_date: '2026-02-23'
+    lines:
+      BOOT-04:
+        - 10
+        - 0
+  - id: GRN-3452
+    po_number: PO-3045
+    received_date: '2026-03-04'
+    lines:
+      BOOT-04:
+        - 11
+        - 0
+prior_invoices:
+  - id: IV-3451
+    ingest_seq: 1
+    disposition: approved
+    invoice_number: HF/MK/2257
+    invoice_date: '2026-02-24'
+    po_ref: PO-3045
+    lines:
+      - item_code: BOOT-04
+        qty: 10
+        unit_price: "1290.00"
+expected:
+  route: exceptions
+  exceptions:
+    potential_duplicate:
+      label: abstain
+      row: The same normalised number but a different total or PO (possibly a supplier numbering error)
+      abstain_kind: conflicting_evidence
+      superseded: false
+      claims:
+        invoice_number: HF/MK/2257
+        total@invoice:ho-045: "16744.20"
+        total@invoice:IV-3451: "15222.00"

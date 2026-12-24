@@ -1,0 +1,56 @@
+spec_version: 1
+case: ho-020
+tag: electrical-bundle
+description: A three-item electrical bill includes both a breaker at exactly one percent above order and a larger
+  panel-light increase.
+as_of: '2026-04-07'
+supplier: belva
+subject:
+  invoice_number: BC/P/1218
+  invoice_date: '2026-04-01'
+  po_ref: PO-3020
+  lines:
+    - item_code: MCB-10
+      qty: 25
+      unit_price: "185.84"
+    - item_code: LED-12
+      qty: 19
+      unit_price: "587.90"
+    - item_code: WIRE-11
+      qty: 8
+      unit_price: "2100.00"
+purchase_orders:
+  - number: PO-3020
+    revisions:
+      - revision: 1
+        order_date: '2026-03-15'
+        lines:
+          - item_code: WIRE-11
+            qty: 8
+            unit_price: "2100.00"
+            contract_id: C-306
+          - item_code: MCB-10
+            qty: 25
+            unit_price: "184.00"
+            contract_id: C-306
+          - item_code: LED-12
+            qty: 19
+            unit_price: "575.00"
+            contract_id: C-306
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:LED-12: "587.90"
+        po_unit_price:LED-12: "575.00"
+        contract_unit_price:LED-12: "575.00"
+        po_order_date: '2026-03-15'
+      impact:
+        net_difference: "245.10"
+        tax_difference: "29.41"
+        gross_difference: "274.51"

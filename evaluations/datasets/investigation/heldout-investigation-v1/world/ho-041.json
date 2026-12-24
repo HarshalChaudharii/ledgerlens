@@ -1,0 +1,165 @@
+{
+  "document": "ho-041",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-04-19",
+    "invoice_number": "SI/HT/467",
+    "lines": [
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "7920.00",
+        "line_tax": "396.00",
+        "qty": 8,
+        "tax_rate": "0.05",
+        "unit_price": "990.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3041",
+    "service_period": null,
+    "subtotal": "7920.00",
+    "supplier_name": "Sivren Industrial Stores",
+    "supplier_tax_id": "SYN-TX-35194",
+    "tax_total": "396.00",
+    "total": "8316.00"
+  },
+  "world": {
+    "as_of": "2026-04-23",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-04-08",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-041",
+        "po_number": "PO-3041",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-041",
+        "lines": [
+          {
+            "item_code": "FAK-14",
+            "qty_received": 8,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3041",
+        "received_date": "2026-04-13",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "IV-3411",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-02-02",
+          "invoice_number": "SI/HT/467",
+          "lines": [
+            {
+              "description": "First aid kit, workplace",
+              "item_code": "FAK-14",
+              "line_net": "7920.00",
+              "line_tax": "396.00",
+              "qty": 8,
+              "tax_rate": "0.05",
+              "unit_price": "990.00"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3141",
+          "service_period": null,
+          "subtotal": "7920.00",
+          "supplier_name": "Sivren Industrial Stores",
+          "supplier_tax_id": "SYN-TX-35194",
+          "tax_total": "396.00",
+          "total": "8316.00"
+        },
+        "supplier_id": "sivren"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-3041r1",
+        "lines": [
+          {
+            "contract_id": "C-311",
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 8,
+            "tax_rate": "0.05",
+            "unit_price": "990.00"
+          }
+        ],
+        "order_date": "2026-04-08",
+        "po_number": "PO-3041",
+        "revision": 1,
+        "supplier_id": "sivren"
+      },
+      {
+        "id": "PO-3141r1",
+        "lines": [
+          {
+            "contract_id": "C-311",
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 8,
+            "tax_rate": "0.05",
+            "unit_price": "990.00"
+          }
+        ],
+        "order_date": "2026-01-21",
+        "po_number": "PO-3141",
+        "revision": 1,
+        "supplier_id": "sivren"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

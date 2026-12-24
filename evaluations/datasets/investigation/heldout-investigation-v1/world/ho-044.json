@@ -1,0 +1,161 @@
+{
+  "document": "ho-044",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-02-14",
+    "invoice_number": "MCS-H-9273",
+    "lines": [
+      {
+        "description": "Drinking water, 20 L can",
+        "item_code": "WATER-13",
+        "line_net": "9250.00",
+        "line_tax": "0.00",
+        "qty": 200,
+        "tax_rate": "0",
+        "unit_price": "46.25"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3044",
+    "service_period": "2026-02",
+    "subtotal": "9250.00",
+    "supplier_name": "Mulren Can Supply Co",
+    "supplier_tax_id": "SYN-TX-36371",
+    "tax_total": "0.00",
+    "total": "9250.00"
+  },
+  "world": {
+    "as_of": "2026-02-16",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-01-02",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-044",
+        "po_number": "PO-3044",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-3441",
+        "lines": [
+          {
+            "item_code": "WATER-13",
+            "qty_received": 200,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3044",
+        "received_date": "2026-01-12",
+        "remarks": null
+      },
+      {
+        "id": "GRN-3442",
+        "lines": [
+          {
+            "item_code": "WATER-13",
+            "qty_received": 200,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3044",
+        "received_date": "2026-02-11",
+        "remarks": null
+      }
+    ],
+    "invoices": [
+      {
+        "disposition": "approved",
+        "id": "IV-3441",
+        "ingest_seq": 1,
+        "invoice": {
+          "invoice_date": "2026-01-15",
+          "invoice_number": "MCS-H-9105",
+          "lines": [
+            {
+              "description": "Drinking water, 20 L can",
+              "item_code": "WATER-13",
+              "line_net": "9250.00",
+              "line_tax": "0.00",
+              "qty": 200,
+              "tax_rate": "0",
+              "unit_price": "46.25"
+            }
+          ],
+          "notes": null,
+          "po_ref": "PO-3044",
+          "service_period": "2026-01",
+          "subtotal": "9250.00",
+          "supplier_name": "Mulren Can Supply Co",
+          "supplier_tax_id": "SYN-TX-36371",
+          "tax_total": "0.00",
+          "total": "9250.00"
+        },
+        "supplier_id": "mulren"
+      }
+    ],
+    "purchase_orders": [
+      {
+        "id": "PO-3044r1",
+        "lines": [
+          {
+            "contract_id": "C-312",
+            "description": "Drinking water, 20 L can",
+            "item_code": "WATER-13",
+            "qty": 400,
+            "tax_rate": "0",
+            "unit_price": "46.25"
+          }
+        ],
+        "order_date": "2026-01-02",
+        "po_number": "PO-3044",
+        "revision": 1,
+        "supplier_id": "mulren"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}

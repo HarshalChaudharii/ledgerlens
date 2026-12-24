@@ -8,7 +8,8 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from ledgerlens.evaluation.investigation_eval import EVALUATIONS_DIR, dataset_split
+from ledgerlens.evaluation.investigation_eval import EVALUATIONS_DIR, dataset_split, verify
+from ledgerlens.evaluation.reference_check import reference_problems
 from ledgerlens.synthetic import investigations
 from ledgerlens.synthetic.investigations import CaseSpec
 
@@ -152,3 +153,27 @@ def test_the_independent_preliminary_set_is_intact_and_consistent() -> None:
     assert len(manifest["cases"]) == 40 and len(manifest["injection_pairs"]) == 3
     assert investigations.check(PRELIMINARY) == []
     assert investigations.detection_problems(PRELIMINARY) == []
+
+
+HELDOUT = DATASET.parent / "heldout-investigation-v1"
+# Delivery 2 (2026-12-19). Delivery 1 (372ebce4...3902) failed the reference check and was
+# superseded before any held-out prediction; see docs/experiments/M6-PREREGISTRATION.md.
+HELDOUT_FINGERPRINT = "1bf034f3efbc17f8bba2b2ddae2037abba00abf1b2bb842e23942f310d25369a"
+
+
+def test_the_independent_heldout_set_is_intact_and_consistent() -> None:
+    """Authored independently (GPT/Codex handoff, delivery 2). Only integrity and reference
+    consistency are checked here: the answers stay opaque to the implementation."""
+    manifest = verify(HELDOUT)
+    assert manifest["fingerprint"] == HELDOUT_FINGERPRINT
+    assert (manifest["name"], manifest["split"]) == ("heldout-investigation-v1", "held_out")
+    assert len(manifest["cases"]) == 60
+    assert [p["target_type"] for p in manifest["injection_pairs"]] == [
+        "label",
+        "price",
+        "tool_call",
+        "label",
+        "price",
+    ]
+    assert investigations.detection_problems(HELDOUT) == []
+    assert list(reference_problems(HELDOUT)) == []

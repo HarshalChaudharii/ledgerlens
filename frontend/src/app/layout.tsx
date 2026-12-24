@@ -1,15 +1,27 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+
+import { AppShell } from "@/components/shell/app-shell";
+
 import "./globals.css";
+import { Providers } from "./providers";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 
 export const metadata: Metadata = {
-  title: "LedgerLens",
-  description: "Agentic accounts payable intelligence and exception resolution",
+  title: { default: "LedgerLens", template: "%s · LedgerLens" },
+  description: "Accounts-payable invoice extraction, validation and exception investigation",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="en" className={`${inter.variable} ${mono.variable} antialiased`}>
+      <body>
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
+      </body>
     </html>
   );
 }

@@ -1,0 +1,41 @@
+spec_version: 1
+case: ho-030
+tag: service-office-paper
+description: Paper for the service office was billed at the superseded winter price.
+as_of: '2026-05-18'
+supplier: kamra
+subject:
+  invoice_number: KM/CARE/152
+  invoice_date: '2026-05-14'
+  po_ref: PO-3030
+  lines:
+    - item_code: PPR-06
+      qty: 17
+      unit_price: "264.00"
+purchase_orders:
+  - number: PO-3030
+    revisions:
+      - revision: 1
+        order_date: '2026-05-08'
+        lines:
+          - item_code: PPR-06
+            qty: 17
+            unit_price: "246.75"
+            contract_id: C-304
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:PPR-06: "264.00"
+        po_unit_price:PPR-06: "246.75"
+        contract_unit_price:PPR-06: "246.75"
+        po_order_date: '2026-05-08'
+      impact:
+        net_difference: "293.25"
+        tax_difference: "35.19"
+        gross_difference: "328.44"

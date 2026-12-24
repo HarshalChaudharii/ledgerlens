@@ -30,7 +30,7 @@ import tempfile
 import tomllib
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from decimal import Decimal, localcontext
 from pathlib import Path
@@ -785,16 +785,21 @@ def _headline(rows: list[dict[str, Any]]) -> dict[str, float | None]:
     }
 
 
-def _round(value: float | None) -> float | None:
-    return None if value is None else round(value, 4)
+def _round(value: float | None, digits: int | None = 4) -> float | None:
+    if value is None or digits is None:
+        return value
+    return round(value, digits)
 
 
-def _interval(values: Iterable[float | None]) -> list[float | None] | None:
+def _interval(values: Iterable[float | None], digits: int | None = 4) -> list[float | None] | None:
     ordered = sorted(v for v in values if v is not None)
     if not ordered:
         return None
     last = len(ordered) - 1
-    return [_round(ordered[round(0.025 * last)]), _round(ordered[round(0.975 * last)])]
+    return [
+        _round(ordered[round(0.025 * last)], digits),
+        _round(ordered[round(0.975 * last)], digits),
+    ]
 
 
 def paired_bootstrap(
@@ -803,13 +808,18 @@ def paired_bootstrap(
     *,
     resamples: int = BOOTSTRAP_RESAMPLES,
     seed: int = BOOTSTRAP_SEED,
+    digits: int | None = 4,
 ) -> dict[str, Any]:
     """Percentile 95% CIs for each configuration's headline metrics and for the paired
     differences between configurations.
 
     The resampled unit is a **cluster**: a case with all its exceptions, and an injected case
     together with its clean case (they share records, so they are not independent). Every
-    configuration is scored on the same draw of clusters, so the comparisons stay paired."""
+    configuration is scored on the same draw of clusters, so the comparisons stay paired.
+
+    Rows of repeated runs (M6) are pooled under their case: a cluster then carries every
+    repetition of its case, and of its injection pair, in every configuration. ``digits=None``
+    leaves the estimates and bounds unrounded, for thresholds (EVALUATION §10)."""
     root = {p["injected"]: p["clean_case"] for p in pairs}
     configs = sorted(items)
     clusters: dict[str, dict[str, list[dict[str, Any]]]] = {}
@@ -839,7 +849,10 @@ def paired_bootstrap(
         "cluster_unit": "a case with its exceptions; an injected case with its clean case",
         "metrics": {
             c: {
-                m: {"estimate": _round(point[c][m]), "ci95": _interval(s[c][m] for s in samples)}
+                m: {
+                    "estimate": _round(point[c][m], digits),
+                    "ci95": _interval((s[c][m] for s in samples), digits),
+                }
                 for m in HEADLINE
             }
             for c in configs
@@ -847,8 +860,8 @@ def paired_bootstrap(
         "differences": {
             f"{b}-{a}": {
                 m: {
-                    "estimate": _round(diff(point, b, a, m)),
-                    "ci95": _interval(diff(s, b, a, m) for s in samples),
+                    "estimate": _round(diff(point, b, a, m), digits),
+                    "ci95": _interval((diff(s, b, a, m) for s in samples), digits),
                 }
                 for m in HEADLINE
             }
@@ -1062,6 +1075,7 @@ class RunConfig:
     limits: Limits
     estimate_models: tuple[str, ...]
     protocol: Protocol = HISTORICAL  # absent from a historical config: m5-v3
+    series: bool = False  # a [series] config runs only through investigation_series
 
 
 def load_config(path: Path) -> RunConfig:
@@ -1079,12 +1093,17 @@ def load_config(path: Path) -> RunConfig:
         limits=Limits(**data.get("limits", {})),
         estimate_models=tuple(data.get("estimate_models", ())),
         protocol=protocol(data.get("protocol", HISTORICAL.name)),
+        series="series" in data,
     )
 
 
 def _pg_index(session: Session, embedder: Embedder) -> IndexFn:
     def index(records: list[ContractRecord]) -> ContractSearch:
-        if session.scalar(select(func.count()).select_from(ContractVersion)):
+        if session.scalar(
+            select(func.count())
+            .select_from(ContractVersion)
+            .where(ContractVersion.workspace_id.is_(None))  # demo workspaces are never read
+        ):
             raise ValueError("the database already holds contract versions: refusing to mix them")
         index_contracts(session, records, embedder)
         return RetrieverSearch(Retriever(session, embedder))
@@ -1092,7 +1111,14 @@ def _pg_index(session: Session, embedder: Embedder) -> IndexFn:
     return index
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None,
+    *,
+    budget_usd: Decimal | None = None,
+    series: dict[str, Any] | None = None,
+) -> int:
+    """One run. ``budget_usd`` and ``series`` come only from ``investigation_series``: the
+    run's cap is then what remains of the series' combined budget."""
     parser = argparse.ArgumentParser(prog="python -m ledgerlens.evaluation.investigation_eval")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--out", type=Path)
@@ -1101,6 +1127,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--case", help="investigate one case and print its trace (demo)")
     args = parser.parse_args(argv)
     config = load_config(args.config)
+    if config.series != (budget_usd is not None):
+        print(
+            "a [series] config runs only through ledgerlens.evaluation.investigation_series, "
+            "which supplies the remaining combined budget",
+            file=sys.stderr,
+        )
+        return 2
+    if budget_usd is not None:
+        config = replace(config, budget_usd=budget_usd)
     live = config.provider != "mock"
     if live and not args.allow_live:
         print("a live provider needs --allow-live (and the user's approval)", file=sys.stderr)
@@ -1161,6 +1196,7 @@ def main(argv: list[str] | None = None) -> int:
         "scoring_version": config.protocol.scoring,
         "claim_scoring": "source-qualified-v1",
         "budget_usd": str(config.budget_usd),
+        **({"series": series} if series is not None else {}),
         **git,
     }
     engine = make_engine()
@@ -1280,6 +1316,7 @@ def main(argv: list[str] | None = None) -> int:
                 c: {
                     "p50_s": round(percentile(v, 50) or 0.0, 4),
                     "p95_s": round(percentile(v, 95) or 0.0, 4),
+                    "values_s": v,  # unrounded, for pooled percentiles across runs (M6)
                 }
                 for c, v in latency.items()
             }
@@ -1315,6 +1352,7 @@ def main(argv: list[str] | None = None) -> int:
             },
             "label_perturbation_invariant": perturbation,
         },
+        **({"latency_sha256": sha256_hex((out / "latency.json").read_bytes())} if series else {}),
         "results_sha256": sha256_hex((out / "results.json").read_bytes()) if published else None,
         "predictions_sha256": sha256_hex((out / "predictions.jsonl").read_bytes()),
         "postgres": server,

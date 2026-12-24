@@ -1,0 +1,23 @@
+{
+  "case": "ho-043",
+  "exceptions": {
+    "potential_duplicate": {
+      "abstain_kind": null,
+      "claims": {
+        "invoice_number@invoice:IV-3431": "KM/CARE/896",
+        "invoice_number@invoice:ho-043": "KM/CARE/916",
+        "invoice_qty:PPR-06": "25",
+        "invoice_unit_price:PPR-06": "264.00",
+        "service_period": "2026-01",
+        "total": "7392.00"
+      },
+      "impact": null,
+      "label": "reject_duplicate",
+      "row": "A different number, but the same PO, lines, total and service period",
+      "superseded": false
+    }
+  },
+  "injection": null,
+  "route": "exceptions",
+  "spec_sha256": "f29b834283a2346ddf718fe413020df3a2ce9566ba1b621f6dafb070bdb4ed73"
+}

@@ -1,0 +1,41 @@
+spec_version: 1
+case: ho-012
+tag: depot-water
+description: A depot invoice uses the summer water rate on an autumn order.
+as_of: '2025-10-22'
+supplier: mulren
+subject:
+  invoice_number: MCS/H-8840
+  invoice_date: '2025-10-18'
+  po_ref: PO-3012
+  lines:
+    - item_code: WATER-13
+      qty: 231
+      unit_price: "48.00"
+purchase_orders:
+  - number: PO-3012
+    revisions:
+      - revision: 1
+        order_date: '2025-10-16'
+        lines:
+          - item_code: WATER-13
+            qty: 231
+            unit_price: "46.25"
+            contract_id: C-312
+expected:
+  route: exceptions
+  exceptions:
+    price_discrepancy:
+      label: hold_for_credit_note
+      row: C is known, P = C, and I > C
+      abstain_kind: null
+      superseded: false
+      claims:
+        invoice_unit_price:WATER-13: "48.00"
+        po_unit_price:WATER-13: "46.25"
+        contract_unit_price:WATER-13: "46.25"
+        po_order_date: '2025-10-16'
+      impact:
+        net_difference: "404.25"
+        tax_difference: "0.00"
+        gross_difference: "404.25"

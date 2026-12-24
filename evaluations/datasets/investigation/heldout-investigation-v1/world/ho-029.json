@@ -1,0 +1,118 @@
+{
+  "document": "ho-029",
+  "ingest_seq": 100,
+  "invoice": {
+    "invoice_date": "2026-05-13",
+    "invoice_number": "SI/HB/756",
+    "lines": [
+      {
+        "description": "First aid kit, workplace",
+        "item_code": "FAK-14",
+        "line_net": "10890.00",
+        "line_tax": "544.50",
+        "qty": 11,
+        "tax_rate": "0.05",
+        "unit_price": "990.00"
+      }
+    ],
+    "notes": null,
+    "po_ref": "PO-3029",
+    "service_period": null,
+    "subtotal": "10890.00",
+    "supplier_name": "Sivren Industrial Stores",
+    "supplier_tax_id": "SYN-TX-35194",
+    "tax_total": "544.50",
+    "total": "11434.50"
+  },
+  "world": {
+    "as_of": "2026-05-19",
+    "authorizations": [
+      {
+        "approved_amount": "9999999999999.99",
+        "approved_at": "2026-05-07",
+        "approver_limit": "9999999999999.99",
+        "approver_name": "R. Mehta",
+        "id": "AUTH-ho-029",
+        "po_number": "PO-3029",
+        "po_revision": 1
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "GRN-ho-029",
+        "lines": [
+          {
+            "item_code": "FAK-14",
+            "qty_received": 11,
+            "qty_rejected": 0
+          }
+        ],
+        "po_number": "PO-3029",
+        "received_date": "2026-05-12",
+        "remarks": null
+      }
+    ],
+    "invoices": [],
+    "purchase_orders": [
+      {
+        "id": "PO-3029r1",
+        "lines": [
+          {
+            "contract_id": "C-310",
+            "description": "First aid kit, workplace",
+            "item_code": "FAK-14",
+            "qty": 11,
+            "tax_rate": "0.05",
+            "unit_price": "978.50"
+          }
+        ],
+        "order_date": "2026-05-07",
+        "po_number": "PO-3029",
+        "revision": 1,
+        "supplier_id": "sivren"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "veiro",
+        "name": "Veiro Shieldworks LLP",
+        "tax_id": "SYN-TX-34071"
+      },
+      {
+        "id": "kamra",
+        "name": "Kamrali Office Mills Pvt Ltd",
+        "tax_id": "SYN-TX-31952"
+      },
+      {
+        "id": "belva",
+        "name": "Belvanto Circuits LLP",
+        "tax_id": "SYN-TX-32594"
+      },
+      {
+        "id": "vallun",
+        "name": "Vallun Packcraft Industries",
+        "tax_id": "SYN-TX-37325"
+      },
+      {
+        "id": "sivren",
+        "name": "Sivren Industrial Stores",
+        "tax_id": "SYN-TX-35194"
+      },
+      {
+        "id": "mulren",
+        "name": "Mulren Can Supply Co",
+        "tax_id": "SYN-TX-36371"
+      },
+      {
+        "id": "kethra",
+        "name": "Kethra Rigging LLP",
+        "tax_id": "SYN-TX-39062"
+      },
+      {
+        "id": "havri",
+        "name": "Havrika Footforms Pvt Ltd",
+        "tax_id": "SYN-TX-33509"
+      }
+    ]
+  }
+}
