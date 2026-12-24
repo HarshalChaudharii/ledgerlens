@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${mono.variable} antialiased`}>
-      <body>
+      {/* Browser extensions (e.g. ColorZilla) inject attributes on <body> before hydration. */}
+      <body suppressHydrationWarning>
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>
